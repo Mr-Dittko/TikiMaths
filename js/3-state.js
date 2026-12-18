@@ -5,7 +5,7 @@ function createDefaultState() {
     questionHistory: [],   // [{ key, question, correctCount, wrongCount, lastSeen }] : répétition espacée
     recentQ: [],           // clés des dernières questions posées (anti-répétition)
     methods: MethodKit.blankState(),  // Carnet de méthodes : étoiles, offres, rappels
-    settings: { grade: CONFIG.GRADE_DEFAULT },   // réglages de l'élève
+    settings: { grade: CONFIG.GRADE_DEFAULT, theme: CONFIG.THEME_DEFAULT, textSize: CONFIG.TEXT_SIZE_DEFAULT },   // réglages de l'élève
     catStats: Object.fromEntries(Object.keys(SKILLS).map(k => [k, { ok: 0, total: 0, recent: [] }])),          // par compétence : { ok, total, recent: [0|1…] } (maîtrise = fenêtre glissante)
     sessions: [],          // séries terminées : { t, cat, grade, ok, total, sec }
     days: { streak: 0, best: 0, last: '' }       // série de jours consécutifs ; last = 'AAAA-MM-JJ' (heure locale)
@@ -40,7 +40,11 @@ const Storage = {
     // v2 : réglages, bilan par compétence, historique des séries, série de jours
     const num = v => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
     const st = merged.settings && typeof merged.settings === 'object' ? merged.settings : {};
-    merged.settings = { grade: Number.isInteger(st.grade) && st.grade >= CONFIG.GRADE_MIN && st.grade <= CONFIG.GRADE_MAX ? st.grade : CONFIG.GRADE_DEFAULT };
+    merged.settings = {
+      grade: Number.isInteger(st.grade) && st.grade >= CONFIG.GRADE_MIN && st.grade <= CONFIG.GRADE_MAX ? st.grade : CONFIG.GRADE_DEFAULT,
+      theme: CONFIG.THEMES.some(t => t.id === st.theme) ? st.theme : CONFIG.THEME_DEFAULT,           // v3 : thème
+      textSize: CONFIG.TEXT_SIZES.some(t => t.id === st.textSize) ? st.textSize : CONFIG.TEXT_SIZE_DEFAULT   // v3 : taille du texte
+    };
     const cs = merged.catStats && typeof merged.catStats === 'object' ? merged.catStats : {};
     merged.catStats = {};
     for (const k of Object.keys(SKILLS)) {

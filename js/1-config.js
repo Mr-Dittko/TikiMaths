@@ -1,9 +1,9 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 5,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 6,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 2,
+  SAVE_VERSION: 3,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
@@ -14,6 +14,18 @@ const CONFIG = {
   GRADE_DEFAULT: 4,        // niveau de classe par défaut : 1 = 6e, 2 = 5e, 3 = 4e, 4 = 3e (tous les modèles)
   GRADE_MIN: 1, GRADE_MAX: 4,
   GRADE_LABELS: ['6e', '5e', '4e', '3e'],       // libellé de chaque niveau (index = niveau − 1)
+
+  THEMES: [{ id: 'auto', label: 'Auto' }, { id: 'light', label: 'Clair' }, { id: 'dark', label: 'Sombre' }],
+  THEME_DEFAULT: 'auto',
+  TEXT_SIZES: [{ id: 'normal', label: 'Normal', scale: 1 }, { id: 'large', label: 'Grand', scale: 1.2 }, { id: 'xlarge', label: 'Très grand', scale: 1.4 }],
+  TEXT_SIZE_DEFAULT: 'normal',
+  THEME_COLORS: { light: '#2563eb', dark: '#0f172a' },   // couleur de la barre du navigateur
+
+  // Sauvegarde sans compte : « code de sauvegarde »
+  BACKUP_PREFIX: 'TM1',
+  BACKUP_HISTORY_KEEP: 30,                     // questions ratées emportées dans le code (le reste est recalculé)
+  TOAST_MS: 3500,
+  RECENT_SESSIONS_SHOWN: 8,                    // séries listées dans l'écran Progression
 
   // Séances et progression
   SESSION_LENGTH: 10,                          // questions par série
