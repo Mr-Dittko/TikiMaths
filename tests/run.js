@@ -210,7 +210,8 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   UI.go('methods'); sane('carnet'); check('carnet : 5 fiches', root.find(n => n.className.includes('mcard')).length === 5);
   for (const id of Object.keys(M)) { UI.go('method', id); sane('fiche ' + id); }
   UI.go('home'); check('accueil : Méthodes actif avec les étoiles', !!root.find(n => n.tagName === 'button' && n.text.includes('Méthodes (★')).length);
-  check('mascotte Tiki : emoji décoratif (aucune image)', UI.tiki().attrs['aria-hidden'] === 'true' && !root.find(n => n.tagName === 'img').length);
+  for (const mood of UI.TIKI_MOODS) { const f = `img/tiki/tiki_${mood}.webp`; check('Tiki ' + mood + ' : image présente et en cache', fs.existsSync(path.join(ROOT, f)) && files.includes(f)); }
+  check('Tiki : image décorative (alt vide, masquée)', UI.tiki('think').attrs.alt === '' && UI.tiki('think').attrs['aria-hidden'] === 'true' && UI.tiki('inconnue').attrs.src.endsWith('tiki_happy.webp'));
 }
 
 // --- Phase 5 : manifest, thème/texte, sauvegarde, contrastes ---

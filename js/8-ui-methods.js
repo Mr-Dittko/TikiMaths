@@ -1,6 +1,7 @@
 /* ===== 8 · UI MÉTHODES : carnet, fiche, leçon en 3 touches, offre après erreur, atelier ===== */
-// Tiki, la mascotte : un gecko (emoji, aucune image), toujours décoratif
-UI.tiki = (cls) => UI.h('span', { class: 'tiki ' + (cls || ''), 'aria-hidden': 'true', text: '🦎' });
+// Tiki, le guide : image selon l'humeur (happy | think | point | celebrate | sad), taille '' | 'big' | 'huge'. Toujours décoratif.
+UI.TIKI_MOODS = ['happy', 'think', 'point', 'celebrate', 'sad'];
+UI.tiki = (mood, size) => UI.h('img', { class: 'tiki ' + (size || ''), src: `img/tiki/tiki_${UI.TIKI_MOODS.includes(mood) ? mood : 'happy'}.webp`, alt: '', 'aria-hidden': 'true', width: 512, height: 512 });
 UI.pick = arr => arr[Math.floor(Math.random() * arr.length)];
 UI.stars = id => { const n = MethodEngine.methodStars(id), max = 3 + (CONFIG.METHODS.EXTRA[id] ? 1 : 0); return '★'.repeat(n) + '☆'.repeat(max - n); };
 
@@ -13,7 +14,7 @@ UI.screens.methods = function () {
     h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: UI.stars(id) })));
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: 'Méthodes' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),
-    h('div', { class: 'tiki-say' }, UI.tiki('big'), h('p', { html: `Je t’explique mes astuces avec des schémas ! ★ <strong>${tot} / ${max}</strong>` })),
+    h('div', { class: 'tiki-say' }, UI.tiki('happy', 'big'), h('p', { html: `Je t’explique mes astuces avec des schémas ! ★ <strong>${tot} / ${max}</strong>` })),
     h('div', { class: 'list' }, cards));
 };
 
@@ -40,7 +41,7 @@ UI.screens.lesson = function (schema, id, onDone) {
   const leave = completed => {
     if (!completed) return finish(false);
     const fresh = MethodEngine.completeMethodLesson(id); Storage.save();
-    if (fresh) UI.show(h('div', { class: 'center' }, UI.tiki('huge'), h('h1', { text: '★ Bravo !' }), h('p', { text: `Tu as obtenu la ★ Leçon de « ${METHODS[id].name} ».` }),
+    if (fresh) UI.show(h('div', { class: 'center' }, UI.tiki('celebrate', 'huge'), h('h1', { text: '★ Bravo !' }), h('p', { text: `Tu as obtenu la ★ Leçon de « ${METHODS[id].name} ».` }),
       h('button', { class: 'btn big', text: 'Continuer', onclick: () => finish(true) })));
     else finish(true);
   };
@@ -66,7 +67,7 @@ UI.screens.lesson = function (schema, id, onDone) {
       if (calc) { const sp = calc.querySelector('span'); sp.innerHTML = MethodKit.calcLine(a.calc, picked, a.need); calc.classList.toggle('ok', picked.length === a.need); }
     }));
     UI.show(
-      h('header', { class: 'top' }, UI.tiki(), h('div', { class: 'dots', role: 'img', 'aria-label': `Étape ${i + 1} sur ${steps.length}` }, steps.map((_, k) => h('span', { class: k <= i ? 'on' : '' }))),
+      h('header', { class: 'top' }, UI.tiki(i === steps.length - 1 ? 'celebrate' : 'think'), h('div', { class: 'dots', role: 'img', 'aria-label': `Étape ${i + 1} sur ${steps.length}` }, steps.map((_, k) => h('span', { class: k <= i ? 'on' : '' }))),
         h('button', { class: 'icon-btn', 'aria-label': 'Fermer la leçon', text: '✕', onclick: () => leave(false) })),
       h('div', { class: 'bubble' }, h('p', { class: 'ml-say', html: st.say })), box, calc, count, go);
   };
@@ -78,7 +79,7 @@ UI.screens.lesson = function (schema, id, onDone) {
 UI.methodOfferBlock = function (question, kind, proceed) {
   const h = UI.h, id = question.method, box = h('div', { class: 'offer ' + kind });
   const answer = yes => { MethodEngine.methodOfferAnswer(id, yes); Storage.save(); if (yes) UI.go('lesson', question.schema, id, () => proceed()); else box.hidden = true; };
-  box.append(UI.tiki(kind === 'full' ? 'big' : ''), h('div', { class: 'offer-body' },
+  box.append(UI.tiki('point', kind === 'full' ? 'big' : ''), h('div', { class: 'offer-body' },
     h('p', { class: 'offer-hook', text: `« ${UI.pick(METHODS[id].hooks)} »` }),
     h('div', { class: 'row' }, h('button', { class: 'btn', text: '🔍 Montre-moi !', onclick: () => answer(true) }), h('button', { class: 'btn alt', text: 'Passer', onclick: () => answer(false) }))));
   return box;
@@ -118,7 +119,7 @@ UI.screens.workshop = function (id, focus) {
   };
   const result = () => {
     const r = MethodEngine.finishMethodWorkshop(id, ok); Storage.save();
-    UI.show(h('div', { class: 'center' }, UI.tiki('huge'),
+    UI.show(h('div', { class: 'center' }, UI.tiki(r.passed ? 'celebrate' : 'sad', 'huge'),
       h('h1', { text: r.passed ? (r.fresh ? '★ Argent débloqué !' : 'Atelier réussi !') : 'Presque !' }),
       h('p', { class: 'score', text: `${ok} / ${qs.length}` }),
       h('p', { text: r.passed ? `Tu maîtrises « ${METHODS[id].name} ». Continue à t’en servir en séance pour viser l’or !` : `Il faut ${W} bonnes réponses sur ${qs.length}. Relis la fiche et réessaie !` }),

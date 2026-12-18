@@ -3,7 +3,7 @@
 :root[data-theme="dark"] { --cellbg:#1e3a8a; --cellbd:#60a5fa; --cellfg:#f1f5f9; --star:#fbbf24; --bubble:#1e293b; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cellbg:#1e3a8a; --cellbd:#60a5fa; --cellfg:#f1f5f9; --star:#fbbf24; --bubble:#1e293b; } }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-.tiki { font-size:1.889rem; line-height:1; flex:none; } .tiki.big { font-size:3.111rem; } .tiki.huge { font-size:4.889rem; display:block; }
+.tiki { width:52px; height:52px; flex:none; object-fit:contain; } .tiki.big { width:84px; height:84px; } .tiki.huge { width:150px; height:150px; display:block; margin:0 auto 8px; }
 .center { text-align:center; padding-top:24px; }
 .list { display:grid; gap:12px; }
 .left { text-align:left; }
