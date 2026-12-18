@@ -1,0 +1,82 @@
+/* Méthodes : schémas (barres, tableaux, diagrammes), leçon, offre de Tiki, atelier, carnet */
+:root { --cellbg:#dbeafe; --cellbd:#2563eb; --cellfg:#0f172a; --litbg:#fbbf24; --litbd:#b45309; --litfg:#1c1403; --selbg:#4ade80; --selbd:#15803d; --selfg:#052e16; --star:#b45309; --bubble:#eff6ff; }
+@media (prefers-color-scheme: dark) { :root { --cellbg:#1e3a8a; --cellbd:#60a5fa; --cellfg:#f1f5f9; --star:#fbbf24; --bubble:#1e293b; } }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.tiki { font-size:34px; line-height:1; flex:none; } .tiki.big { font-size:56px; } .tiki.huge { font-size:88px; display:block; }
+.center { text-align:center; padding-top:24px; }
+.list { display:grid; gap:12px; }
+.left { text-align:left; }
+.link { display:block; min-height:44px; margin:8px auto; padding:8px; background:none; border:0; color:var(--accent); text-decoration:underline; font-size:16px; }
+.link[hidden], .btn[hidden] { display:none; }
+.tiki-say { display:flex; align-items:center; gap:12px; margin:8px 0 16px; } .tiki-say p { margin:0; }
+.mcard { flex-direction:row; align-items:center; gap:12px; min-height:72px; width:100%; }
+.mcard .card-icon { font-size:30px; } .mc-name { flex:1; min-width:0; display:flex; flex-direction:column; } .mc-name small { color:var(--muted); font-size:16px; }
+.mc-stars { color:var(--star); letter-spacing:1px; font-size:18px; white-space:nowrap; }
+.stars3 { display:flex; gap:8px; margin:12px 0 4px; }
+.star { flex:1; text-align:center; padding:6px 2px; border-radius:10px; background:var(--card); border:2px solid var(--line); color:var(--muted); }
+.star b { display:block; font-size:24px; } .star small { display:block; font-size:14px; }
+.star.on { color:var(--star); border-color:var(--star); }
+.recap { padding:4px 16px 8px; background:var(--card); border-radius:14px; border-left:4px solid var(--accent); } .recap h2 { margin-top:12px; } .recap ol { margin:0; padding-left:20px; } .recap li { margin:6px 0; }
+.dots { flex:1; display:flex; gap:6px; justify-content:center; } .dots span { width:26px; height:8px; border-radius:6px; background:var(--line); } .dots span.on { background:var(--accent); }
+.bubble { margin:8px 0; padding:12px 14px; background:var(--bubble); border:2px solid var(--line); border-radius:16px; } .ml-say { margin:0; font-weight:600; min-height:3.2em; }
+.ml-count { text-align:center; font-weight:700; color:var(--muted); margin:8px 0 0; } .ml-count.ok { color:var(--ok); }
+.ml-calc { margin:8px 0; padding:8px 10px; border-radius:12px; border:2px dashed var(--line); text-align:center; font-weight:700; min-height:2.4em; } .ml-calc small { display:block; font-size:14px; font-weight:400; color:var(--muted); } .ml-calc.ok { border-style:solid; border-color:var(--ok); color:var(--ok); }
+.offer { display:flex; gap:12px; align-items:flex-start; margin:16px 0 4px; padding:12px; background:var(--bubble); border:2px solid var(--accent); border-radius:16px; } .offer[hidden] { display:none; }
+.offer-body { flex:1; min-width:0; } .offer-hook { margin:0 0 8px; font-weight:700; } .offer .row { flex-direction:column; gap:0; } .offer .row .btn { margin:4px 0; font-size:16px; }
+.offer.bubble { padding:8px 12px; } .offer.bubble .offer-hook { font-weight:600; }
+.mw-why { margin:6px 0; padding:8px 10px; border-radius:10px; background:var(--card); border:1px solid var(--line); text-align:center; }
+
+/* Schéma en barre (méthode de Singapour) */
+.mbox { margin:8px 0; }
+.mbar { margin:10px 0 6px; }
+.mbar-top { text-align:center; font-size:16px; font-weight:700; color:var(--muted); margin-bottom:6px; }
+.mbar-cells { display:flex; gap:3px; width:100%; }
+.mcell { flex:1 1 0; min-width:0; min-height:52px; padding:0 1px; display:grid; place-items:center; border-radius:8px; border:2px solid var(--cellbd); background:var(--cellbg); color:var(--cellfg); font:700 16px/1 inherit; font-size:clamp(14px, 3.6vw, 18px); animation:mcellIn .35s ease both; animation-delay:var(--d, 0ms); }
+button.mcell { cursor:pointer; }
+.mcell.lit { background:var(--litbg); border-color:var(--litbd); color:var(--litfg); }
+.mcell.sel { background:var(--selbg); border-color:var(--selbd); color:var(--selfg); transform:translateY(-3px); }
+.mcell.unk { border-style:dashed; }
+.mcell.shake, .mcol.shake { animation:mcellShake .35s ease; }
+@keyframes mcellIn { from { opacity:0; transform:scaleY(.2); } to { opacity:1; transform:none; } }
+@keyframes mcellShake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+.mcell.seg { flex-basis:0; min-width:34px; }
+.mbar.grid .mbar-cells { flex-wrap:wrap; }
+.mbar.grid .mcell { flex:0 0 calc((100% - (var(--cols) - 1) * 3px) / var(--cols)); min-height:0; border-radius:50%; aspect-ratio:1; max-height:44px; }
+
+/* Cases à toucher : zones tactiles ≥ 44 px (les barres trop longues passent à la ligne) */
+.mbar-cells:has(button.mcell) { flex-wrap:wrap; }
+button.mcell, button.mcell.seg { min-width:44px; flex:1 1 44px; }
+button.mcell.seg { flex-basis:0; }
+.mbar.grid:has(button.mcell) .mbar-cells { justify-content:center; }
+.mbar.grid button.mcell { flex:0 0 44px; max-height:none; min-height:44px; }
+.mtable button.mcell { min-width:44px; flex:none; }
+.mchart { overflow-x:auto; } .mchart:has(button.mcol) { gap:2px; }
+button.mcol { min-width:44px; }
+
+/* Tableau à 2 lignes */
+.mtable { display:grid; align-items:center; gap:6px 0; margin:12px 0 6px; }
+.mtable .mcell { min-height:48px; margin:0 2px; }
+.mt-lab { font-size:14px; color:var(--muted); font-weight:700; padding-right:4px; overflow-wrap:anywhere; }
+.mt-gap { text-align:center; color:var(--accent); font-weight:700; }
+.mt-op, .mt-vop { text-align:center; color:var(--star); font-weight:800; white-space:nowrap; font-size:16px; }
+.mt-head { text-align:center; font-size:14px; color:var(--muted); font-weight:700; }
+.mt-link { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; align-self:stretch; color:var(--accent); font-weight:700; } .mt-ar { font-size:18px; line-height:1; }
+
+/* Diagramme en barres verticales (statistiques) */
+.mchart { position:relative; display:flex; align-items:flex-end; gap:4px; height:160px; padding:20px 2px 0; border-bottom:2px solid var(--muted); }
+.mcol { position:relative; flex:1 1 0; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding:0; background:none; border:0; color:var(--fg); font:inherit; }
+button.mcol { cursor:pointer; }
+.mcol-v { font-size:16px; font-weight:700; margin-bottom:2px; z-index:1; }
+.mchart.hide .mcol-v { visibility:hidden; }
+.mcol-fill { width:100%; border-radius:6px 6px 0 0; border:2px solid var(--cellbd); background:var(--cellbg); transition:height .4s ease; animation:mcellIn .35s ease both; }
+.mcol.lit .mcol-fill { background:var(--litbg); border-color:var(--litbd); } .mcol.sel .mcol-fill { background:var(--selbg); border-color:var(--selbd); } .mcol.unk .mcol-fill { background:none; border-style:dashed; }
+.mchart-line { position:absolute; left:0; right:0; border-top:2px dashed var(--star); z-index:2; pointer-events:none; }
+.mchart-line span { position:absolute; right:2px; top:-22px; font-size:14px; font-weight:700; color:var(--star); background:var(--bg); padding:0 4px; border-radius:4px; }
+
+/* « Couper la barre » */
+.cut-chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0 4px; }
+.cut-chip { min-height:48px; padding:8px 14px; border-radius:12px; border:2px solid var(--cellbd); background:var(--cellbg); color:var(--cellfg); font-weight:700; }
+.cut-chip.sel { border-color:var(--star); } .cut-chip.ok { background:var(--okbg); border-color:var(--ok); color:var(--ok); }
+.cut-msg { min-height:2.6em; margin:6px 0; padding:8px 10px; border-radius:10px; background:var(--card); border:1px solid var(--line); text-align:center; }
+.cut-msg.ok { color:var(--ok); border-color:var(--ok); } .cut-msg.ko { color:var(--ko); }
+@media (prefers-reduced-motion: reduce) { .mcell, .mcol-fill { animation:none; } }
