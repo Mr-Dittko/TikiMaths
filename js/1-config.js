@@ -1,14 +1,28 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 2,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 3,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 1,
+  SAVE_VERSION: 2,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
   REVIEW_GAP_SEC: 600,     // une question ratée ne revient pas avant ce délai
   FLASH_REVIEW_CHANCE: 0.5,// flash : part de questions déjà vues (répétition espacée)
+
+  // Réglages de l'élève
+  GRADE_DEFAULT: 4,        // niveau de classe par défaut : 1 = 6e, 2 = 5e, 3 = 4e, 4 = 3e (tous les modèles)
+  GRADE_MIN: 1, GRADE_MAX: 4,
+
+  // Séances et progression
+  SESSION_LENGTH: 10,                          // questions par série
+  SESSION_MIX: ['easy', 'easy', 'easy', 'medium', 'medium', 'medium', 'medium', 'hard', 'hard', 'medium'], // difficulté par position (série mélangée)
+  SESSION_REVIEW_CHANCE: 0.25,                 // chance qu'une question ratée plus tôt revienne dans une série
+  MASTERY_WINDOW: 20,                          // la maîtrise d'une compétence = réussite sur les N dernières réponses
+  MASTERY_MIN_ANSWERS: 5,                      // en dessous, pas de pourcentage affiché
+  HISTORY_MAX: 200,                            // questions mémorisées pour la répétition espacée
+  SESSIONS_KEEP_DAYS: 30,                      // historique des séries conservé
+  SESSIONS_MAX: 300,
 
   // Carnet de méthodes
   METHODS: {
