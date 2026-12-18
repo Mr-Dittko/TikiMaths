@@ -23,4 +23,4 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - Modèle de test : `source_manalab/tests/run_manalab_COMPLET_reference.js` (très gros, spécifique à ManaLab : ne t'en sers que comme exemple de style).
 
 ## Git
-- Branche de travail indiquée par la session. Pousse après chaque commit. (Si le propriétaire autorise de pousser aussi sur `main` en fast-forward, il l'écrira ici : *à confirmer au démarrage*.) Pas de pull request sauf demande explicite.
+- Branche de travail indiquée par la session. Pousse après chaque commit. **Le propriétaire autorise (18/12/2026) de pousser aussi sur `main` en fast-forward après chaque commit.** Pas de pull request sauf demande explicite.
