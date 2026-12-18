@@ -63,5 +63,6 @@ const Storage = {
     state = Storage.migrate(raw);
     return state;
   },
+  reset() { state = createDefaultState(); Storage.save(); return state; },
   save() { try { localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
 };
