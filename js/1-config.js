@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 3,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 4,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
   SAVE_VERSION: 2,
@@ -13,6 +13,7 @@ const CONFIG = {
   // Réglages de l'élève
   GRADE_DEFAULT: 4,        // niveau de classe par défaut : 1 = 6e, 2 = 5e, 3 = 4e, 4 = 3e (tous les modèles)
   GRADE_MIN: 1, GRADE_MAX: 4,
+  GRADE_LABELS: ['6e', '5e', '4e', '3e'],       // libellé de chaque niveau (index = niveau − 1)
 
   // Séances et progression
   SESSION_LENGTH: 10,                          // questions par série
@@ -23,6 +24,14 @@ const CONFIG = {
   HISTORY_MAX: 200,                            // questions mémorisées pour la répétition espacée
   SESSIONS_KEEP_DAYS: 30,                      // historique des séries conservé
   SESSIONS_MAX: 300,
+
+  // Bilan : message selon la part de bonnes réponses (du plus haut seuil au plus bas)
+  SUMMARY_TIERS: [
+    { min: 0.9, text: 'Excellent ! 🎉' },
+    { min: 0.7, text: 'Très bien, continue comme ça !' },
+    { min: 0.5, text: 'Bien joué, tu progresses.' },
+    { min: 0, text: 'Courage ! Relis les corrections, la prochaine série ira mieux.' }
+  ],
 
   // Carnet de méthodes
   METHODS: {
