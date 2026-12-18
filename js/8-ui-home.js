@@ -24,7 +24,7 @@ UI.screens.home = function () {
     h('div', { class: 'grid' }, cards),
     h('div', { class: 'row' },
       h('button', { class: 'btn alt', disabled: !nErr, text: nErr ? `Mes erreurs (${nErr})` : 'Mes erreurs (aucune)', onclick: () => UI.launch({ errors: true }) }),
-      h('button', { class: 'btn alt', disabled: true, text: 'Méthodes (bientôt)' })),
+      h('button', { class: 'btn alt', text: `Méthodes (★ ${MethodEngine.methodTotalStars()}/${MethodEngine.methodMaxStars()})`, onclick: () => UI.go('methods') })),
     h('p', { class: 'muted small', text: 'Tes données restent sur ton téléphone.' }),
     h('p', { class: 'muted small', text: `build ${CONFIG.BUILD}` }));
 };

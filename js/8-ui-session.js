@@ -6,6 +6,7 @@ UI.screens.session = function () {
   const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
   const btns = q.choices.map((c, i) => h('button', { class: 'choice', text: c, onclick: () => answer(i) }));
 
+  const proceed = () => { S.next(); UI.go(S.current() ? 'session' : 'summary'); };
   function answer(i) {
     const r = S.answer(i);
     if (!r) return;
@@ -18,8 +19,9 @@ UI.screens.session = function () {
       h('p', { class: 'verdict ' + (r.ok ? 'ok' : 'ko'), text: r.ok ? '✅ Bravo !' : '❌ Pas tout à fait' }),
       r.ok ? null : h('p', { text: `Bonne réponse : ${r.correct}` }),
       h('p', { class: 'explain', html: r.explain }),
-      // L'écran de méthode arrive en phase 4 : l'offre est déjà calculée par le moteur
-      h('button', { class: 'btn big', text: r.last ? 'Voir le bilan' : 'Suivant', onclick: () => { S.next(); UI.go(S.current() ? 'session' : 'summary'); } })
+      r.offer ? UI.methodOfferBlock(q, r.offer, proceed) : null,
+      !r.ok && !r.offer && q.schema ? h('button', { class: 'link', text: '💡 Voir la méthode', onclick: () => UI.go('lesson', q.schema, q.method, () => proceed()) }) : null,
+      h('button', { class: 'btn big', text: r.last ? 'Voir le bilan' : 'Suivant', onclick: proceed })
     ].filter(Boolean));
     fb.querySelector && fb.querySelector('.btn') && fb.querySelector('.btn').focus();
   }
