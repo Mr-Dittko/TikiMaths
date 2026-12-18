@@ -20,7 +20,6 @@ UI.screens.home = function () {
       h('button', { class: 'icon-btn', 'aria-label': 'Réglages', text: '⚙️', onclick: () => UI.go('settings') })),
     h('p', { class: 'muted', text: `Niveau : ${UI.gradeLabel()}` + (streak ? ` · 🔥 ${streak} jour${streak > 1 ? 's' : ''} de suite` : '') }),
     h('button', { class: 'btn big', text: 'Réviser', onclick: () => UI.launch({}) }),
-    h('button', { class: 'btn alt', text: '📚 Chapitres', onclick: () => UI.go('chapters') }),
     h('h2', { text: 'Choisir une compétence' }),
     h('div', { class: 'grid' }, cards),
     h('div', { class: 'row' },

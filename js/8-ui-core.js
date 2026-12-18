@@ -40,6 +40,7 @@ const UI = {
       else if (this.cur !== name) history.pushState({ s: name }, '', '#' + name);
     }
     this.cur = name;
+    if (this.updateNav) this.updateNav(name);
   },
   init() {
     if (typeof window !== 'undefined' && window.addEventListener) {

@@ -1,0 +1,82 @@
+/* ===== 8 · UI ÉVALUATIONS : passage, résultat, historique, barre d'onglets ===== */
+const NAV_TABS = [['home', '🏠', 'Accueil'], ['chapters', '📚', 'Chapitres'], ['evals', '📝', 'Évaluations'], ['progress', '📈', 'Progression']];
+const NAV_OF = { home: 'home', chapters: 'chapters', chapter: 'chapters', cours: 'chapters', manip: 'chapters', evalIntro: 'chapters', evals: 'evals', evalDetail: 'evals', progress: 'progress', settings: 'home', method: 'home', methods: 'home' };
+
+// Barre d'onglets en bas : seulement sur les écrans « de navigation » (pas pendant une série, une leçon, une évaluation…)
+UI.updateNav = function (name) {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (!this._nav) {
+    this._nav = UI.h('nav', { class: 'tabbar', 'aria-label': 'Navigation' });
+    document.body.append(this._nav);
+  }
+  const tab = NAV_OF[name];
+  this._nav.hidden = !tab;
+  if (document.body.classList && document.body.classList.toggle) document.body.classList.toggle('with-nav', !!tab);
+  this._nav.replaceChildren(...NAV_TABS.map(([id, ic, label]) => UI.h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'aria-current': tab === id ? 'page' : 'false', onclick: () => { if (tab !== id) UI.go(id); } },
+    UI.h('span', { 'aria-hidden': 'true', text: ic }), UI.h('small', { text: label }))));
+};
+
+const fmtDate = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const pctOf = a => Math.round(100 * a.ok / a.total);
+
+UI.screens.evalIntro = function (id) {
+  const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), last = r.evals[r.evals.length - 1];
+  UI.show(
+    h('header', { class: 'top' }, h('h1', { text: 'Évaluation' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
+    h('p', { class: 'prompt', text: `${c.title} : ${c.eval.length} questions.` }),
+    h('p', { text: `Pas de correction pendant le test : tu la verras à la fin. Pour valider le chapitre, il faut ${CONFIG.EVAL_PASS_PCT} % de réussite, sur ${CONFIG.EVAL_PASS_DAYS} jours différents.` }),
+    last ? h('p', { class: 'muted', text: `Dernier essai : ${last.ok} / ${last.total} (${fmtDate(last.t)}).` }) : null,
+    h('button', { class: 'btn big', text: 'Commencer', onclick: () => { Evaluation.start(id); UI.go('eval'); } }));
+};
+
+UI.screens.eval = function () {
+  const h = UI.h, E = Evaluation.cur;
+  if (!E) return UI.go('chapters');
+  const q = Evaluation.question();
+  const build = () => {
+    const last = !Evaluation.hasNext(), p = E.picks[E.i];
+    return [h('header', { class: 'top' }, h('h1', { text: 'Évaluation' }), h('button', { class: 'icon-btn', 'aria-label': 'Abandonner', text: '✕', onclick: () => { if (confirm('Abandonner l’évaluation ? Rien ne sera enregistré.')) { Evaluation.cur = null; UI.go('chapter', E.ch); } } })),
+      h('p', { class: 'count', text: `Question ${E.i + 1} / ${E.qs.length}` }),
+      h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(100 * E.i / E.qs.length) }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * E.i / E.qs.length) + '%' } })),
+      h('p', { class: 'prompt', html: q.prompt }),
+      h('div', { class: 'choices', role: 'group' }, q.choices.map((t, i) => h('button', { class: 'choice' + (p === i ? ' selected' : ''), 'aria-pressed': String(p === i), text: t, onclick: () => { Evaluation.pick(i); UI.refresh(...build()); } }))),
+      h('button', { class: 'btn big', disabled: p === undefined, text: last ? 'Terminer' : 'Suivant', onclick: () => {
+        if (last) { Evaluation.finish(); UI.go('evalDetail', E.ch, Chapters.rec(E.ch).evals.length - 1, true); }
+        else { Evaluation.next(); UI.screens.eval(); } } })];
+  };
+  UI.show(...build());
+};
+
+// Résultat d'un essai (juste après, ou depuis l'historique)
+UI.screens.evalDetail = function (id, i, fresh) {
+  const h = UI.h, c = CHAPTERS[id], a = Chapters.rec(id).evals[i];
+  if (!a) return UI.go('evals');
+  const errs = a.items.filter(x => !x.ok).length, pc = pctOf(a);
+  const ok = pc >= CONFIG.EVAL_PASS_PCT;
+  const start = mode => { if (Evaluation.redo(id, a, mode)) UI.go('eval'); };
+  const items = a.items.map((it, n) => h('li', { class: 'ev-item ' + (it.ok ? 'ok' : 'ko') },
+    h('strong', { text: `${it.ok ? '✅' : '❌'} Question ${n + 1}` }), h('p', { html: it.p }),
+    h('p', { text: it.ok ? `Ta réponse : ${it.g}` : `Ta réponse : ${it.g} — Bonne réponse : ${it.c}` }),
+    it.ok ? null : h('p', { class: 'explain', html: it.e })));
+  UI.show(
+    h('header', { class: 'top' }, h('h1', { text: fresh ? 'Résultat' : `${c.title} · ${fmtDate(a.t)}` }), h('button', { class: 'icon-btn', 'aria-label': 'Fermer', text: '✕', onclick: () => UI.go(fresh ? 'chapter' : 'evals', ...(fresh ? [id] : [])) })),
+    h('div', { class: 'center' }, UI.tiki(ok ? 'celebrate' : errs > a.total / 2 ? 'sad' : 'point', 'big'), h('p', { class: 'score', text: `${a.ok} / ${a.total} (${pc} %)` }),
+      h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? '✅ Seuil atteint !' : `Seuil : ${CONFIG.EVAL_PASS_PCT} %. Relis les corrections, puis repasse le test.` }),
+      fresh && Chapters.status(id) === 'validated' ? h('p', { class: 'verdict ok', text: '🏆 Chapitre validé !' }) : fresh && ok ? h('p', { class: 'muted', text: `Encore une réussite un autre jour pour valider le chapitre.` }) : null),
+    errs ? h('button', { class: 'btn big', text: `Repasser mes erreurs (${errs})`, onclick: () => start('errors') }) : null,
+    h('button', { class: 'btn' + (errs ? ' alt' : ' big'), text: 'Repasser tout (nouveaux nombres)', onclick: () => start('all') }),
+    h('h2', { text: 'Correction' }), h('ol', { class: 'ev-list' }, items),
+    h('button', { class: 'btn alt', text: 'Retour', onclick: () => UI.go(fresh ? 'chapter' : 'evals', ...(fresh ? [id] : [])) }));
+};
+
+// Onglet Évaluations : historique de tous les chapitres
+UI.screens.evals = function () {
+  const h = UI.h, hist = Evaluation.history();
+  const rows = hist.map(({ ch, i, att }) => h('button', { class: 'card mcard', 'aria-label': `${CHAPTERS[ch].title}, ${att.ok} sur ${att.total}, ${fmtDate(att.t)}`, onclick: () => UI.go('evalDetail', ch, i) },
+    h('span', { class: 'card-icon', 'aria-hidden': 'true', text: pctOf(att) >= CONFIG.EVAL_PASS_PCT ? '✅' : '📝' }),
+    h('span', { class: 'mc-name' }, h('strong', { text: CHAPTERS[ch].title }), h('small', { text: `${fmtDate(att.t)}${att.kind === 'redo' ? ' · repassée' : ''}` })),
+    h('span', { class: 'mc-stars', text: `${att.ok}/${att.total}` })));
+  UI.show(h('header', { class: 'top' }, h('h1', { text: 'Évaluations' })),
+    hist.length ? [h('p', { class: 'muted', text: 'Touche un essai pour revoir la correction et le repasser.' }), h('div', { class: 'list' }, rows)]
+      : [h('p', { text: 'Aucune évaluation pour le moment.' }), h('p', { class: 'muted', text: 'Tu les passes à la fin d’un chapitre.' }), h('button', { class: 'btn big', text: 'Voir les chapitres', onclick: () => UI.go('chapters') })]);
+};

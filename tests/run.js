@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -275,6 +275,30 @@ const bk = (async () => {
   check('explainSteps découpe en phrases', Chapters.explainSteps('A. B ! C ?').length === 3);
   for (const [name, args] of [['chapters', []], ['chapter', ['pct']], ['cours', ['pct']], ['manip', ['pct']], ['manipSlider', ['pct', 0]], ['manipMatch', ['pct', 1]], ['resume', ['pct']], ['guide', ['pct', 0]]]) { UI.screens[name](...args); check('écran ' + name + ' sans NaN', !/NaN|undefined/.test(root.text) && root.text.length > 20, root.text.slice(0, 80)); }
   UI.screens.guide('pct', 1); UI.screens.guide('pct', 2);
+  // Évaluation : notation, historique, validation, repasser
+  const Ev = T.Evaluation, day = n => new Date(2026, 0, n, 12).getTime(), rec = Chapters.rec('pct');
+  const run = (okAll, now, mode) => { const E = mode || Ev.start('pct'); for (let k = 0; k < E.qs.length; k++) { Ev.pick(okAll ? E.qs[k].answerIndex : (E.qs[k].answerIndex + 1) % 4); Ev.next(); } return Ev.finish(now); };
+  rec.evals = []; rec.passDays = []; rec.lastPassT = 0;
+  const bad = run(false, day(1)); check('éval ratée : 0/10, non validée', bad.ok === 0 && bad.total === 10 && !bad.passed && Chapters.status('pct') === 'learning');
+  const g1 = run(true, day(2)); check('éval réussie : 10/10, 1 jour', g1.ok === 10 && g1.passed && rec.passDays.length === 1 && Chapters.status('pct') === 'learning');
+  run(true, day(2) + 3600000); check('même jour : pas de 2e jour de validation', rec.passDays.length === 1);
+  run(true, day(3)); check('2 jours différents : chapitre validé', rec.passDays.length === 2 && Chapters.status('pct', day(3)) === 'validated');
+  check('28 jours plus tard : à rafraîchir', Chapters.status('pct', day(3) + 29 * 86400000) === 'refresh');
+  const E1 = Ev.redo('pct', bad, 'errors'); check('repasser les erreurs : 10 questions, mêmes modèles', E1 && E1.qs.length === 10 && E1.kind === 'redo');
+  check('repasser : nouvelles questions valides', E1.qs.every(q => new Set(q.choices).size === 4 && q.ref));
+  const half = { items: bad.items.map((x, k) => ({ ...x, ok: k < 4 })) }; const E2 = Ev.redo('pct', half, 'errors'); check('repasser les erreurs : seulement les ratées', E2.qs.length === 6);
+  run(true, day(4), E2); check('repasser les erreurs réussies ne valide pas', rec.passDays.length === 2 && rec.evals[rec.evals.length - 1].total === 6 && !rec.evals[rec.evals.length - 1].passed);
+  for (let i = 0; i < 30; i++) run(false, day(5) + i);
+  check('historique plafonné', rec.evals.length === T.CONFIG.EVAL_KEEP);
+  check('historique trié (plus récent d\'abord)', Ev.history()[0].att.t >= Ev.history()[1].att.t);
+  check('historique : sauvegarde relue à l\'identique', T.Storage.migrate(JSON.parse(JSON.stringify(T.getState()))).chapters.pct.evals.length === T.CONFIG.EVAL_KEEP);
+  const snap = await T.Backup.parse(await T.Backup.export()); check('sauvegarde : seulement les dernières évaluations', snap.ok && snap.state.chapters.pct.evals.length === T.CONFIG.BACKUP_EVALS_KEEP && snap.state.chapters.pct.passDays.length === 2);
+  Ev.start('pct'); for (const n of ['eval', 'evals']) { UI.go(n); check('écran ' + n + ' sans NaN', !/NaN|undefined/.test(root.text) && root.text.length > 20, root.text.slice(0, 80)); }
+  Ev.pick(0); Ev.cur = null; UI.go('evalIntro', 'pct'); check('écran evalIntro', root.text.includes('Commencer'));
+  UI.go('evalDetail', 'pct', rec.evals.length - 1, true); check('écran résultat : corrections et repasser', root.text.includes('Correction') && root.text.includes('Repasser tout'));
+  UI.go('evals'); check('onglet Évaluations liste l\'historique', root.text.includes('Les pourcentages'));
+  UI.go('home'); check('barre d\'onglets visible sur l\'accueil', UI._nav && !UI._nav.hidden && UI._nav.text.includes('Chapitres'));
+  UI.go('chapters'); UI.go('settings'); UI.go('progress'); check('barre d\'onglets sur la progression', !UI._nav.hidden);
 })();
 bk.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);
