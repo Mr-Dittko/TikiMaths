@@ -18,6 +18,9 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - **Chantiers multi-fichiers** : propose un **mini-plan** et attends « OK ». **Micro-corrections** : directement.
 - Questions de maths : **résultats entiers ou décimaux simples**, **4 choix distincts**, explication en français courte, énoncés adaptés à des collégiens (14-15 ans max de vocabulaire), pas de jargon de jeu.
 
+## Mascotte
+- **Tiki le gecko est gardé comme mascotte** (décision du propriétaire, 18/12/2026) : emoji 🦎 uniquement (`UI.tiki()`), **aucune image du jeu**, ton direct et encourageant.
+
 ## Tests
 - `node tests/run.js` (Node seul, sans dépendance) : contexte `vm` qui charge les scripts dans l'ordre d'`index.html`. Chaque nouveau générateur de questions a un test (4 choix distincts, bonne réponse présente, aucune valeur `NaN`).
 - Modèle de test : `source_manalab/tests/run_manalab_COMPLET_reference.js` (très gros, spécifique à ManaLab : ne t'en sers que comme exemple de style).
