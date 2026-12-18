@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" role="img" aria-labelledby="t">
+  <title id="t">Voyageur à la barbe — stade 3 : Héros</title>
+  <!-- BROUILLON : à remplacer par l'illustration finale -->
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fde68a" stop-opacity=".95"/><stop offset=".6" stop-color="#facc15" stop-opacity=".35"/><stop offset="1" stop-color="#facc15" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f1d1d"/><stop offset="1" stop-color="#450a0a"/></linearGradient>
+  </defs>
+  <path d="M72 112 C40 170 55 250 66 262 L134 262 C145 250 160 170 128 112 Z" fill="url(#cape)"/>
+  <rect x="82" y="215" width="14" height="60" rx="7" fill="#8d5524"/><rect x="104" y="215" width="14" height="60" rx="7" fill="#8d5524"/>
+  <ellipse cx="86" cy="280" rx="12" ry="6" fill="#8d5524"/><ellipse cx="114" cy="280" rx="12" ry="6" fill="#8d5524"/>
+  <rect x="60" y="112" width="13" height="62" rx="6.5" fill="#8d5524"/><rect x="127" y="112" width="13" height="62" rx="6.5" fill="#8d5524"/>
+  <circle cx="66" cy="178" r="7.5" fill="#8d5524"/><circle cx="134" cy="178" r="7.5" fill="#8d5524"/>
+  <path d="M72 108 Q100 100 128 108 L124 172 L76 172 Z" fill="#8d5524"/>
+  <path d="M74 166 L126 166 L134 232 Q100 244 66 232 Z" fill="#b91c1c"/>
+  <path d="M72 190 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8 l8 -8 l8 8" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="74" y="162" width="52" height="8" rx="4" fill="#78350f"/>
+  <g fill="none" stroke="#1c1917" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" opacity=".85">
+      <path d="M60 126 l6.5 8 l6.5 -8 M60 142 l6.5 8 l6.5 -8 M60 158 l6.5 8 l6.5 -8"/>
+      <path d="M127 126 l6.5 8 l6.5 -8 M127 142 l6.5 8 l6.5 -8 M127 158 l6.5 8 l6.5 -8"/>
+      <path d="M80 124 l10 12 l10 -12 l10 12 l10 -12 M82 142 l9 10 l9 -10 l9 10 l9 -10"/></g>
+  <ellipse cx="82" cy="104" rx="3.2" ry="4.2" fill="#fff7ed" stroke="#d6bfa0" stroke-width="1"/><ellipse cx="88" cy="108" rx="3.2" ry="4.2" fill="#fff7ed" stroke="#d6bfa0" stroke-width="1"/><ellipse cx="94" cy="111" rx="3.2" ry="4.2" fill="#fff7ed" stroke="#d6bfa0" stroke-width="1"/><ellipse cx="100" cy="112" rx="3.2" ry="4.2" fill="#fff7ed" stroke="#d6bfa0" stroke-width="1"/><ellipse cx="106" cy="111" rx="3.2" ry="4.2" fill="#fff7ed" stroke="#d6bfa0" stroke-width="1"/><ellipse cx="112" cy="108" rx="3.2" ry="4.2" fill="#fff7ed" stroke="#d6bfa0" stroke-width="1"/><ellipse cx="118" cy="104" rx="3.2" ry="4.2" fill="#fff7ed" stroke="#d6bfa0" stroke-width="1"/>
+  <rect x="91" y="86" width="18" height="24" rx="8" fill="#8d5524"/>
+  <circle cx="100" cy="68" r="27" fill="#8d5524"/>
+  <circle cx="73" cy="70" r="5" fill="#8d5524"/><circle cx="127" cy="70" r="5" fill="#8d5524"/>
+  <path d="M73 64 C72 40 128 40 127 64 C118 54 108 52 100 52 C92 52 82 54 73 64 Z" fill="#111111"/><path d="M76 76 C80 104 120 104 124 76 C116 88 84 88 76 76 Z" fill="#111111"/>
+  <circle cx="90" cy="68" r="3.2" fill="#1c1917"/><circle cx="110" cy="68" r="3.2" fill="#1c1917"/>
+  <path d="M85 60 q5 -3 10 0 M105 60 q5 -3 10 0" stroke="#111111" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M92 80 q8 6 16 0" stroke="#7c2d12" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M74 54 Q100 44 126 54" stroke="#f97316" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="100" cy="41" rx="4.5" ry="11" transform="rotate(-70 100 52)" fill="#dc2626" stroke="#7c2d12" stroke-width=".8"/><ellipse cx="100" cy="41" rx="4.5" ry="11" transform="rotate(-35 100 52)" fill="#facc15" stroke="#7c2d12" stroke-width=".8"/><ellipse cx="100" cy="41" rx="4.5" ry="11" transform="rotate(0 100 52)" fill="#06b6d4" stroke="#7c2d12" stroke-width=".8"/><ellipse cx="100" cy="41" rx="4.5" ry="11" transform="rotate(35 100 52)" fill="#dc2626" stroke="#7c2d12" stroke-width=".8"/><ellipse cx="100" cy="41" rx="4.5" ry="11" transform="rotate(70 100 52)" fill="#facc15" stroke="#7c2d12" stroke-width=".8"/>
+  <path d="M78 56 Q100 46 122 56 L122 62 Q100 52 78 62 Z" fill="#92400e"/>
+  <rect x="137" y="90" width="5" height="104" rx="2.5" fill="#78350f"/>
+  <path d="M139.5 76 l-8 18 l16 0 Z" fill="#a8a29e" stroke="#57534e" stroke-width="1.5"/>
+</svg>
