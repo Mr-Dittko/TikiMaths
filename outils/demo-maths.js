@@ -1,14 +1,14 @@
 /* Démo autonome du noyau mathématique repris de ManaLab (Node, sans dépendance).
    Usage (depuis la racine du pack) : node outils/demo-maths.js [nombre_de_tirages]
-   Charge les générateurs d'exercices + le Carnet de méthodes dans un contexte « vm » avec un état minimal,
+   Charge (depuis js/) les générateurs d'exercices + le Carnet de méthodes dans un contexte « vm » avec un état minimal,
    tire des questions de chaque niveau et vérifie leur validité (4 choix distincts, bonne réponse présente, pas de NaN). */
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const SRC = path.join(__dirname, '..', 'source_manalab', 'js');
+const SRC = path.join(__dirname, '..', 'js');
 const N = Number(process.argv[2]) || 300;
 const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, localStorage: { getItem: () => null, setItem() {} } };
 ctx.window = ctx; vm.createContext(ctx);
 // Ordre de chargement identique à ManaLab (index.html)
-const files = ['1-config.js', 'skills_extrait.js', '2-exercises.js', '2-exercises-plus.js', '2-exercises-hard.js', '2-exercises-auto.js', '2-methods.js', '2-methods-proba.js', '2-methods-propor.js', '2-methods-stats.js', '2-methods-interest.js', '4-utils.js'];
+const files = ['1-config.js', '2-skills.js', '2-exercises.js', '2-exercises-plus.js', '2-exercises-hard.js', '2-exercises-auto.js', '2-methods.js', '2-methods-proba.js', '2-methods-propor.js', '2-methods-stats.js', '2-methods-interest.js', '4-utils.js'];
 const stub = 'var state = { recentQ: [], questionHistory: [], methods: null };\nvar BIOMES = { lagoon: { short: "Lagon" }, forest: { short: "Forêt" }, plain: { short: "Plaine" } };\n';
 let code = stub;
 for (const f of files) code += fs.readFileSync(path.join(SRC, f), 'utf8') + '\n;\n';
