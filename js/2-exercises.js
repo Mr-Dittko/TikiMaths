@@ -203,10 +203,31 @@ const ExerciseGenerators = {
       const kind = this._pick(this._byGrade(diff));
       const q = kind.make(this);
       const { choices, answerIndex } = this._buildChoices(q.val, q.unit, q.deltas);
-      out = { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false, ...this._method(q) };
+      out = { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false, val: q.val, unit: q.unit, model: [diff, this.KINDS[diff].indexOf(kind)], ...this._method(q) };
       if (!this._isRecent(out.key)) break;
     }
     return this._remember(out);
+  },
+
+  // Nouvelle question à partir d'un modèle précis (autres nombres) : sert à « repasser » une évaluation
+  fromModel(diff, i) {
+    const kind = this.KINDS[diff] && this.KINDS[diff][i];
+    if (!kind) return this.generate(diff);
+    const letter = { easy: 'E', medium: 'M', hard: 'H' }[diff];
+    let out = null;
+    for (let t = 0; t < 6; t++) {
+      const q = kind.make(this), { choices, answerIndex } = this._buildChoices(q.val, q.unit, q.deltas);
+      out = { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false, val: q.val, unit: q.unit, model: [diff, i], ...this._method(q) };
+      if (!this._isRecent(out.key)) break;
+    }
+    return this._remember(out);
+  },
+  // Choisit un modèle d'une compétence et d'un niveau de difficulté (en respectant la classe si possible) : [diff, index] ou null
+  pickModel(cat, diff) {
+    const all = this.KINDS[diff].map((k, i) => ({ k, i })).filter(x => x.k.cat === cat);
+    const ok = all.filter(x => x.k.grade <= this.grade);
+    const list = ok.length ? ok : all;
+    return list.length ? [diff, this._pick(list).i] : null;
   },
 
   // Question d'une catégorie précise 
@@ -224,7 +245,7 @@ const ExerciseGenerators = {
       const { k, diff } = this._pick(pool);
       const raw = k.make(this);
       const { choices, answerIndex } = this._buildChoices(raw.val, raw.unit, raw.deltas);
-      q = { key: `${{ easy: 'E', medium: 'M', hard: 'H' }[diff]}:${raw.prompt}`, difficulty: diff, cat, prompt: raw.prompt, choices, answerIndex, explain: raw.explain, isReview: false, ...this._method(raw) };
+      q = { key: `${{ easy: 'E', medium: 'M', hard: 'H' }[diff]}:${raw.prompt}`, difficulty: diff, cat, prompt: raw.prompt, choices, answerIndex, explain: raw.explain, isReview: false, val: raw.val, unit: raw.unit, model: [diff, this.KINDS[diff].indexOf(k)], ...this._method(raw) };
       if ((!avoid || !avoid.includes(q.prompt)) && !this._isRecent(q.key)) break;
     }
     return this._remember(q);

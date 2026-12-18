@@ -1,4 +1,6 @@
 /* ===== 3 · STATE : état + sauvegarde localStorage + migrations ===== */
+// Progression d'un chapitre (état vierge)
+function blankChapter() { return { lessons: {}, manip: {}, resume: false, guide: {}, evals: [], passDays: [], lastPassT: 0 }; }
 function createDefaultState() {
   return {
     version: CONFIG.SAVE_VERSION,
@@ -8,7 +10,8 @@ function createDefaultState() {
     settings: { grade: CONFIG.GRADE_DEFAULT, theme: CONFIG.THEME_DEFAULT, textSize: CONFIG.TEXT_SIZE_DEFAULT },   // réglages de l'élève
     catStats: Object.fromEntries(Object.keys(SKILLS).map(k => [k, { ok: 0, total: 0, recent: [] }])),          // par compétence : { ok, total, recent: [0|1…] } (maîtrise = fenêtre glissante)
     sessions: [],          // séries terminées : { t, cat, grade, ok, total, sec }
-    days: { streak: 0, best: 0, last: '' }       // série de jours consécutifs ; last = 'AAAA-MM-JJ' (heure locale)
+    days: { streak: 0, best: 0, last: '' },      // série de jours consécutifs ; last = 'AAAA-MM-JJ' (heure locale)
+    chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()]))   // parcours des chapitres : étapes, évaluations
   };
 }
 let state = createDefaultState();
@@ -25,6 +28,26 @@ const Storage = {
         accepted: num(o.accepted), declined: num(o.declined), lessons: num(o.lessons), exp: !!o.exp, kinds: {} };
       const ks = o.kinds && typeof o.kinds === 'object' ? o.kinds : {};
       for (const k of Object.keys(ks).slice(0, 20)) if (ks[k] && typeof ks[k] === 'object') out[id].kinds[k] = { ok: num(ks[k].ok), total: Math.max(num(ks[k].total), num(ks[k].ok)) };
+    }
+    return out;
+  },
+
+  // v4 : parcours des chapitres (étapes cochées, évaluations, jours de réussite)
+  _migrateChapters(raw) {
+    const out = {}, src = raw && typeof raw === 'object' ? raw : {}, num = v => (Number.isFinite(v) && v > 0 ? v : 0), str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+    for (const id of CHAPTER_ORDER) {
+      const o = src[id] && typeof src[id] === 'object' ? src[id] : {}, ch = CHAPTERS[id], c = blankChapter();
+      const flags = (obj, keys) => Object.fromEntries(keys.map(k => [k, !!(obj && obj[k])]));
+      c.lessons = flags(o.lessons, ch.lessons);
+      c.manip = flags(o.manip, ch.manip.map((_, i) => 'm' + i));
+      c.guide = flags(o.guide, ch.guide.map((_, i) => 'g' + i));
+      c.resume = !!o.resume;
+      c.passDays = (Array.isArray(o.passDays) ? o.passDays : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-10);
+      c.lastPassT = num(o.lastPassT);
+      c.evals = (Array.isArray(o.evals) ? o.evals : []).filter(e => e && Number.isFinite(e.t) && Array.isArray(e.items) && e.items.length).slice(-CONFIG.EVAL_KEEP).map(e => ({
+        t: e.t, kind: e.kind === 'redo' ? 'redo' : 'full', ok: num(e.ok), total: Math.max(num(e.total), 1), sec: num(e.sec),
+        items: e.items.slice(0, 30).filter(it => it && typeof it === 'object').map(it => ({ p: str(it.p, 600), g: str(it.g, 120), c: str(it.c, 120), e: str(it.e, 600), ok: !!it.ok, ref: it.ref && typeof it.ref === 'object' ? it.ref : null })) }));
+      out[id] = c;
     }
     return out;
   },
@@ -57,6 +80,7 @@ const Storage = {
       .map(x => ({ t: x.t, cat: typeof x.cat === 'string' ? x.cat : null, grade: num(x.grade) || CONFIG.GRADE_DEFAULT, ok: Math.min(num(x.ok), num(x.total)), total: num(x.total), sec: num(x.sec) }))
       .slice(-CONFIG.SESSIONS_MAX);
     const d = merged.days && typeof merged.days === 'object' ? merged.days : {};
+    merged.chapters = Storage._migrateChapters(merged.chapters);
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
     return merged;
   },

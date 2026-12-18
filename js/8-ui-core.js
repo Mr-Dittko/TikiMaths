@@ -29,6 +29,9 @@ const UI = {
     document.title = t && this.cur !== 'home' ? `${t.textContent.replace(/\s+/g, ' ').trim().slice(0, 40)} · ${CONFIG.APP_NAME}` : CONFIG.APP_NAME;   // un titre par page
   },
 
+  // Met à jour l'écran affiché SANS recentrer ni remonter en haut (interactions à l'intérieur d'un écran)
+  refresh(...nodes) { document.getElementById('app').replaceChildren(...nodes.flat(2).filter(x => x !== null && x !== undefined && x !== false)); },
+
   // Affiche un écran ; le bouton Retour du téléphone ramène à l'accueil
   go(name, ...args) {
     this.screens[name](...args);

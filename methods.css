@@ -81,3 +81,41 @@ button.mcol { cursor:pointer; }
 .cut-msg { min-height:2.6em; margin:6px 0; padding:8px 10px; border-radius:10px; background:var(--card); border:1px solid var(--line); text-align:center; }
 .cut-msg.ok { color:var(--ok); border-color:var(--ok); } .cut-msg.ko { color:var(--ko); }
 @media (prefers-reduced-motion: reduce) { .mcell, .mcol-fill { animation:none; } }
+
+/* ===== Chapitres : parcours, résumé à trous, manipulations, exemples guidés ===== */
+.chip-status { display:inline-block; align-self:flex-start; padding:2px 10px; border-radius:99px; font-size:0.833rem; font-weight:700; border:2px solid var(--line); color:var(--muted); }
+.chip-status.st-learning { border-color:var(--accent); color:var(--accent); }
+.chip-status.st-validated { border-color:var(--ok); color:var(--ok); background:var(--okbg); }
+.chip-status.st-refresh { border-color:var(--ko); color:var(--ko); }
+.mcard { display:flex; flex-direction:row; align-items:center; gap:12px; width:100%; min-height:72px; padding:12px; margin:8px 0; text-align:left; background:var(--card); border:2px solid var(--line); border-radius:14px; }
+.mc-name { flex:1; display:flex; flex-direction:column; gap:2px; min-width:0; } .mc-name small { color:var(--muted); font-size:0.889rem; } .mc-stars { color:var(--muted); font-weight:700; }
+.list .mcard, .list .btn { margin:8px 0; }
+.btn.left { text-align:left; } .block { display:block; font-weight:400; opacity:.9; }
+.soon { color:var(--muted); padding-left:20px; }
+.steps { margin:12px 0; }
+.step { display:flex; align-items:center; gap:12px; width:100%; min-height:64px; margin:8px 0; padding:10px 12px; text-align:left; background:var(--card); border:2px solid var(--line); border-radius:14px; }
+.step.done { border-color:var(--ok); }
+.step-n { flex:none; width:36px; height:36px; display:grid; place-items:center; border-radius:50%; border:2px solid var(--accent); color:var(--accent); font-weight:700; }
+.step.done .step-n { background:var(--ok); border-color:var(--ok); color:var(--bg); }
+.step-txt { display:flex; flex-direction:column; min-width:0; } .step-txt small { color:var(--muted); font-size:0.889rem; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.recap { background:var(--card); border:2px solid var(--line); border-radius:14px; padding:4px 16px 12px; margin:12px 0; } .recap ol { padding-left:20px; margin:0; } .recap li { margin:6px 0; }
+.cloze { line-height:2.4; }
+.blank { min-width:64px; min-height:44px; padding:4px 10px; margin:0 2px; border:2px dashed var(--accent); border-radius:10px; background:transparent; color:var(--fg); font-weight:700; vertical-align:middle; }
+.blank.filled { border-style:solid; background:var(--card); } .blank.ok { border-color:var(--ok); background:var(--okbg); } .blank.ko { border-color:var(--ko); background:var(--kobg); }
+.bank { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; padding:12px; border:2px solid var(--line); border-radius:14px; background:var(--card); }
+.chip { min-width:44px; min-height:44px; padding:6px 14px; border:2px solid var(--accent); border-radius:99px; background:transparent; color:var(--accent); font-weight:700; }
+.chip.selected { background:var(--accent); color:var(--onaccent); }
+.msg { min-height:1.5em; font-weight:600; } .msg.ok { color:var(--ok); } .msg.ko { color:var(--ko); }
+.slider-row { display:flex; align-items:center; gap:10px; margin:12px 0; } .range { flex:1; min-width:0; height:44px; accent-color:var(--accent); }
+.icon-btn.round { width:48px; height:48px; border-radius:50%; font-size:1.4rem; flex:none; }
+.ml-calc.ok { color:var(--ok); }
+.mcell.lit { transition:none; }
+.match { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .match .choice { text-align:center; padding:8px; }
+.choice.selected { border-color:var(--accent); background:var(--card); box-shadow:0 0 0 3px var(--accent); }
+.answer-row { display:flex; align-items:center; gap:8px; margin:12px 0; }
+.num { flex:1; min-width:0; min-height:56px; padding:8px 14px; font-size:1.25rem; border:2px solid var(--accent); border-radius:14px; background:var(--card); color:var(--fg); }
+.unit { font-weight:700; }
+.ex-steps { padding-left:24px; } .ex-steps li { margin:8px 0; } .ex-steps li.new { font-weight:600; }
+.verdict { font-weight:700; font-size:1.111rem; } .verdict.ok { color:var(--ok); } .verdict.ko { color:var(--ko); }
+@media (prefers-reduced-motion: reduce) { .mcell, .blank { animation:none; transition:none; } }

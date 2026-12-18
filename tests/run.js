@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -259,6 +259,22 @@ const bk = (async () => {
   // Écrans progression et réglages
   const root = fakeRoot, UI = T.UI; UI.go('progress'); check('écran progression sans NaN', !/NaN|undefined/.test(root.text) && root.text.includes('Ma progression'), root.text.slice(0, 100));
   UI.go('settings'); check('réglages : thème, texte, sauvegarde', ['Auto', 'Sombre', 'Très grand', 'Copier mon code', 'Restaurer'].every(s => root.text.includes(s)));
+  // Chapitre pilote : saisie tolérante, texte à trous, étapes, migration, écrans
+  const { Answer, Cloze, Chapters, CHAPTERS } = T;
+  for (const [s, v, ok] of [['12,5', 12.5, 1], ['12.5', 12.5, 1], [' 12 ', 12, 1], ['12 %', 12, 1], ['12€', 12, 1], ['1 000', 1000, 1], ['1\u00a0000', 1000, 1], ['−3', -3, 1], ['abc', 12, 0], ['', 12, 0], ['12,5', 12, 0], ['1,2,3', 1, 0]]) check(`saisie « ${s} » vs ${v}`, Answer.matches(s, v) === !!ok);
+  const R = CHAPTERS.pct.resume, bank = Cloze.bank(R), nb = Object.keys(R.blanks).length;
+  check('texte à trous : banque = réponses + intrus, ids uniques', bank.length === nb + R.distract.length && new Set(bank.map(t => t.id)).size === bank.length);
+  check('texte à trous : chaque trou du texte a une réponse', R.template.join(' ').match(/\{\{(\w+)\}\}/g).length === nb && Object.keys(R.blanks).every(k => R.template.join(' ').includes('{{' + k + '}}')));
+  const good = {}; for (const k of Object.keys(R.blanks)) good[k] = bank.find(t => t.word === R.blanks[k].answer);
+  check('texte à trous : tout juste accepté', Cloze.check(R, good).all);
+  check('texte à trous : un trou faux refusé', !Cloze.check(R, { ...good, b: bank.find(t => t.word === '10') }).all);
+  const ST = Chapters.steps('pct'); check('chapitre : 6 étapes, statut nouveau', ST.length === 6 && Chapters.status('pct') === 'new');
+  Chapters.markResume('pct'); check('chapitre : statut en cours après une étape', Chapters.status('pct') === 'learning');
+  check('migration : chapters absent → restauré', (T.Storage.migrate({ version: 3 }).chapters.pct.evals || []).length === 0);
+  for (let i = 0; i < 40; i++) for (const sp of [...CHAPTERS.pct.guide, ...CHAPTERS.pct.eval]) { const q = Chapters.make(sp); check('question chapitre valide', new Set(q.choices).size === 4 && q.choices[q.answerIndex] !== undefined && !/NaN|undefined/.test(q.prompt + q.explain + q.choices.join()) && Number.isFinite(q.val) && q.ref); }
+  check('explainSteps découpe en phrases', Chapters.explainSteps('A. B ! C ?').length === 3);
+  for (const [name, args] of [['chapters', []], ['chapter', ['pct']], ['cours', ['pct']], ['manip', ['pct']], ['manipSlider', ['pct', 0]], ['manipMatch', ['pct', 1]], ['resume', ['pct']], ['guide', ['pct', 0]]]) { UI.screens[name](...args); check('écran ' + name + ' sans NaN', !/NaN|undefined/.test(root.text) && root.text.length > 20, root.text.slice(0, 80)); }
+  UI.screens.guide('pct', 1); UI.screens.guide('pct', 2);
 })();
 bk.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);

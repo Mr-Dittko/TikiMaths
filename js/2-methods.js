@@ -192,7 +192,7 @@ const MethodKit = {
       if (!E._isRecent(`MT:${q.prompt}`)) break;
     }
     const { choices, answerIndex } = E._numChoices(q.val, q.wrongs, v => `${v}${q.unit || ''}`, 10, q.unit === '%' ? 100 : Infinity);
-    return E._remember({ key: `MT:${q.prompt}`, cat: q.cat || 'pourcentage', difficulty: q.diff, prompt: q.prompt, choices, answerIndex, explain: q.explain, method: q.schema.m || id, schema: q.schema, isReview: false });
+    return E._remember({ key: `MT:${q.prompt}`, cat: q.cat || 'pourcentage', difficulty: q.diff, prompt: q.prompt, choices, answerIndex, explain: q.explain, val: q.val, unit: q.unit, method: q.schema.m || id, schema: q.schema, isReview: false });
   },
 
   // Atelier : 4 questions, aide qui s'estompe (schéma complet → à moitié → rien → autre contexte). [type, variante, aide]
