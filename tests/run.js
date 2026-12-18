@@ -22,24 +22,24 @@ JSON.parse(read('manifest.json'));
 // --- Chargement des scripts dans l'ordre d'index.html (contexte vm) ---
 // Faux DOM minimal (assez pour afficher les écrans sous Node)
 class FNode {
-  constructor(tag) { this.tagName = tag; this.children = []; this.attrs = {}; this.className = ''; this.textContent = ''; this.innerHTML = ''; this.onclick = null; this.disabled = false; this.style = {};
+  constructor(tag) { this.tagName = tag; this.children = []; this.attrs = {}; this.className = ''; this.textContent = ''; this.innerHTML = ''; this.onclick = null; this.disabled = false; this.style = { setProperty(k, v) { this[k] = v; } };
     const self = this; this.classList = { add(c) { self.className = (self.className + ' ' + c).trim(); } }; }
   append(...c) { for (const x of c) this.children.push(typeof x === 'string' ? Object.assign(new FNode('#text'), { textContent: x }) : x); }
   replaceChildren(...c) { this.children = []; this.append(...c); }
-  setAttribute(k, v) { this.attrs[k] = String(v); } focus() {}
+  setAttribute(k, v) { this.attrs[k] = String(v); } removeAttribute(k) { delete this.attrs[k]; } focus() {} remove() {}
   walk(fn) { fn(this); this.children.forEach(c => c.walk(fn)); }
   find(pred) { const out = []; this.walk(n => { if (pred(n)) out.push(n); }); return out; }
   querySelector(sel) { const c = sel.replace('.', ''); return this.find(n => sel[0] === '.' ? (' ' + n.className + ' ').includes(' ' + c + ' ') : n.tagName === sel)[0] || null; }
   get text() { return this.textContent + ' ' + this.innerHTML.replace(/<[^>]+>/g, '') + ' ' + this.children.map(c => c.text).join(' '); }
 }
 const fakeRoot = new FNode('main');
-const fakeDoc = { createElement: t => new FNode(t), getElementById: () => fakeRoot };
+const fakeDoc = { createElement: t => new FNode(t), getElementById: () => fakeRoot, documentElement: new FNode('html'), body: new FNode('body'), querySelector: () => null, title: '' };
 const store = {};
-const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, document: fakeDoc, confirm: () => true, history: { pushState() {}, replaceState() {} }, localStorage: { getItem: k => store[k] || null, setItem(k, v) { store[k] = v; } } };
+const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, document: fakeDoc, CompressionStream, DecompressionStream, Response, TextEncoder, TextDecoder, btoa, atob, Uint8Array, navigator: {}, confirm: () => true, history: { pushState() {}, replaceState() {} }, localStorage: { getItem: k => store[k] || null, setItem(k, v) { store[k] = v; } } };
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -213,5 +213,53 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   check('mascotte Tiki : emoji décoratif (aucune image)', UI.tiki().attrs['aria-hidden'] === 'true' && !root.find(n => n.tagName === 'img').length);
 }
 
+// --- Phase 5 : manifest, thème/texte, sauvegarde, contrastes ---
+{
+  const man = JSON.parse(read('manifest.json'));
+  check('manifest : icônes PNG 192/512 + maskable', ['192x192', '512x512'].every(sz => man.icons.some(i => i.sizes === sz && i.type === 'image/png')) && man.icons.some(i => i.purpose === 'maskable'));
+  for (const i of man.icons) { check('manifest : icône existe et en cache : ' + i.src, fs.existsSync(path.join(ROOT, i.src)) && files.includes(i.src)); }
+  check('apple-touch-icon déclarée', html.includes('apple-touch-icon'));
+  const set = T.Storage.migrate({ settings: { theme: 'rose', textSize: 'giant', grade: 2 } }).settings;
+  check('migrate : thème et texte invalides corrigés', set.theme === 'auto' && set.textSize === 'normal' && set.grade === 2);
+  check('migrate : thème valide gardé', T.Storage.migrate({ settings: { theme: 'dark', textSize: 'xlarge' } }).settings.theme === 'dark');
+  const UI = T.UI, st = T.getState();
+  st.settings.theme = 'dark'; st.settings.textSize = 'xlarge'; UI.applySettings();
+  check('thème et taille appliqués sur <html>', fakeDoc.documentElement.attrs['data-theme'] === 'dark' && fakeDoc.documentElement.attrs['data-text'] === 'xlarge' && fakeDoc.documentElement.style['--tscale'] === '1.4');
+  st.settings.theme = 'auto'; UI.applySettings(); check('thème auto : attribut retiré', !('data-theme' in fakeDoc.documentElement.attrs));
+}
+// Sauvegarde : aller-retour exact, codes abîmés refusés sans toucher à l'état
+const bk = (async () => {
+  const st = T.getState(); Object.assign(st, T.Storage.migrate(null));
+  st.settings.grade = 2; st.settings.theme = 'dark'; st.days = { streak: 4, best: 9, last: '2026-06-10' };
+  st.catStats.proba = { ok: 7, total: 9, recent: [1, 1, 0, 1, 1, 1, 0, 1, 1] };
+  st.sessions.push({ t: Date.now(), cat: 'proba', grade: 2, ok: 8, total: 10, sec: 95 });
+  T.MethodEngine.completeMethodLesson('pct');
+  for (let i = 0; i < 60; i++) st.questionHistory.push({ key: 'q' + i, question: { key: 'q' + i, cat: 'calcul', prompt: 'p' + i, choices: ['1', '2', '3', '4'], answerIndex: 0, explain: 'e' }, correctCount: 0, wrongCount: 2, lastSeen: 5 });
+  const B = T.Backup, code = await B.export(), before = JSON.stringify(st);
+  check('code : préfixe, trois parties, un seul bloc de texte', /^TM1\.[0-9a-z]+\.[zr][A-Za-z0-9_-]+$/.test(code), code.slice(0, 30));
+  check('code : compact (compressé)', code.length < 4000, code.length);
+  const r = await B.parse(code);
+  check('import : accepté', r.ok);
+  check('import : réglages, jours, bilans, séries, étoiles restaurés', r.ok && r.state.settings.grade === 2 && r.state.settings.theme === 'dark' && r.state.days.best === 9 && r.state.catStats.proba.ok === 7 && r.state.sessions.length === 1 && r.state.methods.pct.lesson === true);
+  check('import : historique limité aux erreurs récentes', r.ok && r.state.questionHistory.length === T.CONFIG.BACKUP_HISTORY_KEEP);
+  check('parse ne modifie pas l\'état courant', JSON.stringify(st) === before);
+  for (const [name, bad] of [['vide', ''], ['texte libre', 'bonjour'], ['mauvais préfixe', code.replace('TM1', 'XX9')], ['caractère changé', code.slice(0, -3) + (code.slice(-3) === 'AAA' ? 'BBB' : 'AAA')], ['coupé', code.slice(0, code.length - 20)], ['null', 'TM1.0.rbnVsbA']]) {
+    const x = await B.parse(bad); check('import refusé : ' + name, !x.ok && x.error, JSON.stringify(x).slice(0, 80));
+  }
+  check('code avec espaces et retours à la ligne accepté', (await B.parse(code.replace(/(.{40})/g, '$1\n  '))).ok);
+  const imp = await B.import(code); check('import : état remplacé et sauvegardé', imp.ok && T.getState().settings.grade === 2 && JSON.parse(store.tikimaths_save).days.best === 9);
+  // Contrastes WCAG AA des deux thèmes (styles.css + methods.css)
+  const css = read('styles.css') + read('methods.css'), vars = (block) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{3,6})/g)].map(m => [m[1], m[2]]));
+  const light = vars(css.match(/:root \{([^}]*)\}/g).join(' ')), dark = { ...light, ...vars(css.match(/:root\[data-theme="dark"\] \{([^}]*)\}/g).join(' ')) };
+  const lum = hex => { let h = hex.slice(1); if (h.length === 3) h = [...h].map(c => c + c).join(''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const pairs = [['fg', 'bg'], ['fg', 'card'], ['muted', 'bg'], ['muted', 'card'], ['accent', 'bg'], ['accent', 'card'], ['onaccent', 'accent'], ['ok', 'okbg'], ['ko', 'kobg'], ['ok', 'bg'], ['ko', 'bg'], ['cellfg', 'cellbg'], ['litfg', 'litbg'], ['selfg', 'selbg'], ['star', 'bg'], ['star', 'card'], ['fg', 'bubble']];
+  for (const [name, V] of [['clair', light], ['sombre', dark]]) for (const [f, b] of pairs) check(`contraste ${name} ${f}/${b} ≥ 4,5`, V[f] && V[b] && ratio(V[f], V[b]) >= 4.5, V[f] && V[b] ? ratio(V[f], V[b]).toFixed(2) : 'var manquante');
+  // Écrans progression et réglages
+  const root = fakeRoot, UI = T.UI; UI.go('progress'); check('écran progression sans NaN', !/NaN|undefined/.test(root.text) && root.text.includes('Ma progression'), root.text.slice(0, 100));
+  UI.go('settings'); check('réglages : thème, texte, sauvegarde', ['Auto', 'Sombre', 'Très grand', 'Copier mon code', 'Restaurer'].every(s => root.text.includes(s)));
+})();
+bk.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);
 process.exit(fails ? 1 : 0);
+});

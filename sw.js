@@ -1,10 +1,12 @@
 /* Service Worker : cache-first, 100 % hors-ligne. Incrémenter CACHE_NAME avec CONFIG.BUILD. */
-const CACHE_NAME = 'tikimaths-v5';
+const CACHE_NAME = 'tikimaths-v6';
 const FILES = [
-  './', 'index.html', 'styles.css', 'methods.css', 'manifest.json', 'icons/icon.svg',
-  'js/1-config.js', 'js/2-skills.js', 'js/2-exercises.js', 'js/2-exercises-plus.js', 'js/2-exercises-hard.js', 'js/2-exercises-auto.js', 'js/2-methods.js', 'js/2-methods-proba.js', 'js/2-methods-propor.js', 'js/2-methods-stats.js', 'js/2-methods-interest.js', 'js/2-simulation-lesson.js', 'js/3-state.js', 'js/4-utils.js', 'js/5-engine-methods.js', 'js/5-engine-progress.js', 'js/5-engine-session.js', 'js/8-ui-core.js', 'js/8-ui-methods-bars.js', 'js/8-ui-methods.js', 'js/8-ui-home.js', 'js/8-ui-session.js', 'js/8-ui-summary.js', 'js/8-ui-settings.js', 'js/9-main.js'
+  './', 'index.html', 'styles.css', 'methods.css', 'manifest.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
+  'js/1-config.js', 'js/2-skills.js', 'js/2-exercises.js', 'js/2-exercises-plus.js', 'js/2-exercises-hard.js', 'js/2-exercises-auto.js', 'js/2-methods.js', 'js/2-methods-proba.js', 'js/2-methods-propor.js', 'js/2-methods-stats.js', 'js/2-methods-interest.js', 'js/2-simulation-lesson.js', 'js/3-state.js', 'js/4-utils.js', 'js/5-engine-methods.js', 'js/5-engine-progress.js', 'js/5-engine-session.js', 'js/5-engine-backup.js', 'js/8-ui-core.js', 'js/8-ui-methods-bars.js', 'js/8-ui-methods.js', 'js/8-ui-home.js', 'js/8-ui-session.js', 'js/8-ui-summary.js', 'js/8-ui-settings.js', 'js/8-ui-progress.js', 'js/9-main.js'
 ];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(FILES))); });
+// La nouvelle version attend que l'élève accepte la mise à jour (message envoyé par la page)
+self.addEventListener('message', e => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
