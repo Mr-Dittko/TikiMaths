@@ -24,7 +24,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, loca
 ctx.window = ctx; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main|8-ui/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -72,6 +72,61 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   check('★ or après 6 sur 8', st.methods[id].gold && m.methodStars(id) === 3);
   m.methodOfferAnswer('proba', false); m.methodOfferAnswer('proba', false);
   check('snooze après 2 refus', st.methods.proba.snooze > Date.now());
+}
+
+// --- Phase 2 : séance, maîtrise, erreurs, séries de jours ---
+{
+  const st = () => T.getState(), S = T.Session, P = T.Progress;
+  check('niveau par défaut = 3e (4)', T.Storage.migrate(null).settings.grade === 4);
+  check('migrate : niveau invalide corrigé', T.Storage.migrate({ settings: { grade: 9 } }).settings.grade === 4);
+  check('migrate : séries abîmées filtrées', T.Storage.migrate({ sessions: [null, { t: 1, ok: 3, total: 0 }, { t: 5, ok: 9, total: 4 }], days: { last: 'x', streak: -2 } }).sessions.length === 1);
+  check('migrate : catStats pour chaque compétence', Object.keys(T.SKILLS).every(k => T.Storage.migrate({}).catStats[k]));
+  // Série de 10 : jamais deux fois la même question, bilan cohérent
+  const s = S.start();
+  let n = 0, wrong = 0; const keys = new Set(); let validAll = true;
+  while (S.current()) {
+    const q = S.current(); keys.add(q.key); validAll = validAll && valid(q);
+    const r = S.answer(n % 3 === 0 ? (q.answerIndex + 1) % 4 : q.answerIndex);   // 1 erreur sur 3
+    if (!r.ok) wrong++;
+    n++; S.next();
+  }
+  const sum = S.summary();
+  check('série : 10 questions valides', n === T.CONFIG.SESSION_LENGTH && validAll, n);
+  check('série : questions toutes différentes', keys.size === n, keys.size);
+  check('bilan : score et erreurs cohérents', sum.ok === n - wrong && sum.errors.length === wrong && sum.total === n);
+  check('série enregistrée + 1er jour', st().sessions.length === 1 && st().sessions[0].ok === sum.ok && st().days.streak === 1);
+  // Refaire les erreurs : uniquement les erreurs de la série
+  const R = S.retryErrors();
+  check('refaire les erreurs : même nombre', R && R.total === wrong);
+  const errKeys = new Set(sum.errors.map(e => e.key)); let onlyErr = true;
+  while (S.current()) { onlyErr = onlyErr && errKeys.has(S.current().key); S.answer(S.current().answerIndex); S.next(); }
+  check('refaire les erreurs : que des erreurs', onlyErr);
+  check('aucune erreur → pas de série d\'erreurs', S.retryErrors() === null);
+  // Compétence choisie
+  S.start({ cats: ['proba'], count: 6 }); let allProba = true;
+  while (S.current()) { allProba = allProba && S.current().cat === 'proba'; S.answer(S.current().answerIndex); S.next(); }
+  check('série ciblée : que des probabilités', allProba);
+  // Maîtrise
+  const fresh = T.Storage.migrate(null); Object.assign(st(), fresh);
+  check('maîtrise : null sans réponses', P.mastery('calcul') === null);
+  for (let i = 0; i < 10; i++) P.recordQuestionResult({ key: 'k' + i, cat: 'calcul', prompt: 'p', choices: [], answerIndex: 0 }, i < 8);
+  check('maîtrise : 80 %', P.mastery('calcul') === 80, JSON.stringify(st().catStats.calcul));
+  for (let i = 0; i < 20; i++) P.recordQuestionResult({ key: 'z' + i, cat: 'calcul' }, false);
+  check('maîtrise : fenêtre glissante (0 %)', P.mastery('calcul') === 0 && st().catStats.calcul.recent.length === T.CONFIG.MASTERY_WINDOW);
+  // Mes erreurs : ratée récemment = pas encore proposée ; ancienne = proposée
+  const gens = T.ExerciseGenerators; gens._mem.length = 0; st().recentQ.length = 0;
+  const old = st().questionHistory.find(h => h.key === 'z3'); old.lastSeen = Date.now() - 2 * T.CONFIG.REVIEW_GAP_SEC * 1000; old.question = { key: 'z3', cat: 'calcul', prompt: 'p', choices: ['1', '2', '3', '4'], answerIndex: 0, explain: 'e' };
+  const due = P.dueErrors();
+  check('mes erreurs : délai respecté', due.length === 1 && due[0].key === 'z3', due.length);
+  check('mes erreurs : filtre par compétence', P.dueErrors(['proba']).length === 0);
+  // Série de jours
+  const D = Date.UTC(2026, 5, 10, 10), day = 86400000;
+  st().days = { streak: 0, best: 0, last: '' };
+  P.touchDay(D); P.touchDay(D + 3600000);
+  check('jours : 2 séries le même jour = 1', st().days.streak === 1);
+  P.touchDay(D + day); check('jours : lendemain = 2', st().days.streak === 2);
+  P.touchDay(D + 4 * day); check('jours : jour manqué = retour à 1, record gardé', st().days.streak === 1 && st().days.best === 2);
+  check('série affichée : tombe à 0 après 2 jours', P.currentStreak(D + 4 * day) === 1 && P.currentStreak(D + 7 * day) === 0);
 }
 
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);
