@@ -1,0 +1,26 @@
+# CLAUDE.md — application de révision de mathématiques (collège)
+
+Lis `docs/BRIEF_CLAUDE_CODE.md` (produit) et `docs/docs_pack/REUTILISATION_MANALAB.md` (code repris de ManaLab) avant toute modification.
+Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiques en français** (conventional commits : `feat(...)`, `fix(...)`, `docs(...)`).
+
+## Le propriétaire
+- Travaille **100 % sur smartphone** (GitHub + Claude Code mobile), parle **français**.
+- Veut des **réponses courtes**, et à la fin de chaque tâche un **« test 20 s sur téléphone »** (2-3 gestes pour vérifier).
+- La clarté, l'économie de jetons et la stabilité priment sur tout le reste.
+
+## Règles techniques (héritées de ManaLab, éprouvées)
+- **Zéro build, zéro dépendance** : HTML5, CSS3, JavaScript natif. **Interdits** : React, TypeScript, Vite, Webpack, npm côté app, CDN. Doit marcher **100 % hors-ligne** (PWA : `manifest.json` + `sw.js`).
+- **Cache du Service Worker** : à chaque ajout/suppression de fichier ou changement notable, incrémenter `CACHE_NAME` dans `sw.js` **et** le numéro de build affiché dans l'app, ensemble ; tenir la liste `FILES` de `sw.js` et les `<script>` de `index.html` à jour. Un test vérifie que tout fichier chargé est dans le cache.
+- **Architecture modulaire à bannières numérotées** (`js/1-config.js`, `js/2-data-*.js`, `js/3-state.js`, `js/4-utils.js`, `js/5-engine-*.js`, `js/6-…`, `js/8-ui-*.js`, `js/9-main.js`) : **un module n'utilise jamais un module situé plus bas dans la liste**. Les modules « moteur » (`5-engine*`) et « données » (`2-*`) n'accèdent **jamais au DOM** (ce qui les rend testables sous Node).
+- **Équilibrage et réglages dans `js/1-config.js`** (jamais de nombre magique dans la logique).
+- **Toute nouvelle propriété de `state`** a sa **migration** (`Storage.migrate`) pour ne jamais casser une sauvegarde existante.
+- **Mobile d'abord** : tout doit fonctionner à **360 px de large sans débordement horizontal**, zones tactiles **≥ 44 px**, **pas de `:hover`**, texte lisible (≥ 16 px pour le contenu), contraste suffisant, `prefers-reduced-motion` respecté.
+- **Chantiers multi-fichiers** : propose un **mini-plan** et attends « OK ». **Micro-corrections** : directement.
+- Questions de maths : **résultats entiers ou décimaux simples**, **4 choix distincts**, explication en français courte, énoncés adaptés à des collégiens (14-15 ans max de vocabulaire), pas de jargon de jeu.
+
+## Tests
+- `node tests/run.js` (Node seul, sans dépendance) : contexte `vm` qui charge les scripts dans l'ordre d'`index.html`. Chaque nouveau générateur de questions a un test (4 choix distincts, bonne réponse présente, aucune valeur `NaN`).
+- Modèle de test : `source_manalab/tests/run_manalab_COMPLET_reference.js` (très gros, spécifique à ManaLab : ne t'en sers que comme exemple de style).
+
+## Git
+- Branche de travail indiquée par la session. Pousse après chaque commit. (Si le propriétaire autorise de pousser aussi sur `main` en fast-forward, il l'écrira ici : *à confirmer au démarrage*.) Pas de pull request sauf demande explicite.
