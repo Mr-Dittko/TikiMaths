@@ -18,8 +18,9 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - **Chantiers multi-fichiers** : propose un **mini-plan** et attends « OK ». **Micro-corrections** : directement.
 - Questions de maths : **résultats entiers ou décimaux simples**, **4 choix distincts**, explication en français courte, énoncés adaptés à des collégiens (14-15 ans max de vocabulaire), pas de jargon de jeu.
 
-## Mascotte
-- **Tiki le gecko est gardé comme mascotte** (décision du propriétaire, 18/12/2026) : emoji 🦎 uniquement (`UI.tiki()`), **aucune image du jeu**, ton direct et encourageant.
+## Mascotte et jeu
+- **Tiki le gecko est le guide** (décision du 18/12/2026) : images `img/tiki/*.webp` reprises de ManaLab avec l'accord du propriétaire (`UI.tiki(humeur, taille)`), ton direct et encourageant. **Aucune autre image de ManaLab** sans accord.
+- **Personnage de l'élève** : brouillons SVG dans `assets/personnages/` (illustrations finales à venir). Vision, décisions et garde-fous du jeu : `docs/VISION_JEU.md` (à lire avant de toucher à la progression ou aux récompenses).
 
 ## Tests
 - `node tests/run.js` (Node seul, sans dépendance) : contexte `vm` qui charge les scripts dans l'ordre d'`index.html`. Chaque nouveau générateur de questions a un test (4 choix distincts, bonne réponse présente, aucune valeur `NaN`).

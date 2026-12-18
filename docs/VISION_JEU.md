@@ -1,0 +1,30 @@
+# Vision « jeu » de TikiMaths — décisions du 18/12/2026
+
+Principe : **la trame récompense la maîtrise, jamais l'activité.** Ce document remplace, pour la partie jeu, la section « Gamification minimale » du brief.
+
+## Décisions du propriétaire
+- **Personnage de l'élève** : humain, un peu fantastique, inspiré de la mythologie polynésienne (demi-dieu au stade final). Choisi au premier lancement, affiché sur l'accueil, il **évolue par paliers** quand des chapitres sont validés.
+- **Tiki** reste le **guide** (coups de pouce, corrections, méthodes). Images reprises de ManaLab, autorisées : `img/tiki/tiki_{happy,think,point,celebrate,sad}.webp`.
+- **Arbre de compétences** = carte du programme (prérequis réels), **verrou doux** (« recommandé », jamais « interdit »).
+- **Monnaie virtuelle : à rediscuter.** Par défaut : pas de monnaie, déblocages directs par la maîtrise.
+- **Illustrations** : les SVG de `assets/personnages/` (générés par `outils/gen-persos.js`, galerie dans `galerie.html`) sont des **brouillons** ; les images finales seront produites ailleurs (autre outil / illustrateur).
+- **Pas de test élèves avant la reprise du propriétaire** (congé paternité) : avancer par petites briques réversibles.
+
+## Évaluations (ossature)
+1. **Formative** : les séries actuelles (déjà là).
+2. **Validation de chapitre** (finale) : série sans aide, seuil à fixer (80 %) réussi sur **deux jours différents**.
+3. **Sommative** : mélange de plusieurs chapitres (mode Contrôle, v0.2).
+4. Un chapitre validé redevient **« à rafraîchir »** après quelques semaines (rappel espacé).
+
+## Garde-fous
+- **Pédagogie** : jamais de récompense « par question » ; plafond quotidien ; réponses aléatoires ou trop rapides ne comptent pas ; correction et méthodes restent centrales ; le cosmétique n'achète aucun avantage ; séries de 10 questions + message « assez pour aujourd'hui ».
+- **Éthique** : pas de classement ni de comparaison ; pas de culpabilité (série qui se perd → « gel »/semaines) ; pas de notification, de loot box ni de minuteur d'attente ; **aucune donnée en ligne**.
+- **Culture** : personnages et motifs *inspirés* de la Polynésie, sans représenter une divinité précise ni des tatouages à signification sans validation par des personnes compétentes localement.
+- **Projet** : chaque brique est réversible et testée (`node tests/run.js`) ; pas d'images lourdes (hors-ligne, 360 px) ; une brique à la fois.
+
+## Ordre prévu
+1. Contenu et évaluations (nouveaux chapitres, validation de chapitre, Contrôle).
+2. Carte du programme (statuts : à découvrir → en cours → validé → solide → à rafraîchir).
+3. Personnage : choix au premier lancement, accueil, évolution par paliers (3-4 stades).
+4. Récompenses cosmétiques ; (monnaie ?) ; un seul mini-jeu de calcul (Flash).
+5. Défi du jour / mission du jour (5 min : nouveau + à rafraîchir).

@@ -21,6 +21,8 @@ Détails et API dans `docs_pack/REUTILISATION_MANALAB.md`. En résumé :
 4. **Utilitaires** (`Utils`) : formatage des nombres (virgule française), aides de calcul mental dans les explications.
 5. **Base de questions exportée** (`docs/questions.md`) : tous les modèles avec 3 exemples chacun.
 
+> **Mise à jour 18/12/2026** : la section 4 et la « gamification minimale » du § 7 sont dépassées pour la partie jeu : voir `docs/VISION_JEU.md` (personnage qui évolue, arbre de compétences, Tiki guide). Le reste du brief reste valable.
+
 ## 4. Ce qu'on NE garde PAS
 L'univers (créatures, œufs, Arène, village, boss, monnaie « Éclats », Tiki le gecko, images, scénario), la progression par déblocages, l'économie, les combats. **Aucune image du jeu.** Les énoncés qui parlent d'« Éclats », de « spécimens », d'« enclos » doivent être **réécrits en contextes réels** (prix, recettes, sport, trajets, sondages) — voir inventaire.
 
