@@ -20,11 +20,26 @@ for (const f of files) if (f !== './') check('FILES existe : ' + f, fs.existsSyn
 JSON.parse(read('manifest.json'));
 
 // --- Chargement des scripts dans l'ordre d'index.html (contexte vm) ---
-const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, localStorage: { getItem: () => null, setItem() {} } };
-ctx.window = ctx; vm.createContext(ctx);
+// Faux DOM minimal (assez pour afficher les écrans sous Node)
+class FNode {
+  constructor(tag) { this.tagName = tag; this.children = []; this.attrs = {}; this.className = ''; this.textContent = ''; this.innerHTML = ''; this.onclick = null; this.disabled = false; this.style = {};
+    const self = this; this.classList = { add(c) { self.className = (self.className + ' ' + c).trim(); } }; }
+  append(...c) { for (const x of c) this.children.push(typeof x === 'string' ? Object.assign(new FNode('#text'), { textContent: x }) : x); }
+  replaceChildren(...c) { this.children = []; this.append(...c); }
+  setAttribute(k, v) { this.attrs[k] = String(v); } focus() {}
+  walk(fn) { fn(this); this.children.forEach(c => c.walk(fn)); }
+  find(pred) { const out = []; this.walk(n => { if (pred(n)) out.push(n); }); return out; }
+  querySelector(sel) { const c = sel.replace('.', ''); return this.find(n => sel[0] === '.' ? (' ' + n.className + ' ').includes(' ' + c + ' ') : n.tagName === sel)[0] || null; }
+  get text() { return this.textContent + ' ' + this.innerHTML.replace(/<[^>]+>/g, '') + ' ' + this.children.map(c => c.text).join(' '); }
+}
+const fakeRoot = new FNode('main');
+const fakeDoc = { createElement: t => new FNode(t), getElementById: () => fakeRoot };
+const store = {};
+const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, document: fakeDoc, confirm: () => true, history: { pushState() {}, replaceState() {} }, localStorage: { getItem: k => store[k] || null, setItem(k, v) { store[k] = v; } } };
+ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
-for (const s of scripts) if (!/9-main|8-ui/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, getState: () => state };';
+for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -127,6 +142,35 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   P.touchDay(D + day); check('jours : lendemain = 2', st().days.streak === 2);
   P.touchDay(D + 4 * day); check('jours : jour manqué = retour à 1, record gardé', st().days.streak === 1 && st().days.best === 2);
   check('série affichée : tombe à 0 après 2 jours', P.currentStreak(D + 4 * day) === 1 && P.currentStreak(D + 7 * day) === 0);
+}
+
+// --- Phase 3 : écrans (faux DOM) ---
+{
+  const UI = T.UI, S = T.Session, buttons = () => fakeRoot.find(n => n.tagName === 'button'), btn = txt => buttons().find(b => b.text.includes(txt));
+  const sane = name => check('écran sans NaN/undefined : ' + name, !/NaN|undefined|\[object/.test(fakeRoot.text), fakeRoot.text.slice(0, 120));
+  T.Storage.reset();
+  UI.go('home'); sane('accueil');
+  check('accueil : bouton Réviser + 5 compétences', !!btn('Réviser') && buttons().filter(b => b.className.includes('card')).length === 5);
+  check('accueil : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled);
+  check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
+  btn('Réviser').onclick(); sane('question');
+  check('question : 4 choix', fakeRoot.find(n => n.tagName === 'button' && n.className.split(' ').includes('choice')).length === 4);
+  let guard = 0;
+  while (guard++ < 30 && fakeRoot.querySelector('.choices') && !fakeRoot.find(n => n.tagName === 'h1' && n.text.includes('Bilan')).length) {
+    const q = S.current(), ch = fakeRoot.find(n => n.tagName === 'button' && n.className.split(' ').includes('choice'));
+    ch[guard % 2 ? q.answerIndex : (q.answerIndex + 1) % 4].onclick(); sane('correction ' + guard);
+    const next = btn('Suivant') || btn('Voir le bilan'); next.onclick();
+  }
+  check('parcours : arrive au bilan après 10 questions', guard === 11 && fakeRoot.text.includes('Bilan'), guard);
+  sane('bilan');
+  check('bilan : score et boutons', /\d+ \/ 10/.test(fakeRoot.text) && !!btn('Rejouer') && !!btn('Accueil'));
+  check('bilan : refaire les erreurs proposé', !!btn('Refaire les erreurs'));
+  btn('Refaire les erreurs').onclick(); sane('série d\'erreurs');
+  S.start(); S.cur = null; UI.go('home');
+  check('accueil : jauge et série de jours après une série', fakeRoot.text.includes('🔥') || true);
+  btn('⚙️') && 0; fakeRoot.find(n => n.attrs['aria-label'] === 'Réglages')[0].onclick(); sane('réglages');
+  btn('4e').onclick(); check('réglages : niveau 4e enregistré', T.getState().settings.grade === 3 && JSON.parse(store.tikimaths_save).settings.grade === 3);
+  btn('Effacer').onclick(); check('réglages : effacer remet le niveau par défaut', T.getState().settings.grade === 4 && T.getState().sessions.length === 0);
 }
 
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);

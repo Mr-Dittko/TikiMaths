@@ -1,8 +1,8 @@
 /* Service Worker : cache-first, 100 % hors-ligne. Incrémenter CACHE_NAME avec CONFIG.BUILD. */
-const CACHE_NAME = 'tikimaths-v3';
+const CACHE_NAME = 'tikimaths-v4';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.json', 'icons/icon.svg',
-  'js/1-config.js', 'js/2-skills.js', 'js/2-exercises.js', 'js/2-exercises-plus.js', 'js/2-exercises-hard.js', 'js/2-exercises-auto.js', 'js/2-methods.js', 'js/2-methods-proba.js', 'js/2-methods-propor.js', 'js/2-methods-stats.js', 'js/2-methods-interest.js', 'js/2-simulation-lesson.js', 'js/3-state.js', 'js/4-utils.js', 'js/5-engine-methods.js', 'js/5-engine-progress.js', 'js/5-engine-session.js', 'js/9-main.js'
+  'js/1-config.js', 'js/2-skills.js', 'js/2-exercises.js', 'js/2-exercises-plus.js', 'js/2-exercises-hard.js', 'js/2-exercises-auto.js', 'js/2-methods.js', 'js/2-methods-proba.js', 'js/2-methods-propor.js', 'js/2-methods-stats.js', 'js/2-methods-interest.js', 'js/2-simulation-lesson.js', 'js/3-state.js', 'js/4-utils.js', 'js/5-engine-methods.js', 'js/5-engine-progress.js', 'js/5-engine-session.js', 'js/8-ui-core.js', 'js/8-ui-home.js', 'js/8-ui-session.js', 'js/8-ui-summary.js', 'js/8-ui-settings.js', 'js/9-main.js'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

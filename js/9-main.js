@@ -1,6 +1,7 @@
 /* ===== 9 · MAIN : démarrage ===== */
 (function () {
-  const el = document.getElementById('build');
-  if (el) el.textContent = 'build ' + CONFIG.BUILD;
+  Storage.load();
+  UI.init();
+  UI.go('home');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
