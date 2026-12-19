@@ -309,12 +309,17 @@ const bk = (async () => {
   const rs = Rv.stats(); check('relecture : compteurs', rs.ok === 1 && rs.flag === 1 && rs.todo === rit.length - 2);
   check('relecture : export en lot', /1 à changer/.test(Rv.exportText()) && Rv.exportText().includes('Énoncé ambigu') && Rv.exportText().includes(t2.id));
   const keep = t1.text; t1.text = keep + ' (modifié)'; check('relecture : texte modifié → à revoir', Rv.get(t1) === null); t1.text = keep;
+  { const t3 = rit.find(x => x.text && x !== t1); Rv.set(t3, 'flag', 'Énoncé flou', 'x'); const k3 = t3.text; t3.text = k3 + ' (corrigé)';
+    check('relecture : drapeau + texte modifié → 🔧 à re-valider', Rv.get(t3).s === 'fix' && Rv.stats().fix === 1); t3.text = k3; Rv.set(t3, 'ok'); }
+  Rv.clearFlags(); check('relecture : drapeaux traités → 🔧, plus exportés', Rv.get(t2).s === 'fix' && Rv.exportText() === '' && Rv.stats().fix === 1 && Rv.nextTodo(t2.group) >= 0);
+  check('relecture : reprise = premier élément à faire', Rv.resume() && Rv.resume().g === 'chap');
   check('relecture : migration saine', Object.keys(T.Storage.migrate({ review: { a: { s: 'zzz' }, b: { s: 'ok', c: 5 } } }).review).join() === 'b');
   check('relecture : conservée dans la sauvegarde', (await T.Backup.parse(await T.Backup.export())).state.review[t2.id].c === 'Énoncé ambigu');
+  UI.go('review'); check('écran relecture : progression + reprise', root.text.includes('Reprendre') && root.text.includes('validés sur'));
   UI.go('review'); check('écran relecture', root.text.includes('Copier mes drapeaux') && !/NaN|undefined/.test(root.text));
   UI.go('reviewItem', 'chap', 0); check('écran relecture : texte', root.text.includes('Valider') && !/NaN|undefined/.test(root.text));
   UI.go('reviewItem', 'q:pourcentage', 2); check('écran relecture : question', root.text.includes('Autre exemple') && root.text.includes('✓'));
-  Rv.clearFlags(); check('relecture : effacer les drapeaux garde les ✅', Rv.stats().flag === 0 && Rv.stats().ok === 1);
+  Rv.clearFlags(); check('relecture : traiter les drapeaux garde les ✅', Rv.stats().flag === 0 && Rv.stats().ok >= 1);
   // Personnage + accueil
   const Hr = T.Hero; T.getState().hero = { id: '', asked: false }; T.getState().chapters.pct.passDays = [];
   check('personnage : aucun au départ, stade 1', !Hr.chosen() && Hr.stage() === 1 && Hr.stageName() === 'Apprenti');

@@ -169,3 +169,5 @@ html[data-text="large"] .hero-grid, html[data-text="xlarge"] .hero-grid { grid-t
 .blk.goal { border-left-color:var(--accent); } .blk.discover { border-left-color:#2e86c1; } .blk.proof { border-left-color:#7c5cbf; } .blk.retain { border-left-color:var(--ok); } .blk.trap { border-left-color:var(--ko); }
 .tbl { width:100%; border-collapse:collapse; margin:8px 0; } .tbl th, .tbl td { padding:6px 8px; border:1px solid var(--line); text-align:center; } .tbl th { background:var(--bubble); }
 .pagefoot { position:sticky; bottom:0; margin-top:16px; padding:8px 0 4px; background:var(--bg); } .pagefoot .row { display:block; } .pagefoot .btn { margin:6px 0; }
+
+.rv-tags { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; } .rv-tag { min-height:44px; padding:8px 14px; border:2px solid var(--line); border-radius:22px; background:var(--card); color:inherit; font:inherit; cursor:pointer; } .rv-tag.on { border-color:var(--accent); background:var(--accent); color:var(--onaccent); font-weight:600; }

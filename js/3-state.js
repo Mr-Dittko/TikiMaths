@@ -58,7 +58,7 @@ const Storage = {
   _migrateReview(raw) {
     const out = {}, src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
     for (const k of Object.keys(src).slice(0, CONFIG.REVIEW_KEEP)) {
-      const r = src[k]; if (!r || typeof r !== 'object' || (r.s !== 'ok' && r.s !== 'flag')) continue;
+      const r = src[k]; if (!r || typeof r !== 'object' || (r.s !== 'ok' && r.s !== 'flag' && r.s !== 'fix')) continue;
       out[str(k, 60)] = { s: r.s, c: str(r.c, CONFIG.REVIEW_COMMENT_MAX), x: str(r.x, CONFIG.REVIEW_SNAPSHOT_MAX), t: Number.isFinite(r.t) ? r.t : 0, h: str(r.h, 12) };
     }
     return out;
