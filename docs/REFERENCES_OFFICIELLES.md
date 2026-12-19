@@ -8,7 +8,23 @@ Décision du propriétaire (19/12/2026) : ces documents sont **la référence in
 | `eduscol-4e-attendus-maths.pdf` | Attendus de fin d'année de 4e (Eduscol) |
 | `eduscol-3e-attendus-maths.pdf` | Attendus de fin d'année de 3e (Eduscol) |
 
-À ajouter plus tard : programme de 6e (cycle 3), attendus Eduscol de 6e et 5e.
+| `BO-cycle3-programme-maths-2025.pdf` | Programme de mathématiques du cycle 3 (CM1, CM2, **6e**), version 2025. |
+| `eduscol-cycle4-reperes-annuels-2019.pdf` | Repères annuels de progression du cycle 4 (Eduscol, **2019**, ancien programme). |
+
+## Statut de chaque document (à lire avant de s'en servir)
+| Document | Date | Statut |
+|---|---|---|
+| BO cycle 3 (6e) | avril 2025 | **Texte en vigueur** en 6e depuis la rentrée 2025 |
+| BO cycle 4 (5e, 4e, 3e) | février-mars 2026 | **Nouveau programme** : en vigueur en **5e à la rentrée 2026**, en 4e en 2027, en 3e en 2028 |
+| Attendus Eduscol 4e et 3e, repères annuels cycle 4 | avril 2019 | **Ancien programme (2018)**, encore en vigueur en **4e et 3e jusqu'en 2027 / 2028**. Utiles pour les exemples de réussite. |
+
+Règle de priorité : le **texte du BO** (cycle 3 2025, cycle 4 2026) fait foi pour les notions ; les documents Eduscol 2019 servent d'exemples de réussite et pour le programme encore appliqué en 4e / 3e cette année. **À demander si besoin : le programme de cycle 4 de 2018 (texte du BO, version en vigueur en 4e/3e jusqu'en 2027/2028).**
+
+## Pourcentages en 6e (BO cycle 3, 2025)
+- « Connaître la définition d'un pourcentage » ; « Associer et utiliser différentes écritures d'un nombre décimal : écriture à virgule, fraction, nombre mixte, pourcentage ».
+- Rubrique *Pourcentages* : « Comprendre le sens d'un pourcentage » ; « Calculer une proportion (rapport entre une partie et le tout) et l'exprimer sous forme de pourcentage dans des cas simples » ; « Appliquer un pourcentage à une grandeur ou à un nombre ».
+- « En classe de 6e, la fraction opère également sur un nombre, notamment quand elle est exprimée sous forme de pourcentage » (fraction opérateur multiplicatif).
+- Repères annuels Eduscol (2019) : en **3e**, « le lien est fait entre taux d'évolution et coefficient multiplicateur ».
 
 ## Ce que disent ces documents sur les pourcentages (extraits)
 - **5e** (Proportionnalité) : « Utiliser des proportions, des pourcentages. Calculer, appliquer des proportions, des pourcentages. » Automatisme : calculer le pourcentage de voix de chaque candidat. Nombres rationnels : « Prendre 1 %, 10 % ou 50 % d'un nombre, en lien avec la proportionnalité. »
@@ -17,6 +33,7 @@ Décision du propriétaire (19/12/2026) : ces documents sont **la référence in
 - **Raisonnement** (principes, cycle 4) : distinguer définition, propriété, propriété caractéristique ; préciser si une propriété est **admise ou démontrée** ; initier à plusieurs types de raisonnements (déductif, par l'absurde, **par contre-exemple**) ; au début, l'accent est mis sur la compréhension du raisonnement et l'enchaînement logique des étapes, **sans exigence formelle de rédaction** (la structuration écrite vient dans un second temps). Compétences : chercher, modéliser, représenter, calculer, raisonner, communiquer.
 
 ## Conséquences pour l'application
-- Pourcentages simples (leçons 1 à 4) : **dès la 5e**. Coefficient multiplicateur (leçon 5) : **4e** (défini) et **3e** (lien évolution ↔ coefficient).
+- Leçons 1 à 3 (sens, repères, part/tout) : **dès la 6e**. Leçon 4 (augmenter/réduire) : 5e. Leçon 5 (coefficient multiplicateur) : **4e** (défini, BO 2026) et **3e** (lien évolution ↔ coefficient). Le placement final par niveau se fera à la fin (déplacer les leçons).
 - Chaque leçon contient une **démonstration** dont le statut est indiqué (propriété admise / démontrée / vérification sur exemple) et utilise le **contre-exemple** pour réfuter.
+- Manque à couvrir (6e) : **calculer une proportion et l'exprimer en pourcentage** (12 élèves sur 40 = 30 %).
 - Manque à couvrir (3e) : **retrouver le pourcentage d'évolution** à partir de deux valeurs (de 80 à 100 : +25 %).
