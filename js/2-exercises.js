@@ -140,7 +140,7 @@ const ExerciseGenerators = {
       } },
       { grade: 2, cat: 'pourcentage', make(g) {
         const [num, den, val] = g._pick([[1, 2, 50], [1, 4, 25], [3, 4, 75], [1, 5, 20], [2, 5, 40], [1, 10, 10], [3, 10, 30], [4, 5, 80]]);
-        return { prompt: `Écris la fraction ${num}/${den} en pourcentage :`, val, unit: '%', explain: `${num} ÷ ${den} = ${val / 100}, soit ${val}%.${Utils.mentalToPct(num, den)}`, deltas: [-15, -10, -5, 5, 10, 15] };
+        return { prompt: `Écris la fraction ${num}/${den} en pourcentage :`, val, unit: '%', explain: (num > 1 ? `1/${den} = ${100 / den}/100, donc ` : '') + `${num}/${den} = ${val}/100, soit ${val} %.`, deltas: [-15, -10, -5, 5, 10, 15] };
       } },
       { grade: 3, cat: 'pourcentage', make(g) {
         const price = g._pick([40, 50, 80, 100, 200]), pct = g._pick([10, 20, 25, 50]);

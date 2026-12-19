@@ -4,8 +4,8 @@ const CHAPTERS = {
   pct: {
     id: 'pct', icon: '％', title: 'Les pourcentages', tagline: 'Trouver une part, retrouver le tout, enchaîner', grade: 1, skill: 'pourcentage', method: 'pct',
     intro: [
-      'Un <strong>pourcentage</strong> compare une quantité à <strong>100</strong> : 25 % veut dire « 25 pour 100 », c’est la fraction <strong>25/100 = 1/4</strong>.',
-      'Pour calculer, on dessine une <strong>barre</strong> qui représente le tout (100 %) et on la coupe en <strong>parts égales</strong>. Fais les 4 leçons dans l’ordre.'
+      'Un <strong>pourcentage</strong> indique une quantité <strong>par rapport à 100</strong> : 25 % veut dire « 25 pour 100 », c’est la fraction <strong>25/100 = 1/4</strong>.',
+      'Pour calculer le pourcentage d’une quantité (par exemple 25 % de 80 €), on dessine une <strong>barre</strong> qui représente la quantité de départ (le tout, qui vaut 100 %) et on la coupe en <strong>parts égales</strong>. Fais les 4 leçons dans l’ordre.'
     ],
     lessons: ['part', 'whole', 'chain', 'rep'],   // leçons du Carnet de méthodes (METHODS.pct)
 
@@ -20,10 +20,11 @@ const CHAPTERS = {
       template: [
         'Un pourcentage exprime une part de {{a1}}. Par exemple, 25 % veut dire 25 pour {{a2}}, c’est-à-dire la fraction {{b}}.',
         'Pour calculer 75 % de 80 : je coupe la barre en {{c}} parts égales (des parts de 25 %), la valeur d’UNE part est 80 ÷ {{c2}} = 20. Puis je multiplie par le nombre de parts : {{d}} × 20 = 60.',
-        'Pour retrouver le tout : si 25 % valent 30 €, alors 1 part vaut {{f}} € et le tout (100 %) vaut {{g}} €.',
+        'Pour retrouver le tout : 25 % veut dire que l’on partage le tout en <strong>4 parts égales</strong> (des quarts). Si 25 % (1 part) valent 30 €, alors 1 part vaut {{f}} € et le tout (4 parts, soit 100 %) vaut {{g}} €.',
         'Après une hausse puis une baisse du même pourcentage, on ne retrouve pas le prix de départ : la baisse se calcule sur la {{e}} base.'
       ],
       blanks: { a1: { answer: '100' }, a2: { answer: '100' }, b: { answer: '1/4' }, c: { answer: '4' }, c2: { answer: '4' }, d: { answer: '3' }, f: { answer: '30' }, g: { answer: '120' }, e: { answer: 'nouvelle' } },
+      bars: { 2: { k: 'whole', p: 25, part: 30 } },   // schéma affiché sous le paragraphe n° (aide visuelle, sans donner la réponse)
       distract: ['10', '1/2', 'même', '75']
     },
 

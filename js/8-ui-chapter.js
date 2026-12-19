@@ -1,4 +1,6 @@
 /* ===== 8 · UI CHAPITRES : liste, parcours, cours, manipulations, résumé à trous, exemples guidés ===== */
+// Schéma en barres (lecture seule) à partir d'une description { k, p, … }
+UI.barBox = (schema, level) => { const box = UI.h('div', { class: 'mbox' }); box.innerHTML = UI.methodBarHtml(MethodKit.scaffoldBar(schema, level)); return box; };
 UI.chip = id => { const st = Chapters.status(id); return UI.h('span', { class: 'chip-status st-' + st, text: Chapters.STATUS_LABEL[st] }); };
 
 // ---------- Liste des chapitres ----------
@@ -130,7 +132,7 @@ UI.screens.resume = function (id) {
   const draw = () => {
     const free = bank.filter(t => !used().has(t.id)), full = ids.every(i => placed[i]);
     let n = 0;
-    const pars = res.template.map(par => h('p', { class: 'cloze' }, Cloze.segments(par).map(seg => {
+    const pars = res.template.map((par, pi) => [h('p', { class: 'cloze' }, Cloze.segments(par).map(seg => {
       if (seg.t === 'text') return h('span', { html: seg.html });
       const bid = seg.id, k = ++n, tok = placed[bid], st = status[bid];
       return h('button', { class: 'blank' + (tok ? ' filled' : '') + (st === 'ok' ? ' ok' : st === 'ko' ? ' ko' : ''), 'aria-label': `Trou ${k}${tok ? ', ' + tok.word : ', vide'}`, disabled: solved || st === 'ok',
@@ -139,7 +141,7 @@ UI.screens.resume = function (id) {
           placed[bid] = sel || null; if (sel) sel = null;   // un mot choisi prend la place ; sinon on vide le trou
           status[bid] = undefined; void old;
           draw(); } });
-    })));
+    })), res.bars && res.bars[pi] ? UI.barBox(res.bars[pi], 'half') : null]);
     const chips = free.map(t => h('button', { class: 'chip' + (sel && sel.id === t.id ? ' selected' : ''), 'aria-pressed': String(!!(sel && sel.id === t.id)), disabled: solved, text: t.word, onclick: () => { sel = sel && sel.id === t.id ? null : t; draw(); } }));
     const check = () => {
       const r = Cloze.check(res, placed); tries++;

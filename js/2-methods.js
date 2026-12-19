@@ -14,11 +14,11 @@ const METHODS = {
     ],
     lessons: { part: 'Trouver une part (25 % de 80)', whole: 'Retrouver le tout (40 % valent 48)', chain: 'Augmenter puis diminuer', rep: 'Les repères : 20 % = 1/5…' },
     recap: [
-      'La barre entière = <strong>100 %</strong>.',
-      'On la coupe en <strong>parts égales</strong> (10 %, 20 %, 25 %…).',
+      'La barre entière <strong>vaut 100 %</strong>.',
+      'On la coupe en <strong>parts égales</strong> qui valent chacune 10 %, 20 %, 25 %…',
       'On trouve la valeur d’<strong>UNE part</strong>, puis on compte les parts.',
-      'Après un +% ou un −%, la <strong>nouvelle barre</strong> devient la nouvelle base (100 %).',
-      'Repères à connaître : <strong>50 % = 1/2, 25 % = 1/4, 20 % = 1/5, 10 % = 1/10</strong>. Pour 60 %, on coupe en parts de 20 % : 3 parts sur 5.'
+      'Après une <strong>augmentation</strong> ou une <strong>réduction</strong> en pourcentage, la <strong>nouvelle barre</strong> devient la nouvelle base (100 %).',
+      'Repères à connaître : <strong>50 % = 1/2, 25 % = 1/4, 20 % = 1/5, 10 % = 1/10</strong>. Pour 60 % : on coupe la barre en <strong>5 parts égales</strong> de 20 %, puis on en prend <strong>3</strong> pour avoir 60 %. Cela revient à la fraction <strong>3/5</strong> (3 parts sur 5 au total).'
     ]
   }
 };
@@ -27,6 +27,8 @@ const MethodKit = {
   gcd(a, b) { return b ? this.gcd(b, a % b) : a; },
   blank() { return { lesson: false, workshop: false, gold: false, recent: [], wrong: 0, offers: 0, passes: 0, snooze: 0, best: 0, kinds: {}, accepted: 0, declined: 0, lessons: 0, exp: false }; },
   blankState() { const s = { claimed: [], gap: 0 }; Object.keys(METHODS).forEach(id => { s[id] = this.blank(); }); return s; },
+  // Rappel : que veut dire p % ? (fraction irréductible, découpage en parts égales)
+  meaning(p) { const u = this.gcd(p, 100), n = 100 / u, k = p / u; return p === 50 ? '50 % veut seulement dire : prendre la moitié (2 parts égales).' : `${p} % = ${p}/100 = ${k}/${n} : on partage en ${n} parts égales${k > 1 ? ` et on en prend ${k}` : ''}.`; },
   _s(n) { return n > 1 ? 's' : ''; },
 
   // --- Schémas : renvoient undefined si les nombres ne tombent pas juste (pas de schéma, donc pas d'offre de méthode) ---
@@ -157,20 +159,21 @@ const MethodKit = {
       const p = pick([10, 20, 25, 30, 40, 50, 60, 75]), u = this.gcd(p, 100), n = 100 / u, k = p / u, pv = E._randInt(3, 24), b = pv * n;
       const o = op || pick(['of', 'of', 'plus', 'minus']);
       const val = k * pv, fin = o === 'plus' ? b + val : o === 'minus' ? b - val : val;
-      const prompt = o === 'plus' ? pick([`Une production de ${b} € augmente de ${p} %. Nouvelle production ?`, `Un prix de ${b} € augmente de ${p} %. Nouveau prix ?`])
-        : o === 'minus' ? pick([`Une amélioration à ${b} € est en promo à −${p} %. Nouveau prix ?`, `Un stock de ${b} baies diminue de ${p} %. Combien en reste-t-il ?`])
+      const prompt = o === 'plus' ? pick([`Un salaire de ${b} € augmente de ${p} %. Nouveau salaire ?`, `Un prix de ${b} € augmente de ${p} %. Nouveau prix ?`])
+        : o === 'minus' ? pick([`Un article à ${b} € est en promo à −${p} %. Nouveau prix ?`, `Un stock de ${b} baies diminue de ${p} %. Combien en reste-t-il ?`])
         : pick([`Une boîte contient ${b} billes. Tu en prends ${p} %. Combien de billes ?`, `Dans un sac de ${b} bonbons, ${p} % sont à la fraise. Combien à la fraise ?`, `Calcule ${p} % de ${b} :`]);
+      const first = k === 1 ? `${b} ÷ ${n} = ${pv}.` : `1 part = ${u} % = ${b} ÷ ${n} = ${pv}. ${p} % = ${k} part${this._s(k)} → ${k} × ${pv} = ${val}.`;
       const tail = o === 'plus' ? ` Puis ${b} + ${val} = ${fin}.` : o === 'minus' ? ` Puis ${b} − ${val} = ${fin}.` : '';
-      return { prompt, val: fin, explain: `1 part = ${u} % = ${b} ÷ ${n} = ${pv}. ${p} % = ${k} part${this._s(k)} → ${k} × ${pv} = ${val}.${tail}`, schema: { k: 'part', p, b, op: o }, wrongs: o === 'of' ? [b - val, val + pv, val - pv, p] : [val, b - val, b + val + pv, b - val - pv], diff: 'medium' };
+      return { prompt, val: fin, explain: `${this.meaning(p)} ${first}${tail}`, schema: { k: 'part', p, b, op: o }, wrongs: o === 'of' ? [b - val, val + pv, val - pv, p] : [val, b - val, b + val + pv, b - val - pv], diff: 'medium' };
     }
     if (kind === 'whole') {
       const p = pick([20, 25, 30, 40, 50, 60, 75]), u = this.gcd(p, 100), n = 100 / u, k = p / u, each = E._randInt(3, 24), part = k * each, total = n * each;
       const prompt = pick([`${p} % d’une somme valent ${part} €. Combien vaut la somme entière ?`, `Léo a mangé ${p} % de ses baies : ${part} baies. Combien en avait-il au départ ?`, `${part} timbres représentent ${p} % de la collection. Combien y en a-t-il en tout ?`]);
-      return { prompt, val: total, explain: `${k} part${this._s(k)} = ${part}, donc 1 part = ${part} ÷ ${k} = ${each}. Le tout : ${n} parts × ${each} = ${total}.`, schema: { k: 'whole', p, part }, wrongs: [total - each, total + each, part + u, part * 2], diff: 'hard' };
+      return { prompt, val: total, explain: `${this.meaning(p)} ${k} part${this._s(k)} = ${part}, donc 1 part = ${part} ÷ ${k} = ${each}. Le tout : ${n} parts × ${each} = ${total}.`, schema: { k: 'whole', p, part }, wrongs: [total - each, total + each, part + u, part * 2], diff: 'hard' };
     }
     const p = pick([10, 20, 50]), b = pick([100, 200, 300, 400]), n = 100 / p, up = b + (b * p) / 100, each = up / n, val = up - each;
     const prompt = pick([`Une production de ${b} augmente de ${p} %, puis diminue de ${p} %. Quelle est la production finale ?`, `Un prix de ${b} € monte de ${p} %, puis baisse de ${p} %. Prix final ?`]);
-    return { prompt, val, explain: `${b} + ${p} % = ${up}. Puis ${p} % de ${up} = ${each}, donc ${up} − ${each} = ${val}. Pas ${b} : la 2e base est plus grande.`, schema: { k: 'chain', b, p }, wrongs: [b, up, val - 10, val + 10], diff: 'hard' };
+    return { prompt, val, explain: `Augmentation de ${p} % : ${b} devient ${up}. Puis réduction de ${p} % de ${up} = ${each}, donc ${up} − ${each} = ${val}. Pas ${b} : la 2e base est plus grande.`, schema: { k: 'chain', b, p }, wrongs: [b, up, val - 10, val + 10], diff: 'hard' };
   },
 
   // Repères : équivalences pourcentage ↔ fraction (« 20 % = 1/…», « …/5 = 60 % »)
