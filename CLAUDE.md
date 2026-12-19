@@ -18,6 +18,9 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - **Chantiers multi-fichiers** : propose un **mini-plan** et attends « OK ». **Micro-corrections** : directement.
 - Questions de maths : **résultats entiers ou décimaux simples**, **4 choix distincts**, explication en français courte, énoncés adaptés à des collégiens (14-15 ans max de vocabulaire), pas de jargon de jeu.
 
+## Références officielles
+- **Avant tout contenu pédagogique** (leçons, exercices, niveaux) : lis `docs/REFERENCES_OFFICIELLES.md` et les PDF de `docs/references/` (BO cycle 4, attendus Eduscol 4e/3e). Ce sont les références institutionnelles (décision du 19/12/2026). Chaque leçon comporte une démonstration dont le statut (admise / démontrée) est indiqué.
+
 ## Mascotte et jeu
 - **Tiki le gecko est le guide** (décision du 18/12/2026) : images `img/tiki/*.webp` reprises de ManaLab avec l'accord du propriétaire (`UI.tiki(humeur, taille)`), ton direct et encourageant. **Aucune autre image de ManaLab** sans accord.
 - **Personnage de l'élève** : brouillons SVG dans `assets/personnages/` (illustrations finales à venir). Vision, décisions et garde-fous du jeu : `docs/VISION_JEU.md` (à lire avant de toucher à la progression ou aux récompenses).

@@ -2,7 +2,7 @@
    Contenu rédigé en brouillon : à relire et corriger par l'enseignant. */
 const CHAPTERS = {
   pct: {
-    id: 'pct', icon: '％', title: 'Les pourcentages', tagline: 'Trouver une part, retrouver le tout, enchaîner', grade: 1, skill: 'pourcentage', method: 'pct',
+    id: 'pct', icon: '％', title: 'Les pourcentages', tagline: 'Trouver une part, retrouver le tout, enchaîner', grade: 2, skill: 'pourcentage', method: 'pct',
     lessons: ['part', 'whole', 'chain', 'rep'],   // leçons du Carnet de méthodes (METHODS.pct)
 
     // Manipulations : « slider » = règle la barre pour atteindre une valeur ; « match » = associer pourcentage et fraction

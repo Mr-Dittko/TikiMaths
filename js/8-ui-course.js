@@ -10,6 +10,7 @@ UI.screens.cours = function (id) {
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: 'Cours' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
     h('p', { html: c.courseIntro }), h('div', { class: 'list' }, cards),
+    c.programme ? h('p', { class: 'muted small', text: '📘 Programme officiel : ' + c.programme }) : null,
     h('button', { class: 'btn alt', text: 'Retour au chapitre', onclick: () => UI.go('chapter', id) }));
 };
 
