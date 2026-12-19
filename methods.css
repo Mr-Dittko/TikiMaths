@@ -182,3 +182,6 @@ html[data-text="large"] .hero-grid, html[data-text="xlarge"] .hero-grid { grid-t
 .lp .mbar, .lp .barbox { margin:4px 0; }
 .lp .mbar { margin:4px 0; } .lp .mcell:not(button) { min-height:36px; }
 .lp .cloze { line-height:2; } .lp .bank { gap:6px; padding:6px; margin:6px 0; }
+.lp .recap { margin:6px 0; padding:10px 12px; } .lp .rv-main .muted { margin:4px 0; }
+.hero-grid { gap:8px; margin:8px 0; } .hero-card { padding:6px 6px; } .hero-card .avatar { width:auto; height:104px; max-width:100%; } .hero-card small { font-size:.889rem; }
+.hero-card .avatar { height:96px; } .hero-grid { margin:6px 0; }

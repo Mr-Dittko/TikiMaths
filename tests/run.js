@@ -170,7 +170,10 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   S.start(); S.cur = null; UI.go('home');
   check('accueil : jauge et série de jours après une série', fakeRoot.text.includes('🔥') || true);
   btn('⚙️') && 0; fakeRoot.find(n => n.attrs['aria-label'] === 'Réglages')[0].onclick(); sane('réglages');
+  check('réglages : menu à 4 entrées', ['Ma classe et affichage', 'Mon personnage', 'Sauvegarde et données', 'Enseignant'].every(s => fakeRoot.text.includes(s)));
+  btn('Ma classe et affichage').onclick(); sane('réglages : affichage');
   btn('4e').onclick(); check('réglages : niveau 4e enregistré', T.getState().settings.grade === 3 && JSON.parse(store.tikimaths_save).settings.grade === 3);
+  UI.go('settingsSave'); sane('réglages : sauvegarde');
   btn('Effacer').onclick(); check('réglages : effacer remet le niveau par défaut', T.getState().settings.grade === 4 && T.getState().sessions.length === 0);
 }
 
@@ -259,7 +262,7 @@ const bk = (async () => {
   for (const [name, V] of [['clair', light], ['sombre', dark]]) for (const [f, b] of pairs) check(`contraste ${name} ${f}/${b} ≥ 4,5`, V[f] && V[b] && ratio(V[f], V[b]) >= 4.5, V[f] && V[b] ? ratio(V[f], V[b]).toFixed(2) : 'var manquante');
   // Écrans progression et réglages
   const root = fakeRoot, UI = T.UI; UI.go('progress'); check('écran progression sans NaN', !/NaN|undefined/.test(root.text) && root.text.includes('Ma progression'), root.text.slice(0, 100));
-  UI.go('settings'); check('réglages : thème, texte, sauvegarde', ['Auto', 'Sombre', 'Très grand', 'Copier mon code', 'Restaurer'].every(s => root.text.includes(s)));
+  UI.go('settingsLook'); const lk = root.text; UI.go('settingsSave'); check('réglages : thème, texte, sauvegarde', ['Auto', 'Sombre', 'Très grand'].every(s => lk.includes(s)) && ['Copier mon code', 'Restaurer'].every(s => root.text.includes(s)));
   // Chapitre pilote : saisie tolérante, texte à trous, étapes, migration, écrans
   const { Answer, Cloze, Chapters, CHAPTERS } = T;
   for (const [s, v, ok] of [['12,5', 12.5, 1], ['12.5', 12.5, 1], [' 12 ', 12, 1], ['12 %', 12, 1], ['12€', 12, 1], ['1 000', 1000, 1], ['1\u00a0000', 1000, 1], ['−3', -3, 1], ['abc', 12, 0], ['', 12, 0], ['12,5', 12, 0], ['1,2,3', 1, 0]]) check(`saisie « ${s} » vs ${v}`, Answer.matches(s, v) === !!ok);
@@ -317,14 +320,14 @@ const bk = (async () => {
   check('relecture : migration saine', Object.keys(T.Storage.migrate({ review: { a: { s: 'zzz' }, b: { s: 'ok', c: 5 } } }).review).join() === 'b');
   check('relecture : conservée dans la sauvegarde', (await T.Backup.parse(await T.Backup.export())).state.review[t2.id].c === 'Énoncé ambigu');
   UI.go('review'); check('écran relecture : progression + reprise', root.text.includes('Reprendre') && root.text.includes('validés sur'));
-  UI.go('review'); check('écran relecture', root.text.includes('Copier mes drapeaux') && !/NaN|undefined/.test(root.text));
+  UI._rvTab = 'flags'; UI.go('review'); check('écran relecture', root.text.includes('Copier mes drapeaux') && !/NaN|undefined/.test(root.text));
   UI.go('reviewItem', 'chap', 0); check('écran relecture : texte', root.text.includes('Valider') && !/NaN|undefined/.test(root.text));
   UI.go('reviewItem', 'q:pourcentage', 2); check('écran relecture : question', root.text.includes('Autre exemple') && root.text.includes('✓'));
   Rv.clearFlags(); check('relecture : traiter les drapeaux garde les ✅', Rv.stats().flag === 0 && Rv.stats().ok >= 1);
   // Personnage + accueil
   const Hr = T.Hero; T.getState().hero = { id: '', asked: false }; T.getState().chapters.pct.passDays = [];
   check('personnage : aucun au départ, stade 1', !Hr.chosen() && Hr.stage() === 1 && Hr.stageName() === 'Apprenti');
-  UI.go('hero'); check('écran personnage : 4 choix, sans NaN', root.text.includes('Choisis ton personnage') && root.text.includes('Plus tard') && !/NaN|undefined/.test(root.text));
+  UI.go('hero'); check('écran personnage : 4 choix, sans NaN', root.text.includes('Choisis ton personnage') && root.text.includes('Plus tard') && root.text.includes('Voir son évolution') && !/NaN|undefined/.test(root.text));
   check('choisir un personnage inconnu refusé', !Hr.choose('z') && !Hr.chosen());
   check('choisir un personnage', Hr.choose('c') && T.getState().hero.id === 'c' && Hr.src().endsWith('perso-c-1.svg'));
   T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; check('stade 2 après un chapitre validé', Hr.stage() === 2 && Hr.src().endsWith('perso-c-2.svg')); T.getState().chapters.pct.passDays = [];
