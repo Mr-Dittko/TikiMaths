@@ -24,6 +24,8 @@ UI.screens.settings = function () {
     h('h2', { text: 'Ma classe' }),
     h('p', { class: 'muted', text: 'On te propose les questions de ce niveau et des niveaux d’avant.' }),
     seg(CONFIG.GRADE_LABELS.map((label, i) => ({ id: i + 1, label })), st.grade, v => { st.grade = v; }, 'Niveau de classe'),
+    h('h2', { text: 'Mon personnage' }),
+    h('button', { class: 'btn alt', text: Hero.chosen() ? 'Changer de personnage' : 'Choisir mon personnage', onclick: () => UI.go('hero') }),
     h('h2', { text: 'Apparence' }),
     h('p', { class: 'muted', text: 'Thème' }), seg(CONFIG.THEMES, st.theme, v => { st.theme = v; }, 'Thème'),
     h('p', { class: 'muted', text: 'Taille du texte' }), seg(CONFIG.TEXT_SIZES, st.textSize, v => { st.textSize = v; }, 'Taille du texte'),

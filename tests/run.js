@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -150,7 +150,7 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   const sane = name => check('écran sans NaN/undefined : ' + name, !/NaN|undefined|\[object/.test(fakeRoot.text), fakeRoot.text.slice(0, 120));
   T.Storage.reset();
   UI.go('home'); sane('accueil');
-  check('accueil : bouton Réviser + 5 compétences', !!btn('Réviser') && buttons().filter(b => b.className.includes('card')).length === 5);
+  check('accueil : bouton Réviser + 5 compétences', !!btn('Réviser') && buttons().filter(b => b.className.includes('card') && !b.className.includes('mcard')).length === 5);
   check('accueil : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled);
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
   btn('Réviser').onclick(); sane('question');
@@ -254,7 +254,7 @@ const bk = (async () => {
   const light = vars(css.match(/:root \{([^}]*)\}/g).join(' ')), dark = { ...light, ...vars(css.match(/:root\[data-theme="dark"\] \{([^}]*)\}/g).join(' ')) };
   const lum = hex => { let h = hex.slice(1); if (h.length === 3) h = [...h].map(c => c + c).join(''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const pairs = [['fg', 'bg'], ['fg', 'card'], ['muted', 'bg'], ['muted', 'card'], ['accent', 'bg'], ['accent', 'card'], ['onaccent', 'accent'], ['ok', 'okbg'], ['ko', 'kobg'], ['ok', 'bg'], ['ko', 'bg'], ['cellfg', 'cellbg'], ['litfg', 'litbg'], ['selfg', 'selbg'], ['star', 'bg'], ['star', 'card'], ['fg', 'bubble']];
+  const pairs = [['fg', 'bg'], ['fg', 'card'], ['muted', 'bg'], ['muted', 'card'], ['accent', 'bg'], ['accent', 'card'], ['onaccent', 'accent'], ['ok', 'okbg'], ['ko', 'kobg'], ['ok', 'bg'], ['ko', 'bg'], ['cellfg', 'cellbg'], ['litfg', 'litbg'], ['selfg', 'selbg'], ['star', 'bg'], ['star', 'card'], ['fg', 'bubble'], ['bnfg', 'bn1'], ['bnfg', 'bn2']];
   for (const [name, V] of [['clair', light], ['sombre', dark]]) for (const [f, b] of pairs) check(`contraste ${name} ${f}/${b} ≥ 4,5`, V[f] && V[b] && ratio(V[f], V[b]) >= 4.5, V[f] && V[b] ? ratio(V[f], V[b]).toFixed(2) : 'var manquante');
   // Écrans progression et réglages
   const root = fakeRoot, UI = T.UI; UI.go('progress'); check('écran progression sans NaN', !/NaN|undefined/.test(root.text) && root.text.includes('Ma progression'), root.text.slice(0, 100));
@@ -315,6 +315,17 @@ const bk = (async () => {
   UI.go('reviewItem', 'chap', 0); check('écran relecture : texte', root.text.includes('Valider') && !/NaN|undefined/.test(root.text));
   UI.go('reviewItem', 'q:pourcentage', 2); check('écran relecture : question', root.text.includes('Autre exemple') && root.text.includes('✓'));
   Rv.clearFlags(); check('relecture : effacer les drapeaux garde les ✅', Rv.stats().flag === 0 && Rv.stats().ok === 1);
+  // Personnage + accueil
+  const Hr = T.Hero; T.getState().hero = { id: '', asked: false }; T.getState().chapters.pct.passDays = [];
+  check('personnage : aucun au départ, stade 1', !Hr.chosen() && Hr.stage() === 1 && Hr.stageName() === 'Apprenti');
+  UI.go('hero'); check('écran personnage : 4 choix, sans NaN', root.text.includes('Choisis ton personnage') && root.text.includes('Plus tard') && !/NaN|undefined/.test(root.text));
+  check('choisir un personnage inconnu refusé', !Hr.choose('z') && !Hr.chosen());
+  check('choisir un personnage', Hr.choose('c') && T.getState().hero.id === 'c' && Hr.src().endsWith('perso-c-1.svg'));
+  T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; check('stade 2 après un chapitre validé', Hr.stage() === 2 && Hr.src().endsWith('perso-c-2.svg')); T.getState().chapters.pct.passDays = [];
+  check('migration personnage invalide', T.Storage.migrate({ hero: { id: 'zz', asked: 1 } }).hero.id === '' && T.Storage.migrate({ hero: { id: 'b' } }).hero.id === 'b');
+  for (const id of ['a', 'b', 'c', 'd']) for (const n of [1, 2, 3, 4]) check(`SVG perso ${id}${n} existe et est dans le cache`, fs.existsSync(path.join(ROOT, `assets/personnages/perso-${id}-${n}.svg`)) && files.includes(`assets/personnages/perso-${id}-${n}.svg`));
+  UI.go('home'); check('accueil : bannière, astuce de Tiki, chapitre', root.text.includes('Apprenti') && root.text.includes('Mon chapitre') && !/NaN|undefined/.test(root.text));
+  UI.go('chapters'); check('liste des chapitres sans NaN', !/NaN|undefined/.test(root.text));
 })();
 bk.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);

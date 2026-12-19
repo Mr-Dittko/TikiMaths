@@ -9,9 +9,9 @@ UI.screens.chapters = function () {
   const cards = CHAPTER_ORDER.map(id => {
     const c = CHAPTERS[id], steps = Chapters.steps(id), done = steps.filter(s => s.done).length;
     return h('button', { class: 'card mcard', onclick: () => UI.go('chapter', id), 'aria-label': `${c.title}, ${done} étapes sur ${steps.length}` },
-      h('span', { class: 'card-icon', 'aria-hidden': 'true', text: c.icon }),
+      UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`),
       h('span', { class: 'mc-name' }, h('strong', { text: c.title }), h('small', { text: c.tagline }), UI.chip(id)),
-      h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: `${done}/${steps.length}` }));
+      h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
   });
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: 'Chapitres' })),
@@ -97,7 +97,8 @@ UI.screens.manipSlider = function (id, idx) {
   draw();
 };
 
-UI.doneBlock = (text, onNext) => UI.h('div', { class: 'center' }, UI.tiki('celebrate', 'huge'), UI.h('h1', { text: '🎉 ' + text }), UI.h('button', { class: 'btn big', text: 'Continuer', onclick: onNext }));
+UI.confetti = () => UI.h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 14 }, (_, i) => UI.h('i', { style: { left: (4 + i * 7) + '%', animationDelay: (i % 5) * 0.15 + 's', background: ['#f59e0b', '#0b7a85', '#ef4444', '#22c55e', '#6366f1'][i % 5] } })));
+UI.doneBlock = (text, onNext) => UI.h('div', { class: 'center' }, UI.confetti(), UI.tiki('celebrate', 'huge'), UI.h('h1', { text: '🎉 ' + text }), UI.h('button', { class: 'btn big', text: 'Continuer', onclick: onNext }));
 
 // ---------- Manipulation 2 : associer (touche un pourcentage puis sa fraction) ----------
 UI.screens.manipMatch = function (id, idx) {

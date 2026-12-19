@@ -1,9 +1,9 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 12,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 13,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 5,
+  SAVE_VERSION: 6,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
@@ -47,6 +47,13 @@ const CONFIG = {
 
   // Chapitres, évaluations, manipulations
   REVIEW_COMMENT_MAX: 400, REVIEW_SNAPSHOT_MAX: 500, REVIEW_KEEP: 600,   // relecture enseignant
+  // Personnage de l'élève : 4 personnages × 4 stades (brouillons SVG). Le stade monte avec les chapitres validés.
+  HERO_DIR: 'assets/personnages/',
+  HERO_IDS: ['a', 'b', 'c', 'd'],
+  HERO_NAMES: { a: 'La voyageuse aux cheveux longs', b: 'Le voyageur au chignon', c: 'La voyageuse aux boucles', d: 'Le voyageur à la barbe' },
+  HERO_STAGES: ['Apprenti', 'Navigateur', 'Héros', 'Demi-dieu'],
+  // Mots de Tiki sur l'accueil (un par jour, en tournant)
+  TIKI_TIPS: ['Un petit pas chaque jour, et tu avances loin !', 'Se tromper, c’est apprendre : lis bien la correction.', 'Dessiner la barre aide à tout comprendre.', 'Dix minutes aujourd’hui valent mieux qu’une heure la veille du contrôle.', 'Tu bloques ? Demande un coup de pouce à Tiki.', 'Refais tes erreurs : c’est comme ça qu’on progresse.', 'Chaque chapitre validé te fait évoluer !'],
   EVAL_PASS_PCT: 80,                           // seuil de réussite d'une évaluation (en %)
   EVAL_PASS_DAYS: 2,                           // jours DIFFÉRENTS de réussite pour valider un chapitre
   CHAPTER_REFRESH_DAYS: 28,                    // un chapitre validé passe « à rafraîchir » après ce délai

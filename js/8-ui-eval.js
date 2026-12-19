@@ -60,9 +60,9 @@ UI.screens.evalDetail = function (id, i, fresh) {
     it.ok ? null : h('p', { class: 'explain', html: it.e })));
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: fresh ? 'Résultat' : `${c.title} · ${fmtDate(a.t)}` }), h('button', { class: 'icon-btn', 'aria-label': 'Fermer', text: '✕', onclick: () => UI.go(fresh ? 'chapter' : 'evals', ...(fresh ? [id] : [])) })),
-    h('div', { class: 'center' }, UI.tiki(ok ? 'celebrate' : errs > a.total / 2 ? 'sad' : 'point', 'big'), h('p', { class: 'score', text: `${a.ok} / ${a.total} (${pc} %)` }),
+    h('div', { class: 'center' }, ok ? UI.confetti() : null, UI.tiki(ok ? 'celebrate' : errs > a.total / 2 ? 'sad' : 'point', 'big'), h('p', { class: 'score', text: `${a.ok} / ${a.total} (${pc} %)` }),
       h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? '✅ Seuil atteint !' : `Seuil : ${CONFIG.EVAL_PASS_PCT} %. Relis les corrections, puis repasse le test.` }),
-      fresh && Chapters.status(id) === 'validated' ? h('p', { class: 'verdict ok', text: '🏆 Chapitre validé !' }) : fresh && ok ? h('p', { class: 'muted', text: `Encore une réussite un autre jour pour valider le chapitre.` }) : null),
+      fresh && Chapters.status(id) === 'validated' ? h('div', {}, h('p', { class: 'verdict ok', text: '🏆 Chapitre validé !' }), Hero.chosen() ? h('div', { class: 'evolve' }, UI.avatar('small'), h('p', { text: `Ton personnage devient : ${Hero.stageName()} !` })) : null) : fresh && ok ? h('p', { class: 'muted', text: `Encore une réussite un autre jour pour valider le chapitre.` }) : null),
     errs ? h('button', { class: 'btn big', text: `Repasser mes erreurs (${errs})`, onclick: () => start('errors') }) : null,
     h('button', { class: 'btn' + (errs ? ' alt' : ' big'), text: 'Repasser tout (nouveaux nombres)', onclick: () => start('all') }),
     h('h2', { text: 'Correction' }), h('ol', { class: 'ev-list' }, items),

@@ -4,6 +4,7 @@
   UI.applySettings();
   UI.init();
   UI.go('home');
+  if (!state.hero.asked) UI.go('hero');   // 1er lancement : choix du personnage (on peut passer)
   window.addEventListener('offline', () => UI.toast('Hors-ligne : l’app marche quand même 👍'));
   if (!('serviceWorker' in navigator)) return;
   let wanted = false;   // la page ne recharge que si l'élève a demandé la mise à jour
