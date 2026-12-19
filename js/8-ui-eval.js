@@ -39,12 +39,12 @@ UI.screens.eval = function () {
       h('p', { class: 'count', text: `Question ${E.i + 1} / ${E.qs.length}` }),
       h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(100 * E.i / E.qs.length) }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * E.i / E.qs.length) + '%' } })),
       h('p', { class: 'prompt', html: q.prompt }),
-      h('div', { class: 'choices', role: 'group' }, q.choices.map((t, i) => h('button', { class: 'choice' + (p === i ? ' selected' : ''), 'aria-pressed': String(p === i), text: t, onclick: () => { Evaluation.pick(i); UI.refresh(...build()); } }))),
+      h('div', { class: 'choices', role: 'group' }, q.choices.map((t, i) => h('button', { class: 'choice' + (p === i ? ' selected' : ''), 'aria-pressed': String(p === i), text: t, onclick: () => { Evaluation.pick(i); UI.refresh(h('div', { class: 'lp' }, ...build())); } }))),
       h('button', { class: 'btn big', disabled: p === undefined, text: last ? 'Terminer' : 'Suivant', onclick: () => {
         if (last) { Evaluation.finish(); UI.go('evalDetail', E.ch, Chapters.rec(E.ch).evals.length - 1, true); }
         else { Evaluation.next(); UI.screens.eval(); } } })];
   };
-  UI.show(...build());
+  UI.show(h('div', { class: 'lp' }, ...build()));
 };
 
 // Résultat d'un essai (juste après, ou depuis l'historique)
@@ -54,10 +54,6 @@ UI.screens.evalDetail = function (id, i, fresh) {
   const errs = a.items.filter(x => !x.ok).length, pc = pctOf(a);
   const ok = pc >= CONFIG.EVAL_PASS_PCT;
   const start = mode => { if (Evaluation.redo(id, a, mode)) UI.go('eval'); };
-  const items = a.items.map((it, n) => h('li', { class: 'ev-item ' + (it.ok ? 'ok' : 'ko') },
-    h('strong', { text: `${it.ok ? '✅' : '❌'} Question ${n + 1}` }), h('p', { html: it.p }),
-    h('p', { text: it.ok ? `Ta réponse : ${it.g}` : `Ta réponse : ${it.g} — Bonne réponse : ${it.c}` }),
-    it.ok ? null : h('p', { class: 'explain', html: it.e })));
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: fresh ? 'Résultat' : `${c.title} · ${fmtDate(a.t)}` }), h('button', { class: 'icon-btn', 'aria-label': 'Fermer', text: '✕', onclick: () => UI.go(fresh ? 'chapter' : 'evals', ...(fresh ? [id] : [])) })),
     h('div', { class: 'center' }, ok ? UI.confetti() : null, UI.tiki(ok ? 'celebrate' : errs > a.total / 2 ? 'sad' : 'point', 'big'), h('p', { class: 'score', text: `${a.ok} / ${a.total} (${pc} %)` }),
@@ -65,8 +61,25 @@ UI.screens.evalDetail = function (id, i, fresh) {
       fresh && Chapters.status(id) === 'validated' ? h('div', {}, h('p', { class: 'verdict ok', text: '🏆 Chapitre validé !' }), Hero.chosen() ? h('div', { class: 'evolve' }, UI.avatar('small'), h('p', { text: `Ton personnage devient : ${Hero.stageName()} !` })) : null) : fresh && ok ? h('p', { class: 'muted', text: `Encore une réussite un autre jour pour valider le chapitre.` }) : null),
     errs ? h('button', { class: 'btn big', text: `Repasser mes erreurs (${errs})`, onclick: () => start('errors') }) : null,
     h('button', { class: 'btn' + (errs ? ' alt' : ' big'), text: 'Repasser tout (nouveaux nombres)', onclick: () => start('all') }),
-    h('h2', { text: 'Correction' }), h('ol', { class: 'ev-list' }, items),
+    h('button', { class: 'btn alt', text: `📖 Voir la correction (${a.items.length} questions)`, onclick: () => UI.go('evalReview', id, i, 0, fresh) }),
     h('button', { class: 'btn alt', text: 'Retour', onclick: () => UI.go(fresh ? 'chapter' : 'evals', ...(fresh ? [id] : [])) }));
+};
+
+// Correction : une question par écran
+UI.screens.evalReview = function (id, i, k = 0, fresh) {
+  const h = UI.h, a = Chapters.rec(id).evals[i];
+  if (!a) return UI.go('evals');
+  const n = a.items.length; k = Math.max(0, Math.min(n - 1, k)); const it = a.items[k];
+  UI.show(h('div', { class: 'lp' },
+    h('header', { class: 'top' }, h('h1', { text: `Correction ${k + 1} / ${n}` }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au résultat', text: '✕', onclick: () => UI.go('evalDetail', id, i, fresh) })),
+    h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': n, 'aria-valuenow': k + 1 }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * (k + 1) / n) + '%' } })),
+    h('div', { class: 'ev-item ' + (it.ok ? 'ok' : 'ko') },
+      h('strong', { text: `${it.ok ? '✅ Réussie' : '❌ Ratée'}` }), h('p', { class: 'prompt', html: it.p }),
+      h('p', { text: it.ok ? `Ta réponse : ${it.g}` : `Ta réponse : ${it.g} — Bonne réponse : ${it.c}` }),
+      it.e ? h('p', { class: 'explain', html: it.e }) : null),
+    h('div', { class: 'pagefoot' }, h('div', { class: 'row' },
+      k > 0 ? h('button', { class: 'btn alt', text: '← Précédente', onclick: () => UI.go('evalReview', id, i, k - 1, fresh) }) : h('button', { class: 'btn alt', text: 'Résultat', onclick: () => UI.go('evalDetail', id, i, fresh) }),
+      k < n - 1 ? h('button', { class: 'btn big', text: 'Suivante ➜', onclick: () => UI.go('evalReview', id, i, k + 1, fresh) }) : h('button', { class: 'btn big', text: 'Terminer', onclick: () => UI.go('evalDetail', id, i, fresh) })))));
 };
 
 // Onglet Évaluations : historique de tous les chapitres

@@ -3,7 +3,8 @@ UI.screens.session = function () {
   const h = UI.h, S = Session, q = S.current();
   if (!q) { UI.go('summary'); return; }
   const pct = Math.round((S.index() - 1) * 100 / S.total);
-  const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
+  const fb = h('div', { class: 'feedback', 'aria-live': 'polite' }), progEl = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }, h('div', { class: 'progress-fill', style: { width: pct + '%' } }));
+  const promptEl = h('h1', { class: 'prompt', html: q.prompt }), offerTiki = () => (fb.querySelector ? fb.querySelector('.tiki') : null);
   const btns = q.choices.map((c, i) => h('button', { class: 'choice', text: c, onclick: () => answer(i) }));
 
   const proceed = () => { S.next(); UI.go(S.current() ? 'session' : 'summary'); };
@@ -23,16 +24,19 @@ UI.screens.session = function () {
       !r.ok && !r.offer && q.schema ? h('button', { class: 'link', text: '💡 Voir la méthode', onclick: () => UI.go('lesson', q.schema, q.method, () => proceed()) }) : null,
       h('button', { class: 'btn big', text: r.last ? 'Voir le bilan' : 'Suivant', onclick: proceed })
     ].filter(Boolean));
+    // La correction doit tenir à l'écran : on ne garde que la bonne réponse et celle choisie, puis seulement la bonne
+    if (!UI.fits()) btns.forEach((b, k) => { b.hidden = k !== r.correctIndex && k !== i; });
+    UI.squeeze([...btns.filter((b, k) => k !== r.correctIndex), progEl, offerTiki(), promptEl]);
     fb.querySelector && fb.querySelector('.btn') && fb.querySelector('.btn').focus();
   }
 
-  UI.show(
+  UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' },
       h('button', { class: 'icon-btn', 'aria-label': 'Quitter la série', text: '✕', onclick: () => { if (confirm('Quitter la série ? Tes réponses déjà données restent enregistrées.')) UI.go('home'); } }),
       h('p', { class: 'count', text: `${S.index()} / ${S.total}` })),
-    h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }, h('div', { class: 'progress-fill', style: { width: pct + '%' } })),
-    h('h1', { class: 'prompt', html: q.prompt }),
+    progEl,
+    promptEl,
     q.isReview ? h('p', { class: 'muted small', text: '↻ Une question à revoir' }) : null,
     h('div', { class: 'choices' }, btns),
-    fb);
+    fb));
 };

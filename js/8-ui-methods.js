@@ -135,12 +135,14 @@ UI.screens.workshop = function (id, focus) {
       btns.forEach((b, j) => { b.disabled = true; if (j === q.answerIndex) { b.classList.add('correct'); b.textContent = '✓ ' + b.textContent; } else if (j === k) { b.classList.add('wrong'); b.textContent = '✗ ' + b.textContent; } });
       fb.append(h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), h('p', { class: 'explain', html: q.explain }));
       nx.hidden = false; nx.focus();
+      if (!UI.fits()) btns.forEach((b, j) => { b.hidden = j !== q.answerIndex && j !== k; });
+      UI.squeeze([...btns.filter((b, j) => j !== q.answerIndex), barBox, hint]);
     }
     if (useCut) UI.bindCut(barBox, cutAct, () => btns.forEach(b => { b.disabled = false; }));
-    UI.show(
+    UI.show(h('div', { class: 'lp' },
       h('header', { class: 'top' }, h('p', { class: 'count', text: `🎓 Atelier · ${i + 1} / ${qs.length}` }), h('button', { class: 'icon-btn', 'aria-label': 'Quitter l’atelier', text: '✕', onclick: () => UI.go('method', id) })),
       h('p', { class: 'muted small', text: LABEL[q.scaffold] }), barBox,
-      h('h1', { class: 'prompt', html: q.prompt }), h('div', { class: 'choices' }, btns), hint, fb, nx);
+      h('h1', { class: 'prompt', html: q.prompt }), h('div', { class: 'choices' }, btns), hint, fb, nx));
   };
   const result = () => {
     const r = MethodEngine.finishMethodWorkshop(id, ok); Storage.save();

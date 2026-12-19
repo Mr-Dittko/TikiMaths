@@ -185,3 +185,6 @@ html[data-text="large"] .hero-grid, html[data-text="xlarge"] .hero-grid { grid-t
 .lp .recap { margin:6px 0; padding:10px 12px; } .lp .rv-main .muted { margin:4px 0; }
 .hero-grid { gap:8px; margin:8px 0; } .hero-card { padding:6px 6px; } .hero-card .avatar { width:auto; height:104px; max-width:100%; } .hero-card small { font-size:.889rem; }
 .hero-card .avatar { height:96px; } .hero-grid { margin:6px 0; }
+.lp { margin-bottom:-28px; }
+.lp .feedback p { margin:6px 0; } .lp .feedback .btn { margin:8px 0; } .lp h1.prompt { margin:4px 0 8px; font-size:1.1rem; } .lp .tiki.big { width:56px; height:56px; }
+.lp .mbox { margin:2px 0; } .lp .mw-why { margin:4px 0; padding:6px 10px; } .lp .count { margin:0; } .lp .link { min-height:44px; }

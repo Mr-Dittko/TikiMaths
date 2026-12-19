@@ -178,22 +178,26 @@ UI.screens.guide = function (id, i = 0) {
       go.hidden = true;
       fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: q.explain }),
         right ? h('button', { class: 'btn big', text: i + 1 < c.guide.length ? 'Exemple suivant' : 'Terminer', onclick: next }) : [h('button', { class: 'btn big', text: 'Essayer un autre exercice', onclick: twin }), h('button', { class: 'btn alt', text: 'Revoir l’exemple', onclick: () => UI.screens.guide(id, i) })]].flat().filter(Boolean));
+      UI.squeeze([barBox, hint, row, promptEl]);
     };
-    const go = h('button', { class: 'btn big', text: 'Valider', onclick: submit });
+    const go = h('button', { class: 'btn big', text: 'Valider', onclick: submit }), promptEl = h('p', { class: 'prompt', html: q.prompt }), row = h('div', { class: 'answer-row' }, input, q.unit ? h('span', { class: 'unit', text: q.unit }) : null);
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
-    UI.show(head(`À toi ! ${i + 1} / ${c.guide.length}`), h('p', { class: 'muted', text: g.label }), h('p', { class: 'prompt', html: q.prompt }), barBox,
-      h('div', { class: 'answer-row' }, input, q.unit ? h('span', { class: 'unit', text: q.unit }) : null), hint, go, fb);
+    UI.show(h('div', { class: 'lp' }, head(`À toi ! ${i + 1} / ${c.guide.length}`), h('p', { class: 'muted', text: g.label }), promptEl, barBox, row, hint, go, fb));
     paint();
   };
   // Exemple : on dévoile les étapes une à une
   const q = Chapters.make(g), steps = Chapters.explainSteps(q.explain);
-  let shown = 1;
+  let shown = 1, from = 0;
   const example = () => {
-    const list = steps.slice(0, shown).map((t, k) => h('li', { html: t, class: k === shown - 1 ? 'new' : '' }));
-    UI.refresh(head(`Exemple ${i + 1} / ${c.guide.length}`), h('p', { class: 'muted', text: g.label }), h('p', { class: 'prompt', html: q.prompt }), q.schema ? bar(q, 'full') : null,
-      h('ol', { class: 'ex-steps', 'aria-live': 'polite' }, list),
-      shown < steps.length ? h('button', { class: 'btn big', text: 'Étape suivante', onclick: () => { shown++; example(); } })
-        : [h('p', { class: 'verdict ok', text: `Réponse : ${q.choices[q.answerIndex]}` }), h('button', { class: 'btn big', text: 'À toi de jouer !', onclick: twin })]);
+    const list = steps.slice(from, shown).map((t, k) => h('li', { html: t, class: from + k === shown - 1 ? 'new' : '' }));
+    const barEl = q.schema ? bar(q, 'full') : null;
+    UI.refresh(h('div', { class: 'lp' }, head(`Exemple ${i + 1} / ${c.guide.length}`), h('p', { class: 'muted', text: g.label }), h('p', { class: 'prompt', html: q.prompt }), barEl,
+      from > 0 ? h('p', { class: 'muted small', text: `… (${from} étape${from > 1 ? 's' : ''} déjà vue${from > 1 ? 's' : ''})` }) : null,
+      h('ol', { class: 'ex-steps', 'aria-live': 'polite', start: String(from + 1) }, list),
+      shown < steps.length ? h('button', { class: 'btn big', text: 'Étape suivante', onclick: () => { shown++; from = 0; example(); } })
+        : [h('p', { class: 'verdict ok', text: `Réponse : ${q.choices[q.answerIndex]}` }), h('button', { class: 'btn big', text: 'À toi de jouer !', onclick: twin })]));
+    // trop long : les premières étapes se replient (on garde les dernières), puis le schéma
+    if (!UI.fits() && from < shown - 1) { from++; example(); } else if (!UI.fits() && barEl) barEl.hidden = true;
   };
   UI.show(head(`Exemple ${i + 1} / ${c.guide.length}`)); example();
 };

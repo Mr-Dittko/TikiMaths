@@ -299,7 +299,8 @@ const bk = (async () => {
   const snap = await T.Backup.parse(await T.Backup.export()); check('sauvegarde : seulement les dernières évaluations', snap.ok && snap.state.chapters.pct.evals.length === T.CONFIG.BACKUP_EVALS_KEEP && snap.state.chapters.pct.passDays.length === 2);
   Ev.start('pct'); for (const n of ['eval', 'evals']) { UI.go(n); check('écran ' + n + ' sans NaN', !/NaN|undefined/.test(root.text) && root.text.length > 20, root.text.slice(0, 80)); }
   Ev.pick(0); Ev.cur = null; UI.go('evalIntro', 'pct'); check('écran evalIntro', root.text.includes('Commencer'));
-  UI.go('evalDetail', 'pct', rec.evals.length - 1, true); check('écran résultat : corrections et repasser', root.text.includes('Correction') && root.text.includes('Repasser tout'));
+  UI.go('evalDetail', 'pct', rec.evals.length - 1, true); check('écran résultat : corrections et repasser', root.text.includes('Voir la correction') && root.text.includes('Repasser tout'));
+  UI.go('evalReview', 'pct', rec.evals.length - 1, 0, true); check('écran correction : une question', root.text.includes('Correction 1 /') && root.text.includes('Suivante') && !/NaN|undefined/.test(root.text));
   UI.go('evals'); check('onglet Évaluations liste l\'historique', root.text.includes('Les pourcentages'));
   UI.go('home'); check('barre d\'onglets visible sur l\'accueil', UI._nav && !UI._nav.hidden && UI._nav.text.includes('Chapitres'));
   UI.go('chapters'); UI.go('settings'); UI.go('progress'); check('barre d\'onglets sur la progression', !UI._nav.hidden);
