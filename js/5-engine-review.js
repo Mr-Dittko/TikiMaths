@@ -21,7 +21,7 @@ const Review = {
       else if (pg.t === 'quiz') pg.qs.forEach((q, n) => { if (q.p) add('chap', `${id}.q${n + 1}`, `${tt} · ${pg.title} ${n + 1}`, { text: `${q.p}<br>${q.c.map((x, m) => (m === q.a ? '✓ ' : '• ') + x).join('<br>')}<br><em>${q.e}</em>` }); });
       else if (pg.t === 'lesson') add('chap', id, `${tt} · Manipulation`, { text: pg.html });
     }));
-    for (const k of ['of', 'up', 'down', 'back', 'chain']) add('chap', `chap.coef.${k}`, `Coefficient : modèle ${k}`, { q: () => Chapters.make({ coef: k }) });
+    for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) add('chap', `chap.coef.${k}`, `Coefficient : modèle ${k}`, { q: () => Chapters.make({ coef: k }) });
     METHODS.pct.recap.forEach((t, i) => add('meth', `meth.pct.recap.${i + 1}`, `Fiche Schémas en barres — à retenir ${i + 1}/${METHODS.pct.recap.length}`, { text: t }));
     c.manip.forEach((m, i) => add('chap', `chap.manip.${i + 1}`, `Manipulation : ${m.title}`, { text: m.text }));
     c.resume.template.forEach((par, i) => add('chap', `chap.resume.${i + 1}`, `Résumé à compléter (¶ ${i + 1}/${c.resume.template.length}) — réponses entre [ ]`, { text: par.replace(/\{\{(\w+)\}\}/g, (_, k) => `<strong>[${c.resume.blanks[k].answer}]</strong>`) }));

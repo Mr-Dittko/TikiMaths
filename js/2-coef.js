@@ -31,6 +31,18 @@ const CoefKit = {
       const c = Math.round((1 + t / 100) * 1000) / 1000, after = Math.round(b * c * 100) / 100; val = b; unit = '€';
       prompt = `Après une augmentation de ${f(t)} %, un article coûte ${f(after)} €. Quel était son prix de départ ?`;
       explain = `Coefficient : ${f(c)}. Départ × ${f(c)} = ${f(after)}, donc départ = ${f(after)} ÷ ${f(c)} = ${f(b)} €. On divise par le coefficient.`; deltas = [-10, -5, 5, 10, after - b, -(after - b)];
+    } else if (kind === 'prop') {
+      let pct = 50, tout = 20, part = 10;
+      for (let t = 0; t < 80; t++) { pct = P([10, 20, 25, 30, 40, 50, 60, 75, 80, 5]); tout = P([4, 5, 8, 10, 20, 25, 40, 50, 100, 200]); part = pct * tout / 100; if (Number.isInteger(part) && part >= 1 && part < tout) break; }
+      unit = '%'; val = pct;
+      prompt = P([`Dans une classe de ${tout} élèves, ${part} sont demi-pensionnaires. Quel pourcentage de la classe cela représente-t-il ?`, `Sur ${tout} questions, Léa en réussit ${part}. Quel est son pourcentage de réussite ?`, `Dans un sac de ${tout} billes, ${part} sont rouges. Quel est le pourcentage de billes rouges ?`]);
+      explain = `Proportion = partie ÷ tout = ${part}/${tout}. Fraction égale sur 100 : ${part}/${tout} = ${pct}/100, soit ${pct} %. (Ou : ${part} ÷ ${tout} = ${f(part / tout)} = ${pct} %.)`; deltas = [-10, -5, 5, 10, -20, 20, 15];
+    } else if (kind === 'evolup' || kind === 'evoldown') {
+      const up = kind === 'evolup', sg = up ? 1 : -1; let t = 20, d = 100, a = 120;
+      for (let k = 0; k < 80; k++) { t = P(up ? [10, 20, 25, 50, 5, 15, 30, 40] : [10, 20, 25, 50, 5, 15, 30, 40]); d = P([40, 50, 60, 80, 100, 120, 200, 250]); a = d * (1 + sg * t / 100); if (Number.isInteger(a)) break; }
+      unit = '%'; val = t; const dv = Math.abs(a - d);
+      prompt = up ? `Un article passe de ${d} € à ${a} €. De quel pourcentage a-t-il augmenté ?` : `Un article passe de ${d} € à ${a} €. De quel pourcentage a-t-il baissé ?`;
+      explain = `Variation : ${a} − ${d} = ${a - d} €. On compare au prix de départ : ${dv}/${d} = ${f(t / 100)} = ${t} %. ${up ? 'Hausse' : 'Baisse'} de ${t} %. (Coefficient : ${a} ÷ ${d} = ${f(a / d)}.)`; deltas = [-10, -5, 5, 10, -20, 20, 15];
     } else {
       const [a, d] = P([[20, 20], [10, 10], [50, 50], [25, 20], [10, 20], [50, 20]]);
       const c1 = 1 + a / 100, c2 = 1 - d / 100; val = Math.round(c1 * c2 * 1000) / 1000;
