@@ -1,0 +1,86 @@
+/* ===== 8 · UI COURS : liste des leçons, puis leçon en pages courtes (une idée par page, bouton Suivant) ===== */
+const BLOCKS = { goal: ['🎯', 'Objectif'], discover: ['👀', 'Je découvre'], proof: ['🔬', 'Démonstration'], retain: ['🧠', 'À retenir'], trap: ['⚠️', 'Piège à éviter'] };
+
+UI.screens.cours = function (id) {
+  const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), next = c.course.findIndex(l => !r.course[l.id] && !l.optional);
+  const cards = c.course.map((l, i) => h('button', { class: 'card mcard' + (i === next ? ' next' : ''), onclick: () => UI.go('courseLesson', id, l.id, 0), 'aria-label': `Leçon ${i + 1} : ${l.title}${r.course[l.id] ? ', faite' : ''}` },
+    h('span', { class: 'lnum' + (r.course[l.id] ? ' done' : ''), 'aria-hidden': 'true', text: r.course[l.id] ? '✓' : String(i + 1) }),
+    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), h('small', { text: l.goal }), l.level ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (i === next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
+    h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' })));
+  UI.show(
+    h('header', { class: 'top' }, h('h1', { text: 'Cours' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
+    h('p', { html: c.courseIntro }), h('div', { class: 'list' }, cards),
+    h('button', { class: 'btn alt', text: 'Retour au chapitre', onclick: () => UI.go('chapter', id) }));
+};
+
+// Question de quiz : statique { p, c[4], a, e } (choix mélangés) ou description générée
+UI.quizItem = it => {
+  if (it.p) { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: order.indexOf(it.a), explain: it.e }; }
+  return Chapters.make(it);
+};
+
+UI.screens.courseLesson = function (id, lid, i = 0) {
+  const h = UI.h, c = CHAPTERS[id], L = c.course.find(l => l.id === lid), pages = L.pages, pg = pages[i], last = i === pages.length - 1;
+  const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? '✅ Terminer la leçon' : 'Suivant ➜', onclick: () => {
+    if (last) { Chapters.markCourse(id, lid); UI.toast('Leçon terminée ✅'); UI.go('cours', id); } else UI.go('courseLesson', id, lid, i + 1); } });
+  const unlock = () => { nextBtn.disabled = false; };
+  const block = (k, title, nodes) => { const [ic, def] = BLOCKS[k] || ['📌', '']; return h('section', { class: 'blk ' + k }, h('h2', { class: 'blk-h' }, h('span', { 'aria-hidden': 'true', text: ic }), ' ' + (title || def)), nodes); };
+  const body = [];
+  if (pg.t === 'text') {
+    body.push(block(pg.k, pg.title, [h('p', { html: pg.html }), pg.bar ? UI.barBox(pg.bar, 'full') : null]));
+    if (pg.k === 'goal') body.unshift(h('div', { class: 'tiki-say' }, UI.tiki('point')));
+    unlock();
+  } else if (pg.t === 'steps') {
+    let shown = 1; const box = h('div');
+    const draw = () => {
+      box.replaceChildren(h('ol', { class: 'ex-steps', 'aria-live': 'polite' }, pg.steps.slice(0, shown).map((t, k) => h('li', { html: t, class: k === shown - 1 ? 'new' : '' }))),
+        shown < pg.steps.length ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { shown++; draw(); } }) : null);
+      if (shown >= pg.steps.length) unlock();
+    };
+    body.push(block('discover', '✍️ ' + pg.title, [pg.intro ? h('p', { html: pg.intro }) : null, pg.bar ? UI.barBox(pg.bar, 'full') : null, box])); draw();
+  } else if (pg.t === 'lesson') {
+    body.push(block('discover', pg.title, [h('p', { html: pg.html }), h('button', { class: 'btn', text: '▶ Lancer la manipulation', onclick: () => UI.go('lesson', MethodKit.sample(pg.k), c.method, done => { if (done) Chapters.markLesson(id, pg.k); UI.go('courseLesson', id, lid, done ? i + 1 : i); }) })]));
+    unlock();
+  } else if (pg.t === 'try') {
+    const q = Chapters.make(pg.spec); let done = false, bar = pg.scaffold !== 'none'; const barBox = h('div');
+    const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', autocapitalize: 'off', class: 'num', 'aria-label': 'Ta réponse', enterkeyhint: 'done' });
+    const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
+    const paint = () => barBox.replaceChildren(...(bar && q.schema ? [UI.barBox(q.schema, pg.scaffold === 'full' ? 'full' : 'half')] : []));
+    const hint = q.schema ? h('button', { class: 'link', text: '💡 Indice : montre-moi le schéma', hidden: bar, onclick: () => { bar = true; paint(); hint.hidden = true; } }) : null;
+    if (hint && bar) hint.hidden = true;
+    const submit = () => {
+      if (done) return;
+      if (Answer.parse(input.value) === null) { fb.replaceChildren(h('p', { class: 'msg ko', text: 'Écris seulement un nombre, par exemple 12,5.' })); return; }
+      done = true; input.disabled = true; go.hidden = true;
+      const right = Answer.matches(input.value, q.val);
+      fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: q.explain })].filter(Boolean));
+      unlock();
+    };
+    const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: submit });
+    input.onkeydown = e => { if (e.key === 'Enter') submit(); };
+    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), barBox, h('div', { class: 'answer-row' }, input, q.unit ? h('span', { class: 'unit', text: q.unit }) : null), hint, go, fb]));
+    paint();
+  } else if (pg.t === 'quiz') {
+    const qs = pg.qs.map(UI.quizItem), box = h('div'); let k = 0, good = 0;
+    const draw = () => {
+      const q = qs[k]; let answered = false;
+      const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
+      const btns = q.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => {
+        if (answered) return; answered = true; const ok = n === q.answerIndex; if (ok) good++;
+        btns.forEach((b, m) => { b.disabled = true; if (m === q.answerIndex) b.className = 'choice correct'; else if (m === n) b.className = 'choice wrong'; });
+        fb.replaceChildren(h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? '✅ Exact !' : '❌ Pas tout à fait' }), h('p', { class: 'explain', html: q.explain }),
+          k + 1 < qs.length ? h('button', { class: 'btn alt', text: 'Question suivante', onclick: () => { k++; draw(); } }) : h('p', { class: 'muted', text: `${good} / ${qs.length} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''}.` }));
+        if (k + 1 >= qs.length) unlock(); } }));
+      box.replaceChildren(h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` }), h('p', { class: 'prompt', html: q.prompt }), h('div', { class: 'choices', role: 'group' }, btns), fb);
+    };
+    body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();
+  }
+  UI.show(
+    h('header', { class: 'top' }, h('h1', { text: L.title }), h('button', { class: 'icon-btn', 'aria-label': 'Quitter la leçon', text: '✕', onclick: () => UI.go('cours', id) })),
+    h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': pages.length, 'aria-valuenow': i + 1, 'aria-label': `Page ${i + 1} sur ${pages.length}` }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * (i + 1) / pages.length) + '%' } })),
+    h('p', { class: 'count', text: `Page ${i + 1} / ${pages.length}` }),
+    body,
+    h('div', { class: 'pagefoot' },
+      h('div', { class: 'row' }, i > 0 ? h('button', { class: 'btn alt', text: '← Précédent', onclick: () => UI.go('courseLesson', id, lid, i - 1) }) : h('button', { class: 'btn alt', text: 'Je connais déjà', onclick: () => { if (confirm('Valider cette leçon sans la faire ?')) { Chapters.markCourse(id, lid); UI.go('cours', id); } } })),
+      nextBtn));
+};

@@ -1,0 +1,121 @@
+/* ===== 2 · DATA COURS « Les pourcentages » : 6 leçons courtes, en pages. Aucune logique, aucun DOM. =====
+   Contenu rédigé en brouillon : à relire avec Réglages > Relecture.
+   Pages : text {k:'goal|discover|retain|trap', title?, html, bar?} · steps {title, intro?, steps[], bar?} · lesson {k} (manipulation du Carnet)
+           try {spec, scaffold, label} (exercice jumeau, réponse tapée) · quiz {title, qs[]} (qs : {p, c[4], a, e} ou spec de question) */
+CHAPTERS.pct.courseIntro = 'Un cours en <strong>6 leçons courtes</strong>, à faire dans l’ordre. Tu as manqué le cours ? Commence par la leçon 1. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
+CHAPTERS.pct.course = [
+  { id: 'l1', title: 'Ce qu’est un pourcentage', goal: 'Dire ce que veut dire « 25 % »', pages: [
+    { t: 'text', k: 'goal', html: 'À la fin de cette leçon, tu sauras dire ce que veut dire « 25 % » et dessiner la barre qui le représente.<br>Durée : environ 5 minutes.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Combien font 100 ÷ 4 ?', c: ['25', '20', '40', '4'], a: 0, e: '100 ÷ 4 = 25 : on partage 100 en 4 parts égales.' },
+      { p: 'Quelle fraction représente « un quart » ?', c: ['1/4', '1/2', '4/1', '1/5'], a: 0, e: 'Un quart = 1 part sur 4 parts égales : 1/4.' }] },
+    { t: 'text', k: 'discover', title: 'Pour cent', html: 'Le mot « pourcentage » vient de <strong>« pour cent »</strong>, c’est-à-dire <strong>pour 100</strong>.<br>Dire <strong>25 %</strong>, c’est dire <strong>25 pour 100</strong>, ou <strong>25/100</strong>.<br>Exemple : dans une classe de 20 élèves, 5 portent des lunettes. 5/20 = 25/100 : c’est <strong>25 %</strong> de la classe.' },
+    { t: 'text', k: 'discover', title: 'Une barre pour voir', html: 'On représente le <strong>tout</strong> par une barre. La barre <strong>entière vaut 100 %</strong>.<br>Ici, la barre est partagée en 4 parts égales et 1 part est colorée : c’est <strong>25 %</strong> de la barre.', bar: { k: 'rep', p: 25 } },
+    { t: 'text', k: 'proof', title: 'Pourquoi 5/20 = 25 %', html: 'Deux fractions sont égales si on multiplie (ou divise) le haut <em>et</em> le bas par le même nombre.<br>5/20 = (5 × <strong>5</strong>)/(20 × <strong>5</strong>) = <strong>25/100</strong>.<br>Donc 5 élèves sur 20, c’est bien 25 élèves sur 100, soit 25 %.' },
+    { t: 'text', k: 'retain', html: '<strong>25 % = 25 pour 100 = 25/100</strong>.<br>La barre entière représente le tout : elle <strong>vaut 100 %</strong>.' },
+    { t: 'text', k: 'trap', html: '<strong>« 25 % » ne veut pas dire « 25 ».</strong> Un pourcentage n’a de sens que par rapport à un tout : 25 % de 80 € (20 €) n’est pas 25 % de 400 € (100 €).' },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: '« 50 % » veut dire :', c: ['50 pour 100', '5 pour 100', '50 pour 10', '15 pour 100'], a: 0, e: '% se lit « pour cent » : 50 % = 50 pour 100 = 50/100.' },
+      { p: 'Dans le schéma en barre, que vaut la barre entière ?', c: ['100 %', '10 %', '1 %', '50 %'], a: 0, e: 'La barre entière représente le tout : 100 %.' },
+      { p: 'Dans une classe, 5 élèves sur 20 portent des lunettes. Quel pourcentage ?', c: ['25 %', '5 %', '20 %', '50 %'], a: 0, e: '5/20 = 25/100 = 25 %.' }] }
+  ] },
+
+  { id: 'l2', title: 'Les repères', goal: 'Partager 100 % en parts égales', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras partager la barre (100 %) en parts égales et connaître les repères à retenir : 50 %, 25 %, 20 %, 10 %.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: '25 % veut dire :', c: ['25 pour 100', '25 sur 10', '2,5 pour 100', '52 pour 100'], a: 0, e: '25 % = 25 pour 100 = 25/100.' },
+      { p: 'Que vaut la barre entière ?', c: ['100 %', '10 %', '50 %', '1 %'], a: 0, e: 'La barre entière, c’est le tout : 100 %.' }] },
+    { t: 'text', k: 'discover', title: 'On partage 100 %', html: 'On partage la barre (100 %) en <strong>parts égales</strong>. Selon le nombre de parts, chaque part ne vaut pas la même chose :<table class="tbl"><tr><th>Nombre de parts</th><th>Chaque part vaut</th></tr><tr><td>2</td><td>50 %</td></tr><tr><td>4</td><td>25 %</td></tr><tr><td>5</td><td>20 %</td></tr><tr><td>10</td><td>10 %</td></tr></table>Exemple : 100 ÷ 4 = 25, donc 4 parts de 25 %.' },
+    { t: 'lesson', k: 'rep', title: 'Je manipule', html: 'Touche les parts pour voir à quelle fraction correspond un pourcentage.' },
+    { t: 'steps', title: '60 % : pas un repère', intro: 'Comment écrire <strong>60 %</strong> en fraction ?', bar: { k: 'rep', p: 60 }, steps: [
+      'Je cherche un partage qui « tombe juste » : 100 % se partage en <strong>5 parts de 20 %</strong>.',
+      '60 % = 20 % + 20 % + 20 % : il me faut <strong>3 parts</strong>.',
+      'J’ai pris 3 parts sur 5 : <strong>60 % = 3/5</strong>.'] },
+    { t: 'text', k: 'proof', title: 'Pourquoi 25 % = 1/4 et 60 % = 3/5', html: '25 % = 25/100. On divise le haut et le bas par <strong>25</strong> : 25/100 = (25 ÷ 25)/(100 ÷ 25) = <strong>1/4</strong>.<br>60 % = 60/100. On divise par <strong>20</strong> : 60/100 = (60 ÷ 20)/(100 ÷ 20) = <strong>3/5</strong>.<br>C’est exactement ce que montre la barre : 3 parts de 20 % sur 5 parts.' },
+    { t: 'text', k: 'retain', html: '<strong>100 % se partage en parts égales :</strong><br>2 parts de 50 % · 4 parts de 25 % · 5 parts de 20 % · 10 parts de 10 %.<br><strong>Repères :</strong> 50 % = 1/2 · 25 % = 1/4 · 20 % = 1/5 · 10 % = 1/10.<br>Pour un autre pourcentage, on prend <strong>plusieurs parts</strong> : 60 % = 3 parts de 20 % sur 5 parts, soit 3/5.' },
+    { t: 'text', k: 'trap', html: '<strong>25 % ne veut pas dire « 25 parts ».</strong> Cela veut dire 1 part sur 4, et chaque part vaut 25 %. Ne confonds pas le <em>nombre de parts</em> (4) et la <em>valeur d’une part</em> (25 %).' },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'On partage 100 % en 5 parts égales. Chaque part vaut :', c: ['20 %', '5 %', '25 %', '50 %'], a: 0, e: '100 ÷ 5 = 20 : chaque part vaut 20 %.' },
+      { p: '75 % = 3 parts de 25 %. Quelle fraction ?', c: ['3/4', '3/5', '1/4', '3/10'], a: 0, e: '100 % = 4 parts de 25 %. On en prend 3 : 3/4.' },
+      { p: '40 % = 2 parts de 20 %. Quelle fraction ?', c: ['2/5', '2/4', '1/5', '4/5'], a: 0, e: '100 % = 5 parts de 20 %. On en prend 2 : 2/5.' }] }
+  ] },
+
+  { id: 'l3', title: 'Trouver une part, retrouver le tout', goal: '25 % de 80 € · 25 % valent 30 €', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras <strong>trouver une part</strong> (25 % de 80 €) et <strong>retrouver le tout</strong> quand on connaît une part (25 % valent 30 €).' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'On partage 100 % en 4 parts égales. Une part vaut :', c: ['25 %', '4 %', '20 %', '40 %'], a: 0, e: '100 ÷ 4 = 25 : chaque part vaut 25 %.' },
+      { p: '60 % = 3 parts de 20 % sur 5 parts. Quelle fraction ?', c: ['3/5', '5/3', '3/20', '2/5'], a: 0, e: '3 parts sur 5 : 3/5.' }] },
+    { t: 'text', k: 'discover', title: 'Trouver une part', html: 'Exemple : <strong>25 % de 80 €</strong>.<br>① Je coupe : 25 % = 1 part sur 4.<br>② Valeur d’<strong>UNE</strong> part : 80 ÷ 4 = 20.<br>③ Je compte : 1 part, donc <strong>20 €</strong>.', bar: { k: 'part', p: 25, b: 80, op: 'of' } },
+    { t: 'lesson', k: 'part', title: 'Je manipule', html: 'Trouve la part en touchant les cases.' },
+    { t: 'steps', title: '60 % de 30 €', bar: { k: 'part', p: 60, b: 30, op: 'of' }, steps: [
+      '60 % = 3 parts de 20 % : on partage le tout (30 €) en <strong>5 parts</strong>.',
+      'Valeur d’UNE part : 30 ÷ 5 = <strong>6 €</strong>.',
+      'On prend 3 parts : 3 × 6 = <strong>18 €</strong>.'] },
+    { t: 'try', spec: { mk: 'part', op: 'of' }, scaffold: 'half', label: 'À toi : trouve la part' },
+    { t: 'text', k: 'discover', title: 'Retrouver le tout', html: 'Maintenant à l’envers. <strong>25 % valent 30 €.</strong> Combien vaut le tout ?<br>① 25 % = 1 part sur 4 : 1 part vaut 30 €.<br>② Le tout, ce sont les 4 parts : 4 × 30 = <strong>120 €</strong>.', bar: { k: 'whole', p: 25, part: 30 } },
+    { t: 'lesson', k: 'whole', title: 'Je manipule', html: 'Retrouve le tout en touchant les cases.' },
+    { t: 'try', spec: { mk: 'whole' }, scaffold: 'none', label: 'À toi : retrouve le tout' },
+    { t: 'text', k: 'proof', title: 'Pourquoi la méthode de la barre marche', html: '<strong>25 % de 80</strong> : 25 % = 1/4, et « prendre 1 part sur 4 », c’est multiplier par 1/4.<br>1/4 × 80 = 80 ÷ 4 = <strong>20</strong> : c’est la valeur d’UNE part.<br><strong>Retrouver le tout :</strong> si 1/4 du tout vaut 30, alors tout × 1/4 = 30. Pour « défaire » ×1/4, on fait l’opération inverse : tout = 30 ÷ 1/4 = 30 × 4 = <strong>120</strong>.' },
+    { t: 'text', k: 'retain', html: '<strong>Toujours passer par UNE part.</strong><br>• <strong>Trouver une part :</strong> je divise le tout par le nombre de parts, puis je multiplie par le nombre de parts prises.<br>• <strong>Retrouver le tout :</strong> je divise par le nombre de parts connues pour avoir UNE part, puis je multiplie par le nombre total de parts.' },
+    { t: 'text', k: 'trap', html: 'Avant de calculer, demande-toi : <strong>je connais le tout, ou seulement une part ?</strong> Si 20 % d’un prix valent 15 €, le prix entier est <em>plus grand</em> que 15 €.' },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: '25 % de 80 € ?', c: ['20 €', '25 €', '32 €', '55 €'], a: 0, e: '80 ÷ 4 = 20.' },
+      { p: '20 % d’un prix valent 15 €. Quel est le prix entier ?', c: ['75 €', '3 €', '15 €', '30 €'], a: 0, e: '20 % = 1 part sur 5. 1 part = 15 €, le tout = 5 × 15 = 75 €.' }] }
+  ] },
+
+  { id: 'l4', title: 'Augmenter et réduire', goal: 'Un prix après +25 % ou −25 %', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras calculer un prix <strong>après une augmentation ou une réduction</strong> en pourcentage, avec la barre.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: '20 % de 50 € ?', c: ['10 €', '20 €', '30 €', '25 €'], a: 0, e: '20 % = 1 part sur 5 : 50 ÷ 5 = 10.' },
+      { p: '25 % de 40 € ?', c: ['10 €', '25 €', '4 €', '15 €'], a: 0, e: '25 % = 1 part sur 4 : 40 ÷ 4 = 10.' }] },
+    { t: 'text', k: 'discover', title: 'Augmenter', html: 'Un article coûte 80 €. Son prix <strong>augmente de 25 %</strong>.<br>Le prix de départ est le tout : <strong>100 %</strong>. On <strong>ajoute</strong> 25 % : la nouvelle barre vaut 125 % du départ.<br>① 25 % de 80 = 20. ② 80 + 20 = <strong>100 €</strong>.', bar: { k: 'part', p: 25, b: 80, op: 'plus' } },
+    { t: 'text', k: 'discover', title: 'Réduire', html: 'Même article à 80 €, mais en <strong>réduction de 25 %</strong> : on <strong>enlève</strong> 25 % du prix de départ.<br>① 25 % de 80 = 20. ② 80 − 20 = <strong>60 €</strong>.', bar: { k: 'part', p: 25, b: 80, op: 'minus' } },
+    { t: 'try', spec: { mk: 'part', op: 'plus' }, scaffold: 'half', label: 'À toi : une augmentation' },
+    { t: 'try', spec: { mk: 'part', op: 'minus' }, scaffold: 'none', label: 'À toi : une réduction' },
+    { t: 'lesson', k: 'chain', title: 'Je manipule', html: 'Que se passe-t-il si on augmente de 20 % puis qu’on diminue de 20 % ? Découvre-le.' },
+    { t: 'text', k: 'proof', title: 'Pourquoi +25 % revient à × 1,25', html: 'Prix de départ : P. Augmenter de 25 %, c’est ajouter 25 % de P :<br>P + 25/100 × P = (1 + 0,25) × P = <strong>1,25 × P</strong> (on met P en facteur).<br>Pour +20 % puis −20 % : P × 1,2 × 0,8 = <strong>0,96 × P</strong>, donc −4 % et non 0 %. Sur 100 € : 96 €, comme dans l’exemple.' },
+    { t: 'text', k: 'retain', html: '<strong>Augmenter de 25 % :</strong> on ajoute 25 % du prix de départ.<br><strong>Réduire de 25 % :</strong> on enlève 25 % du prix de départ.<br>Après la variation, la <strong>nouvelle barre</strong> devient la nouvelle base (100 %) pour la suite.' },
+    { t: 'text', k: 'trap', html: '<strong>+20 % puis −20 % ne ramène pas au départ.</strong> Le deuxième pourcentage se calcule sur la <em>nouvelle</em> barre, qui est plus grande. Exemple : 100 € → 120 € → 120 − 24 = 96 €.' },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Un prix de 60 € augmente de 50 %. Nouveau prix ?', c: ['90 €', '110 €', '30 €', '120 €'], a: 0, e: '50 % de 60 = 30, donc 60 + 30 = 90 €.' },
+      { p: 'Un prix de 200 € baisse de 10 %. Nouveau prix ?', c: ['180 €', '190 €', '20 €', '210 €'], a: 0, e: '10 % de 200 = 20, donc 200 − 20 = 180 €.' },
+      { p: 'On augmente un prix de 10 %, puis on le diminue de 10 %. Le prix final est :', c: ['plus petit que le prix de départ', 'égal au prix de départ', 'plus grand que le prix de départ', 'nul'], a: 0, e: 'Le 2e pourcentage se calcule sur un prix plus grand : on enlève plus qu’on a ajouté. Exemple : 100 → 110 → 99.' }] }
+  ] },
+
+  { id: 'l5', title: 'Méthode générale : le coefficient', goal: 'Marche avec 15,5 %, 7 %…', optional: true, level: '4e-3e', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras calculer avec <em>n’importe quel</em> pourcentage (15,5 %, 7 %…) grâce à une méthode générale : le <strong>coefficient multiplicateur</strong>.<br><em>Niveau 4e-3e : en 6e ou 5e, tu peux passer cette leçon.</em>' },
+    { t: 'text', k: 'discover', title: 'Pourquoi une autre méthode ?', html: 'La barre est parfaite quand le pourcentage se découpe joliment (50 %, 25 %, 20 %, 10 %). Mais pour <strong>15,5 %</strong> ou <strong>7 %</strong>, il n’y a pas de beau découpage.<br>Il nous faut une méthode qui marche <strong>tout le temps</strong>. Une calculatrice peut aider.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: '25 % de 80 vaut :', c: ['20', '25', '32', '55'], a: 0, e: '80 ÷ 4 = 20.' },
+      { p: 'Un prix de 80 € augmente de 25 %. Nouveau prix ?', c: ['100 €', '105 €', '20 €', '60 €'], a: 0, e: '25 % de 80 = 20, donc 80 + 20 = 100 €.' }] },
+    { t: 'text', k: 'discover', title: '« de » veut dire ×', html: 'Dans un énoncé, le mot <strong>« de »</strong> veut dire <strong>multiplier</strong>.<br>25 % de 80 = <strong>25/100 × 80</strong> = 0,25 × 80 = 20.<br>Prendre un pourcentage d’une quantité, c’est multiplier la quantité par la fraction <strong>p/100</strong>.' },
+    { t: 'steps', title: '15,5 % de 200', steps: [
+      '« de » veut dire × : 15,5 % de 200 = <strong>15,5/100 × 200</strong>.',
+      '15,5 ÷ 100 = <strong>0,155</strong>.',
+      '0,155 × 200 = <strong>31</strong>.'] },
+    { t: 'try', spec: { coef: 'of' }, scaffold: 'none', label: 'À toi : p % de N' },
+    { t: 'text', k: 'discover', title: 'Le coefficient multiplicateur', html: '<strong>Augmenter de 15,5 %</strong> : on garde 100 % <em>et</em> on ajoute 15,5 %, soit 115,5 % du départ. 115,5/100 = <strong>1,155</strong> : on multiplie par 1,155.<br><strong>Réduire de 15,5 %</strong> : 100 % − 15,5 % = 84,5 %, on multiplie par <strong>0,845</strong>.<table class="tbl"><tr><th>Variation</th><th>On multiplie par</th></tr><tr><td>+ 20 %</td><td>1,2</td></tr><tr><td>− 20 %</td><td>0,8</td></tr><tr><td>+ 15,5 %</td><td>1,155</td></tr><tr><td>− 50 %</td><td>0,5</td></tr></table>' },
+    { t: 'steps', title: '40 € augmentés de 15 %', steps: [
+      'Augmenter de 15 % : coefficient <strong>1 + 15/100 = 1,15</strong>.',
+      'Nouveau prix : 40 × 1,15 = <strong>46 €</strong>.'] },
+    { t: 'try', spec: { coef: 'up' }, scaffold: 'none', label: 'À toi : une augmentation' },
+    { t: 'try', spec: { coef: 'down' }, scaffold: 'none', label: 'À toi : une réduction' },
+    { t: 'text', k: 'discover', title: 'Retrouver le départ, enchaîner', html: '<strong>Retrouver le prix de départ :</strong> après une hausse de 20 %, un prix vaut 60 €. Départ × 1,2 = 60, donc départ = 60 ÷ 1,2 = <strong>50 €</strong>. <em>On divise par le coefficient.</em><br><strong>Enchaîner deux variations :</strong> on multiplie les coefficients. +20 % puis −20 % : 1,2 × 0,8 = 0,96, soit <strong>−4 %</strong> en tout (et pas 0 %).' },
+    { t: 'try', spec: { coef: 'back' }, scaffold: 'none', label: 'À toi : retrouver le départ' },
+    { t: 'try', spec: { coef: 'chain' }, scaffold: 'none', label: 'À toi : enchaîner' },
+    { t: 'text', k: 'proof', title: 'Pourquoi p % de q = q % de p', html: 'p % de q = p/100 × q = (p × q)/100.<br>q % de p = q/100 × p = (q × p)/100.<br>Comme p × q = q × p, les deux sont <strong>égaux</strong>. Exemple : 4 % de 50 = 0,04 × 50 = 2 et 50 % de 4 = 0,5 × 4 = 2.<br><strong>Retrouver le départ :</strong> D × c = A, donc D = A ÷ c (on divise les deux côtés par c).' },
+    { t: 'text', k: 'retain', html: '<strong>p % de N = p/100 × N</strong> (« de » = ×).<br><strong>Augmenter de t % :</strong> × (1 + t/100).<br><strong>Réduire de t % :</strong> × (1 − t/100).<br><strong>Retrouver le départ :</strong> ÷ le coefficient.<br><strong>Plusieurs variations :</strong> × les coefficients.<br>Astuce : <strong>p % de q = q % de p</strong> (4 % de 50 = 50 % de 4 = 2).' },
+    { t: 'text', k: 'trap', html: '<strong>1,155 et 15,5 % ne sont pas la même chose :</strong> 1,155 est le <em>coefficient</em> d’une augmentation de 15,5 %. Et pour retrouver le départ, on <strong>divise</strong> par 1,155 : on ne « retire » pas 15,5 %.' },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Quel coefficient correspond à une augmentation de 8 % ?', c: ['1,08', '0,08', '0,92', '1,8'], a: 0, e: '1 + 8/100 = 1,08.' },
+      { p: 'Quel coefficient correspond à une baisse de 30 % ?', c: ['0,7', '0,3', '1,3', '0,03'], a: 0, e: '1 − 30/100 = 0,7.' },
+      { p: 'Après une hausse de 25 %, un prix vaut 100 €. Quel était le prix de départ ?', c: ['80 €', '75 €', '125 €', '25 €'], a: 0, e: '100 ÷ 1,25 = 80.' }] }
+  ] },
+
+  { id: 'l6', title: 'Bilan et fiche mémo', goal: 'Tout en une page', pages: [
+    { t: 'text', k: 'retain', title: 'Ce que tu sais faire', html: '• Dire ce que veut dire « 25 % » (25 pour 100).<br>• Partager la barre (100 %) en parts égales et utiliser les repères.<br>• Trouver une part, ou retrouver le tout.<br>• Calculer après une augmentation ou une réduction.<br>• <em>(4e-3e)</em> Utiliser « de » = × et le coefficient multiplicateur.' },
+    { t: 'text', k: 'proof', title: 'Les deux méthodes sont d’accord', html: 'Avec la barre : 25 % de 80 → 80 ÷ 4 = 20.<br>Avec le calcul : 25 % de 80 = 25/100 × 80 = 0,25 × 80 = 20.<br>C’est le même résultat, car 25/100 = 1/4 et × 1/4 = ÷ 4. La barre aide à <strong>comprendre</strong>, le calcul marche <strong>pour tous les pourcentages</strong>.' },
+    { t: 'text', k: 'retain', title: 'Fiche mémo', html: '<strong>25 % = 25/100</strong>, et la barre entière <strong>vaut 100 %</strong>.<br>100 % = 2 parts de 50 % · 4 parts de 25 % · 5 parts de 20 % · 10 parts de 10 %.<br>Repères : 50 % = 1/2 · 25 % = 1/4 · 20 % = 1/5 · 10 % = 1/10.<br>Je passe par <strong>UNE part</strong> : je divise, puis je compte les parts.<br>Augmenter / réduire : j’ajoute / j’enlève le pourcentage du prix de départ. La nouvelle barre devient la nouvelle base.<br><em>(4e-3e)</em> p % de N = p/100 × N · hausse de t % : × (1 + t/100) · baisse : × (1 − t/100).' },
+    { t: 'text', k: 'discover', title: 'Et maintenant ?', html: 'Pour t’entraîner : <strong>Manipuler</strong>, <strong>Résumé à compléter</strong>, <strong>Exemples guidés</strong>, puis l’<strong>Évaluation</strong> du chapitre.' }
+  ] }
+];

@@ -1,6 +1,6 @@
 /* ===== 3 · STATE : état + sauvegarde localStorage + migrations ===== */
 // Progression d'un chapitre (état vierge)
-function blankChapter() { return { lessons: {}, manip: {}, resume: false, guide: {}, evals: [], passDays: [], lastPassT: 0 }; }
+function blankChapter() { return { course: {}, lessons: {}, manip: {}, resume: false, guide: {}, evals: [], passDays: [], lastPassT: 0 }; }
 function createDefaultState() {
   return {
     version: CONFIG.SAVE_VERSION,
@@ -40,6 +40,7 @@ const Storage = {
     for (const id of CHAPTER_ORDER) {
       const o = src[id] && typeof src[id] === 'object' ? src[id] : {}, ch = CHAPTERS[id], c = blankChapter();
       const flags = (obj, keys) => Object.fromEntries(keys.map(k => [k, !!(obj && obj[k])]));
+      c.course = flags(o.course, (ch.course || []).map(l => l.id));   // v7 : leçons du cours terminées
       c.lessons = flags(o.lessons, ch.lessons);
       c.manip = flags(o.manip, ch.manip.map((_, i) => 'm' + i));
       c.guide = flags(o.guide, ch.guide.map((_, i) => 'g' + i));

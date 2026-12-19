@@ -15,10 +15,10 @@ const METHODS = {
     lessons: { part: 'Trouver une part (25 % de 80)', whole: 'Retrouver le tout (40 % valent 48)', chain: 'Augmenter puis diminuer', rep: 'Les repères : 20 % = 1/5…' },
     recap: [
       'La barre entière <strong>vaut 100 %</strong>.',
-      'On la coupe en <strong>parts égales</strong> qui valent chacune 10 %, 20 %, 25 %…',
+      '100 % se partage en <strong>parts égales</strong> : 2 parts de 50 %, 4 parts de 25 %, 5 parts de 20 %, 10 parts de 10 %.',
+      'Repères : <strong>50 % = 1/2, 25 % = 1/4, 20 % = 1/5, 10 % = 1/10</strong>. Pour 60 % : 3 parts de 20 % sur 5, soit <strong>3/5</strong>.',
       'On trouve la valeur d’<strong>UNE part</strong>, puis on compte les parts.',
-      'Après une <strong>augmentation</strong> ou une <strong>réduction</strong> en pourcentage, la <strong>nouvelle barre</strong> devient la nouvelle base (100 %).',
-      'Repères à connaître : <strong>50 % = 1/2, 25 % = 1/4, 20 % = 1/5, 10 % = 1/10</strong>. Pour 60 % : on coupe la barre en <strong>5 parts égales</strong> de 20 %, puis on en prend <strong>3</strong> pour avoir 60 %. Cela revient à la fraction <strong>3/5</strong> (3 parts sur 5 au total).'
+      'Après une <strong>augmentation</strong> ou une <strong>réduction</strong>, la <strong>nouvelle barre</strong> devient la nouvelle base (100 %).'
     ]
   }
 };

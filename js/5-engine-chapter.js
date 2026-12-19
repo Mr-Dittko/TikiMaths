@@ -37,7 +37,7 @@ const Chapters = {
   steps(id) {
     const c = CHAPTERS[id], r = this.rec(id);
     return [
-      { key: 'cours', label: 'Cours', sub: `${c.lessons.filter(k => r.lessons[k]).length} / ${c.lessons.length} leçons`, done: c.lessons.every(k => r.lessons[k]) },
+      { key: 'cours', label: 'Cours', sub: `${c.course.filter(l => r.course[l.id]).length} / ${c.course.length} leçons`, done: c.course.every(l => l.optional || r.course[l.id]) },
       { key: 'manip', label: 'Manipuler', sub: `${c.manip.filter((_, i) => r.manip['m' + i]).length} / ${c.manip.length} activités`, done: c.manip.every((_, i) => r.manip['m' + i]) },
       { key: 'resume', label: 'Résumé à compléter', sub: r.resume ? 'réussi' : 'à faire', done: r.resume },
       { key: 'guide', label: 'Exemples guidés', sub: `${c.guide.filter((_, i) => r.guide['g' + i]).length} / ${c.guide.length} réussis`, done: c.guide.every((_, i) => r.guide['g' + i]) },
@@ -49,11 +49,12 @@ const Chapters = {
   status(id, now = Date.now()) {
     const r = this.rec(id);
     if (r.passDays.length >= CONFIG.EVAL_PASS_DAYS) return now - r.lastPassT > CONFIG.CHAPTER_REFRESH_DAYS * 86400000 ? 'refresh' : 'validated';
-    const started = r.resume || r.evals.length || Object.values(r.lessons).some(Boolean) || Object.values(r.manip).some(Boolean) || Object.values(r.guide).some(Boolean);
+    const started = r.resume || Object.values(r.course).some(Boolean) || r.evals.length || Object.values(r.lessons).some(Boolean) || Object.values(r.manip).some(Boolean) || Object.values(r.guide).some(Boolean);
     return started ? 'learning' : 'new';
   },
   STATUS_LABEL: { new: 'Nouveau', learning: 'En cours', validated: '✅ Validé', refresh: '↻ À rafraîchir' },
 
+  markCourse(id, lid) { this.rec(id).course[lid] = true; Storage.save(); },
   markLesson(id, kind) { this.rec(id).lessons[kind] = true; Storage.save(); },
   markManip(id, i) { this.rec(id).manip['m' + i] = true; Storage.save(); },
   markResume(id) { this.rec(id).resume = true; Storage.save(); },
@@ -63,7 +64,8 @@ const Chapters = {
   // La question garde sa description (`ref`) : elle permet de la « repasser » avec d'autres nombres.
   make(spec) {
     const G = ExerciseGenerators; let q;
-    if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }
+    if (spec.coef) { q = CoefKit.question(spec.coef); q.ref = { coef: spec.coef }; }
+    else if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }
     else { const m = spec.g || G.pickModel(spec.gen, spec.d); q = G.fromModel(m[0], m[1]); q.ref = { g: m }; }
     return q;
   },

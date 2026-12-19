@@ -3,10 +3,6 @@
 const CHAPTERS = {
   pct: {
     id: 'pct', icon: '％', title: 'Les pourcentages', tagline: 'Trouver une part, retrouver le tout, enchaîner', grade: 1, skill: 'pourcentage', method: 'pct',
-    intro: [
-      'Un <strong>pourcentage</strong> indique une quantité <strong>par rapport à 100</strong> : 25 % veut dire « 25 pour 100 », c’est la fraction <strong>25/100 = 1/4</strong>.',
-      'Pour calculer le pourcentage d’une quantité (par exemple 25 % de 80 €), on dessine une <strong>barre</strong> qui représente la quantité de départ (le tout, qui vaut 100 %) et on la coupe en <strong>parts égales</strong>. Fais les 4 leçons dans l’ordre.'
-    ],
     lessons: ['part', 'whole', 'chain', 'rep'],   // leçons du Carnet de méthodes (METHODS.pct)
 
     // Manipulations : « slider » = règle la barre pour atteindre une valeur ; « match » = associer pourcentage et fraction

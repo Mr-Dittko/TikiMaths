@@ -34,19 +34,6 @@ UI.screens.chapter = function (id) {
     UI.chip(id), h('div', { class: 'steps' }, rows));
 };
 
-// ---------- Cours ----------
-UI.screens.cours = function (id) {
-  const h = UI.h, c = CHAPTERS[id], me = METHODS[c.method], r = Chapters.rec(id);
-  const lessons = c.lessons.map(k => h('button', { class: 'btn alt left', text: (r.lessons[k] ? '✓ ' : '') + me.lessons[k],
-    onclick: () => UI.go('lesson', MethodKit.sample(k), c.method, done => { if (done) Chapters.markLesson(id, k); UI.go('cours', id); }) }));
-  UI.show(
-    h('header', { class: 'top' }, h('h1', { text: 'Cours' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
-    c.intro.map(t => h('p', { html: t })),
-    h('div', { class: 'recap' }, h('h2', { text: 'À retenir' }), h('ol', {}, me.recap.map(t => h('li', { html: t })))),
-    h('h2', { text: 'Les leçons' }), h('p', { class: 'muted', text: 'Touche les schémas pour les manipuler.' }), h('div', { class: 'list' }, lessons),
-    h('button', { class: 'btn big', text: 'Retour au chapitre', onclick: () => UI.go('chapter', id) }));
-};
-
 // ---------- Manipulations : menu ----------
 UI.screens.manip = function (id) {
   const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id);

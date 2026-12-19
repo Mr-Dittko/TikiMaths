@@ -160,3 +160,12 @@ body { background:linear-gradient(180deg, var(--bg) 0, var(--bg) 100%); }
 @keyframes confetti { 0% { opacity:1; transform:translateY(0) rotate(0); } 100% { opacity:0; transform:translateY(260px) rotate(540deg); } }
 html[data-text="large"] .hero-grid, html[data-text="xlarge"] .hero-grid { grid-template-columns:1fr 1fr; }
 @media (prefers-reduced-motion: reduce) { .confetti { display:none; } }
+
+/* ===== Cours en pages ===== */
+.lnum { flex:none; width:40px; height:40px; display:grid; place-items:center; border-radius:50%; border:2px solid var(--accent); color:var(--accent); font-weight:800; } .lnum.done { background:var(--ok); border-color:var(--ok); color:var(--bg); }
+.mcard.next { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+.blk { margin:12px 0; padding:4px 16px 14px; background:var(--card); border:2px solid var(--line); border-left-width:8px; border-radius:14px; }
+.blk-h { margin:12px 0 6px; font-size:1.056rem; }
+.blk.goal { border-left-color:var(--accent); } .blk.discover { border-left-color:#2e86c1; } .blk.proof { border-left-color:#7c5cbf; } .blk.retain { border-left-color:var(--ok); } .blk.trap { border-left-color:var(--ko); }
+.tbl { width:100%; border-collapse:collapse; margin:8px 0; } .tbl th, .tbl td { padding:6px 8px; border:1px solid var(--line); text-align:center; } .tbl th { background:var(--bubble); }
+.pagefoot { position:sticky; bottom:0; margin-top:16px; padding:8px 0 4px; background:var(--bg); } .pagefoot .row { display:block; } .pagefoot .btn { margin:6px 0; }

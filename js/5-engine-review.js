@@ -13,14 +13,22 @@ const Review = {
   items() {
     if (this._cache) return this._cache;
     const out = [], c = CHAPTERS.pct, add = (group, id, title, o) => out.push({ id, group, title, ...o });
-    c.intro.forEach((t, i) => add('chap', `chap.intro.${i + 1}`, `Introduction (${i + 1}/${c.intro.length})`, { text: t }));
-    METHODS.pct.recap.forEach((t, i) => add('chap', `chap.recap.${i + 1}`, `À retenir (${i + 1}/${METHODS.pct.recap.length})`, { text: t }));
+    const BL = { goal: 'Objectif', discover: 'Je découvre', proof: 'Démonstration', retain: 'À retenir', trap: 'Piège' };
+    c.course.forEach((L, li) => L.pages.forEach((pg, pi) => {
+      const id = `chap.cours.${L.id}.p${pi + 1}`, tt = `Leçon ${li + 1} · p.${pi + 1}`;
+      if (pg.t === 'text') add('chap', id, `${tt} · ${BL[pg.k]}${pg.title ? ' : ' + pg.title : ''}`, { text: pg.html });
+      else if (pg.t === 'steps') add('chap', id, `${tt} · Exemple : ${pg.title}`, { text: (pg.intro ? pg.intro + '<br>' : '') + pg.steps.map((x, n) => `${n + 1}. ${x}`).join('<br>') });
+      else if (pg.t === 'quiz') pg.qs.forEach((q, n) => { if (q.p) add('chap', `${id}.q${n + 1}`, `${tt} · ${pg.title} ${n + 1}`, { text: `${q.p}<br>${q.c.map((x, m) => (m === q.a ? '✓ ' : '• ') + x).join('<br>')}<br><em>${q.e}</em>` }); });
+      else if (pg.t === 'lesson') add('chap', id, `${tt} · Manipulation`, { text: pg.html });
+    }));
+    for (const k of ['of', 'up', 'down', 'back', 'chain']) add('chap', `chap.coef.${k}`, `Coefficient : modèle ${k}`, { q: () => Chapters.make({ coef: k }) });
+    METHODS.pct.recap.forEach((t, i) => add('meth', `meth.pct.recap.${i + 1}`, `Fiche Schémas en barres — à retenir ${i + 1}/${METHODS.pct.recap.length}`, { text: t }));
     c.manip.forEach((m, i) => add('chap', `chap.manip.${i + 1}`, `Manipulation : ${m.title}`, { text: m.text }));
     c.resume.template.forEach((par, i) => add('chap', `chap.resume.${i + 1}`, `Résumé à compléter (¶ ${i + 1}/${c.resume.template.length}) — réponses entre [ ]`, { text: par.replace(/\{\{(\w+)\}\}/g, (_, k) => `<strong>[${c.resume.blanks[k].answer}]</strong>`) }));
     c.guide.forEach((g, i) => add('chap', `chap.guide.${i + 1}`, `Exemple guidé : ${g.label}`, { q: () => Chapters.make(g) }));
     const seen = new Set();
     c.eval.forEach(sp => { const k = sp.mk ? `mk.${sp.mk}.${sp.op || ''}` : `gen.${sp.gen}.${sp.d}`; if (seen.has(k)) return; seen.add(k); add('chap', `chap.eval.${k}`, `Évaluation : ${sp.mk ? `modèle ${sp.mk}${sp.op ? ' (' + sp.op + ')' : ''}` : `${sp.gen} ${sp.d}`}`, { q: () => Chapters.make(sp) }); });
-    for (const id of Object.keys(METHODS)) METHODS[id].recap.forEach((t, i) => add('meth', `meth.${id}.${i + 1}`, `${METHODS[id].name} — à retenir ${i + 1}/${METHODS[id].recap.length}`, { text: t }));
+    for (const id of Object.keys(METHODS).filter(x => x !== 'pct')) METHODS[id].recap.forEach((t, i) => add('meth', `meth.${id}.${i + 1}`, `${METHODS[id].name} — à retenir ${i + 1}/${METHODS[id].recap.length}`, { text: t }));
     for (const diff of ['easy', 'medium', 'hard']) ExerciseGenerators.KINDS[diff].forEach((k, i) => {
       const lab = { easy: 'facile', medium: 'moyen', hard: 'difficile' }[diff];
       add('q:' + k.cat, `q.${diff}.${i}`, `Modèle ${lab} n° ${i + 1} (classe ${k.grade}e)`, { q: () => ExerciseGenerators.fromModel(diff, i) });
