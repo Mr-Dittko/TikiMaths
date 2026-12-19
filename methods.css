@@ -171,3 +171,10 @@ html[data-text="large"] .hero-grid, html[data-text="xlarge"] .hero-grid { grid-t
 .pagefoot { position:sticky; bottom:0; margin-top:16px; padding:8px 0 4px; background:var(--bg); } .pagefoot .row { display:block; } .pagefoot .btn { margin:6px 0; }
 
 .rv-tags { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; } .rv-tag { min-height:44px; padding:8px 14px; border:2px solid var(--line); border-radius:22px; background:var(--card); color:inherit; font:inherit; cursor:pointer; } .rv-tag.on { border-color:var(--accent); background:var(--accent); color:var(--onaccent); font-weight:600; }
+
+/* Écrans de leçon compacts : tout doit tenir dans la fenêtre */
+.lp .top { min-height:40px; } .lp h1 { font-size:1.15rem; margin:4px 0; } .lp .progress { margin:2px 0 4px; } .lp .count { font-size:.889rem; color:var(--muted); margin:0 0 2px; }
+.lp .blk { margin:6px 0; padding:2px 14px 8px; } .lp .blk-h { margin:8px 0 4px; } .lp .blk p { margin:6px 0; } .lp .tiki-say { margin:2px 0; } .lp .tiki { width:44px; height:44px; }
+.lp .prompt { margin:4px 0 8px; } .lp .choices { gap:8px; } .lp .choice { min-height:48px; padding:8px 14px; } .lp .feedback { margin-top:8px; } .lp .explain { padding:8px 12px; }
+.lp .pagefoot { margin-top:8px; padding:4px 0 2px; } .lp .pagefoot .row { display:flex; gap:8px; } .lp .pagefoot .btn { flex:1; margin:4px 0; min-height:48px; padding:8px; }
+.lp .answer-row { margin:8px 0; } .lp .num { min-height:48px; } .lp .btn { margin:8px 0; min-height:48px; }

@@ -79,3 +79,22 @@ const UI = {
   duration(sec) { const m = Math.floor(sec / 60), s = sec % 60; return m ? `${m} min ${String(s).padStart(2, '0')} s` : `${s} s`; },
   gradeLabel() { return CONFIG.GRADE_LABELS[state.settings.grade - 1]; }
 };
+
+// Le contenu tient-il sur l'écran ? (se base sur la vraie fenêtre : s'adapte au téléphone, à la tablette et à l'ordinateur)
+UI.fits = function () { try { const e = document.documentElement; return !(e && e.scrollHeight > window.innerHeight + 1); } catch (_) { return true; } };
+// Découpe un texte (lignes séparées par <br>) en écrans successifs qui tiennent chacun dans la fenêtre. tp = { lines, p, barEl }
+UI.splitLines = function (tp) {
+  const out = []; let rest = tp.lines.slice();
+  const set = (ls, bar) => { tp.p.innerHTML = UI.joinLines(ls); if (tp.barEl) tp.barEl.hidden = !bar; };
+  while (rest.length) {
+    set(rest, true); if (UI.fits() || rest.length === 1) { out.push(rest.slice()); break; }
+    let k = rest.length - 1; set(rest.slice(0, k), false);
+    while (k > 1 && !UI.fits()) { k--; set(rest.slice(0, k), false); }
+    out.push(rest.slice(0, k)); rest = rest.slice(k);
+  }
+  return out;
+};
+// Cache, un par un, les éléments (du moins utile au plus utile) jusqu'à ce que tout tienne dans la fenêtre
+UI.squeeze = function (els) { for (const e of els) { if (UI.fits()) return; if (e) e.hidden = true; } };
+UI._chunks = {};
+UI.joinLines = ls => ls.join('').replace(/(<br\s*\/?>)+$/i, '');

@@ -20,24 +20,29 @@ UI.quizItem = it => {
   return Chapters.make(it);
 };
 
-UI.screens.courseLesson = function (id, lid, i = 0) {
+UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const h = UI.h, c = CHAPTERS[id], L = c.course.find(l => l.id === lid), pages = L.pages, pg = pages[i], last = i === pages.length - 1;
+  let nChunks = 1, textPage = null;
   const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? '✅ Terminer la leçon' : 'Suivant ➜', onclick: () => {
-    if (last) { Chapters.markCourse(id, lid); UI.toast('Leçon terminée ✅'); UI.go('cours', id); } else UI.go('courseLesson', id, lid, i + 1); } });
+    if (sub < nChunks - 1) UI.go('courseLesson', id, lid, i, sub + 1);
+    else if (last) { Chapters.markCourse(id, lid); UI.toast('Leçon terminée ✅'); UI.go('cours', id); } else UI.go('courseLesson', id, lid, i + 1); } });
   const unlock = () => { nextBtn.disabled = false; };
   const block = (k, title, nodes) => { const [ic, def] = BLOCKS[k] || ['📌', '']; return h('section', { class: 'blk ' + k }, h('h2', { class: 'blk-h' }, h('span', { 'aria-hidden': 'true', text: ic }), ' ' + (title || def)), nodes); };
   const body = [];
   if (pg.t === 'text') {
-    body.push(block(pg.k, pg.title, [h('p', { html: pg.html }), pg.bar ? UI.barBox(pg.bar, 'full') : null]));
+    const tp = { lines: String(pg.html).split(/(?<=<br\s*\/?>)|(?=<table)|(?<=<\/table>)/i), p: h('p', { html: pg.html }), barEl: pg.bar ? UI.barBox(pg.bar, 'full') : null }; textPage = tp;
+    body.push(block(pg.k, pg.title, [tp.p, tp.barEl]));
     if (pg.k === 'goal') body.unshift(h('div', { class: 'tiki-say' }, UI.tiki('point')));
     unlock();
   } else if (pg.t === 'steps') {
-    let shown = 1; const box = h('div');
-    const draw = () => {
-      box.replaceChildren(h('ol', { class: 'ex-steps', 'aria-live': 'polite' }, pg.steps.slice(0, shown).map((t, k) => h('li', { html: t, class: k === shown - 1 ? 'new' : '' }))),
-        shown < pg.steps.length ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { shown++; draw(); } }) : null);
-      if (shown >= pg.steps.length) unlock();
+    let shown = 1, from = 0, all = false; const box = h('div');
+    const paint = () => {
+      box.replaceChildren(...[from > 0 ? h('button', { class: 'link', text: all ? '▲ Réduire les étapes' : `▼ Revoir les ${from} étape${from > 1 ? 's' : ''} précédente${from > 1 ? 's' : ''}`, onclick: () => { all = !all; paint(); } }) : null,
+        h('ol', { class: 'ex-steps', 'aria-live': 'polite', start: String((all ? 0 : from) + 1) }, pg.steps.slice(all ? 0 : from, shown).map((t, k) => h('li', { html: t, class: (all ? 0 : from) + k === shown - 1 ? 'new' : '' }))),
+        shown < pg.steps.length ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { shown++; draw(); } }) : null].filter(Boolean));
     };
+    // si ça ne tient plus à l'écran, les premières étapes se replient (on garde les dernières)
+    const draw = () => { all = false; paint(); while (!UI.fits() && from < shown - 1) { from++; paint(); } if (shown >= pg.steps.length) unlock(); };
     body.push(block('discover', '✍️ ' + pg.title, [pg.intro ? h('p', { html: pg.intro }) : null, pg.bar ? UI.barBox(pg.bar, 'full') : null, box])); draw();
   } else if (pg.t === 'lesson') {
     body.push(block('discover', pg.title, [h('p', { html: pg.html }), h('button', { class: 'btn', text: '▶ Lancer la manipulation', onclick: () => UI.go('lesson', MethodKit.sample(pg.k), c.method, done => { if (done) Chapters.markLesson(id, pg.k); UI.go('courseLesson', id, lid, done ? i + 1 : i); }) })]));
@@ -55,14 +60,15 @@ UI.screens.courseLesson = function (id, lid, i = 0) {
       done = true; input.disabled = true; go.hidden = true;
       const right = Answer.matches(input.value, q.val);
       fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: q.explain })].filter(Boolean));
+      UI.squeeze([barBox, hint, row, ...(pg.scaffold === 'none' ? [] : [])]);
       unlock();
     };
-    const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: submit });
+    const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: submit }), row = h('div', { class: 'answer-row' }, input, q.unit ? h('span', { class: 'unit', text: q.unit }) : null);
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
-    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), barBox, h('div', { class: 'answer-row' }, input, q.unit ? h('span', { class: 'unit', text: q.unit }) : null), hint, go, fb]));
+    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), barBox, row, hint, go, fb]));
     paint();
   } else if (pg.t === 'quiz') {
-    const qs = pg.qs.map(UI.quizItem), box = h('div'); let k = 0, good = 0;
+    const qs = pg.qs.map(UI.quizItem), box = h('div'); let k = 0, good = 0, countEl = null;
     const draw = () => {
       const q = qs[k]; let answered = false;
       const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
@@ -71,17 +77,28 @@ UI.screens.courseLesson = function (id, lid, i = 0) {
         btns.forEach((b, m) => { b.disabled = true; if (m === q.answerIndex) b.className = 'choice correct'; else if (m === n) b.className = 'choice wrong'; });
         fb.replaceChildren(h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? '✅ Exact !' : '❌ Pas tout à fait' }), h('p', { class: 'explain', html: q.explain }),
           k + 1 < qs.length ? h('button', { class: 'btn alt', text: 'Question suivante', onclick: () => { k++; draw(); } }) : h('p', { class: 'muted', text: `${good} / ${qs.length} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''}.` }));
+        if (!UI.fits()) btns.forEach((b, m) => { b.hidden = m !== n && m !== q.answerIndex; });
+        UI.squeeze([...btns.filter(b => !b.classList.contains('correct')), countEl]);
         if (k + 1 >= qs.length) unlock(); } }));
-      box.replaceChildren(h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` }), h('p', { class: 'prompt', html: q.prompt }), h('div', { class: 'choices', role: 'group' }, btns), fb);
+      countEl = h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` });
+      box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), h('div', { class: 'choices', role: 'group' }, btns), fb);
     };
     body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();
   }
-  UI.show(
+  UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: L.title }), h('button', { class: 'icon-btn', 'aria-label': 'Quitter la leçon', text: '✕', onclick: () => UI.go('cours', id) })),
     h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': pages.length, 'aria-valuenow': i + 1, 'aria-label': `Page ${i + 1} sur ${pages.length}` }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * (i + 1) / pages.length) + '%' } })),
     h('p', { class: 'count', text: `Page ${i + 1} / ${pages.length}` }),
     body,
     h('div', { class: 'pagefoot' },
-      h('div', { class: 'row' }, i > 0 ? h('button', { class: 'btn alt', text: '← Précédent', onclick: () => UI.go('courseLesson', id, lid, i - 1) }) : h('button', { class: 'btn alt', text: 'Je connais déjà', onclick: () => { if (confirm('Valider cette leçon sans la faire ?')) { Chapters.markCourse(id, lid); UI.go('cours', id); } } })),
-      nextBtn));
+      h('div', { class: 'row' }, i > 0 || sub > 0 ? h('button', { class: 'btn alt', text: '← Précédent', onclick: () => (sub > 0 ? UI.go('courseLesson', id, lid, i, sub - 1) : UI.go('courseLesson', id, lid, i - 1)) }) : h('button', { class: 'btn alt', text: 'Je connais déjà', onclick: () => { if (confirm('Valider cette leçon sans la faire ?')) { Chapters.markCourse(id, lid); UI.go('cours', id); } } })),
+      nextBtn)));
+  // Texte trop long pour l'écran : il est coupé en plusieurs écrans (calcul mis en cache selon la taille de la fenêtre)
+  if (textPage && !UI.fits()) {
+    const key = `${lid}.${i}.${window.innerWidth}x${window.innerHeight}`;
+    const ch = UI._chunks[key] || (UI._chunks[key] = UI.splitLines(textPage));
+    nChunks = ch.length; textPage.p.innerHTML = UI.joinLines(ch[Math.min(sub, nChunks - 1)]);
+    if (textPage.barEl) textPage.barEl.hidden = sub < nChunks - 1;
+    if (sub < nChunks - 1) nextBtn.textContent = 'Suivant ➜';
+  }
 };
