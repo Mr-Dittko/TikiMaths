@@ -40,5 +40,6 @@ UI.screens.settings = function () {
     h('h2', { text: 'Mes données' }),
     h('p', { class: 'muted', text: 'Elles restent sur ton téléphone. Aucun compte, aucun serveur.' }),
     h('button', { class: 'btn alt danger', text: 'Effacer ma progression', onclick: () => {
-      if (confirm('Effacer toute ta progression ? Cette action est définitive.')) { Storage.reset(); UI.applySettings(); UI.go('home'); } } }));
+      if (confirm('Effacer toute ta progression ? Cette action est définitive.')) { Storage.reset(); UI.applySettings(); UI.go('home'); } } }),
+    h('p', { class: 'muted small', text: `TikiMaths · build ${CONFIG.BUILD}` }));
 };

@@ -34,13 +34,13 @@ const UI = {
 
   // Affiche un écran ; le bouton Retour du téléphone ramène à l'accueil
   go(name, ...args) {
+    if (this.updateNav) this.updateNav(name);   // avant l'écran : la barre d'onglets réserve sa place dans la mesure « ça tient »
     this.screens[name](...args);
     if (typeof history !== 'undefined') {
       if (this.cur === null) history.replaceState({ s: name }, '', '#' + name);
       else if (this.cur !== name) history.pushState({ s: name }, '', '#' + name);
     }
     this.cur = name;
-    if (this.updateNav) this.updateNav(name);
   },
   init() {
     if (typeof window !== 'undefined' && window.addEventListener) {

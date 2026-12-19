@@ -150,7 +150,8 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   const sane = name => check('écran sans NaN/undefined : ' + name, !/NaN|undefined|\[object/.test(fakeRoot.text), fakeRoot.text.slice(0, 120));
   T.Storage.reset();
   UI.go('home'); sane('accueil');
-  check('accueil : bouton Réviser + 5 compétences', !!btn('Réviser') && buttons().filter(b => b.className.includes('card') && !b.className.includes('mcard')).length === 5);
+  check('accueil : bouton Réviser + accès aux compétences', !!btn('Réviser') && !!btn('Choisir une compétence'));
+  UI.go('skills'); check('écran compétences : 5 cartes', buttons().filter(b => b.className.includes('card') && !b.className.includes('mcard')).length === 5); UI.go('home');
   check('accueil : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled);
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
   btn('Réviser').onclick(); sane('question');

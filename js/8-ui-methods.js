@@ -23,15 +23,40 @@ UI.screens.method = function (id) {
   const h = UI.h, me = METHODS[id], m = state.methods[id], extra = CONFIG.METHODS.EXTRA[id];
   const star = (on, label, cls) => h('span', { class: 'star' + (on ? ' on ' + (cls || '') : '') }, h('b', { 'aria-hidden': 'true', text: '★' }), h('small', { text: label }), h('span', { class: 'sr', text: on ? ' obtenue' : ' pas encore' }));
   const lessons = Object.keys(me.lessons).map(k => h('button', { class: 'btn alt left', text: me.lessons[k], onclick: () => UI.go('lesson', MethodKit.sample(k), id, () => UI.go('method', id)) }));
-  UI.show(
+  // Deux onglets pour que chaque écran tienne dans la fenêtre : « À retenir » puis « S'entraîner »
+  const body = h('div'); let tab = UI._methodTab && UI._methodTab[id] || 'learn', part = 0;
+  const tabs = h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Sections' });
+  const paint = () => {
+    UI._methodTab = Object.assign(UI._methodTab || {}, { [id]: tab });
+    tabs.replaceChildren(...[['learn', '📖 À retenir'], ['train', '🎯 S’entraîner']].map(([k, t]) => h('button', { class: 'choice' + (tab === k ? ' selected' : ''), 'aria-pressed': String(tab === k), text: t, onclick: () => { tab = k; part = 0; paint(); } })));
+    if (tab === 'train') {
+      body.replaceChildren(...[h('h2', { text: 'Leçons' }), h('div', { class: 'list' }, lessons),
+        h('p', { class: 'muted', text: `Atelier : 4 questions, l’aide s’efface peu à peu. ${CONFIG.METHODS.WORKSHOP_PASS} bonnes réponses = ★.` }),
+        h('button', { class: 'btn big', text: m.workshop ? 'Refaire un atelier' : 'Commencer l’atelier', onclick: () => UI.go('workshop', id) })]);
+      return;
+    }
+    // « À retenir » : si la liste est trop longue pour l'écran, elle est coupée en plusieurs écrans (Suite ➜)
+    const ol = h('ol', {}), pager = h('div', { class: 'row' }), box = h('div', { class: 'recap' }, ol);
+    body.replaceChildren(box, pager);
+    const tp = { lines: me.recap.map(r => `<li>${r}</li>`), p: ol, barEl: null }; let ch;
+    const prev = h('button', { class: 'btn alt', text: '← Avant' }), next = h('button', { class: 'btn alt', text: 'Suite ➜' });
+    pager.replaceChildren(prev, next);
+    ol.innerHTML = UI.joinLines(tp.lines);
+    if (UI.fits()) { pager.replaceChildren(); return; }
+    const key = `m.${id}.${window.innerWidth}x${window.innerHeight}`;
+    ch = UI._chunks[key] || (UI._chunks[key] = UI.splitLines(tp));
+    part = Math.min(part, ch.length - 1);
+    ol.innerHTML = UI.joinLines(ch[part]); ol.setAttribute('start', String(1 + ch.slice(0, part).reduce((a, c) => a + c.length, 0)));
+    prev.hidden = part === 0; next.hidden = part >= ch.length - 1;
+    prev.onclick = () => { part--; paint(); }; next.onclick = () => { part++; paint(); };
+    box.setAttribute('aria-label', `Partie ${part + 1} sur ${ch.length}`);
+  };
+  UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: `${me.icon} ${me.name}` }), h('button', { class: 'icon-btn', 'aria-label': 'Retour aux méthodes', text: '✕', onclick: () => UI.go('methods') })),
     h('p', { class: 'muted', text: me.tagline }),
     h('div', { class: 'stars3' }, star(m.lesson, 'Leçon', 'bronze'), star(m.workshop, 'Atelier', 'silver'), star(m.gold, 'Maîtrise', 'gold'), extra ? star(m.exp, extra.label, 'exp') : null),
-    h('p', { class: 'muted small', text: `Maîtrise : ${m.recent.reduce((a, b) => a + b, 0)} bonnes réponses sur les ${CONFIG.METHODS.GOLD_WINDOW} dernières.` }),
-    h('div', { class: 'recap' }, h('h2', { text: 'À retenir' }), h('ol', {}, me.recap.map(r => h('li', { html: r })))),
-    h('h2', { text: 'Leçons' }), h('div', { class: 'list' }, lessons),
-    h('h2', { text: 'Atelier' }), h('p', { class: 'muted', text: `4 questions, l’aide s’efface peu à peu. ${CONFIG.METHODS.WORKSHOP_PASS} bonnes réponses = ★.` }),
-    h('button', { class: 'btn big', text: m.workshop ? 'Refaire un atelier' : 'Commencer l’atelier', onclick: () => UI.go('workshop', id) }));
+    tabs, body));
+  paint();
 };
 
 // ---------- Leçon en 3 touches (page plein écran). onDone(completed) à la fin ou à la sortie ----------
