@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -299,6 +299,22 @@ const bk = (async () => {
   UI.go('evals'); check('onglet Évaluations liste l\'historique', root.text.includes('Les pourcentages'));
   UI.go('home'); check('barre d\'onglets visible sur l\'accueil', UI._nav && !UI._nav.hidden && UI._nav.text.includes('Chapitres'));
   UI.go('chapters'); UI.go('settings'); UI.go('progress'); check('barre d\'onglets sur la progression', !UI._nav.hidden);
+  // Relecture enseignant
+  const Rv = T.Review, rit = Rv.items();
+  check('relecture : contenus listés, ids uniques, groupes valides', rit.length > 80 && new Set(rit.map(x => x.id)).size === rit.length && rit.every(x => Rv.groups().some(g => g.id === x.group)));
+  check('relecture : modèles tirables sans NaN', rit.filter(x => x.q).every(x => { const q = x.q(); return new Set(q.choices).size === 4 && !/NaN|undefined/.test(q.prompt + q.explain + q.choices.join()); }));
+  T.getState().review = {};
+  const t1 = rit.find(x => x.text), t2 = rit.find(x => x.q);
+  Rv.set(t1, 'ok'); Rv.set(t2, 'flag', 'Énoncé ambigu', 'Quel pourcentage ?');
+  const rs = Rv.stats(); check('relecture : compteurs', rs.ok === 1 && rs.flag === 1 && rs.todo === rit.length - 2);
+  check('relecture : export en lot', /1 à changer/.test(Rv.exportText()) && Rv.exportText().includes('Énoncé ambigu') && Rv.exportText().includes(t2.id));
+  const keep = t1.text; t1.text = keep + ' (modifié)'; check('relecture : texte modifié → à revoir', Rv.get(t1) === null); t1.text = keep;
+  check('relecture : migration saine', Object.keys(T.Storage.migrate({ review: { a: { s: 'zzz' }, b: { s: 'ok', c: 5 } } }).review).join() === 'b');
+  check('relecture : conservée dans la sauvegarde', (await T.Backup.parse(await T.Backup.export())).state.review[t2.id].c === 'Énoncé ambigu');
+  UI.go('review'); check('écran relecture', root.text.includes('Copier mes drapeaux') && !/NaN|undefined/.test(root.text));
+  UI.go('reviewItem', 'chap', 0); check('écran relecture : texte', root.text.includes('Valider') && !/NaN|undefined/.test(root.text));
+  UI.go('reviewItem', 'q:pourcentage', 2); check('écran relecture : question', root.text.includes('Autre exemple') && root.text.includes('✓'));
+  Rv.clearFlags(); check('relecture : effacer les drapeaux garde les ✅', Rv.stats().flag === 0 && Rv.stats().ok === 1);
 })();
 bk.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);

@@ -1,9 +1,9 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 10,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 11,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 4,
+  SAVE_VERSION: 5,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
@@ -46,6 +46,7 @@ const CONFIG = {
   ],
 
   // Chapitres, évaluations, manipulations
+  REVIEW_COMMENT_MAX: 400, REVIEW_SNAPSHOT_MAX: 500, REVIEW_KEEP: 600,   // relecture enseignant
   EVAL_PASS_PCT: 80,                           // seuil de réussite d'une évaluation (en %)
   EVAL_PASS_DAYS: 2,                           // jours DIFFÉRENTS de réussite pour valider un chapitre
   CHAPTER_REFRESH_DAYS: 28,                    // un chapitre validé passe « à rafraîchir » après ce délai

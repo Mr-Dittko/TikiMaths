@@ -33,6 +33,8 @@ UI.screens.settings = function () {
     code,
     h('button', { class: 'btn alt', text: 'Restaurer depuis ce code', onclick: restore }),
     msg,
+    h('h2', { text: 'Enseignant' }),
+    h('button', { class: 'btn alt', text: '🔍 Relecture du contenu', onclick: () => UI.go('review') }),
     h('h2', { text: 'Mes données' }),
     h('p', { class: 'muted', text: 'Elles restent sur ton téléphone. Aucun compte, aucun serveur.' }),
     h('button', { class: 'btn alt danger', text: 'Effacer ma progression', onclick: () => {

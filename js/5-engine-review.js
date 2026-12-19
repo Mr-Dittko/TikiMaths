@@ -1,0 +1,59 @@
+/* ===== 5 · ENGINE RELECTURE (enseignant) : liste de contenus à relire, avis ✅ / 🚩 + commentaire, export en lot. ZÉRO DOM ===== */
+const Review = {
+  plain(html) { return String(html == null ? '' : html).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); },
+  hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); },
+
+  // Les groupes, dans l'ordre d'affichage
+  groups() {
+    return [{ id: 'chap', title: 'Chapitre Pourcentages', icon: '％' }, { id: 'meth', title: 'Fiches de méthodes', icon: '📊' },
+      ...Object.keys(SKILLS).map(c => ({ id: 'q:' + c, title: 'Questions : ' + SKILLS[c].skill, icon: SKILLS[c].icon }))];
+  },
+  _cache: null,
+  // Tous les contenus : { id, group, title, text } (texte fixe) ou { id, group, title, q: () => question } (modèle tiré au hasard)
+  items() {
+    if (this._cache) return this._cache;
+    const out = [], c = CHAPTERS.pct, add = (group, id, title, o) => out.push({ id, group, title, ...o });
+    c.intro.forEach((t, i) => add('chap', `chap.intro.${i + 1}`, `Introduction (${i + 1}/${c.intro.length})`, { text: t }));
+    METHODS.pct.recap.forEach((t, i) => add('chap', `chap.recap.${i + 1}`, `À retenir (${i + 1}/${METHODS.pct.recap.length})`, { text: t }));
+    c.manip.forEach((m, i) => add('chap', `chap.manip.${i + 1}`, `Manipulation : ${m.title}`, { text: m.text }));
+    c.resume.template.forEach((par, i) => add('chap', `chap.resume.${i + 1}`, `Résumé à compléter (¶ ${i + 1}/${c.resume.template.length}) — réponses entre [ ]`, { text: par.replace(/\{\{(\w+)\}\}/g, (_, k) => `<strong>[${c.resume.blanks[k].answer}]</strong>`) }));
+    c.guide.forEach((g, i) => add('chap', `chap.guide.${i + 1}`, `Exemple guidé : ${g.label}`, { q: () => Chapters.make(g) }));
+    const seen = new Set();
+    c.eval.forEach(sp => { const k = sp.mk ? `mk.${sp.mk}.${sp.op || ''}` : `gen.${sp.gen}.${sp.d}`; if (seen.has(k)) return; seen.add(k); add('chap', `chap.eval.${k}`, `Évaluation : ${sp.mk ? `modèle ${sp.mk}${sp.op ? ' (' + sp.op + ')' : ''}` : `${sp.gen} ${sp.d}`}`, { q: () => Chapters.make(sp) }); });
+    for (const id of Object.keys(METHODS)) METHODS[id].recap.forEach((t, i) => add('meth', `meth.${id}.${i + 1}`, `${METHODS[id].name} — à retenir ${i + 1}/${METHODS[id].recap.length}`, { text: t }));
+    for (const diff of ['easy', 'medium', 'hard']) ExerciseGenerators.KINDS[diff].forEach((k, i) => {
+      const lab = { easy: 'facile', medium: 'moyen', hard: 'difficile' }[diff];
+      add('q:' + k.cat, `q.${diff}.${i}`, `Modèle ${lab} n° ${i + 1} (classe ${k.grade}e)`, { q: () => ExerciseGenerators.fromModel(diff, i) });
+    });
+    return (this._cache = out);
+  },
+  inGroup(g) { return this.items().filter(it => it.group === g); },
+
+  // Avis enregistré ; pour un texte fixe, un avis devient « à revoir » si le texte a changé depuis
+  get(it) {
+    const r = state.review[it.id]; if (!r) return null;
+    if (it.text !== undefined && r.h && r.h !== this.hash(it.text)) return null;
+    return r;
+  },
+  set(it, status, comment, snapshot) {
+    state.review[it.id] = { s: status, c: String(comment || '').trim().slice(0, CONFIG.REVIEW_COMMENT_MAX), x: String(snapshot || '').slice(0, CONFIG.REVIEW_SNAPSHOT_MAX), t: Date.now(), h: it.text !== undefined ? this.hash(it.text) : '' };
+    Storage.save();
+  },
+  clear(it) { delete state.review[it.id]; Storage.save(); },
+  stats(g) {
+    const list = g ? this.inGroup(g) : this.items(), s = { total: list.length, ok: 0, flag: 0, todo: 0 };
+    for (const it of list) { const r = this.get(it); if (!r) s.todo++; else if (r.s === 'flag') s.flag++; else s.ok++; }
+    return s;
+  },
+  // Premier contenu pas encore relu d'un groupe (à partir de `from`), sinon -1
+  nextTodo(g, from = 0) { const l = this.inGroup(g); for (let k = 0; k < l.length; k++) { const j = (from + k) % l.length; if (!this.get(l[j])) return j; } return -1; },
+
+  // Texte à coller dans la conversation : un seul lot, avec le contenu (la question tirée est recopiée)
+  exportText() {
+    const flags = this.items().map(it => ({ it, r: this.get(it) })).filter(x => x.r && x.r.s === 'flag');
+    if (!flags.length) return '';
+    return `RELECTURE TikiMaths — ${flags.length} à changer\n\n` + flags.map(({ it, r }) => `[${it.id}] ${it.title}\n  contenu : ${r.x || this.plain(it.text)}\n  à changer : ${r.c || '(pas de commentaire)'}`).join('\n\n');
+  },
+  // Efface les drapeaux (une fois traités) ; les ✅ restent
+  clearFlags() { for (const k of Object.keys(state.review)) if (state.review[k].s === 'flag') delete state.review[k]; Storage.save(); }
+};

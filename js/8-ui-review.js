@@ -1,0 +1,63 @@
+/* ===== 8 · UI RELECTURE (enseignant) : ✅ valider ou 🚩 à changer + commentaire ; export de tous les drapeaux en un lot ===== */
+UI.screens.review = function () {
+  const h = UI.h, all = Review.stats();
+  const msg = h('p', { class: 'msg', role: 'status' });
+  const box = h('textarea', { class: 'code', rows: 6, 'aria-label': 'Drapeaux à copier', spellcheck: 'false', readonly: 'readonly' });
+  box.hidden = true;
+  const say = (t, ok) => { msg.className = 'msg ' + (ok ? 'ok' : 'ko'); msg.textContent = t; };
+  const copy = async () => {
+    const t = Review.exportText(); if (!t) return say('Aucun drapeau pour le moment.', false);
+    box.value = t; box.hidden = false;
+    try { await navigator.clipboard.writeText(t); say(`${all.flag} drapeau${all.flag > 1 ? 'x' : ''} copié${all.flag > 1 ? 's' : ''} ! Colle-les dans la conversation avec Claude.`, true); }
+    catch (e) { box.focus(); box.select(); say('Texte affiché : copie-le à la main.', true); }
+  };
+  const rows = Review.groups().map(g => {
+    const s = Review.stats(g.id), next = Review.nextTodo(g.id);
+    return h('button', { class: 'card mcard', 'aria-label': `${g.title} : ${s.ok + s.flag} relus sur ${s.total}, ${s.flag} drapeaux`, onclick: () => UI.go('reviewItem', g.id, next < 0 ? 0 : next) },
+      h('span', { class: 'card-icon', 'aria-hidden': 'true', text: g.icon }),
+      h('span', { class: 'mc-name' }, h('strong', { text: g.title }), h('small', { text: next < 0 ? '✅ Tout est relu' : `${s.ok + s.flag} / ${s.total} relus` + (s.flag ? ` · 🚩 ${s.flag}` : '') })),
+      h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: next < 0 ? '↻' : '▶' }));
+  });
+  UI.show(
+    h('header', { class: 'top' }, h('h1', { text: 'Relecture' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour aux réglages', text: '✕', onclick: () => UI.go('settings') })),
+    h('p', { class: 'muted', text: 'Pour chaque contenu : ✅ si c’est bon, 🚩 + un petit commentaire sinon. Ensuite, copie tous les drapeaux d’un coup.' }),
+    h('div', { class: 'kpis' }, h('p', { text: `✅ ${all.ok}   🚩 ${all.flag}   ⏳ ${all.todo}` })),
+    h('div', { class: 'list' }, rows),
+    h('button', { class: 'btn big', disabled: !all.flag, text: `📋 Copier mes drapeaux (${all.flag})`, onclick: copy }),
+    box, msg,
+    h('button', { class: 'btn alt', disabled: !all.flag, text: 'Effacer les drapeaux (une fois traités)', onclick: () => { if (confirm('Effacer tous les drapeaux ? Les ✅ restent.')) { Review.clearFlags(); UI.screens.review(); } } }));
+};
+
+UI.screens.reviewItem = function (gid, idx) {
+  const h = UI.h, list = Review.inGroup(gid), g = Review.groups().find(x => x.id === gid);
+  if (!list.length) return UI.go('review');
+  idx = (idx + list.length) % list.length;
+  const it = list[idx], rec = Review.get(it);
+  let q = null;
+  const body = h('div', { class: 'rv-body' });
+  const flagBox = h('div', { class: 'rv-flag' });
+  const paint = () => {
+    if (it.text !== undefined) { body.replaceChildren(h('p', { html: it.text })); return; }
+    q = q || it.q();
+    body.replaceChildren(h('p', { class: 'prompt', html: q.prompt }),
+      h('ul', { class: 'rv-choices' }, q.choices.map((t, i) => h('li', { class: i === q.answerIndex ? 'good' : '', text: (i === q.answerIndex ? '✓ ' : '• ') + t }))),
+      h('p', { class: 'explain', html: q.explain }));
+  };
+  const snap = () => it.text !== undefined ? Review.plain(it.text) : `${Review.plain(q.prompt)} → bonne réponse : ${q.choices[q.answerIndex]}. ${Review.plain(q.explain)}`;
+  const go = d => UI.go('reviewItem', gid, idx + d);
+  const done = () => { const n = Review.nextTodo(gid, idx + 1); if (n < 0) { UI.toast('Groupe terminé 🎉'); UI.go('review'); } else UI.go('reviewItem', gid, n); };
+  const ta = h('textarea', { class: 'code', rows: 3, 'aria-label': 'Ce qu’il faut changer', maxlength: String(CONFIG.REVIEW_COMMENT_MAX), placeholder: 'Qu’est-ce qu’il faut changer ?' });
+  if (rec && rec.s === 'flag') ta.value = rec.c;
+  const openFlag = () => { flagBox.replaceChildren(ta, h('button', { class: 'btn big', text: 'Enregistrer le drapeau', onclick: () => { Review.set(it, 'flag', ta.value, snap()); done(); } })); ta.focus(); };
+  paint();
+  UI.show(
+    h('header', { class: 'top' }, h('h1', { text: 'Relecture' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour à la liste', text: '✕', onclick: () => UI.go('review') })),
+    h('p', { class: 'count', text: `${g.title} · ${idx + 1} / ${list.length}` }),
+    h('p', { class: 'muted', text: it.title }),
+    rec ? h('p', { class: 'chip-status ' + (rec.s === 'ok' ? 'st-validated' : 'st-refresh'), text: rec.s === 'ok' ? '✅ déjà validé' : '🚩 déjà signalé' }) : null,
+    h('div', { class: 'recap' }, body),
+    it.q ? h('button', { class: 'btn alt', text: '🔄 Autre exemple', onclick: () => { q = null; paint(); } }) : null,
+    h('div', { class: 'row' }, h('button', { class: 'btn big', text: '✅ Valider', onclick: () => { Review.set(it, 'ok', '', ''); done(); } }), h('button', { class: 'btn big danger', text: '🚩 À changer', onclick: openFlag })),
+    flagBox,
+    h('div', { class: 'row' }, h('button', { class: 'btn alt', text: '← Précédent', onclick: () => go(-1) }), h('button', { class: 'btn alt', text: 'Passer →', onclick: () => go(1) })));
+};

@@ -132,3 +132,8 @@ body.with-nav #app { padding-bottom:84px; }
 .cgrid { display:grid; gap:6px; margin:12px 0; }
 .tapcell { min-height:48px; min-width:44px; border-radius:10px; border:2px solid var(--cellbd); background:var(--cellbg); color:var(--cellfg); font-weight:700; animation:none; }
 .tapcell:disabled { opacity:1; } .tapcell.lit { background:var(--litbg); border-color:var(--litbd); color:var(--litfg); }
+
+/* ===== Relecture ===== */
+.rv-choices { list-style:none; padding:0; margin:8px 0; } .rv-choices li { padding:6px 10px; margin:4px 0; border:2px solid var(--line); border-radius:10px; } .rv-choices li.good { border-color:var(--ok); background:var(--okbg); font-weight:600; }
+.rv-flag { margin:8px 0; } .rv-flag textarea { width:100%; }
+.row .btn.big { font-size:1rem; }

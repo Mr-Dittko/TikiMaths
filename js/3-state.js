@@ -11,7 +11,8 @@ function createDefaultState() {
     catStats: Object.fromEntries(Object.keys(SKILLS).map(k => [k, { ok: 0, total: 0, recent: [] }])),          // par compétence : { ok, total, recent: [0|1…] } (maîtrise = fenêtre glissante)
     sessions: [],          // séries terminées : { t, cat, grade, ok, total, sec }
     days: { streak: 0, best: 0, last: '' },      // série de jours consécutifs ; last = 'AAAA-MM-JJ' (heure locale)
-    chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()]))   // parcours des chapitres : étapes, évaluations
+    chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
+    review: {}             // relecture enseignant : { idContenu: { s:'ok'|'flag', c:commentaire, x:contenu, t, h } }
   };
 }
 let state = createDefaultState();
@@ -52,6 +53,15 @@ const Storage = {
     return out;
   },
 
+  _migrateReview(raw) {
+    const out = {}, src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+    for (const k of Object.keys(src).slice(0, CONFIG.REVIEW_KEEP)) {
+      const r = src[k]; if (!r || typeof r !== 'object' || (r.s !== 'ok' && r.s !== 'flag')) continue;
+      out[str(k, 60)] = { s: r.s, c: str(r.c, CONFIG.REVIEW_COMMENT_MAX), x: str(r.x, CONFIG.REVIEW_SNAPSHOT_MAX), t: Number.isFinite(r.t) ? r.t : 0, h: str(r.h, 12) };
+    }
+    return out;
+  },
+
   // Fusionne une sauvegarde (éventuellement ancienne ou abîmée) avec l'état par défaut : ne casse jamais
   migrate(saved) {
     const def = createDefaultState();
@@ -81,6 +91,7 @@ const Storage = {
       .slice(-CONFIG.SESSIONS_MAX);
     const d = merged.days && typeof merged.days === 'object' ? merged.days : {};
     merged.chapters = Storage._migrateChapters(merged.chapters);
+    merged.review = Storage._migrateReview(merged.review);   // v5
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
     return merged;
   },
