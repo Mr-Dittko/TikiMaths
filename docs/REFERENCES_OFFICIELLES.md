@@ -9,6 +9,7 @@ Décision du propriétaire (19/12/2026) : ces documents sont **la référence in
 | `eduscol-3e-attendus-maths.pdf` | Attendus de fin d'année de 3e (Eduscol) |
 
 | `BO-cycle3-programme-maths-2025.pdf` | Programme de mathématiques du cycle 3 (CM1, CM2, **6e**), version 2025. |
+| `BO-cycle4-programme-maths-2020.pdf` (+ `.txt`) | **Programme de mathématiques du cycle 4 en vigueur** (BOEN n° 31 du 30 juillet 2020, annexe 3, partie Mathématiques, extraite du PDF de 139 pages). **Texte qui fait foi en 4e et 3e jusqu'en 2027 / 2028.** |
 | `eduscol-cycle4-reperes-annuels-2019.pdf` | Repères annuels de progression du cycle 4 (Eduscol, **2019**, ancien programme). |
 
 ## Statut de chaque document (à lire avant de s'en servir)
@@ -16,9 +17,17 @@ Décision du propriétaire (19/12/2026) : ces documents sont **la référence in
 |---|---|---|
 | BO cycle 3 (6e) | avril 2025 | **Texte en vigueur** en 6e depuis la rentrée 2025 |
 | BO cycle 4 (5e, 4e, 3e) | février-mars 2026 | **Nouveau programme** : en vigueur en **5e à la rentrée 2026**, en 4e en 2027, en 3e en 2028 |
-| Attendus Eduscol 4e et 3e, repères annuels cycle 4 | avril 2019 | **Ancien programme (2018)**, encore en vigueur en **4e et 3e jusqu'en 2027 / 2028**. Utiles pour les exemples de réussite. |
+| **BO cycle 4 (4e, 3e) : BOEN n° 31 du 30 juillet 2020** | juillet 2020 | **Texte en vigueur en 4e (jusqu'en 2027) et 3e (jusqu'en 2028)** |
+| Attendus Eduscol 4e et 3e, repères annuels cycle 4 | avril 2019 | Documents d'accompagnement de ce programme : exemples de réussite et progression par année. |
 
-Règle de priorité : le **texte du BO** (cycle 3 2025, cycle 4 2026) fait foi pour les notions ; les documents Eduscol 2019 servent d'exemples de réussite et pour le programme encore appliqué en 4e / 3e cette année. **À demander si besoin : le programme de cycle 4 de 2018 (texte du BO, version en vigueur en 4e/3e jusqu'en 2027/2028).**
+Règle de priorité : le **texte du BO** fait foi (cycle 3 2025 en 6e ; cycle 4 **2026 en 5e**, **2020 en 4e et 3e**) ; les documents Eduscol de 2019 servent d'exemples de réussite et de progression par année.
+
+## Pourcentages en 4e et 3e (BO cycle 4, BOEN n° 31 du 30 juillet 2020, en vigueur)
+- Rubrique *Résoudre des problèmes de proportionnalité* — connaissances : « Coefficient de proportionnalité. **Taux d'évolution, coefficient multiplicateur.** Notion de ratio. » Compétences : « Résoudre des problèmes utilisant la proportionnalité (**pourcentages**, échelles, agrandissement réduction). »
+- Automatisation attendue en fin de cycle : « les procédures d'application et de calcul d'un pourcentage ou d'une échelle ».
+- Probabilités : « Exprimer des probabilités sous diverses formes (décimale, fractionnaire, pourcentage). »
+- Raisonnement : « La formation au raisonnement et l'initiation à la démonstration sont des objectifs essentiels du cycle 4 » ; il est essentiel de « distinguer le statut des énoncés (définition, propriété — admise ou démontrée —, …) » ; raisonnement déductif, par disjonction de cas ou par l'absurde.
+- Le texte de 2020 ne répartit pas les notions par année : la progression annuelle vient des repères Eduscol (2019), qui placent « le lien entre taux d'évolution et coefficient multiplicateur » en **3e**.
 
 ## Pourcentages en 6e (BO cycle 3, 2025)
 - « Connaître la définition d'un pourcentage » ; « Associer et utiliser différentes écritures d'un nombre décimal : écriture à virgule, fraction, nombre mixte, pourcentage ».

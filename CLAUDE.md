@@ -19,7 +19,7 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - Questions de maths : **résultats entiers ou décimaux simples**, **4 choix distincts**, explication en français courte, énoncés adaptés à des collégiens (14-15 ans max de vocabulaire), pas de jargon de jeu.
 
 ## Références officielles
-- **Avant tout contenu pédagogique** (leçons, exercices, niveaux) : lis `docs/REFERENCES_OFFICIELLES.md` et les PDF de `docs/references/` (BO cycle 3 2025 et cycle 4 2026 = textes qui font foi ; Eduscol 2019 = ancien programme, encore appliqué en 4e/3e jusqu'en 2027/2028). Ce sont les références institutionnelles (décision du 19/12/2026). Chaque leçon comporte une démonstration dont le statut (admise / démontrée) est indiqué.
+- **Avant tout contenu pédagogique** (leçons, exercices, niveaux) : lis `docs/REFERENCES_OFFICIELLES.md` et les PDF de `docs/references/` (BO cycle 3 2025 (6e), cycle 4 2026 (5e) et cycle 4 2020 (4e, 3e) = textes qui font foi ; cycle 4 2020 = texte en vigueur en 4e/3e jusqu'en 2027/2028 ; Eduscol 2019 = documents d'accompagnement). Ce sont les références institutionnelles (décision du 19/12/2026). Chaque leçon comporte une démonstration dont le statut (admise / démontrée) est indiqué.
 
 ## Mascotte et jeu
 - **Tiki le gecko est le guide** (décision du 18/12/2026) : images `img/tiki/*.webp` reprises de ManaLab avec l'accord du propriétaire (`UI.tiki(humeur, taille)`), ton direct et encourageant. **Aucune autre image de ManaLab** sans accord.

@@ -2,7 +2,7 @@
    Contenu rédigé en brouillon : à relire avec Réglages > Relecture.
    Pages : text {k:'goal|discover|retain|trap', title?, html, bar?} · steps {title, intro?, steps[], bar?} · lesson {k} (manipulation du Carnet)
            try {spec, scaffold, label} (exercice jumeau, réponse tapée) · quiz {title, qs[]} (qs : {p, c[4], a, e} ou spec de question) */
-CHAPTERS.pct.programme = 'Leçons 1 à 3 : dès la 6e (« connaître la définition d’un pourcentage », « appliquer un pourcentage à une grandeur »). Leçon 4 : 5e. Leçon 5 : 4e (« coefficient multiplicateur ») et 3e. Sources : BO cycle 3 (2025) et cycle 4 (2026), voir docs/references.';
+CHAPTERS.pct.programme = 'Leçons 1 à 3 : dès la 6e (« connaître la définition d’un pourcentage », « appliquer un pourcentage à une grandeur »). Leçon 4 : 5e. Leçon 5 : « taux d’évolution, coefficient multiplicateur » (cycle 4, 3e d’après les repères). Sources : BO cycle 3 (2025), cycle 4 (2026 et 2020), voir docs/references.';
 CHAPTERS.pct.courseIntro = 'Un cours en <strong>6 leçons courtes</strong>, à faire dans l’ordre. Tu as manqué le cours ? Commence par la leçon 1. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
 CHAPTERS.pct.course = [
   { id: 'l1', title: 'Ce qu’est un pourcentage', goal: 'Dire ce que veut dire « 25 % »', pages: [
