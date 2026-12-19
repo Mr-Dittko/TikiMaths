@@ -150,11 +150,11 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   const sane = name => check('écran sans NaN/undefined : ' + name, !/NaN|undefined|\[object/.test(fakeRoot.text), fakeRoot.text.slice(0, 120));
   T.Storage.reset();
   UI.go('home'); sane('accueil');
-  check('accueil : bouton Réviser + accès aux compétences', !!btn('Réviser') && !!btn('Choisir une compétence'));
-  UI.go('skills'); check('écran compétences : 5 cartes', buttons().filter(b => b.className.includes('card') && !b.className.includes('mcard')).length === 5); UI.go('home');
-  check('accueil : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled);
+  check('accueil : bouton S’entraîner + carte progression', !!btn('S’entraîner') && !!btn('Ma progression'));
+  UI.go('train'); check('écran S’entraîner : série mélangée + 5 compétences', buttons().filter(b => b.className.includes('skrow')).length === 5);
+  check('S’entraîner : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled); UI.go('home');
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
-  btn('Réviser').onclick(); sane('question');
+  UI.go('train'); btn('Série mélangée').onclick(); sane('question');
   check('question : 4 choix', fakeRoot.find(n => n.tagName === 'button' && n.className.split(' ').includes('choice')).length === 4);
   let guard = 0;
   while (guard++ < 30 && fakeRoot.querySelector('.choices') && !fakeRoot.find(n => n.tagName === 'h1' && n.text.includes('Bilan')).length) {
@@ -213,7 +213,7 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   const root = fakeRoot, sane = n => check('écran sans NaN/undefined : ' + n, !bad(root.text), root.text.slice(0, 100));
   UI.go('methods'); sane('carnet'); check('carnet : 5 fiches', root.find(n => n.className.includes('mcard')).length === 5);
   for (const id of Object.keys(M)) { UI.go('method', id); sane('fiche ' + id); }
-  UI.go('home'); check('accueil : Méthodes actif avec les étoiles', !!root.find(n => n.tagName === 'button' && n.text.includes('Méthodes (★')).length);
+  UI.go('train'); check('S’entraîner : Méthodes actif avec les étoiles', !!root.find(n => n.tagName === 'button' && n.text.includes('Méthodes (★')).length);
   for (const mood of UI.TIKI_MOODS) { const f = `img/tiki/tiki_${mood}.webp`; check('Tiki ' + mood + ' : image présente et en cache', fs.existsSync(path.join(ROOT, f)) && files.includes(f)); }
   check('Tiki : image décorative (alt vide, masquée)', UI.tiki('think').attrs.alt === '' && UI.tiki('think').attrs['aria-hidden'] === 'true' && UI.tiki('inconnue').attrs.src.endsWith('tiki_happy.webp'));
 }

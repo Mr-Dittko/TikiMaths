@@ -18,31 +18,39 @@ UI.screens.home = function () {
       h('span', { text: Hero.chosen() ? `${Hero.validated()} chapitre${Hero.validated() > 1 ? 's' : ''} validé${Hero.validated() > 1 ? 's' : ''}` : 'Choisis ton personnage' }),
       h('span', { text: `Niveau : ${UI.gradeLabel()}` + (streak ? ` · 🔥 ${streak} jour${streak > 1 ? 's' : ''}` : '') }),
       h('button', { class: 'banner-btn', text: Hero.chosen() ? 'Changer' : 'Choisir', onclick: () => UI.go('hero') })));
+  const sk = Progress.overall().filter(x => x.mastery !== null), avg = sk.length ? Math.round(sk.reduce((a, x) => a + x.mastery, 0) / sk.length) : null;
+  const progressCard = h('button', { class: 'card mcard', 'aria-label': `Ma progression : ${streak} jours de suite, maîtrise ${avg === null ? 'pas encore de données' : avg + ' %'}`, onclick: () => UI.go('progress') },
+    UI.ring(avg || 0, avg === null ? '—' : avg + '%'),
+    h('span', { class: 'mc-name' }, h('strong', { text: '📈 Ma progression' }), h('small', { text: `🔥 ${streak} j de suite · record ${state.days.best} j` }), h('small', { text: avg === null ? 'Fais une série !' : 'Maîtrise moyenne' })),
+    h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: CONFIG.APP_NAME }),
       h('button', { class: 'icon-btn', 'aria-label': 'Réglages', text: '⚙️', onclick: () => UI.go('settings') })),
     banner,
-    h('button', { class: 'btn big', text: 'Réviser', onclick: () => UI.launch({}) }),
+    progressCard,
     h('button', { class: 'card mcard', 'aria-label': `${ch.title}, ${done} étapes sur ${steps.length}`, onclick: () => UI.go('chapter', chId) },
       UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`),
       h('span', { class: 'mc-name' }, h('strong', { text: `Mon chapitre : ${ch.title}` }), h('small', { text: done === steps.length ? 'Toutes les étapes sont faites' : `Prochaine étape : ${(steps.find(s => !s.done) || {}).label}` }), UI.chip(chId))),
-    h('button', { class: 'btn alt', text: '🎯 Choisir une compétence', onclick: () => UI.go('skills') }),
-    h('div', { class: 'row' },
-      h('button', { class: 'btn alt', disabled: !nErr, text: nErr ? `Mes erreurs (${nErr})` : 'Mes erreurs (aucune)', onclick: () => UI.launch({ errors: true }) }),
-      h('button', { class: 'btn alt', text: `Méthodes (★ ${MethodEngine.methodTotalStars()}/${MethodEngine.methodMaxStars()})`, onclick: () => UI.go('methods') })));
+    h('button', { class: 'btn big', text: '🎯 S’entraîner', onclick: () => UI.go('train') }));
 };
 
-// Choix d'une compétence à réviser (écran à part pour garder l'accueil sur un seul écran)
-UI.screens.skills = function () {
-  const h = UI.h;
+// S'entraîner : série mélangée, une compétence au choix, mes erreurs, méthodes (remplace « Réviser » et « Compétences »)
+UI.screens.train = function () {
+  const h = UI.h, nErr = Progress.dueErrors().length;
   const cards = Progress.overall().map(sk => {
     const m = sk.mastery;
-    return h('button', { class: 'card', onclick: () => UI.launch({ cats: [sk.cat] }), 'aria-label': `${sk.skill} : ${m === null ? 'pas encore de données' : m + ' % de réussite'}` },
+    return h('button', { class: 'card skrow', onclick: () => UI.launch({ cats: [sk.cat] }), 'aria-label': `${sk.skill} : ${m === null ? 'pas encore de données' : m + ' % de réussite'}` },
       h('span', { class: 'card-icon', 'aria-hidden': 'true', text: sk.icon }),
-      h('span', { class: 'card-name', text: sk.skill }),
-      h('span', { class: 'gauge', 'aria-hidden': 'true' }, h('span', { class: 'gauge-fill', style: { width: (m || 0) + '%' } })),
-      h('span', { class: 'card-sub', text: m === null ? 'Pas encore de données' : m + ' % de réussite' }));
+      h('span', { class: 'sk-mid' }, h('span', { class: 'card-name', text: sk.skill }),
+        h('span', { class: 'gauge', 'aria-hidden': 'true' }, h('span', { class: 'gauge-fill', style: { width: (m || 0) + '%' } }))),
+      h('span', { class: 'card-sub', text: m === null ? '—' : m + ' %' }));
   });
-  UI.show(h('header', { class: 'top' }, h('h1', { text: 'Choisir une compétence' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),
-    h('div', { class: 'grid' }, cards));
+  UI.show(h('div', { class: 'lp' },
+    h('header', { class: 'top' }, h('h1', { text: 'S’entraîner' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),
+    h('button', { class: 'btn big', text: '🎲 Série mélangée', onclick: () => UI.launch({}) }),
+    h('h2', { text: 'Une compétence' }),
+    h('div', { class: 'list sk' }, cards),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn alt', disabled: !nErr, text: nErr ? `Mes erreurs (${nErr})` : 'Mes erreurs (aucune)', onclick: () => UI.launch({ errors: true }) }),
+      h('button', { class: 'btn alt', text: `Méthodes (★ ${MethodEngine.methodTotalStars()}/${MethodEngine.methodMaxStars()})`, onclick: () => UI.go('methods') }))));
 };
