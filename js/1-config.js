@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 27,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 28,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
   SAVE_VERSION: 7,
@@ -46,6 +46,7 @@ const CONFIG = {
   ],
 
   // Chapitres, évaluations, manipulations
+  COURSE_PAGE_SIZE: 4,   // leçons par écran dans la liste du cours
   REVIEW_TAGS: ['Énoncé flou', 'Explication trop longue', 'Erreur de calcul', 'Trop difficile', 'Trop facile', 'Faute / typo'],
   REVIEW_COMMENT_MAX: 400, REVIEW_SNAPSHOT_MAX: 500, REVIEW_KEEP: 600,   // relecture enseignant
   // Personnage de l'élève : 4 personnages × 4 stades (brouillons SVG). Le stade monte avec les chapitres validés.

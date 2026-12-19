@@ -15,6 +15,7 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - **Équilibrage et réglages dans `js/1-config.js`** (jamais de nombre magique dans la logique).
 - **Toute nouvelle propriété de `state`** a sa **migration** (`Storage.migrate`) pour ne jamais casser une sauvegarde existante.
 - **Mobile d'abord** : tout doit fonctionner à **360 px de large sans débordement horizontal**, zones tactiles **≥ 44 px**, **pas de `:hover`**, texte lisible (≥ 16 px pour le contenu), contraste suffisant, `prefers-reduced-motion` respecté.
+- **Un écran = tout le contenu visible sans défiler** (téléphone 360 × 740) : si ça dépasse, couper en écrans (Suivant / onglets `seg-row` / `UI.splitLines`, `UI.squeeze`, `UI.fits()` mesurent la vraie fenêtre, donc ça s'adapte aux tablettes et ordinateurs). Seules les listes longues peuvent défiler. Envelopper l'écran dans `<div class="lp">` (version compacte) et vérifier à 360 × 740 avant de conclure.
 - **Chantiers multi-fichiers** : propose un **mini-plan** et attends « OK ». **Micro-corrections** : directement.
 - Questions de maths : **résultats entiers ou décimaux simples**, **4 choix distincts**, explication en français courte, énoncés adaptés à des collégiens (14-15 ans max de vocabulaire), pas de jargon de jeu.
 

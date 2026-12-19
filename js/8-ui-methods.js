@@ -12,10 +12,10 @@ UI.screens.methods = function () {
     h('span', { class: 'card-icon', 'aria-hidden': 'true', text: METHODS[id].icon }),
     h('span', { class: 'mc-name' }, h('strong', { text: METHODS[id].name }), h('small', { text: METHODS[id].tagline })),
     h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: UI.stars(id) })));
-  UI.show(
+  UI.show(h('div', { class: 'lp cl' },
     h('header', { class: 'top' }, h('h1', { text: 'Méthodes' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),
-    h('div', { class: 'tiki-say' }, UI.tiki('happy', 'big'), h('p', { html: `Je t’explique mes astuces avec des schémas ! ★ <strong>${tot} / ${max}</strong>` })),
-    h('div', { class: 'list' }, cards));
+    h('div', { class: 'tiki-say' }, UI.tiki('happy'), h('p', { html: `Mes astuces en schémas ! ★ <strong>${tot} / ${max}</strong>` })),
+    h('div', { class: 'list' }, cards)));
 };
 
 // ---------- Fiche d'une méthode ----------

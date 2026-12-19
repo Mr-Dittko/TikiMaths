@@ -2,16 +2,25 @@
 const BLOCKS = { goal: ['🎯', 'Objectif'], discover: ['👀', 'Je découvre'], proof: ['🔬', 'Démonstration'], retain: ['🧠', 'À retenir'], trap: ['⚠️', 'Piège à éviter'] };
 
 UI.screens.cours = function (id) {
-  const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), next = c.course.findIndex(l => !r.course[l.id] && !l.optional);
-  const cards = c.course.map((l, i) => h('button', { class: 'card mcard' + (i === next ? ' next' : ''), onclick: () => UI.go('courseLesson', id, l.id, 0), 'aria-label': `Leçon ${i + 1} : ${l.title}${r.course[l.id] ? ', faite' : ''}` },
+  const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), next = c.course.findIndex(l => !r.course[l.id] && !l.optional), SZ = CONFIG.COURSE_PAGE_SIZE;
+  const card = (l, i) => h('button', { class: 'card mcard' + (i === next ? ' next' : ''), onclick: () => UI.go('courseLesson', id, l.id, 0), 'aria-label': `Leçon ${i + 1} : ${l.title}${r.course[l.id] ? ', faite' : ''}` },
     h('span', { class: 'lnum' + (r.course[l.id] ? ' done' : ''), 'aria-hidden': 'true', text: r.course[l.id] ? '✓' : String(i + 1) }),
-    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), h('small', { text: l.goal }), l.level ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (i === next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
-    h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' })));
-  UI.show(
+    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), l.level ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (i === next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
+    h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
+  // Les leçons sont réparties en écrans de COURSE_PAGE_SIZE ; on ouvre celui de la prochaine leçon à faire
+  const nPages = Math.ceil(c.course.length / SZ); let pg = UI._coursePg && UI._coursePg[id] != null ? UI._coursePg[id] : Math.max(0, Math.floor((next < 0 ? 0 : next) / SZ));
+  const tabs = h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Leçons' }), list = h('div', { class: 'list' });
+  const paint = () => {
+    UI._coursePg = Object.assign(UI._coursePg || {}, { [id]: pg });
+    tabs.replaceChildren(...Array.from({ length: nPages }, (_, k) => { const a = k * SZ + 1, z = Math.min(c.course.length, (k + 1) * SZ); return h('button', { class: 'choice' + (pg === k ? ' selected' : ''), 'aria-pressed': String(pg === k), text: `Leçons ${a} à ${z}`, onclick: () => { pg = k; paint(); } }); }));
+    list.replaceChildren(...c.course.map((l, i) => [l, i]).slice(pg * SZ, pg * SZ + SZ).map(([l, i]) => card(l, i)));
+  };
+  paint();
+  UI.show(h('div', { class: 'lp cl' },
     h('header', { class: 'top' }, h('h1', { text: 'Cours' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
-    h('p', { html: c.courseIntro }), h('div', { class: 'list' }, cards),
-    c.programme ? h('p', { class: 'muted small', text: '📘 Programme officiel : ' + c.programme }) : null,
-    h('button', { class: 'btn alt', text: 'Retour au chapitre', onclick: () => UI.go('chapter', id) }));
+    h('details', { class: 'prog' }, h('summary', { text: 'ℹ️ Comment ça marche ?' }), h('p', { class: 'muted small', html: c.courseIntro })),
+    nPages > 1 ? tabs : null, list,
+    c.programme ? h('details', { class: 'prog' }, h('summary', { text: '📘 Programme officiel' }), h('p', { class: 'muted small', text: c.programme })) : null));
 };
 
 // Question de quiz : statique { p, c[4], a, e } (choix mélangés) ou description générée

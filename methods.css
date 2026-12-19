@@ -188,3 +188,4 @@ html[data-text="large"] .hero-grid, html[data-text="xlarge"] .hero-grid { grid-t
 .lp { margin-bottom:-28px; }
 .lp .feedback p { margin:6px 0; } .lp .feedback .btn { margin:8px 0; } .lp h1.prompt { margin:4px 0 8px; font-size:1.1rem; } .lp .tiki.big { width:56px; height:56px; }
 .lp .mbox { margin:2px 0; } .lp .mw-why { margin:4px 0; padding:6px 10px; } .lp .count { margin:0; } .lp .link { min-height:44px; }
+.lp.cl .mcard { padding:8px 12px; gap:10px; } .lp.cl .mc-name small { display:none; } .lp.cl .mcard .chip-status { margin-top:2px; } .lp.cl .list { gap:8px; } .lp.cl p.muted { margin:4px 0; font-size:.944rem; } .prog summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:600; }
