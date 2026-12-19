@@ -60,12 +60,13 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       done = true; input.disabled = true; go.hidden = true;
       const right = Answer.matches(input.value, q.val);
       fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: q.explain })].filter(Boolean));
-      UI.squeeze([barBox, hint, row, ...(pg.scaffold === 'none' ? [] : [])]);
+      UI.squeeze([barBox, hint, row, promptEl]);
       unlock();
     };
     const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: submit }), row = h('div', { class: 'answer-row' }, input, q.unit ? h('span', { class: 'unit', text: q.unit }) : null);
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
-    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), barBox, row, hint, go, fb]));
+    const promptEl = h('p', { class: 'prompt', html: q.prompt });
+    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, barBox, row, hint, go, fb]));
     paint();
   } else if (pg.t === 'quiz') {
     const qs = pg.qs.map(UI.quizItem), box = h('div'); let k = 0, good = 0, countEl = null;

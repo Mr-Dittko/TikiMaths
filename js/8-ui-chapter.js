@@ -114,38 +114,43 @@ UI.screens.manipMatch = function (id, idx) {
 
 // ---------- Résumé à compléter : touche un mot, puis touche un trou ----------
 UI.screens.resume = function (id) {
-  const h = UI.h, res = CHAPTERS[id].resume, bank = Cloze.bank(res), placed = {}, status = {};
-  let sel = null, tries = 0, revealed = false, solved = false;
+  const h = UI.h, res = CHAPTERS[id].resume, bank = Cloze.bank(res), placed = {}, status = {}, NP = res.template.length;
+  let sel = null, tries = 0, revealed = false, solved = false, pi = 0;
   const ids = Object.keys(res.blanks), used = () => new Set(Object.values(placed).filter(Boolean).map(t => t.id));
+  const parIds = k => Cloze.segments(res.template[k]).filter(x => x.t === 'blank').map(x => x.id);   // un paragraphe par écran
+  const parWords = k => new Set(parIds(k).map(i => res.blanks[i].answer));
   const draw = () => {
-    const free = bank.filter(t => !used().has(t.id)), full = ids.every(i => placed[i]);
+    const mine = parIds(pi), words = parWords(pi), isLast = pi === NP - 1;
+    // mots du paragraphe + intrus (une pastille par mot attendu ici, les intrus à chaque écran)
+    const free = bank.filter(t => !used().has(t.id) && (words.has(t.word) || (res.distract || []).includes(t.word)));
+    const full = mine.every(i => placed[i]), paraOk = mine.every(i => status[i] === 'ok');
     let n = 0;
-    const pars = res.template.map((par, pi) => [h('p', { class: 'cloze' }, Cloze.segments(par).map(seg => {
+    for (let k = 0; k < pi; k++) n += parIds(k).length;
+    const par = [h('p', { class: 'cloze' }, Cloze.segments(res.template[pi]).map(seg => {
       if (seg.t === 'text') return h('span', { html: seg.html });
       const bid = seg.id, k = ++n, tok = placed[bid], st = status[bid];
       return h('button', { class: 'blank' + (tok ? ' filled' : '') + (st === 'ok' ? ' ok' : st === 'ko' ? ' ko' : ''), 'aria-label': `Trou ${k}${tok ? ', ' + tok.word : ', vide'}`, disabled: solved || st === 'ok',
-        text: tok ? tok.word : '＿＿', onclick: () => {
-          const old = placed[bid];
-          placed[bid] = sel || null; if (sel) sel = null;   // un mot choisi prend la place ; sinon on vide le trou
-          status[bid] = undefined; void old;
-          draw(); } });
-    })), res.bars && res.bars[pi] ? UI.barBox(res.bars[pi], 'half') : null]);
+        text: tok ? tok.word : '＿＿', onclick: () => { placed[bid] = sel || null; if (sel) sel = null; status[bid] = undefined; draw(); } });
+    })), res.bars && res.bars[pi] ? UI.barBox(res.bars[pi], 'half') : null];
     const chips = free.map(t => h('button', { class: 'chip' + (sel && sel.id === t.id ? ' selected' : ''), 'aria-pressed': String(!!(sel && sel.id === t.id)), disabled: solved, text: t.word, onclick: () => { sel = sel && sel.id === t.id ? null : t; draw(); } }));
     const check = () => {
       const r = Cloze.check(res, placed); tries++;
-      ids.forEach(i => { status[i] = r.ok[i] ? 'ok' : 'ko'; });
-      if (r.all) { solved = true; if (!revealed) Chapters.markResume(id); }
+      mine.forEach(i => { status[i] = r.ok[i] ? 'ok' : 'ko'; });
+      if (isLast && mine.every(i => r.ok[i]) && r.all) { solved = true; if (!revealed) Chapters.markResume(id); }
       draw();
     };
-    const reveal = () => { revealed = true; const left = [...bank]; ids.forEach(i => { const j = left.findIndex(t => t.word === res.blanks[i].answer); placed[i] = left.splice(j, 1)[0]; status[i] = 'ok'; }); solved = true; draw(); };
-    const bad = ids.filter(i => status[i] === 'ko').length;
-    UI.refresh(
+    const reveal = () => { revealed = true; const left = [...bank]; ids.forEach(i => { const j = left.findIndex(t => t.word === res.blanks[i].answer); placed[i] = left.splice(j, 1)[0]; status[i] = 'ok'; }); draw(); };
+    const bad = mine.filter(i => status[i] === 'ko').length;
+    UI.refresh(h('div', { class: 'lp' },
       h('header', { class: 'top' }, h('h1', { text: 'Résumé à compléter' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
-      h('p', { class: 'muted', text: 'Touche un mot, puis touche le trou où il va.' }), pars,
+      h('p', { class: 'count', text: `Partie ${pi + 1} / ${NP}` + (solved || pi > 0 ? '' : ' · touche un mot, puis un trou') }), par,
       solved ? null : h('div', { class: 'bank', role: 'group', 'aria-label': 'Mots disponibles' }, chips),
-      h('p', { class: 'msg ' + (solved ? 'ok' : 'ko'), role: 'status', text: solved ? (revealed ? 'Voilà la correction. Relis-la, puis refais l’exercice plus tard.' : '✅ Bravo, tout est juste !') : bad ? `${bad} trou${bad > 1 ? 's' : ''} à revoir (en rouge). Touche-le pour changer le mot.` : '' }),
-      solved ? h('button', { class: 'btn big', text: 'Retour au chapitre', onclick: () => UI.go('chapter', id) })
-        : [h('button', { class: 'btn big', disabled: !full, text: 'Vérifier', onclick: check }), tries >= CONFIG.CLOZE_REVEAL_AFTER ? h('button', { class: 'btn alt', text: 'Voir la correction', onclick: reveal }) : null]);
+      h('p', { class: 'msg ' + (solved || paraOk ? 'ok' : 'ko'), role: 'status', text: solved ? (revealed ? 'Voilà la correction. Relis-la, puis refais l’exercice plus tard.' : '✅ Bravo, tout est juste !') : paraOk ? '✅ Cette partie est juste.' : bad ? `${bad} trou${bad > 1 ? 's' : ''} à revoir (en rouge).` : '' }),
+      h('div', { class: 'pagefoot' },
+        solved ? h('button', { class: 'btn big', text: 'Retour au chapitre', onclick: () => UI.go('chapter', id) })
+          : paraOk && !isLast ? h('button', { class: 'btn big', text: 'Partie suivante ➜', onclick: () => { pi++; sel = null; draw(); } })
+          : [h('button', { class: 'btn big', disabled: !full, text: 'Vérifier', onclick: check }), tries >= CONFIG.CLOZE_REVEAL_AFTER ? h('button', { class: 'btn alt', text: 'Voir la correction', onclick: reveal }) : null],
+        pi > 0 && !solved ? h('button', { class: 'btn alt', text: '← Partie précédente', onclick: () => { pi--; sel = null; draw(); } }) : null)));
   };
   draw();
 };
