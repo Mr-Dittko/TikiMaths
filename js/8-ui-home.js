@@ -19,7 +19,6 @@ UI.screens.home = function () {
       h('span', { class: 'card-sub', text: m === null ? 'Pas encore de données' : m + ' % de réussite' }));
   });
   const chId = CHAPTER_ORDER[0], ch = CHAPTERS[chId], steps = Chapters.steps(chId), done = steps.filter(s => s.done).length;
-  const tip = CONFIG.TIKI_TIPS[Math.floor(Date.now() / 86400000) % CONFIG.TIKI_TIPS.length];
   const banner = h('section', { class: 'herobanner', 'aria-label': 'Mon personnage' },
     Hero.chosen() ? UI.avatar('', state.hero.id, Hero.stage()) : UI.tiki('happy', 'big'),
     h('div', { class: 'banner-txt' },
@@ -31,7 +30,6 @@ UI.screens.home = function () {
     h('header', { class: 'top' }, h('h1', { text: CONFIG.APP_NAME }),
       h('button', { class: 'icon-btn', 'aria-label': 'Réglages', text: '⚙️', onclick: () => UI.go('settings') })),
     banner,
-    h('div', { class: 'tiki-say' }, UI.tiki('think'), h('p', { class: 'bubble', text: tip })),
     h('button', { class: 'btn big', text: 'Réviser', onclick: () => UI.launch({}) }),
     h('button', { class: 'card mcard', 'aria-label': `${ch.title}, ${done} étapes sur ${steps.length}`, onclick: () => UI.go('chapter', chId) },
       UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`),

@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 18,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 19,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
   SAVE_VERSION: 7,
@@ -53,7 +53,6 @@ const CONFIG = {
   HERO_NAMES: { a: 'La voyageuse aux cheveux longs', b: 'Le voyageur au chignon', c: 'La voyageuse aux boucles', d: 'Le voyageur à la barbe' },
   HERO_STAGES: ['Apprenti', 'Navigateur', 'Héros', 'Demi-dieu'],
   // Mots de Tiki sur l'accueil (un par jour, en tournant)
-  TIKI_TIPS: ['Un petit pas chaque jour, et tu avances loin !', 'Se tromper, c’est apprendre : lis bien la correction.', 'Dessiner la barre aide à tout comprendre.', 'Dix minutes aujourd’hui valent mieux qu’une heure la veille du contrôle.', 'Tu bloques ? Demande un coup de pouce à Tiki.', 'Refais tes erreurs : c’est comme ça qu’on progresse.', 'Chaque chapitre validé te fait évoluer !'],
   EVAL_PASS_PCT: 80,                           // seuil de réussite d'une évaluation (en %)
   EVAL_PASS_DAYS: 2,                           // jours DIFFÉRENTS de réussite pour valider un chapitre
   CHAPTER_REFRESH_DAYS: 28,                    // un chapitre validé passe « à rafraîchir » après ce délai
