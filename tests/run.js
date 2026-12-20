@@ -348,7 +348,7 @@ const bk = (async () => {
     check(`leçon ${L.id} : une démonstration`, L.pages.some(p => p.k === 'proof'));
     check(`leçon ${L.id} : objectif, à retenir et vérification`, L.pages[0].k === 'goal' || L.id === 'l6');
     L.pages.forEach((pg, i) => {
-      nPages++; check(`${L.id} p${i + 1} : type connu`, ['text', 'steps', 'lesson', 'try', 'quiz', 'cahier'].includes(pg.t));
+      nPages++; check(`${L.id} p${i + 1} : type connu`, ['text', 'steps', 'lesson', 'try', 'quiz', 'cahier', 'cloze'].includes(pg.t));
       if (pg.t === 'quiz') for (const q of pg.qs) { if (q.p) check(`${L.id} quiz « ${q.p.slice(0, 30)} » : 4 choix distincts, bonne réponse valide`, q.c.length === 4 && new Set(q.c).size === 4 && q.a >= 0 && q.a < 4 && !!q.e); else T.Chapters.make(q); }
       if (pg.t === 'text' && pg.bar) check(`${L.id} p${i + 1} : schéma valide`, !!T.MethodKit.scaffoldBar(pg.bar, 'full'));
       if (pg.t === 'steps' && pg.bar) check(`${L.id} p${i + 1} : schéma des étapes`, !!T.MethodKit.scaffoldBar(pg.bar, 'full'));
@@ -360,7 +360,7 @@ const bk = (async () => {
   { const st = T.getState(), C = T.Chapters, cl = C.cahiers('pct'); st.chapters.pct.cahier = {}; st.chapters.pct.pos = {}; st.chapters.pct.course = {};
     check('cahier : un bilan (leçon 3), non écrit', cl.length === 1 && cl[0].lid === 'l3' && !cl[0].done && CR.find(l => l.id === 'l3').pages.every(p => p.t !== 'cahier' || p.lines.every(x => (x.match(/\[\[/g) || []).length === (x.match(/\]\]/g) || []).length)));
     UI.go('courseLesson', 'pct', 'l3', cl[0].page); check('cahier : bilan complet + bouton C’est écrit, Suivant bloqué', root.text.includes('C’est écrit') && root.text.includes('tout ÷ nombre de parts') && !root.text.includes('…') && root.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled);
-    check('cahier : questionnaire avant le bilan', CR.find(l => l.id === 'l3').pages[cl[0].page - 1].t === 'quiz' && CR.find(l => l.id === 'l3').pages[cl[0].page - 1].title.includes('bilan'));
+    { const pc = CR.find(l => l.id === 'l3').pages[cl[0].page - 1]; check('cahier : texte à trous avant le bilan (réponses valides, exemple sous chaque partie)', pc.t === 'cloze' && pc.parts.every(x => x.ex && Object.keys(x.blanks).every(id => x.text.includes('{{' + id + '}}')) && Object.values(x.blanks).every(w => !(x.distract || []).includes(w)))); }
     root.find(n => n.tagName === 'button' && n.text.includes('C’est écrit'))[0].onclick();
     check('cahier : écrit → Suivant débloqué, mémorisé', C.cahiers('pct')[0].done && !root.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled);
     UI.go('cours', 'pct'); check('cahier : bouton « Cahier » dans le cours', root.find(n => n.tagName === 'button' && n.text.includes('Cahier')).length === 1); UI.go('cahier', 'pct'); check('cahier : écran liste', root.text.includes('1 / 1 bilan écrit') && !/NaN|undefined/.test(root.text));

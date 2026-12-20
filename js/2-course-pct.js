@@ -58,12 +58,12 @@ CHAPTERS.pct.course = [
     { t: 'try', spec: { mk: 'whole' }, stepQ: true, scaffold: 'none', label: 'À toi : retrouve le tout' },
     { t: 'text', k: 'proof', title: 'Pourquoi la méthode de la barre marche', html: '<em>Propriété démontrée sur un exemple, valable pour tout pourcentage « qui tombe juste ».</em><br><strong>25 % de 80</strong> : 25 % = 1/4, et « prendre 1 part sur 4 », c’est multiplier par 1/4.<br>1/4 × 80 = 80 ÷ 4 = <strong>20</strong> : c’est la valeur d’UNE part.<br><strong>Retrouver le tout :</strong> si 1/4 du tout vaut 30, alors tout × 1/4 = 30. Pour « défaire » ×1/4, on fait l’opération inverse : tout = 30 ÷ 1/4 = 30 × 4 = <strong>120</strong>.' },
     { t: 'text', k: 'trap', html: 'Avant de calculer, demande-toi : <strong>je connais le tout, ou seulement une part ?</strong> Si 20 % d’un prix valent 15 €, le prix entier est <em>plus grand</em> que 15 €.' },
-    { t: 'quiz', title: 'Je prépare mon bilan', qs: [
-      { p: 'Pour trouver une part, je cherche d’abord…', c: ['la valeur d’UNE part', 'le prix final', 'le pourcentage', 'le tout'], a: 0, e: 'On passe toujours par UNE part : tout ÷ nombre de parts.' },
-      { p: 'La valeur d’UNE part, c’est…', c: ['tout ÷ nombre de parts', 'tout × nombre de parts', 'tout − nombre de parts', 'nombre de parts ÷ tout'], a: 0, e: 'On partage le tout en parts égales : tout ÷ nombre de parts. 💡 Ex. : 80 ÷ 4 = 20.' },
-      { p: '25 % de 80 € : 80 ÷ ? = 20', c: ['4', '25', '2', '5'], a: 0, e: '25 % = 1/4 : on partage en 4 parts. 80 ÷ 4 = 20. 💡 25 % = un quart.' },
-      { p: 'Pour retrouver le tout, une fois la valeur d’UNE part connue, je…', c: ['multiplie par le nombre total de parts', 'divise par le nombre total de parts', 'ajoute le pourcentage', 'soustrais le pourcentage'], a: 0, e: 'Le tout = valeur d’UNE part × nombre total de parts.' },
-      { p: '25 % valent 30 €. Combien vaut le tout ?', c: ['120 €', '55 €', '7,50 €', '30 €'], a: 0, e: '1 part = 30 €, le tout = 4 parts : 4 × 30 = 120 €. 💡 25 % = 1/4 : le tout est 4 fois plus grand.' }] },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Pour <strong>trouver une part</strong> : valeur d’UNE part = {{a}} ÷ {{b}}.', blanks: { a: 'tout', b: 'nombre de parts' }, distract: ['prix'], ex: 'Ex. : 25 % de 80 € → 25 % = 1/4 ; 80 ÷ 4 = 20 € (UNE part).' },
+      { text: 'Puis je multiplie par le nombre de parts {{a}}.', blanks: { a: 'prises' }, distract: ['connues', 'totales'], ex: 'Ex. : 75 % de 80 € → 3 parts prises : 3 × 20 = 60 €.' },
+      { text: 'Pour <strong>retrouver le tout</strong> : valeur d’UNE part = {{a}} ÷ {{b}}.', blanks: { a: 'part connue', b: 'parts connues' }, distract: ['tout'], ex: 'Ex. : 25 % valent 30 € → 1 part connue : 30 ÷ 1 = 30 €.' },
+      { text: 'Puis je multiplie par le nombre {{a}} de parts.', blanks: { a: 'total' }, distract: ['prises', 'connues'], ex: 'Ex. : 4 parts en tout : le tout = 4 × 30 = 120 €.' },
+      { text: 'Avant de calculer, je me demande : je connais le {{a}} ou seulement une {{b}} ?', blanks: { a: 'tout', b: 'part' }, distract: ['prix'], ex: 'Ex. : si 20 % d’un prix valent 15 €, le prix entier est plus grand que 15 €.' }] },
     { t: 'cahier', title: 'Bilan : la méthode de la barre', lines: [
       '<strong>Titre :</strong> Trouver une part, retrouver le tout.',
       '<strong>Toujours passer par UNE part.</strong>',

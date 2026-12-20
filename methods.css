@@ -219,3 +219,5 @@ body.with-nav .rvbar { bottom:64px; } body.rv-on #app { padding-bottom:84px; } b
 .cah-top { width:auto; min-height:44px; padding:6px 12px; margin:0; font-size:1rem; white-space:nowrap; }
 .pans.one { grid-template-columns:1fr; } .pans.one .cans { min-height:52px; height:auto; padding:8px 12px; text-align:left; font-size:1rem; font-weight:600; line-height:1.3; }
 .ex { display:block; margin:4px 0 2px; font-style:italic; }
+.lp .ex { margin:2px 0 4px; font-style:italic; color:var(--muted); } .lp .cloze { margin:4px 0; }
+.lp .bank { margin:4px 0; padding:6px; gap:6px; } .lp .bank .chip { min-height:44px; padding:4px 10px; } .lp .msg:empty { display:none; }
