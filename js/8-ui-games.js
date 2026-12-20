@@ -18,7 +18,7 @@ UI.screens.manipColor = function (id, idx) {
     UI.refresh(h('div', { class: 'lp' },
       h('header', { class: 'top' }, h('h1', { text: m.title }), h('button', { class: 'icon-btn', 'aria-label': 'Quitter', text: '✕', onclick: () => UI.go('manip', id) })),
       h('p', { class: 'count', text: finished ? `${G.icon} ${G.name}` : `Case ${k + 1} / ${N} · calcule, puis choisis` }),
-      h('div', { class: 'cgrid', role: 'img', 'aria-label': `${k} cases coloriées sur ${N}`, style: { gridTemplateColumns: `repeat(${G.n}, 1fr)` } }, G.cells.map(cell)),
+      h('div', { class: 'colgrid', role: 'img', 'aria-label': `${k} cases coloriées sur ${N}`, style: { gridTemplateColumns: `repeat(${G.n}, 1fr)` } }, G.cells.map(cell)),
       finished ? [h('p', { class: 'msg ok', role: 'status', text: errors ? `Dessin terminé avec ${errors} erreur${errors > 1 ? 's' : ''}. Bravo !` : 'Dessin terminé, sans faute !' }),
         h('button', { class: 'btn big', text: 'Terminer', onclick: () => { Chapters.markManip(id, idx); UI.show(UI.doneBlock(errors ? 'Bien joué !' : 'Sans faute !', () => UI.go('manip', id))); } })]
         : [h('p', { class: 'prompt ccalc', text: `Calcule : ${c.prompt}` }), h('div', { class: 'cansrow', role: 'group', 'aria-label': 'Choisis le résultat' }, answers),
