@@ -2,6 +2,7 @@
 UI.screens.session = function () {
   const h = UI.h, S = Session, q = S.current();
   if (!q) { UI.go('summary'); return; }
+  UI.rv && UI.rv('sq.' + Review.hash(q.key), `Question de série (${q.cat || ''})`, `${Review.plain(q.prompt)} → bonne réponse : ${q.choices[q.answerIndex]}. ${Review.plain(q.explain)}`);
   const pct = Math.round((S.index() - 1) * 100 / S.total);
   const fb = h('div', { class: 'feedback', 'aria-live': 'polite' }), progEl = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }, h('div', { class: 'progress-fill', style: { width: pct + '%' } }));
   const promptEl = h('h1', { class: 'prompt', html: q.prompt }), offerTiki = () => (fb.querySelector ? fb.querySelector('.tiki') : null);

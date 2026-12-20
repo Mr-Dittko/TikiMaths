@@ -44,7 +44,7 @@ const Review = {
     return r;
   },
   set(it, status, comment, snapshot) {
-    state.review[it.id] = { s: status, c: String(comment || '').trim().slice(0, CONFIG.REVIEW_COMMENT_MAX), x: String(snapshot || '').slice(0, CONFIG.REVIEW_SNAPSHOT_MAX), t: Date.now(), h: it.text !== undefined ? this.hash(it.text) : '' };
+    state.review[it.id] = { n: String(it.title || '').slice(0, 120), s: status, c: String(comment || '').trim().slice(0, CONFIG.REVIEW_COMMENT_MAX), x: String(snapshot || '').slice(0, CONFIG.REVIEW_SNAPSHOT_MAX), t: Date.now(), h: it.text !== undefined ? this.hash(it.text) : '' };
     Storage.save();
   },
   clear(it) { delete state.review[it.id]; Storage.save(); },
@@ -56,12 +56,15 @@ const Review = {
   // Premier contenu pas encore relu d'un groupe (à partir de `from`), sinon -1
   nextTodo(g, from = 0) { const l = this.inGroup(g); for (let k = 0; k < l.length; k++) { const j = (from + k) % l.length; { const r = this.get(l[j]); if (!r || r.s === 'fix') return j; } } return -1; },
 
-  // Texte à coller dans la conversation : un seul lot, avec le contenu (la question tirée est recopiée)
+  // Toutes les notes « à changer » (contenus fixes ou écrans quelconques), triées par identifiant
+  flags() { return Object.keys(state.review).filter(k => state.review[k].s === 'flag').sort().map(k => ({ id: k, ...state.review[k] })); },
+  // Texte à coller dans la conversation : un seul lot
   exportText() {
-    const flags = this.items().map(it => ({ it, r: this.get(it) })).filter(x => x.r && x.r.s === 'flag');
+    const flags = this.flags();
     if (!flags.length) return '';
-    return `RELECTURE TikiMaths — ${flags.length} à changer\n\n` + flags.map(({ it, r }) => `[${it.id}] ${it.title}\n  contenu : ${r.x || this.plain(it.text)}\n  à changer : ${r.c || '(pas de commentaire)'}`).join('\n\n');
+    return `RELECTURE TikiMaths — ${flags.length} à changer\n\n` + flags.map(r => `[${r.id}] ${r.n || ''}\n  contenu : ${r.x || '(non enregistré)'}\n  à changer : ${r.c || '(pas de commentaire)'}`).join('\n\n');
   },
+  remove(id) { delete state.review[id]; Storage.save(); },
   // Premier groupe qui a encore du travail (à relire ou à re-valider) : { g, i } ou null
   resume() { for (const g of this.groups()) { const i = this.nextTodo(g.id); if (i >= 0) return { g: g.id, i }; } return null; },
   // Drapeaux traités : ils passent en « corrigé, à re-valider » (🔧) et ne sont plus exportés ; ✅ restent

@@ -31,6 +31,7 @@ UI.quizItem = it => {
 
 UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const h = UI.h, c = CHAPTERS[id], L = c.course.find(l => l.id === lid), pages = L.pages, pg = pages[i], last = i === pages.length - 1;
+  UI.rv && UI.rv(`chap.cours.${lid}.p${i + 1}`, `Leçon ${lid} · page ${i + 1}/${pages.length}`);
   let nChunks = 1, textPage = null;
   const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? '✅ Terminer la leçon' : 'Suivant ➜', onclick: () => {
     if (sub < nChunks - 1) UI.go('courseLesson', id, lid, i, sub + 1);

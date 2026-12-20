@@ -14,6 +14,7 @@ function createDefaultState() {
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
     hero: { id: '', asked: false },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé
     collection: { got: {} },   // images à collectionner : { got: { idImage: horodatage } }
+    reviewOn: false,       // mode relecture enseignant actif (barre ✅ / 🔧 en bas de chaque écran)
     review: {}             // relecture enseignant : { idContenu: { s:'ok'|'flag', c:commentaire, x:contenu, t, h } }
   };
 }
@@ -60,7 +61,7 @@ const Storage = {
     const out = {}, src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
     for (const k of Object.keys(src).slice(0, CONFIG.REVIEW_KEEP)) {
       const r = src[k]; if (!r || typeof r !== 'object' || (r.s !== 'ok' && r.s !== 'flag' && r.s !== 'fix')) continue;
-      out[str(k, 60)] = { s: r.s, c: str(r.c, CONFIG.REVIEW_COMMENT_MAX), x: str(r.x, CONFIG.REVIEW_SNAPSHOT_MAX), t: Number.isFinite(r.t) ? r.t : 0, h: str(r.h, 12) };
+      out[str(k, 60)] = { n: str(r.n, 120), s: r.s, c: str(r.c, CONFIG.REVIEW_COMMENT_MAX), x: str(r.x, CONFIG.REVIEW_SNAPSHOT_MAX), t: Number.isFinite(r.t) ? r.t : 0, h: str(r.h, 12) };
     }
     return out;
   },
@@ -101,6 +102,7 @@ const Storage = {
     const d = merged.days && typeof merged.days === 'object' ? merged.days : {};
     merged.chapters = Storage._migrateChapters(merged.chapters);
     merged.review = Storage._migrateReview(merged.review);   // v5
+    merged.reviewOn = merged.reviewOn === true;   // v9
     merged.collection = Storage._migrateCollection(merged.collection);   // v8
     const hr = merged.hero && typeof merged.hero === 'object' ? merged.hero : {};   // v6 : personnage
     merged.hero = { id: CONFIG.HERO_IDS.includes(hr.id) ? hr.id : '', asked: !!hr.asked };

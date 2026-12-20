@@ -35,7 +35,9 @@ const UI = {
   // Affiche un écran ; le bouton Retour du téléphone ramène à l'accueil
   go(name, ...args) {
     if (this.updateNav) this.updateNav(name);   // avant l'écran : la barre d'onglets réserve sa place dans la mesure « ça tient »
+    if (this.rvReset) this.rvReset(name, args);   // relecture : cible par défaut = l'écran
     this.screens[name](...args);
+    if (this.rvPaint) this.rvPaint();
     if (typeof history !== 'undefined') {
       if (this.cur === null) history.replaceState({ s: name }, '', '#' + name);
       else if (this.cur !== name) history.pushState({ s: name }, '', '#' + name);
@@ -105,3 +107,6 @@ UI.unitEl = function (unit, input) {
   if (unit !== '%') return UI.h('span', { class: 'unit', text: unit });
   return UI.h('button', { class: 'unit unitbtn', type: 'button', 'aria-label': 'Ajouter le symbole pourcent', text: '%', onclick: () => { const v = String(input.value || '').trim(); input.value = v.endsWith('%') ? v.slice(0, -1).trim() : v + ' %'; if (input.focus) input.focus(); } });
 };
+
+// Bouton Réglages commun aux écrans « hub » (même place partout : en haut à droite)
+UI.gear = () => UI.h('button', { class: 'icon-btn', 'aria-label': 'Réglages', text: '⚙️', onclick: () => UI.go('settings') });

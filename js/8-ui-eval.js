@@ -1,6 +1,6 @@
 /* ===== 8 · UI ÉVALUATIONS : passage, résultat, historique, barre d'onglets ===== */
 const NAV_TABS = [['home', '🏠', 'Accueil'], ['chapters', '📚', 'Chapitres'], ['evals', '📝', 'Évaluations']];
-const NAV_OF = { home: 'home', chapters: 'chapters', chapter: 'chapters', cours: 'chapters', manip: 'chapters', evalIntro: 'chapters', evals: 'evals', evalDetail: 'evals', progress: 'home', settings: 'home', review: 'home', settingsLook: 'home', settingsSave: 'home', method: 'home', methods: 'home', train: 'home', manipColor: 'chapters', collection: 'home', collectionItem: 'home' };
+const NAV_OF = { home: 'home', chapters: 'chapters', chapter: 'chapters', cours: 'chapters', manip: 'chapters', evalIntro: 'chapters', evals: 'evals', evalDetail: 'evals', progress: 'home', settings: 'home', reviewNotes: 'home', settingsLook: 'home', settingsSave: 'home', method: 'home', methods: 'home', train: 'home', manipColor: 'chapters', collection: 'home', collectionItem: 'home' };
 
 // Barre d'onglets en bas : seulement sur les écrans « de navigation » (pas pendant une série, une leçon, une évaluation…)
 UI.updateNav = function (name) {
@@ -89,7 +89,7 @@ UI.screens.evals = function () {
     h('span', { class: 'card-icon', 'aria-hidden': 'true', text: pctOf(att) >= CONFIG.EVAL_PASS_PCT ? '✅' : '📝' }),
     h('span', { class: 'mc-name' }, h('strong', { text: CHAPTERS[ch].title }), h('small', { text: `${fmtDate(att.t)}${att.kind === 'redo' ? ' · repassée' : ''}` })),
     h('span', { class: 'mc-stars', text: `${att.ok}/${att.total}` })));
-  UI.show(h('header', { class: 'top' }, h('h1', { text: 'Évaluations' })),
+  UI.show(h('header', { class: 'top' }, h('h1', { text: 'Évaluations' }), UI.gear()),
     hist.length ? [h('p', { class: 'muted', text: 'Touche un essai pour revoir la correction et le repasser.' }), h('div', { class: 'list' }, rows)]
       : [h('p', { text: 'Aucune évaluation pour le moment.' }), h('p', { class: 'muted', text: 'Tu les passes à la fin d’un chapitre.' }), h('button', { class: 'btn big', text: 'Voir les chapitres', onclick: () => UI.go('chapters') })]);
 };

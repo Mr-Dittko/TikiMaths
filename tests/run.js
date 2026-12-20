@@ -320,10 +320,15 @@ const bk = (async () => {
   check('relecture : reprise = premier élément à faire', Rv.resume() && Rv.resume().g === 'chap');
   check('relecture : migration saine', Object.keys(T.Storage.migrate({ review: { a: { s: 'zzz' }, b: { s: 'ok', c: 5 } } }).review).join() === 'b');
   check('relecture : conservée dans la sauvegarde', (await T.Backup.parse(await T.Backup.export())).state.review[t2.id].c === 'Énoncé ambigu');
-  UI.go('review'); check('écran relecture : progression + reprise', root.text.includes('Reprendre') && root.text.includes('validés sur'));
-  UI._rvTab = 'flags'; UI.go('review'); check('écran relecture', root.text.includes('Copier mes drapeaux') && !/NaN|undefined/.test(root.text));
-  UI.go('reviewItem', 'chap', 0); check('écran relecture : texte', root.text.includes('Valider') && !/NaN|undefined/.test(root.text));
-  UI.go('reviewItem', 'q:pourcentage', 2); check('écran relecture : question', root.text.includes('Autre exemple') && root.text.includes('✓'));
+  { const st = T.getState(); st.reviewOn = true; UI.go('settings'); check('relecture : réglage mode + notes', root.text.includes('ACTIVÉ') && root.text.includes('Notes de relecture'));
+    UI.go('chapters');
+    UI.go('courseLesson', 'pct', 'l1', 0); check('relecture : cible = page de leçon', Rv.target.id === 'chap.cours.l1.p1' && Rv.target.text !== undefined);
+    UI.go('home'); check('relecture : cible par défaut = écran', Rv.target.id === 'ecran.home');
+    Rv.set(Rv.target, 'flag', 'Titre trop long', 'texte de l’écran'); check('relecture : note sur un écran quelconque, exportée', Rv.exportText().includes('ecran.home') && Rv.exportText().includes('Titre trop long'));
+    UI.go('reviewNotes'); check('écran notes : copier tout', root.text.includes('Copier tout') && root.text.includes('ecran.home') && !/NaN|undefined/.test(root.text));
+    Rv.remove('ecran.home'); check('relecture : suppression d’une note', !Rv.exportText().includes('ecran.home'));
+    check('relecture : mode conservé par la migration', T.Storage.migrate({ reviewOn: true }).reviewOn === true && T.Storage.migrate({ reviewOn: 'x' }).reviewOn === false);
+    st.reviewOn = false; }
   Rv.clearFlags(); check('relecture : traiter les drapeaux garde les ✅', Rv.stats().flag === 0 && Rv.stats().ok >= 1);
   // Personnage + accueil
   const Hr = T.Hero; T.getState().hero = { id: '', asked: false }; T.getState().chapters.pct.passDays = [];

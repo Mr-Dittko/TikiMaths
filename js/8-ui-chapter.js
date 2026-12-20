@@ -14,7 +14,7 @@ UI.screens.chapters = function () {
       h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
   });
   UI.show(
-    h('header', { class: 'top' }, h('h1', { text: 'Chapitres' })),
+    h('header', { class: 'top' }, h('h1', { text: 'Chapitres' }), UI.gear()),
     h('p', { class: 'muted', text: 'Cours, manipulations, résumé, exercices guidés, puis évaluation.' }),
     h('div', { class: 'list' }, cards),
     h('h2', { text: 'Bientôt' }),
@@ -30,7 +30,7 @@ UI.screens.chapter = function (id) {
     h('span', { class: 'step-txt' }, h('strong', { text: s.label }), h('small', { text: s.sub })),
     h('span', { class: 'sr', text: s.done ? 'terminée' : 'à faire' })));
   UI.show(
-    h('header', { class: 'top' }, h('h1', { text: `${c.icon} ${c.title}` }), h('button', { class: 'icon-btn', 'aria-label': 'Retour aux chapitres', text: '✕', onclick: () => UI.go('chapters') })),
+    h('header', { class: 'top' }, h('h1', { text: `${c.icon} ${c.title}` }), UI.gear(), h('button', { class: 'icon-btn', 'aria-label': 'Retour aux chapitres', text: '✕', onclick: () => UI.go('chapters') })),
     UI.chip(id), h('div', { class: 'steps' }, rows));
 };
 
@@ -47,6 +47,7 @@ UI.screens.manip = function (id) {
 // ---------- Manipulation 1 : la barre magique. L'élève calcule (valeur d'une case), colorie, puis calcule le résultat.
 // Aucun résultat n'est affiché à l'avance : impossible de tâtonner. ----------
 UI.screens.manipSlider = function (id, idx) {
+  UI.rv && UI.rv(`chap.manip.${idx + 1}`, `Manipulation : ${CHAPTERS[id].manip[idx].title}`);
   const h = UI.h, m = CHAPTERS[id].manip[idx], E = ExerciseGenerators;
   // Chaque mission coupe la barre autrement (4, 5 puis 10 cases) ; jamais 0 % ni 100 %
   const mission = n => { const step = m.steps[Math.min(n, m.steps.length - 1)], N = 100 / step, b = E._pick(m.bases), k = E._randInt(N <= 5 ? 1 : 2, N <= 5 ? N - 1 : N - 2); return { b, k, p: k * step, step, N, cell: b / N }; };
@@ -91,6 +92,7 @@ UI.doneBlock = (text, onNext) => UI.h('div', { class: 'center' }, UI.confetti(),
 
 // ---------- Manipulation 2 : associer (touche un pourcentage puis sa fraction) ----------
 UI.screens.manipMatch = function (id, idx) {
+  UI.rv && UI.rv(`chap.manip.${idx + 1}`, `Manipulation : ${CHAPTERS[id].manip[idx].title}`);
   const h = UI.h, m = CHAPTERS[id].manip[idx], E = ExerciseGenerators;
   const pairs = [...m.pairs].sort(() => Math.random() - 0.5).slice(0, m.count);
   const rights = pairs.map(p => p[1]).sort(() => Math.random() - 0.5), matched = {};
@@ -159,6 +161,7 @@ UI.screens.resume = function (id) {
 
 // ---------- Exemples guidés : un exemple pas à pas, puis un exercice jumeau à compléter ----------
 UI.screens.guide = function (id, i = 0) {
+  UI.rv && UI.rv(`chap.guide.${i + 1}`, `Exemple guidé ${i + 1}`);
   const h = UI.h, c = CHAPTERS[id], g = c.guide[i];
   const next = () => { if (i + 1 < c.guide.length) UI.screens.guide(id, i + 1); else UI.show(UI.doneBlock('Exemples guidés terminés !', () => UI.go('chapter', id))); };
   const head = txt => h('header', { class: 'top' }, h('h1', { text: txt }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) }));

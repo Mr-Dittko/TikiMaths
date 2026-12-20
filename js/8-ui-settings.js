@@ -24,14 +24,15 @@ const settingsHelpers = redraw => {
 const settingsTop = (title, back) => UI.h('header', { class: 'top' }, UI.h('h1', { text: title }), UI.h('button', { class: 'icon-btn', 'aria-label': back ? 'Retour aux réglages' : 'Retour à l’accueil', text: '✕', onclick: () => UI.go(back ? 'settings' : 'home') }));
 
 UI.screens.settings = function () {
-  const h = UI.h, item = (icon, title, sub, go) => h('button', { class: 'card mcard', onclick: go },
+  const h = UI.h, item = (icon, title, sub, go) => h('button', { class: 'card mcard slim', onclick: go },
     h('span', { class: 'card-icon', 'aria-hidden': 'true', text: icon }), h('span', { class: 'mc-name' }, h('strong', { text: title }), h('small', { text: sub })), h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
   UI.show(settingsTop('Réglages', false),
     h('div', { class: 'list' },
       item('🎓', 'Ma classe et affichage', `${CONFIG.GRADE_LABELS[state.settings.grade - 1] || ''} · thème · taille du texte`, () => UI.go('settingsLook')),
       item('🦎', 'Mon personnage', Hero.chosen() ? Hero.name(state.hero.id) : 'À choisir', () => UI.go('hero')),
       item('💾', 'Sauvegarde et données', 'Copier, restaurer ou effacer ma progression', () => UI.go('settingsSave')),
-      item('🔍', 'Enseignant : relecture', 'Relire et valider le contenu', () => UI.go('review'))),
+      item('🔍', 'Mode relecture : ' + (state.reviewOn ? 'ACTIVÉ' : 'désactivé'), state.reviewOn ? 'Touche pour désactiver' : 'Enseignant : naviguer et valider / noter', () => { state.reviewOn = !state.reviewOn; Storage.save(); UI.screens.settings(); UI.rvPaint(); }),
+      state.reviewOn ? item('📋', 'Notes de relecture', `${Review.flags().length} à changer · à copier d’un coup`, () => UI.go('reviewNotes')) : null),
     h('p', { class: 'muted small', text: `TikiMaths · build ${CONFIG.BUILD}` }));
 };
 

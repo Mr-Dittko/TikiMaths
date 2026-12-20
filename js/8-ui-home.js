@@ -52,7 +52,7 @@ UI.screens.train = function () {
       h('span', { class: 'card-sub', text: m === null ? '—' : m + ' %' }));
   });
   UI.show(h('div', { class: 'lp' },
-    h('header', { class: 'top' }, h('h1', { text: 'S’entraîner' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),
+    h('header', { class: 'top' }, h('h1', { text: 'S’entraîner' }), UI.gear(), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),
     h('button', { class: 'btn big', text: '🎲 Série mélangée', onclick: () => UI.launch({}) }),
     h('h2', { text: 'Une compétence' }),
     h('div', { class: 'list sk' }, cards),
