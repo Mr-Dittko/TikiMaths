@@ -197,3 +197,6 @@ html[data-text="large"] .hero-grid, html[data-text="xlarge"] .hero-grid { grid-t
 .ccell.cur { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent); color:var(--accent); } .ccell.shake { animation:mcellShake .35s ease; }
 .cansrow { display:flex; gap:8px; margin:8px 0; } .cans { flex:1; min-height:56px; border:2px solid; border-radius:14px; font:inherit; font-size:1.2rem; font-weight:700; cursor:pointer; } .ccalc { text-align:center; margin:6px 0; }
 @media (prefers-reduced-motion: reduce) { .ccell.shake { animation:none; } }
+/* Barre magique : vraie barre (4, 5 puis 2 × 5 cases) avec son total */
+.bar-real { margin:6px 0; } .bar-top { text-align:center; font-weight:700; color:var(--muted); border-bottom:3px solid var(--accent); margin:0 4px 6px; padding-bottom:2px; }
+.bar-real .cgrid { margin:0; gap:4px; max-width:none; } .bar-real .tapcell { min-height:56px; font-size:1.05rem; }
