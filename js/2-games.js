@@ -127,5 +127,53 @@ const Games = {
       return { ...sh, ...k, ...this.choicesFor(k, rng) };
     });
     return { picture: pic, pieces };
+  },
+  // --- « Le voyageur s'est trompé » : un calcul de soldes de Noël en étapes, dont une est fausse ---
+  VOYAGEUR_ITEMS: ['un casque audio', 'une console portable', 'un sapin lumineux', 'une paire de baskets', 'un coffret de jeux', 'un blouson', 'une enceinte', 'un grand puzzle'],
+  VOYAGEUR_KINDS: ['solde-plus', 'solde-signe', 'solde-remise', 'double', 'initial'],
+  _eur(v) { return CoefKit.f(this._r2(v)) + ' €'; },
+  // 4 propositions : la bonne + 3 fausses plausibles (toutes positives, distinctes) ; renvoie { choices, answerIndex }
+  _opts(right, decoys, avoid, rng) {
+    const set = [right], bad = new Set([right, ...avoid].map(x => this._r2(x)));
+    const add = x => { x = this._r2(x); if (x > 0 && !bad.has(x) && set.length < 4) { set.push(x); bad.add(x); } };
+    decoys.forEach(add);
+    for (const k of [10, 5, 20, 2, 1, 30, 50, 100]) { add(right + k); add(right - k); if (set.length >= 4) break; }
+    const all = this._shuffle(set, rng);
+    return { choices: all.map(v => this._eur(v)), answerIndex: all.indexOf(right) };
+  },
+  voyageur(rng = Math.random, kind) {
+    const C = CONFIG.GAMES, k = kind || this._pick(this.VOYAGEUR_KINDS, rng), item = this._pick(this.VOYAGEUR_ITEMS, rng), E = v => this._eur(v), f = CoefKit.f;
+    let b, p, r, fin, o;
+    if (k.startsWith('solde')) {
+      p = this._pick(k === 'solde-remise' ? C.VOYAGEUR_PCTS.filter(x => x !== 50) : C.VOYAGEUR_PCTS, rng); b = this._pick(C.VOYAGEUR_PRICES, rng); r = b * p / 100; fin = b - r;
+      const story = `🎄 Mako fait les soldes de Noël. ${item[0].toUpperCase() + item.slice(1)} coûte ${E(b)}, avec ${p} % de remise. Voici son calcul :`;
+      const s1 = `Remise : ${p} % de ${b} € = ${b} × ${p}/100 = ${f(r)} €.`, tip = this.tipOf(p, b);
+      if (k === 'solde-plus') return { kind: k, story, steps: [s1, `Prix soldé : ${b} + ${f(r)} = ${f(b + r)} €.`, `Mako paie ${E(b + r)}.`], wrong: 1, hint: 'Une remise fait-elle monter ou baisser le prix ? Regarde le signe.', fixPrompt: 'Quel est le bon prix soldé ?', ...this._opts(fin, [r, b - p, b + r + 10], [b + r], rng), why: `Une remise se soustrait : ${b} − ${f(r)} = ${f(fin)} €.`, tip };
+      if (k === 'solde-signe') return { kind: k, story, steps: [s1, `Prix soldé : ${b} − ${p} = ${f(b - p)} €.`, `Mako paie ${E(b - p)}.`], wrong: 1, hint: 'Regarde le nombre qu’on retire : est-ce bien la remise en euros ?', fixPrompt: 'Quel est le bon prix soldé ?', ...this._opts(fin, [r, b + r, fin + 10], [b - p], rng), why: `On retire la remise en euros (${f(r)} €), pas le nombre ${p} : ${b} − ${f(r)} = ${f(fin)} €.`, tip };
+      return { kind: k, story, steps: [`Remise : ${p} % de ${b} € = ${f(b - r)} €.`, `Prix soldé : ${b} − ${f(b - r)} = ${f(r)} €.`, `Mako paie ${E(r)}.`], wrong: 0, hint: `${p} % de ${b}, c’est ${p < 50 ? 'moins' : 'plus'} que la moitié de ${b}. Cette remise est-elle raisonnable ?`, fixPrompt: `Quelle est la vraie remise (${p} % de ${b} €) ?`, ...this._opts(r, [p, r * 2, b + r], [b - r], rng), why: `${p} % de ${b} = ${f(r)} €. Le calcul de Mako donne ${f(b - r)} €, c’est ${100 - p} % de ${b}.`, tip };
+    }
+    if (k === 'double') {
+      const pairs = [[20, 10], [50, 20], [10, 10], [20, 25], [50, 50], [25, 20]]; const [p1, p2] = this._pick(pairs, rng); b = this._pick([100, 200, 400], rng);
+      fin = b * (100 - p1) * (100 - p2) / 10000; const sum = p1 + p2, wf = b * (100 - sum) / 100;
+      if (Number.isInteger(fin) && wf !== fin) return { kind: k, story: `🎄 Dans une boutique de Noël, ${item} à ${E(b)} subit deux remises : −${p1} %, puis −${p2} % sur le nouveau prix. Voici le calcul de Mako :`,
+        steps: [`Deux remises : ${p1} % et ${p2} %. J’additionne : ${sum} %.`, `Remise : ${sum} % de ${b} € = ${f(b * sum / 100)} €.`, `Prix final : ${b} − ${f(b * sum / 100)} = ${f(wf)} €.`], wrong: 0,
+        hint: 'La 2e remise s’applique-t-elle au prix de départ, ou au prix déjà réduit ?', fixPrompt: 'Quel est le bon prix final ?', ...this._opts(fin, [b - p1 - p2, b * (100 - p1) / 100, fin + 20], [wf], rng),
+        why: `On applique les remises l’une après l’autre : ${b} × ${f((100 - p1) / 100)} = ${f(b * (100 - p1) / 100)}, puis × ${f((100 - p2) / 100)} = ${f(fin)} €. Deux remises ne s’additionnent pas.`, tip: `Coefficients : ${f((100 - p1) / 100)} × ${f((100 - p2) / 100)} = ${f((100 - p1) * (100 - p2) / 10000)}.` };
+      return this.voyageur(rng, 'solde-plus');
+    }
+    for (let n = 0; n < 60; n++) {   // initial : prix soldé connu, on cherche le prix de départ
+      p = this._pick([20, 25, 50], rng); const bb = this._pick([40, 60, 80, 100, 120, 160, 200], rng), s = bb * (100 - p) / 100, r2 = s * p / 100;
+      if (!Number.isInteger(s) || !Number.isInteger(r2)) continue;
+      return { kind: k, story: `🎄 ${item[0].toUpperCase() + item.slice(1)} est soldé à ${E(s)} après une remise de ${p} %. Mako veut connaître le prix avant les soldes :`,
+        steps: [`Le prix soldé est ${s} € après −${p} %.`, `Remise : ${p} % de ${s} € = ${f(r2)} €.`, `Prix de départ : ${s} + ${f(r2)} = ${f(s + r2)} €.`], wrong: 1,
+        hint: `Les ${p} % de remise se calculent sur quel prix : le prix de départ ou le prix soldé ?`, fixPrompt: 'Quel était le vrai prix avant les soldes ?', ...this._opts(bb, [s + p, s - r2, bb + 10], [s + r2], rng),
+        why: `La remise porte sur le prix de départ, pas sur ${s} €. Après −${p} %, on paie ${100 - p} % du prix : ${s} ÷ ${f((100 - p) / 100)} = ${bb} €.`, tip: p === 50 ? `50 % du prix = ${s} € : c’est la moitié, donc le prix de départ est le double : 2 × ${s} = ${bb}.` : p === 25 ? `75 % = 3 parts de 25 % : ${s} ÷ 3 = ${f(s / 3)} pour une part. Le tout, c’est 4 parts : 4 × ${f(s / 3)} = ${bb}.` : `80 % = 4 parts de 20 % : ${s} ÷ 4 = ${f(s / 4)} pour une part. Le tout, c’est 5 parts : 5 × ${f(s / 4)} = ${bb}.` };
+    }
+    return this.voyageur(rng, 'solde-plus');
+  },
+  voyageurSet(rng = Math.random, n = CONFIG.GAMES.VOYAGEUR_ROUNDS) {
+    const kinds = this._shuffle(this.VOYAGEUR_KINDS, rng), out = [];
+    for (let i = 0; i < n; i++) out.push(this.voyageur(rng, kinds[i % kinds.length]));
+    return out;
   }
 };

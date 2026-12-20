@@ -38,7 +38,7 @@ const Chapters = {
     const c = CHAPTERS[id], r = this.rec(id);
     return [
       { key: 'cours', label: 'Cours', sub: `${c.course.filter(l => r.course[l.id]).length} / ${c.course.length} leçons`, done: c.course.every(l => l.optional || r.course[l.id]) },
-      { key: 'manip', label: 'Manipuler', sub: `${c.manip.filter((_, i) => r.manip['m' + i]).length} / ${c.manip.length} activités`, done: c.manip.every((_, i) => r.manip['m' + i]) },
+      { key: 'manip', label: 'Manipuler', sub: `${c.manip.filter((_, i) => r.manip['m' + i]).length} / ${c.manip.length} activités`, done: c.manip.every((m, i) => m.optional || r.manip['m' + i]) },
       { key: 'resume', label: 'Résumé à compléter', sub: r.resume ? 'réussi' : 'à faire', done: r.resume },
       { key: 'guide', label: 'Exemples guidés', sub: `${c.guide.filter((_, i) => r.guide['g' + i]).length} / ${c.guide.length} réussis`, done: c.guide.every((_, i) => r.guide['g' + i]) },
       { key: 'train', label: 'S’entraîner', sub: 'séries libres', done: state.sessions.some(s => s.cat === c.skill) },

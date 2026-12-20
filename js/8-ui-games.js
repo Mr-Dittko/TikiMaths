@@ -104,3 +104,45 @@ UI.screens.collectionItem = function (pid) {
     h('header', { class: 'top' }, h('h1', { text: x.title }), h('button', { class: 'icon-btn', 'aria-label': 'Retour', text: '✕', onclick: () => UI.go('collection') })),
     h('div', { class: 'puzzle' }, h('img', { src: x.src, alt: x.alt }))));
 };
+
+// Le voyageur s'est trompé : trouve l'étape fausse, puis la bonne valeur (soldes de Noël)
+UI.screens.manipVoyageur = function (id, idx) {
+  UI.rv && UI.rv(`chap.manip.${idx + 1}`, `Manipulation : ${CHAPTERS[id].manip[idx].title}`);
+  const h = UI.h, m = CHAPTERS[id].manip[idx], R = Games.voyageurSet(), N = R.length;
+  let k = 0, errors = 0, phase = 0, tries = 0, msg = '', picked = -1, ok = false; UI._voy = R;
+  const draw = () => {
+    const q = R[k], steps = q.steps.map((t, i) => {
+      const found = phase > 0 && i === q.wrong;
+      return h('button', { class: 'vstep' + (found ? ' bad' : ''), disabled: phase > 0, 'aria-label': `Étape ${i + 1} : ${t}`, onclick: () => tapStep(i) }, h('b', { text: String(i + 1) }), h('span', { html: t }));
+    });
+    UI.refresh(h('div', { class: 'lp' },
+      h('header', { class: 'top' }, h('h1', { text: m.title }), h('button', { class: 'icon-btn', 'aria-label': 'Quitter', text: '✕', onclick: () => UI.go('manip', id) })),
+      h('p', { class: 'count', text: `Calcul ${k + 1} / ${N}` }),
+      h('p', { class: 'vstory', html: q.story }),
+      h('div', { class: 'vsteps', role: 'group', 'aria-label': 'Étapes du calcul' }, phase === 0 ? steps : steps.filter((_, i) => i === q.wrong)),
+      phase === 0 ? [h('p', { class: 'prompt', text: 'Touche l’étape où Mako s’est trompé.' }), h('p', { class: 'msg ko', role: 'status', text: msg })]
+        : phase === 1 ? [h('p', { class: 'prompt', text: q.fixPrompt }),
+          h('div', { class: 'pans', role: 'group' }, q.choices.map((c, i) => h('button', { class: 'cans pa' + (picked === i ? (ok ? ' good' : ' bad') : ''), text: c, onclick: () => fix(i) }))),
+          h('p', { class: 'msg ko', role: 'status', text: msg })]
+        : [h('p', { class: 'msg ok', role: 'status', html: '✅ ' + q.why }), h('p', { class: 'muted', html: '💡 ' + q.tip }),
+          h('button', { class: 'btn big', text: k + 1 < N ? 'Calcul suivant ➜' : 'Terminer', onclick: next })]));
+  };
+  function tapStep(i) {
+    const q = R[k];
+    if (i === q.wrong) { phase = 1; tries = 0; msg = ''; return draw(); }
+    errors++; tries++;
+    msg = tries >= 2 ? `Pas l’étape ${i + 1}. Indice : ${q.hint}` : i < q.wrong ? 'Cette étape-là est juste. Cherche plus loin.' : 'Cette étape découle de la précédente. Cherche l’erreur plus tôt.';
+    draw();
+  }
+  function fix(i) {
+    const q = R[k]; picked = i;
+    if (i === q.answerIndex) { ok = true; phase = 2; msg = ''; return draw(); }
+    errors++; ok = false; msg = 'Ce n’est pas ça. Refais le calcul calmement, ou regarde l’indice : ' + q.hint; draw(); picked = -1;
+  }
+  function next() {
+    if (k + 1 < N) { k++; phase = 0; tries = 0; msg = ''; picked = -1; ok = false; return draw(); }
+    Chapters.markManip(id, idx);
+    UI.show(UI.doneBlock(errors ? 'Bien joué, détective !' : 'Aucune erreur ne t’échappe !', () => UI.go('manip', id)));
+  }
+  draw();
+};

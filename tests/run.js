@@ -420,6 +420,22 @@ const bk = (async () => {
     st.chapters.pct.course = {}; st.chapters.pct.pos = {}; }
   UI.go('courseLesson', 'pct', 'l3', 5); check('cours : exemple seul découpé en étapes (questions)', fakeRoot.text.includes('Étape 1') && !/NaN|undefined/.test(fakeRoot.text));
   UI.go('courseLesson', 'pct', 'l2', 3); check('cours : fractions composées sans barre oblique', !fakeRoot.text.includes('⟦'));
+  // Le voyageur s'est trompé
+  { let ok = true, why = '';
+    for (let n = 0; n < 400 && ok; n++) { const q = T.Games.voyageur(); if (q.choices.length !== 4 || new Set(q.choices).size !== 4 || q.answerIndex < 0 || q.steps.length !== 3 || q.wrong < 0 || q.wrong > 2 || !q.hint || !q.tip || !q.why || /NaN|undefined/.test(JSON.stringify(q))) { ok = false; why = JSON.stringify(q); } }
+    check('voyageur : 400 scénarios valides (4 choix distincts, étape fausse, indice, explication)', ok, why);
+    check('voyageur : tous les types de scénarios', T.Games.VOYAGEUR_KINDS.every(k => T.Games.voyageur(Math.random, k).kind === k)); }
+  UI.go('manip', 'pct'); check('menu manipuler : voyageur', fakeRoot.text.includes('voyageur'));
+  UI.go('manipVoyageur', 'pct', 3); check('voyageur : écran sans NaN', !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Touche l’étape'));
+  { const R = UI._voy; let first = true;
+    for (let i = 0; i < R.length; i++) {
+      const steps = () => fakeRoot.find(n => n.tagName === 'button' && n.className.includes('vstep'));
+      if (i === 0) { steps()[(R[0].wrong + 1) % 3].onclick(); first = fakeRoot.text.includes('Cette étape') || fakeRoot.text.includes('Pas l’étape'); }
+      steps()[R[i].wrong].onclick();
+      fakeRoot.find(n => n.tagName === 'button' && n.className.includes('pa'))[R[i].answerIndex].onclick();
+      fakeRoot.find(n => n.tagName === 'button' && (n.text.includes('suivant') || n.text.trim() === 'Terminer'))[0].onclick(); }
+    check('voyageur : erreur signalée puis manipulation validée', first && T.Chapters.rec('pct').manip.m3 === true);
+    check('voyageur : activité facultative (l’étape Manipuler reste validable avec 3/4)', T.Chapters.steps('pct').find(s => s.key === 'manip').sub.includes('/ 4')); }
   for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) for (let n = 0; n < 60; n++) { const q = T.CoefKit.question(k); check('coefficient ' + k + ' valide', new Set(q.choices).size === 4 && q.answerIndex >= 0 && !/NaN|undefined/.test(q.prompt + q.explain) && Number.isFinite(q.val)); }
   const rc = T.getState().chapters.pct; rc.course = {}; T.Chapters.markCourse('pct', 'l1'); check('leçon marquée, étape en cours', rc.course.l1 && !T.Chapters.steps('pct')[0].done);
   for (const L of CR) if (!L.optional) T.Chapters.markCourse('pct', L.id); check('étape Cours terminée sans la leçon facultative', T.Chapters.steps('pct')[0].done);
