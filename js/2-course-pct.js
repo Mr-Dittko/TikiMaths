@@ -59,6 +59,13 @@ CHAPTERS.pct.course = [
     { t: 'text', k: 'proof', title: 'Pourquoi la méthode de la barre marche', html: '<em>Propriété démontrée sur un exemple, valable pour tout pourcentage « qui tombe juste ».</em><br><strong>25 % de 80</strong> : 25 % = 1/4, et « prendre 1 part sur 4 », c’est multiplier par 1/4.<br>1/4 × 80 = 80 ÷ 4 = <strong>20</strong> : c’est la valeur d’UNE part.<br><strong>Retrouver le tout :</strong> si 1/4 du tout vaut 30, alors tout × 1/4 = 30. Pour « défaire » ×1/4, on fait l’opération inverse : tout = 30 ÷ 1/4 = 30 × 4 = <strong>120</strong>.' },
     { t: 'text', k: 'retain', html: '<strong>Toujours passer par UNE part.</strong><br>• <strong>Trouver une part :</strong> je divise le tout par le nombre de parts, puis je multiplie par le nombre de parts prises.<br>• <strong>Retrouver le tout :</strong> je divise par le nombre de parts connues pour avoir UNE part, puis je multiplie par le nombre total de parts.' },
     { t: 'text', k: 'trap', html: 'Avant de calculer, demande-toi : <strong>je connais le tout, ou seulement une part ?</strong> Si 20 % d’un prix valent 15 €, le prix entier est <em>plus grand</em> que 15 €.' },
+    { t: 'cahier', title: 'Bilan : la méthode de la barre', lines: [
+      '<strong>Titre :</strong> Trouver une part, retrouver le tout.',
+      '<strong>Trouver une part</strong> : je cherche la valeur d’<strong>UNE</strong> part : [[tout ÷ nombre de parts]]. Puis je multiplie par le nombre de parts [[prises]].',
+      '<strong>Retrouver le tout</strong> : je cherche la valeur d’<strong>UNE</strong> part : [[part connue ÷ nombre de parts connues]]. Puis je multiplie par le nombre [[total]] de parts.',
+      '<strong>Exemple 1 :</strong> 25 % de 80 €. 25 % = 1/4, donc 80 ÷ [[4]] = [[20]] €.',
+      '<strong>Exemple 2 :</strong> 25 % valent 30 €. 1 part = [[30]] €, donc le tout = [[4]] × 30 = [[120]] €.',
+      '<strong>Piège :</strong> je me demande toujours : je connais le [[tout]] ou seulement une [[part]] ?'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: '25 % de 80 € ?', c: ['20 €', '25 €', '32 €', '55 €'], a: 0, e: '80 ÷ 4 = 20.' },
       { p: '20 % d’un prix valent 15 €. Quel est le prix entier ?', c: ['75 €', '3 €', '15 €', '30 €'], a: 0, e: '20 % = 1 part sur 5. 1 part = 15 €, le tout = 5 × 15 = 75 €.' }] }

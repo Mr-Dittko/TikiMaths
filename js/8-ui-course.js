@@ -5,7 +5,7 @@ UI.screens.cours = function (id) {
   const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), next = c.course.findIndex(l => !r.course[l.id] && !l.optional), SZ = CONFIG.COURSE_PAGE_SIZE;
   const card = (l, i) => h('button', { class: 'card mcard' + (i === next ? ' next' : ''), onclick: () => UI.go('courseLesson', id, l.id, r.course[l.id] ? 0 : Chapters.pos(id, l.id).at), 'aria-label': `Leçon ${i + 1} : ${l.title}${r.course[l.id] ? ', faite' : ''}` },
     h('span', { class: 'lnum' + (r.course[l.id] ? ' done' : ''), 'aria-hidden': 'true', text: r.course[l.id] ? '✓' : String(i + 1) }),
-    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), l.level ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (!r.course[l.id] && Chapters.pos(id, l.id).at > 0 ? h('span', { class: 'chip-status st-learning', text: `▶ Reprendre page ${Chapters.pos(id, l.id).at + 1}/${l.pages.length}` }) : i === next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
+    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), l.level ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (!r.course[l.id] && Chapters.pos(id, l.id).at > 0 ? h('span', { class: 'chip-status st-learning', text: `▶ Reprendre page ${Chapters.pos(id, l.id).at + 1} sur ${l.pages.length}` }) : i === next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
     h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
   // Les leçons sont réparties en écrans de COURSE_PAGE_SIZE ; on ouvre celui de la prochaine leçon à faire
   const nPages = Math.ceil(c.course.length / SZ); let pg = UI._coursePg && UI._coursePg[id] != null ? UI._coursePg[id] : Math.max(0, Math.floor((next < 0 ? 0 : next) / SZ));
@@ -16,8 +16,9 @@ UI.screens.cours = function (id) {
     list.replaceChildren(...c.course.map((l, i) => [l, i]).slice(pg * SZ, pg * SZ + SZ).map(([l, i]) => card(l, i)));
   };
   paint();
+  const cah = Chapters.cahiers(id), cahBtn = cah.length ? h('button', { class: 'icon-btn', 'aria-label': `Mon cahier : ${cah.filter(x => x.done).length} bilans écrits sur ${cah.length}`, text: '📓', onclick: () => UI.go('cahier', id) }) : null;
   UI.show(h('div', { class: 'lp cl' },
-    h('header', { class: 'top' }, h('h1', { text: 'Cours' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
+    h('header', { class: 'top' }, h('h1', { text: 'Cours' }), cahBtn, h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
     h('details', { class: 'prog' }, h('summary', { text: 'ℹ️ Comment ça marche ?' }), h('p', { class: 'muted small', html: c.courseIntro })),
     nPages > 1 ? tabs : null, list,
     c.programme ? h('details', { class: 'prog' }, h('summary', { text: '📘 Programme officiel' }), h('p', { class: 'muted small', text: c.programme })) : null));
@@ -34,7 +35,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   UI.rv && UI.rv(`chap.cours.${lid}.p${i + 1}`, `Leçon ${lid} · page ${i + 1}/${pages.length}`);
   Chapters.visit(id, lid, i);
   const seen = Chapters.passed(id, lid, i);   // page déjà validée : on peut naviguer sans répondre de nouveau
-  let nChunks = 1, textPage = null;
+  let nChunks = 1, textPage = null, cahBtns = null;
   const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? '✅ Terminer la leçon' : 'Suivant ➜', onclick: () => {
     if (sub < nChunks - 1) UI.go('courseLesson', id, lid, i, sub + 1);
     else if (last) { Chapters.markCourse(id, lid); UI.toast('Leçon terminée ✅'); UI.go('cours', id); } else UI.go('courseLesson', id, lid, i + 1); } });
@@ -42,11 +43,21 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   if (seen) unlock();
   const block = (k, title, nodes) => { const [ic, def] = BLOCKS[k] || ['📌', '']; return h('section', { class: 'blk ' + k }, h('h2', { class: 'blk-h' }, h('span', { 'aria-hidden': 'true', text: ic }), h('span', { text: ' ' + (title || def) })), nodes); };
   const body = [];
-  if (pg.t === 'text') {
-    const tp = { lines: String(pg.html).split(/(?<=<br\s*\/?>)|(?=<table)|(?<=<\/table>)/i), p: h('p', { html: pg.html }), barEl: pg.bar ? UI.barBox(pg.bar, 'full') : null }; textPage = tp;
-    body.push(block(pg.k, pg.title, [tp.p, tp.barEl]));
-    if (pg.k === 'goal') body.unshift(h('div', { class: 'tiki-say' }, UI.tiki('point')));
-    unlock();
+  if (pg.t === 'text' || pg.t === 'cahier') {
+    const cah = pg.t === 'cahier', rev = !!UI._cahierRev, written = !!Chapters.rec(id).cahier[lid];
+    // Bilan à recopier : les mots à écrire sont remplacés par des pointillés tant qu'on n'a pas demandé les réponses
+    const src = cah ? pg.lines.map(l => l.replace(/\[\[([^\]]+)\]\]/g, (_, a) => rev ? `<strong class="ans">${a}</strong>` : `<span class="trou">${'…'.repeat(Math.max(2, Math.min(8, Math.round(a.length / 4))))}</span>`)).join('<br>') : pg.html;
+    const tp = { lines: String(src).split(/(?<=<br\s*\/?>)|(?=<table)|(?<=<\/table>)/i), p: h('p', { html: src }), barEl: pg.bar ? UI.barBox(pg.bar, 'full') : null }; textPage = tp;
+    if (cah) {
+      cahBtns = h('div', { class: 'row cah-row' }, h('button', { class: 'btn alt', text: rev ? '🙈 Cacher les réponses' : '👀 Voir les réponses', onclick: () => { UI._cahierRev = !rev; UI.go('courseLesson', id, lid, i, sub); } }),
+        h('button', { class: 'btn' + (written ? ' alt' : ''), text: written ? '✅ Déjà écrit' : '✅ C’est écrit', onclick: () => { Chapters.markCahier(id, lid); UI.toast('Bien joué ✍️'); UI.go('courseLesson', id, lid, i, sub); } }));
+      body.push(block('retain', '✍️ Au cahier', [h('p', { class: 'muted small', text: 'Prends ton cahier : écris le titre, puis recopie en complétant les pointillés.' }), tp.p, cahBtns]));
+      if (written) unlock();
+    } else {
+      body.push(block(pg.k, pg.title, [tp.p, tp.barEl]));
+      if (pg.k === 'goal') body.unshift(h('div', { class: 'tiki-say' }, UI.tiki('point')));
+      unlock();
+    }
   } else if (pg.t === 'steps') {
     let shown = seen ? pg.steps.length : 1, from = 0, all = false; const box = h('div');
     const paint = () => {
@@ -126,10 +137,24 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       nextBtn)));
   // Texte trop long pour l'écran : il est coupé en plusieurs écrans (calcul mis en cache selon la taille de la fenêtre)
   if (textPage && !UI.fits()) {
-    const key = `${lid}.${i}.${window.innerWidth}x${window.innerHeight}`;
+    const key = `${lid}.${i}${UI._cahierRev ? 'r' : ''}.${window.innerWidth}x${window.innerHeight}`;
     const ch = UI._chunks[key] || (UI._chunks[key] = UI.splitLines(textPage));
     nChunks = ch.length; textPage.p.innerHTML = UI.joinLines(ch[Math.min(sub, nChunks - 1)]);
     if (textPage.barEl) textPage.barEl.hidden = sub < nChunks - 1;
-    if (sub < nChunks - 1) nextBtn.textContent = 'Suivant ➜';
+    if (sub < nChunks - 1) { nextBtn.textContent = 'Suivant ➜'; if (cahBtns) nextBtn.disabled = false; }
+    if (cahBtns) cahBtns.hidden = false;
   }
+};
+
+// Mon cahier : les bilans à recopier, leur état ; toucher un bilan ouvre sa page
+UI.screens.cahier = function (id) {
+  const h = UI.h, list = Chapters.cahiers(id), n = list.filter(x => x.done).length;
+  UI.show(h('div', { class: 'lp' },
+    h('header', { class: 'top' }, h('h1', { text: '📓 Mon cahier' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au cours', text: '✕', onclick: () => UI.go('cours', id) })),
+    h('p', { class: 'count', text: `${n} / ${list.length} bilan${list.length > 1 ? 's' : ''} écrit${n > 1 ? 's' : ''}` }),
+    h('p', { class: 'muted', text: 'Après chaque bilan, prends ton cahier et recopie-le. Touche un bilan pour le revoir.' }),
+    h('div', { class: 'list' }, list.map(x => h('button', { class: 'card mcard', 'aria-label': `Leçon ${x.num} : ${x.title}, ${x.done ? 'écrit' : 'à écrire'}`, onclick: () => { UI._cahierRev = true; UI.go('courseLesson', id, x.lid, x.page); } },
+      h('span', { class: 'lnum' + (x.done ? ' done' : ''), 'aria-hidden': 'true', text: x.done ? '✓' : String(x.num) }),
+      h('span', { class: 'mc-name' }, h('strong', { text: x.title }), h('small', { text: x.done ? 'Écrit dans le cahier' : 'À écrire' })),
+      h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }))))));
 };

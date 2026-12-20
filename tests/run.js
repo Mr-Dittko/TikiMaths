@@ -348,7 +348,7 @@ const bk = (async () => {
     check(`leçon ${L.id} : une démonstration`, L.pages.some(p => p.k === 'proof'));
     check(`leçon ${L.id} : objectif, à retenir et vérification`, L.pages[0].k === 'goal' || L.id === 'l6');
     L.pages.forEach((pg, i) => {
-      nPages++; check(`${L.id} p${i + 1} : type connu`, ['text', 'steps', 'lesson', 'try', 'quiz'].includes(pg.t));
+      nPages++; check(`${L.id} p${i + 1} : type connu`, ['text', 'steps', 'lesson', 'try', 'quiz', 'cahier'].includes(pg.t));
       if (pg.t === 'quiz') for (const q of pg.qs) { if (q.p) check(`${L.id} quiz « ${q.p.slice(0, 30)} » : 4 choix distincts, bonne réponse valide`, q.c.length === 4 && new Set(q.c).size === 4 && q.a >= 0 && q.a < 4 && !!q.e); else T.Chapters.make(q); }
       if (pg.t === 'text' && pg.bar) check(`${L.id} p${i + 1} : schéma valide`, !!T.MethodKit.scaffoldBar(pg.bar, 'full'));
       if (pg.t === 'steps' && pg.bar) check(`${L.id} p${i + 1} : schéma des étapes`, !!T.MethodKit.scaffoldBar(pg.bar, 'full'));
@@ -357,6 +357,15 @@ const bk = (async () => {
       UI.go('courseLesson', 'pct', L.id, i); check(`${L.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(root.text) && root.text.includes('Page'), root.text.slice(0, 80));
     });
   }
+  { const st = T.getState(), C = T.Chapters, cl = C.cahiers('pct'); st.chapters.pct.cahier = {}; st.chapters.pct.pos = {}; st.chapters.pct.course = {};
+    check('cahier : un bilan (leçon 3), non écrit', cl.length === 1 && cl[0].lid === 'l3' && !cl[0].done && CR.find(l => l.id === 'l3').pages.every(p => p.t !== 'cahier' || p.lines.every(x => (x.match(/\[\[/g) || []).length === (x.match(/\]\]/g) || []).length)));
+    UI._cahierRev = false; UI.go('courseLesson', 'pct', 'l3', cl[0].page); check('cahier : pointillés + bouton C’est écrit, Suivant bloqué', root.text.includes('C’est écrit') && root.text.includes('…') && !root.text.includes('tout ÷ nombre de parts') && root.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled);
+    root.find(n => n.tagName === 'button' && n.text.includes('Voir les réponses'))[0].onclick(); check('cahier : réponses affichées', root.text.includes('tout ÷ nombre de parts'));
+    UI._cahierRev = false; UI.go('courseLesson', 'pct', 'l3', cl[0].page); root.find(n => n.tagName === 'button' && n.text.includes('C’est écrit'))[0].onclick();
+    check('cahier : écrit → Suivant débloqué, mémorisé', C.cahiers('pct')[0].done && !root.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled);
+    UI.go('cours', 'pct'); check('cahier : bouton 📓 dans le cours', root.find(n => n.tagName === 'button' && (n.attrs['aria-label'] || '').includes('1 bilans écrits sur 1')).length === 1); UI.go('cahier', 'pct'); check('cahier : écran liste', root.text.includes('1 / 1 bilan écrit') && !/NaN|undefined/.test(root.text));
+    check('cahier : migration', T.Storage.migrate({ chapters: { pct: { cahier: { l3: true, zzz: true } } } }).chapters.pct.cahier.l3 === true && !('zzz' in T.Storage.migrate({ chapters: { pct: { cahier: { zzz: true } } } }).chapters.pct.cahier));
+    st.chapters.pct.cahier = {}; st.chapters.pct.pos = {}; st.chapters.pct.course = {}; UI._cahierRev = false; }
   check('références officielles présentes dans le dépôt', ['BO-cycle4-programme-maths-annexe2.pdf', 'eduscol-4e-attendus-maths.pdf', 'eduscol-3e-attendus-maths.pdf', 'BO-cycle3-programme-maths-2025.pdf', 'BO-cycle4-programme-maths-2020.pdf', 'eduscol-cycle4-reperes-annuels-2019.pdf'].every(f => fs.existsSync(path.join(ROOT, 'docs/references', f))) && fs.existsSync(path.join(ROOT, 'docs/REFERENCES_OFFICIELLES.md')));
   check('chaque démonstration indique son statut (admise / démontrée / vérification)', CR.every(L => L.pages.filter(p => p.k === 'proof').every(p => /admise|démontrée|vérification|propriété des fractions/i.test(p.html))));
   UI._coursePg = { pct: 0 }; UI.go('cours', 'pct'); const pg1 = root.text; UI._coursePg = { pct: 1 }; UI.go('cours', 'pct'); check('liste des leçons (2 écrans)', pg1.includes('Les repères') && !pg1.includes('Niveau 4e-3e') && root.text.includes('Niveau 4e-3e') && root.text.includes('Leçons 5 à 8'));

@@ -1,6 +1,6 @@
 /* ===== 3 · STATE : état + sauvegarde localStorage + migrations ===== */
 // Progression d'un chapitre (état vierge)
-function blankChapter() { return { course: {}, lessons: {}, pos: {}, manip: {}, resume: false, guide: {}, evals: [], passDays: [], lastPassT: 0 }; }
+function blankChapter() { return { course: {}, lessons: {}, pos: {}, cahier: {}, manip: {}, resume: false, guide: {}, evals: [], passDays: [], lastPassT: 0 }; }
 function createDefaultState() {
   return {
     version: CONFIG.SAVE_VERSION,
@@ -44,6 +44,7 @@ const Storage = {
       const flags = (obj, keys) => Object.fromEntries(keys.map(k => [k, !!(obj && obj[k])]));
       c.course = flags(o.course, (ch.course || []).map(l => l.id));   // v7 : leçons du cours terminées
       c.lessons = flags(o.lessons, ch.lessons);
+      c.cahier = flags(o.cahier, (ch.course || []).filter(l => l.pages.some(x => x.t === 'cahier')).map(l => l.id));   // v11 : bilans recopiés au cahier
       for (const l of ch.course || []) {   // v10 : position dans chaque leçon du cours (page en cours, page la plus avancée)
         const p = o.pos && o.pos[l.id], top = l.pages.length - 1, cl = v => Math.min(top, Math.max(0, Number.isInteger(v) ? v : 0));
         if (p && typeof p === 'object') { const max = cl(p.max); c.pos[l.id] = { at: Math.min(cl(p.at), max), max }; }

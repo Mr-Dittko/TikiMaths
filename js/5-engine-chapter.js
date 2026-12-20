@@ -55,6 +55,9 @@ const Chapters = {
   STATUS_LABEL: { new: 'Nouveau', learning: 'En cours', validated: '✅ Validé', refresh: '↻ À rafraîchir' },
 
   markCourse(id, lid) { const r = this.rec(id), P = r.pos[lid]; r.course[lid] = true; if (P) P.at = 0; Storage.save(); },
+  // Bilans à recopier au cahier : [{ lid, title, page, done }]
+  cahiers(id) { const r = this.rec(id); return CHAPTERS[id].course.map((l, n) => ({ l, n, page: l.pages.findIndex(x => x.t === 'cahier') })).filter(x => x.page >= 0).map(x => ({ lid: x.l.id, num: x.n + 1, title: x.l.pages[x.page].title, page: x.page, done: !!r.cahier[x.l.id] })); },
+  markCahier(id, lid) { this.rec(id).cahier[lid] = true; Storage.save(); },
   // Position dans une leçon : at = page en cours (reprise), max = page la plus avancée atteinte (les pages avant sont « passées »)
   pos(id, lid) { return this.rec(id).pos[lid] || { at: 0, max: 0 }; },
   visit(id, lid, i) { const r = this.rec(id), o = r.pos[lid] || { at: 0, max: 0 }; r.pos[lid] = { at: i, max: Math.max(o.max, i) }; Storage.save(); },
