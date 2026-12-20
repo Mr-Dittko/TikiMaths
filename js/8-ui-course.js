@@ -129,7 +129,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     nChunks = ch.length; textPage.p.innerHTML = UI.joinLines(ch[Math.min(sub, nChunks - 1)]);
     if (textPage.barEl) textPage.barEl.hidden = sub < nChunks - 1;
     if (sub < nChunks - 1) { nextBtn.textContent = 'Suivant ➜'; if (cahBtns) nextBtn.disabled = false; }
-    if (cahBtns) cahBtns.hidden = false;
+    if (cahBtns) cahBtns.hidden = sub < nChunks - 1;   // « C’est écrit » seulement sur le dernier écran du bilan
   }
 };
 
