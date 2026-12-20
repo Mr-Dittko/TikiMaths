@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -356,6 +356,31 @@ const bk = (async () => {
   check('chaque démonstration indique son statut (admise / démontrée / vérification)', CR.every(L => L.pages.filter(p => p.k === 'proof').every(p => /admise|démontrée|vérification|propriété des fractions/i.test(p.html))));
   UI._coursePg = { pct: 0 }; UI.go('cours', 'pct'); const pg1 = root.text; UI._coursePg = { pct: 1 }; UI.go('cours', 'pct'); check('liste des leçons (2 écrans)', pg1.includes('Les repères') && !pg1.includes('Niveau 4e-3e') && root.text.includes('Niveau 4e-3e') && root.text.includes('Leçons 5 à 8'));
   UI._coursePg = null;
+  // Jeux : coloriage magique
+  { const lumC = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const rat = (a, b) => { const [x, y] = [lumC(a), lumC(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    for (const d of T.Games.DRAWINGS) {
+      check(`jeu ${d.id} : grille 5 × 5, 3 couleurs`, d.grid.length === 5 && d.grid.every(r => r.length === 5 && /^[012]+$/.test(r)) && d.colors.length === 3);
+      d.colors.forEach(c => check(`jeu ${d.id} : contraste symbole ${c.name} ≥ 4,5`, rat(c.bg, c.fg) >= 4.5, rat(c.bg, c.fg).toFixed(2)));
+      let okAll = true, why = '';
+      for (let n = 0; n < 40; n++) {
+        const g = T.Games.colorGrid(Math.random, d.id), prompts = g.cells.map(c => c.prompt);
+        const calc = c => { let m; if ((m = c.prompt.match(/^(\d+) % de (\d+)$/))) return m[1] * m[2] / 100; if ((m = c.prompt.match(/^(\d+) augmenté de (\d+) %$/))) return m[1] * (100 + +m[2]) / 100; if ((m = c.prompt.match(/^(\d+) diminué de (\d+) %$/))) return m[1] * (100 - m[2]) / 100; return NaN; };
+        if (g.cells.length !== 25 || new Set(g.values).size !== 3 || new Set(prompts).size !== 25 || !g.cells.every(c => Math.abs(calc(c) - g.values[c.color]) < 1e-9 && c.val === g.values[c.color] && Number.isInteger(c.val) && c.explain && !/NaN|undefined/.test(c.prompt + c.explain))) { okAll = false; why = JSON.stringify(g.cells.slice(0, 3)); break; }
+      }
+      check(`jeu ${d.id} : 40 grilles valides (25 calculs distincts, résultats = couleurs)`, okAll, why);
+    }
+    UI.go('manip', 'pct'); check('menu manipuler : coloriage magique', fakeRoot.text.includes('Coloriage magique'));
+    UI.go('manipColor', 'pct', 2); check('coloriage magique : écran sans NaN', !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Calcule'));
+    const Gm = UI._colorGame; let wrongFirst = true;
+    for (let i = 0; i < 25; i++) {
+      const bs = fakeRoot.find(n => n.tagName === 'button' && n.className.includes('cans')), good = Gm.cells[i].color;
+      if (i === 0) { bs[(good + 1) % 3].onclick(); wrongFirst = fakeRoot.text.includes('Essaie encore'); }
+      fakeRoot.find(n => n.tagName === 'button' && n.className.includes('cans'))[good].onclick();
+    }
+    check('coloriage magique : erreur signalée puis dessin terminé', wrongFirst && fakeRoot.text.includes('Dessin terminé avec 1 erreur'));
+    fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === 'Terminer')[0].onclick(); check('coloriage magique : manipulation validée', T.Chapters.rec('pct').manip.m2 === true);
+  }
   for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) for (let n = 0; n < 60; n++) { const q = T.CoefKit.question(k); check('coefficient ' + k + ' valide', new Set(q.choices).size === 4 && q.answerIndex >= 0 && !/NaN|undefined/.test(q.prompt + q.explain) && Number.isFinite(q.val)); }
   const rc = T.getState().chapters.pct; rc.course = {}; T.Chapters.markCourse('pct', 'l1'); check('leçon marquée, étape en cours', rc.course.l1 && !T.Chapters.steps('pct')[0].done);
   for (const L of CR) if (!L.optional) T.Chapters.markCourse('pct', L.id); check('étape Cours terminée sans la leçon facultative', T.Chapters.steps('pct')[0].done);

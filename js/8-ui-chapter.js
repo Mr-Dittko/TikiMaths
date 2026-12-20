@@ -37,7 +37,7 @@ UI.screens.chapter = function (id) {
 // ---------- Manipulations : menu ----------
 UI.screens.manip = function (id) {
   const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id);
-  const cards = c.manip.map((m, i) => h('button', { class: 'btn alt left', onclick: () => UI.go(m.type === 'slider' ? 'manipSlider' : 'manipMatch', id, i) },
+  const cards = c.manip.map((m, i) => h('button', { class: 'btn alt left', onclick: () => UI.go(m.type === 'slider' ? 'manipSlider' : m.type === 'color' ? 'manipColor' : 'manipMatch', id, i) },
     (r.manip['m' + i] ? '✓ ' : '') + m.title, h('small', { class: 'block', text: m.text })));
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: 'Manipuler' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),

@@ -8,7 +8,8 @@ const CHAPTERS = {
     // Manipulations : « slider » = règle la barre pour atteindre une valeur ; « match » = associer pourcentage et fraction
     manip: [
       { type: 'slider', title: 'La barre magique', text: 'Calcule la valeur d’une case, colorie, puis trouve le résultat.', missions: 3, bases: [40, 60, 80, 120, 200], step: 5 },
-      { type: 'match', title: 'Associer', text: 'Relie chaque pourcentage à sa fraction.', pairs: [['50 %', '1/2'], ['25 %', '1/4'], ['75 %', '3/4'], ['10 %', '1/10'], ['20 %', '1/5'], ['5 %', '1/20']], count: 4 }
+      { type: 'match', title: 'Associer', text: 'Relie chaque pourcentage à sa fraction.', pairs: [['50 %', '1/2'], ['25 %', '1/4'], ['75 %', '3/4'], ['10 %', '1/10'], ['20 %', '1/5'], ['5 %', '1/20']], count: 4 },
+      { type: 'color', title: 'Coloriage magique', text: 'Calcule chaque case, choisis la couleur : un dessin polynésien apparaît.' }
     ],
 
     // Résumé à compléter : {{id}} = trou ; la banque contient les bonnes réponses et quelques intrus

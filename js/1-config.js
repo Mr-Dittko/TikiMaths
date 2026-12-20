@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 29,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 30,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
   SAVE_VERSION: 7,
@@ -46,6 +46,7 @@ const CONFIG = {
   ],
 
   // Chapitres, évaluations, manipulations
+  GAMES: { PCTS_OF: [10, 20, 25, 30, 40, 50, 60, 75, 80], PCTS_EVOL: [10, 20, 25, 50], N_MIN: 4, N_MAX: 400, COLOR_VALUES: [12, 15, 18, 20, 24, 30, 36, 40, 45, 48, 50, 60, 72, 75, 80, 90, 120] },   // jeux (coloriage magique…)
   COURSE_PAGE_SIZE: 4,   // leçons par écran dans la liste du cours
   REVIEW_TAGS: ['Énoncé flou', 'Explication trop longue', 'Erreur de calcul', 'Trop difficile', 'Trop facile', 'Faute / typo'],
   REVIEW_COMMENT_MAX: 400, REVIEW_SNAPSHOT_MAX: 500, REVIEW_KEEP: 600,   // relecture enseignant
