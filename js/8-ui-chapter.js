@@ -182,7 +182,7 @@ UI.screens.guide = function (id, i = 0) {
         right ? h('button', { class: 'btn big', text: i + 1 < c.guide.length ? 'Exemple suivant' : 'Terminer', onclick: next }) : [h('button', { class: 'btn big', text: 'Essayer un autre exercice', onclick: twin }), h('button', { class: 'btn alt', text: 'Revoir l’exemple', onclick: () => UI.screens.guide(id, i) })]].flat().filter(Boolean));
       UI.squeeze([barBox, hint, row, promptEl]);
     };
-    const go = h('button', { class: 'btn big', text: 'Valider', onclick: submit }), promptEl = h('p', { class: 'prompt', html: q.prompt }), row = h('div', { class: 'answer-row' }, input, q.unit ? h('span', { class: 'unit', text: q.unit }) : null);
+    const go = h('button', { class: 'btn big', text: 'Valider', onclick: submit }), promptEl = h('p', { class: 'prompt', html: q.prompt }), row = h('div', { class: 'answer-row' }, input, UI.unitEl(q.unit, input));
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
     UI.show(h('div', { class: 'lp' }, head(`À toi ! ${i + 1} / ${c.guide.length}`), h('p', { class: 'muted', text: g.label }), promptEl, barBox, row, hint, go, fb));
     paint();

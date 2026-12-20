@@ -200,3 +200,8 @@ html[data-text="large"] .hero-grid, html[data-text="xlarge"] .hero-grid { grid-t
 /* Barre magique : vraie barre (4, 5 puis 2 × 5 cases) avec son total */
 .bar-real { margin:6px 0; } .bar-top { text-align:center; font-weight:700; color:var(--muted); border-bottom:3px solid var(--accent); margin:0 4px 6px; padding-bottom:2px; }
 .bar-real .cgrid { margin:0; gap:4px; max-width:none; } .bar-real .tapcell { min-height:56px; font-size:1.05rem; }
+.puzzle { max-width:300px; margin:6px auto; } .puzzle svg, .puzzle img { display:block; width:100%; height:auto; border-radius:10px; }
+.pans { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; } .cans.pa { background:var(--card); color:var(--text); border-color:var(--accent); }
+.unitbtn { min-width:44px; min-height:44px; border:2px solid var(--accent); border-radius:12px; background:var(--card); color:var(--text); font:inherit; font-weight:700; cursor:pointer; }
+.cgal { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0; } .ctile { border:2px solid var(--line); border-radius:12px; background:var(--card); padding:6px; font:inherit; color:var(--text); cursor:pointer; display:grid; gap:4px; } .ctile img { width:100%; border-radius:8px; } .ctile.locked img { filter:grayscale(1) brightness(.5); }
+.mcard.slim { min-height:56px; padding-top:8px; padding-bottom:8px; }

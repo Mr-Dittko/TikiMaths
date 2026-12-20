@@ -1,9 +1,9 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 32,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 33,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 7,
+  SAVE_VERSION: 8,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
@@ -46,7 +46,10 @@ const CONFIG = {
   ],
 
   // Chapitres, évaluations, manipulations
-  GAMES: { PCTS_OF: [10, 20, 25, 30, 40, 50, 60, 75, 80], PCTS_EVOL: [10, 20, 25, 50], N_MIN: 4, N_MAX: 400, COLOR_VALUES: [12, 15, 18, 20, 24, 30, 36, 40, 45, 48, 50, 60, 72, 75, 80, 90, 120] },   // jeux (coloriage magique…)
+  COLLECTION_PAGE: 4,   // images par page dans « Ma collection »
+  GAMES: { PCTS_OF: [10, 20, 25, 30, 40, 50, 60, 75, 80, 5], PCTS_EVOL: [10, 20, 25, 50], N_MIN: 4, N_MAX: 400, NEAR_RATIO: 1.7, NEAR_GAP: 2,
+    COLOR_VALUES: [12, 15, 16, 18, 20, 24, 25, 30, 32, 36, 40, 45, 48, 50, 60, 64, 72, 75, 80, 90, 100, 120],
+    PUZZLE_COLS: 4, PUZZLE_ROWS: 4, PUZZLE_JITTER: 0.3, PUZZLE_TIERS: [5, 11] },   // jeux : coloriage magique, tableau à débloquer (pièces de puzzle)
   COURSE_PAGE_SIZE: 4,   // leçons par écran dans la liste du cours
   REVIEW_TAGS: ['Énoncé flou', 'Explication trop longue', 'Erreur de calcul', 'Trop difficile', 'Trop facile', 'Faute / typo'],
   REVIEW_COMMENT_MAX: 400, REVIEW_SNAPSHOT_MAX: 500, REVIEW_KEEP: 600,   // relecture enseignant

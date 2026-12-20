@@ -72,7 +72,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       UI.squeeze([barBox, hint, row, promptEl]);
       unlock();
     };
-    const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: submit }), row = h('div', { class: 'answer-row' }, input, q.unit ? h('span', { class: 'unit', text: q.unit }) : null);
+    const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: submit }), row = h('div', { class: 'answer-row' }, input, UI.unitEl(q.unit, input));
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
     const promptEl = h('p', { class: 'prompt', html: q.prompt });
     body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, barBox, row, hint, go, fb]));

@@ -1,6 +1,6 @@
 /* ===== 8 · UI ÉVALUATIONS : passage, résultat, historique, barre d'onglets ===== */
 const NAV_TABS = [['home', '🏠', 'Accueil'], ['chapters', '📚', 'Chapitres'], ['evals', '📝', 'Évaluations']];
-const NAV_OF = { home: 'home', chapters: 'chapters', chapter: 'chapters', cours: 'chapters', manip: 'chapters', evalIntro: 'chapters', evals: 'evals', evalDetail: 'evals', progress: 'home', settings: 'home', review: 'home', settingsLook: 'home', settingsSave: 'home', method: 'home', methods: 'home', train: 'home' };
+const NAV_OF = { home: 'home', chapters: 'chapters', chapter: 'chapters', cours: 'chapters', manip: 'chapters', evalIntro: 'chapters', evals: 'evals', evalDetail: 'evals', progress: 'home', settings: 'home', review: 'home', settingsLook: 'home', settingsSave: 'home', method: 'home', methods: 'home', train: 'home', manipColor: 'chapters', collection: 'home', collectionItem: 'home' };
 
 // Barre d'onglets en bas : seulement sur les écrans « de navigation » (pas pendant une série, une leçon, une évaluation…)
 UI.updateNav = function (name) {

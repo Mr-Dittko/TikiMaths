@@ -371,7 +371,8 @@ const bk = (async () => {
       check(`jeu ${d.id} : 40 grilles valides (25 calculs distincts, résultats = couleurs)`, okAll, why);
     }
     UI.go('manip', 'pct'); check('menu manipuler : coloriage magique', fakeRoot.text.includes('Coloriage magique'));
-    UI.go('manipColor', 'pct', 2); check('coloriage magique : écran sans NaN', !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Calcule'));
+    UI.go('manipColor', 'pct', 2); check('coloriage magique : choix du mode', fakeRoot.text.includes('Tableau à puzzle') && fakeRoot.text.includes('facile'));
+    UI.go('manipColorGrid', 'pct', 2); check('coloriage magique : écran sans NaN', !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Calcule'));
     const Gm = UI._colorGame; let wrongFirst = true;
     for (let i = 0; i < 25; i++) {
       const bs = fakeRoot.find(n => n.tagName === 'button' && n.className.includes('cans')), good = Gm.cells[i].color;
@@ -380,6 +381,28 @@ const bk = (async () => {
     }
     check('coloriage magique : erreur signalée puis dessin terminé', wrongFirst && fakeRoot.text.includes('Dessin terminé avec 1 erreur'));
     fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === 'Terminer')[0].onclick(); check('coloriage magique : manipulation validée', T.Chapters.rec('pct').manip.m2 === true);
+    // Tableau à puzzle + collection
+    for (let n = 0; n < 60; n++) {
+      const P = T.Games.puzzle(), pcs = P.pieces; let ok = pcs.length === 16 && new Set(pcs.map(x => x.prompt)).size === 16;
+      for (const x of pcs) ok = ok && x.choices.length === 4 && new Set(x.choices).size === 4 && x.answerIndex >= 0 && x.choices[x.answerIndex] === T.CoefKit.f(x.val) && x.tip && !/NaN|undefined/.test(x.prompt + x.explain + x.tip + x.choices.join()) && x.poly.length >= 3 && x.choices.every(c => parseFloat(c.replace(',', '.')) > 0);
+      const area = pcs.reduce((a, x) => a + Math.abs(x.poly.reduce((t, p, i) => { const q = x.poly[(i + 1) % x.poly.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, 0);
+      if (!ok || Math.abs(area - 1) > 1e-6) { check('puzzle : pièces valides', false, 'aire ' + area); break; }
+      if (n === 59) check('puzzle : 60 tableaux valides (16 pièces, 4 choix, astuce, couvrent le carré)', true);
+    }
+    UI.go('manipPuzzle', 'pct', 2); check('puzzle : écran sans NaN', !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Calcule'));
+    { const P = UI._puzzle; let first = true;
+      for (let i = 0; i < 16; i++) { const pa = () => fakeRoot.find(n => n.tagName === 'button' && n.className.includes('pa'));
+        if (i === 0) { pa()[(P.pieces[0].answerIndex + 1) % 4].onclick(); first = fakeRoot.text.includes('Essaie encore'); }
+        pa()[P.pieces[i].answerIndex].onclick(); }
+      check('puzzle : erreur signalée puis image débloquée', first && fakeRoot.text.includes('Image débloquée avec 1 erreur'));
+      fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === 'Terminer')[0].onclick();
+      check('puzzle : image ajoutée à la collection', Object.keys(T.getState().collection.got).length === 1 && fakeRoot.text.includes('collection')); }
+    UI.go('collection'); check('collection : galerie 1/3', fakeRoot.text.includes('1 / 3') && !/NaN|undefined/.test(fakeRoot.text));
+    UI.go('home'); check('accueil : carte Ma collection', fakeRoot.text.includes('Ma collection'));
+    check('collection : sauvegarde conservée', T.Storage.migrate(JSON.parse(JSON.stringify(T.getState()))).collection.got[Object.keys(T.getState().collection.got)[0]] > 0 && Object.keys(T.Storage.migrate({ collection: { got: { zzz: 5, lagon: 'x' } } }).collection.got).length === 0 && !!T.Storage.migrate({}).collection.got && !!T.Storage.migrate({ collection: 7 }).collection.got);
+    { const ib = UI.unitEl('%', { value: '12' }); ib.onclick(); check('bouton % présent', ib.className.includes('unitbtn') && UI.unitEl('', {}) === null && UI.unitEl('€', {}).tagName === 'span'); }
+    for (const v of [12, 24, 60]) { const cs = T.Games.calcsFor(v); check('astuces pour ' + v, cs.length > 3 && cs.every(c => c.tip && c.tier >= 0)); }
+    check('triplets voisins (facile)', T.Games._triples().every(t => t[2] / t[0] <= T.CONFIG.GAMES.NEAR_RATIO));
   }
   for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) for (let n = 0; n < 60; n++) { const q = T.CoefKit.question(k); check('coefficient ' + k + ' valide', new Set(q.choices).size === 4 && q.answerIndex >= 0 && !/NaN|undefined/.test(q.prompt + q.explain) && Number.isFinite(q.val)); }
   const rc = T.getState().chapters.pct; rc.course = {}; T.Chapters.markCourse('pct', 'l1'); check('leçon marquée, étape en cours', rc.course.l1 && !T.Chapters.steps('pct')[0].done);

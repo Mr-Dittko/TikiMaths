@@ -21,13 +21,19 @@ UI.screens.home = function () {
   const sk = Progress.overall().filter(x => x.mastery !== null), avg = sk.length ? Math.round(sk.reduce((a, x) => a + x.mastery, 0) / sk.length) : null;
   const progressCard = h('button', { class: 'card mcard', 'aria-label': `Ma progression : ${streak} jours de suite, maîtrise ${avg === null ? 'pas encore de données' : avg + ' %'}`, onclick: () => UI.go('progress') },
     UI.ring(avg || 0, avg === null ? '—' : avg + '%'),
-    h('span', { class: 'mc-name' }, h('strong', { text: '📈 Ma progression' }), h('small', { text: `🔥 ${streak} j de suite · record ${state.days.best} j` }), h('small', { text: avg === null ? 'Fais une série !' : 'Maîtrise moyenne' })),
+    h('span', { class: 'mc-name' }, h('strong', { text: '📈 Ma progression' }), h('small', { text: `🔥 ${streak} j de suite · record ${state.days.best} j` })),
+    h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
+  const nCol = Games.PICTURES.filter(x => state.collection.got[x.id]).length;
+  const colCard = h('button', { class: 'card mcard slim', 'aria-label': `Ma collection : ${nCol} images sur ${Games.PICTURES.length}`, onclick: () => UI.go('collection') },
+    h('span', { class: 'card-icon', 'aria-hidden': 'true', text: '🖼️' }),
+    h('span', { class: 'mc-name' }, h('strong', { text: 'Ma collection' }), h('small', { text: `${nCol} / ${Games.PICTURES.length} images débloquées` })),
     h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: CONFIG.APP_NAME }),
       h('button', { class: 'icon-btn', 'aria-label': 'Réglages', text: '⚙️', onclick: () => UI.go('settings') })),
     banner,
     progressCard,
+    colCard,
     h('button', { class: 'card mcard', 'aria-label': `${ch.title}, ${done} étapes sur ${steps.length}`, onclick: () => UI.go('chapter', chId) },
       UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`),
       h('span', { class: 'mc-name' }, h('strong', { text: `Mon chapitre : ${ch.title}` }), h('small', { text: done === steps.length ? 'Toutes les étapes sont faites' : `Prochaine étape : ${(steps.find(s => !s.done) || {}).label}` }), UI.chip(chId))),

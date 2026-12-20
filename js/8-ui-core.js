@@ -98,3 +98,10 @@ UI.splitLines = function (tp) {
 UI.squeeze = function (els) { for (const e of els) { if (UI.fits()) return; if (e) e.hidden = true; } };
 UI._chunks = {};
 UI.joinLines = ls => ls.join('').replace(/(<br\s*\/?>)+$/i, '');
+
+// Unité après le champ de réponse : pour « % », un bouton qui ajoute/retire le symbole (absent de certains claviers)
+UI.unitEl = function (unit, input) {
+  if (!unit) return null;
+  if (unit !== '%') return UI.h('span', { class: 'unit', text: unit });
+  return UI.h('button', { class: 'unit unitbtn', type: 'button', 'aria-label': 'Ajouter le symbole pourcent', text: '%', onclick: () => { const v = String(input.value || '').trim(); input.value = v.endsWith('%') ? v.slice(0, -1).trim() : v + ' %'; if (input.focus) input.focus(); } });
+};

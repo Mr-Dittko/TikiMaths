@@ -13,6 +13,7 @@ function createDefaultState() {
     days: { streak: 0, best: 0, last: '' },      // série de jours consécutifs ; last = 'AAAA-MM-JJ' (heure locale)
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
     hero: { id: '', asked: false },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé
+    collection: { got: {} },   // images à collectionner : { got: { idImage: horodatage } }
     review: {}             // relecture enseignant : { idContenu: { s:'ok'|'flag', c:commentaire, x:contenu, t, h } }
   };
 }
@@ -64,6 +65,12 @@ const Storage = {
     return out;
   },
 
+  _migrateCollection(raw) {
+    const got = raw && raw.got && typeof raw.got === 'object' && !Array.isArray(raw.got) ? raw.got : {}, out = {};
+    for (const p of Games.PICTURES) if (Number.isFinite(got[p.id])) out[p.id] = got[p.id];
+    return { got: out };
+  },
+
   // Fusionne une sauvegarde (éventuellement ancienne ou abîmée) avec l'état par défaut : ne casse jamais
   migrate(saved) {
     const def = createDefaultState();
@@ -94,6 +101,7 @@ const Storage = {
     const d = merged.days && typeof merged.days === 'object' ? merged.days : {};
     merged.chapters = Storage._migrateChapters(merged.chapters);
     merged.review = Storage._migrateReview(merged.review);   // v5
+    merged.collection = Storage._migrateCollection(merged.collection);   // v8
     const hr = merged.hero && typeof merged.hero === 'object' ? merged.hero : {};   // v6 : personnage
     merged.hero = { id: CONFIG.HERO_IDS.includes(hr.id) ? hr.id : '', asked: !!hr.asked };
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
