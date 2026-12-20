@@ -11,6 +11,30 @@ const CoefKit = {
     const arr = set.sort(() => Math.random() - 0.5), sfx = unit ? ' ' + unit : '';
     return { choices: arr.map(v => this.f(v) + sfx), answerIndex: arr.indexOf(val) };
   },
+  // Astuces de calcul mental (affichées dans les corrections)
+  tipOf(p, n) {
+    const f = x => this.f(Math.round(x * 100) / 100), v = f(n * p / 100), d = k => f(n / k);
+    switch (p) {
+      case 50: return `50 % = la moitié : ${n} ÷ 2 = ${v}.`;
+      case 25: return `25 % = un quart : ${n} ÷ 4 = ${v} (deux fois ÷ 2).`;
+      case 75: return `75 % = 3 quarts : ${n} ÷ 4 = ${d(4)}, puis × 3 = ${v}.`;
+      case 10: return `10 % : on divise par 10. ${n} ÷ 10 = ${v}.`;
+      case 20: return `20 % = un cinquième : ${n} ÷ 5 = ${v}.`;
+      case 30: return `30 % = 3 × 10 % : ${n} ÷ 10 = ${d(10)}, puis × 3 = ${v}.`;
+      case 40: return `40 % = 2 × 20 % : ${n} ÷ 5 = ${d(5)}, puis × 2 = ${v}.`;
+      case 60: return `60 % = 3 × 20 % : ${n} ÷ 5 = ${d(5)}, puis × 3 = ${v}.`;
+      case 80: return `80 % = 4 × 20 % : ${n} ÷ 5 = ${d(5)}, puis × 4 = ${v}.`;
+      case 5: return `5 % = la moitié de 10 % : ${n} ÷ 10 = ${d(10)}, puis ÷ 2 = ${v}.`;
+      default: return `1 % de ${n} = ${n} ÷ 100 = ${this.f(n / 100)}, puis × ${this.f(p)} = ${this.f(Math.round(n * p) / 100)}.`;
+    }
+  },
+  tipProp(part, tout, pct) {
+    const g = (a, b) => (b ? g(b, a % b) : a);
+    if (100 % tout === 0) return `Pour aller de ${tout} à 100, on multiplie par ${100 / tout} (${tout} × ${100 / tout} = 100) : ${part} × ${100 / tout} = ${pct}.`;
+    if (tout % 100 === 0) return `Pour aller de ${tout} à 100, on divise par ${tout / 100} : ${part} ÷ ${tout / 100} = ${pct}.`;
+    const d = g(part, tout), n2 = part / d, t2 = tout / d;
+    return 100 % t2 === 0 ? `Simplifie d’abord par ${d} : ${part}/${tout} = ${n2}/${t2}. Pour aller de ${t2} à 100, on multiplie par ${100 / t2} : ${n2} × ${100 / t2} = ${pct}.` : `${part} ÷ ${tout} = ${this.f(part / tout)}, puis × 100 = ${pct}.`;
+  },
   question(kind) {
     const f = this.f.bind(this), P = a => this._pick(a);
     let prompt, val, explain, unit = '', deltas;
@@ -19,35 +43,35 @@ const CoefKit = {
       const [p, n] = find([15, 12, 35, 8, 45, 15.5, 12.5, 2.5, 7.5], [40, 80, 120, 200, 400, 60, 160, 240, 300], (p, b) => p * b / 100);
       val = Math.round(p * n) / 100; const c = p / 100;
       prompt = `Calcule ${f(p)} % de ${n}.`;
-      explain = `« de » veut dire × : ${f(p)} % de ${n} = ${f(p)}/100 × ${n} = ${f(c)} × ${n} = ${f(val)}.`; deltas = [-10, -1, 1, 10, -0.5, 0.5, n / 10];
+      explain = `« de » veut dire × : ${f(p)} % de ${n} = ${f(p)}/100 × ${n} = ${f(c)} × ${n} = ${f(val)}. 💡 ${this.tipOf(p, n)}`; deltas = [-10, -1, 1, 10, -0.5, 0.5, n / 10];
     } else if (kind === 'up' || kind === 'down') {
       const up = kind === 'up', sign = up ? 1 : -1;
       const [t, b] = find(up ? [15, 12, 8, 30, 15.5, 7, 4.5, 20] : [15, 12, 8, 30, 35, 45, 7, 20], [40, 50, 60, 80, 120, 200, 250], (t, b) => b * (1 + sign * t / 100));
       const c = Math.round((1 + sign * t / 100) * 1000) / 1000; val = Math.round(b * c * 100) / 100; unit = '€';
       prompt = up ? `Un article à ${b} € augmente de ${f(t)} %. Quel est son nouveau prix ?` : `Un article à ${b} € est soldé de ${f(t)} %. Quel est son nouveau prix ?`;
-      explain = `Coefficient : 1 ${up ? '+' : '−'} ${f(t)}/100 = ${f(c)}. Nouveau prix : ${b} × ${f(c)} = ${f(val)} €.`; deltas = [-10, -5, -1, 1, 5, 10, b * t / 100, -b * t / 100];
+      explain = `Coefficient : 1 ${up ? '+' : '−'} ${f(t)}/100 = ${f(c)}. Nouveau prix : ${b} × ${f(c)} = ${f(val)} €. 💡 Astuce : calcule d’abord ${f(t)} % de ${b} = ${f(b * t / 100)} €, puis ${up ? 'ajoute' : 'retire'} : ${b} ${up ? '+' : '−'} ${f(b * t / 100)} = ${f(val)} €.`; deltas = [-10, -5, -1, 1, 5, 10, b * t / 100, -b * t / 100];
     } else if (kind === 'back') {
       const [t, b] = find([10, 20, 25, 15, 5, 50], [40, 60, 80, 100, 120, 200], (t, b) => b * (1 + t / 100));
       const c = Math.round((1 + t / 100) * 1000) / 1000, after = Math.round(b * c * 100) / 100; val = b; unit = '€';
       prompt = `Après une augmentation de ${f(t)} %, un article coûte ${f(after)} €. Quel était son prix de départ ?`;
-      explain = `Coefficient : ${f(c)}. Départ × ${f(c)} = ${f(after)}, donc départ = ${f(after)} ÷ ${f(c)} = ${f(b)} €. On divise par le coefficient.`; deltas = [-10, -5, 5, 10, after - b, -(after - b)];
+      explain = `Coefficient : ${f(c)}. Départ × ${f(c)} = ${f(after)}, donc départ = ${f(after)} ÷ ${f(c)} = ${f(b)} €. On divise par le coefficient. 💡 Astuce : vérifie en repartant de ton résultat : ${f(b)} × ${f(c)} = ${f(after)}.`; deltas = [-10, -5, 5, 10, after - b, -(after - b)];
     } else if (kind === 'prop') {
       let pct = 50, tout = 20, part = 10;
       for (let t = 0; t < 80; t++) { pct = P([10, 20, 25, 30, 40, 50, 60, 75, 80, 5]); tout = P([4, 5, 8, 10, 20, 25, 40, 50, 100, 200]); part = pct * tout / 100; if (Number.isInteger(part) && part >= 1 && part < tout) break; }
       unit = '%'; val = pct;
       prompt = P([`Dans une classe de ${tout} élèves, ${part} sont demi-pensionnaires. Quel pourcentage de la classe cela représente-t-il ?`, `Sur ${tout} questions, Léa en réussit ${part}. Quel est son pourcentage de réussite ?`, `Dans un sac de ${tout} billes, ${part} sont rouges. Quel est le pourcentage de billes rouges ?`]);
-      explain = `Proportion = partie ÷ tout = ${part}/${tout}. Fraction égale sur 100 : ${part}/${tout} = ${pct}/100, soit ${pct} %. (Ou : ${part} ÷ ${tout} = ${f(part / tout)} = ${pct} %.)`; deltas = [-10, -5, 5, 10, -20, 20, 15];
+      explain = `Proportion = partie ÷ tout = ${part}/${tout}. Fraction égale sur 100 : ${part}/${tout} = ${pct}/100, soit ${pct} %. (Ou : ${part} ÷ ${tout} = ${f(part / tout)} = ${pct} %.) 💡 Astuce : ${this.tipProp(part, tout, pct)}`; deltas = [-10, -5, 5, 10, -20, 20, 15];
     } else if (kind === 'evolup' || kind === 'evoldown') {
       const up = kind === 'evolup', sg = up ? 1 : -1; let t = 20, d = 100, a = 120;
       for (let k = 0; k < 80; k++) { t = P(up ? [10, 20, 25, 50, 5, 15, 30, 40] : [10, 20, 25, 50, 5, 15, 30, 40]); d = P([40, 50, 60, 80, 100, 120, 200, 250]); a = d * (1 + sg * t / 100); if (Number.isInteger(a)) break; }
       unit = '%'; val = t; const dv = Math.abs(a - d);
       prompt = up ? `Un article passe de ${d} € à ${a} €. De quel pourcentage a-t-il augmenté ?` : `Un article passe de ${d} € à ${a} €. De quel pourcentage a-t-il baissé ?`;
-      explain = `Variation : ${a} − ${d} = ${a - d} €. On compare au prix de départ : ${dv}/${d} = ${f(t / 100)} = ${t} %. ${up ? 'Hausse' : 'Baisse'} de ${t} %. (Coefficient : ${a} ÷ ${d} = ${f(a / d)}.)`; deltas = [-10, -5, 5, 10, -20, 20, 15];
+      explain = `Variation : ${a} − ${d} = ${a - d} €. On compare au prix de départ : ${dv}/${d} = ${f(t / 100)} = ${t} %. ${up ? 'Hausse' : 'Baisse'} de ${t} %. (Coefficient : ${a} ÷ ${d} = ${f(a / d)}.) 💡 Astuce : ${dv} ÷ ${d} = ${f(dv / d)}, soit ${t} %.`; deltas = [-10, -5, 5, 10, -20, 20, 15];
     } else {
       const [a, d] = P([[20, 20], [10, 10], [50, 50], [25, 20], [10, 20], [50, 20]]);
       const c1 = 1 + a / 100, c2 = 1 - d / 100; val = Math.round(c1 * c2 * 1000) / 1000;
       prompt = `Un prix augmente de ${a} % puis diminue de ${d} %. Par quel nombre est-il multiplié en tout ?`;
-      explain = `Augmenter de ${a} % : × ${f(c1)}. Diminuer de ${d} % : × ${f(c2)}. En tout : ${f(c1)} × ${f(c2)} = ${f(val)}.`; deltas = [-0.2, -0.1, -0.01, 0.01, 0.1, 0.2];
+      explain = `Augmenter de ${a} % : × ${f(c1)}. Diminuer de ${d} % : × ${f(c2)}. En tout : ${f(c1)} × ${f(c2)} = ${f(val)}. 💡 Astuce : les pourcentages ne s’additionnent pas, ce sont les coefficients qu’on multiplie.`; deltas = [-0.2, -0.1, -0.01, 0.01, 0.1, 0.2];
     }
     const { choices, answerIndex } = this._choices(val, deltas, unit);
     return { key: `K:${prompt}`, difficulty: 'hard', cat: 'pourcentage', prompt, choices, answerIndex, explain, isReview: false, val, unit: unit || undefined };

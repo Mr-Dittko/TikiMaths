@@ -127,3 +127,28 @@ UI.unitEl = function (unit, input) {
 
 // Bouton Réglages commun aux écrans « hub » (même place partout : en haut à droite)
 UI.gear = () => UI.h('button', { class: 'icon-btn', 'aria-label': 'Réglages', text: '⚙️', onclick: () => UI.go('settings') });
+
+// Un exemple à faire seul, découpé en questions (une par étape de la méthode de la barre) ; null si le modèle n'a pas de découpage
+UI.stepSubs = q => {
+  const sc = q.schema, g = a => MethodKit.gcd(a, 100); if (!sc) return null;
+  if (sc.k === 'whole') {
+    const u = g(sc.p), n = 100 / u, k = sc.p / u, each = sc.part / k;
+    return [{ t: `Étape 1 : ${sc.p} %, c’est combien de parts de ${u} % ?`, v: k, e: `${sc.p} ÷ ${u} = ${k} part${k > 1 ? 's' : ''}.` },
+      { t: `Étape 2 : ${k > 1 ? `ces ${k} parts valent` : 'cette part vaut'} ${sc.part}. Combien vaut UNE part ? (${sc.part} ÷ ${k})`, v: each, e: `${sc.part} ÷ ${k} = ${each}.` },
+      { t: `Étape 3 : la barre entière (100 %) fait combien de parts de ${u} % ?`, v: n, e: `100 ÷ ${u} = ${n} parts.` },
+      { t: `Étape 4 : combien vaut le tout ? (${n} × ${each})`, v: q.val, e: `${n} × ${each} = ${q.val}.` }];
+  }
+  if (sc.k === 'part' && sc.op === 'of') {
+    const u = g(sc.p), n = 100 / u, k = sc.p / u, pv = sc.b / n;
+    return [{ t: `Étape 1 : la barre (100 %) est coupée en parts de ${u} %. Combien de parts ?`, v: n, e: `100 ÷ ${u} = ${n} parts.` },
+      { t: `Étape 2 : combien vaut UNE part ? (${sc.b} ÷ ${n})`, v: pv, e: `${sc.b} ÷ ${n} = ${pv}.` },
+      { t: `Étape 3 : ${sc.p} % = combien de parts de ${u} % ?`, v: k, e: `${sc.p} ÷ ${u} = ${k}.` },
+      { t: `Étape 4 : combien valent ces ${k} part${k > 1 ? 's' : ''} ? (${k} × ${pv})`, v: q.val, e: `${k} × ${pv} = ${q.val}.` }];
+  }
+  if (sc.k === 'chain') {   // hausse de p % puis baisse de p % : deux étapes
+    const pv = sc.b * sc.p / 100, up = sc.b + pv, dn = up * sc.p / 100;
+    return [{ t: `Étape 1 : après la hausse de ${sc.p} %, quel est le nouveau prix ? (${sc.b} + ${sc.p} % de ${sc.b})`, v: up, e: `${sc.p} % de ${sc.b} = ${pv} ; ${sc.b} + ${pv} = ${up}.` },
+      { t: `Étape 2 : on baisse de ${sc.p} % ce NOUVEAU prix (${up}). Quel est le prix final ? (${up} − ${sc.p} % de ${up})`, v: q.val, e: `${sc.p} % de ${up} = ${dn} ; ${up} − ${dn} = ${q.val}.` }];
+  }
+  return null;
+};

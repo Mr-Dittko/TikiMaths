@@ -111,21 +111,22 @@ UI.screens.manipVoyageur = function (id, idx) {
   const h = UI.h, m = CHAPTERS[id].manip[idx], R = Games.voyageurSet(), N = R.length;
   let k = 0, errors = 0, phase = 0, tries = 0, msg = '', picked = -1, ok = false; UI._voy = R;
   const draw = () => {
-    const q = R[k], steps = q.steps.map((t, i) => {
+    const q = R[k], cntEl = h('p', { class: 'count', text: `Calcul ${k + 1} / ${N}` }), storyEl = h('p', { class: 'vstory', html: q.story }), steps = q.steps.map((t, i) => {
       const found = phase > 0 && i === q.wrong;
       return h('button', { class: 'vstep' + (found ? ' bad' : ''), disabled: phase > 0, 'aria-label': `Étape ${i + 1} : ${t}`, onclick: () => tapStep(i) }, h('b', { text: String(i + 1) }), h('span', { html: t }));
     });
     UI.refresh(h('div', { class: 'lp' },
       h('header', { class: 'top' }, h('h1', { text: m.title }), h('button', { class: 'icon-btn', 'aria-label': 'Quitter', text: '✕', onclick: () => UI.go('manip', id) })),
-      h('p', { class: 'count', text: `Calcul ${k + 1} / ${N}` }),
-      h('p', { class: 'vstory', html: q.story }),
+      cntEl,
+      storyEl,
       h('div', { class: 'vsteps', role: 'group', 'aria-label': 'Étapes du calcul' }, phase === 0 ? steps : steps.filter((_, i) => i === q.wrong)),
       phase === 0 ? [h('p', { class: 'prompt', text: 'Touche l’étape où Mako s’est trompé.' }), h('p', { class: 'msg ko', role: 'status', text: msg })]
         : phase === 1 ? [h('p', { class: 'prompt', text: q.fixPrompt }),
-          h('div', { class: 'pans', role: 'group' }, q.choices.map((c, i) => h('button', { class: 'cans pa' + (picked === i ? (ok ? ' good' : ' bad') : ''), text: c, onclick: () => fix(i) }))),
+          h('div', { class: 'pans one', role: 'group' }, q.choices.map((c, i) => h('button', { class: 'cans pa' + (picked === i ? (ok ? ' good' : ' bad') : ''), text: c, onclick: () => fix(i) }))),
           h('p', { class: 'msg ko', role: 'status', text: msg })]
         : [h('p', { class: 'msg ok', role: 'status', html: '✅ ' + q.why }), h('p', { class: 'muted', html: '💡 ' + q.tip }),
           h('button', { class: 'btn big', text: k + 1 < N ? 'Calcul suivant ➜' : 'Terminer', onclick: next })]));
+    if (phase > 0) UI.squeeze([storyEl, cntEl]);   // les phases de correction sont plus longues : l'histoire se replie si besoin
   };
   function tapStep(i) {
     const q = R[k];

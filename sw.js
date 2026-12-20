@@ -1,5 +1,5 @@
 /* Service Worker : cache-first, 100 % hors-ligne. Incrémenter CACHE_NAME avec CONFIG.BUILD. */
-const CACHE_NAME = 'tikimaths-v40';
+const CACHE_NAME = 'tikimaths-v41';
 const FILES = [
   'assets/personnages/perso-a-1.svg', 'assets/personnages/perso-a-2.svg', 'assets/personnages/perso-a-3.svg', 'assets/personnages/perso-a-4.svg', 'assets/personnages/perso-b-1.svg', 'assets/personnages/perso-b-2.svg', 'assets/personnages/perso-b-3.svg', 'assets/personnages/perso-b-4.svg', 'assets/personnages/perso-c-1.svg', 'assets/personnages/perso-c-2.svg', 'assets/personnages/perso-c-3.svg', 'assets/personnages/perso-c-4.svg', 'assets/personnages/perso-d-1.svg', 'assets/personnages/perso-d-2.svg', 'assets/personnages/perso-d-3.svg', 'assets/personnages/perso-d-4.svg',
   './', 'index.html', 'styles.css', 'methods.css', 'manifest.json', 'icons/icon.svg', 'img/tiki/tiki_happy.webp', 'img/tiki/tiki_think.webp', 'img/tiki/tiki_point.webp', 'img/tiki/tiki_celebrate.webp', 'img/tiki/tiki_sad.webp', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',

@@ -30,7 +30,7 @@ const CHAPTERS = {
     guide: [
       { mk: 'part', op: 'of', label: 'Trouver une part', scaffold: 'half' },
       { mk: 'whole', label: 'Retrouver le tout', scaffold: 'none' },
-      { mk: 'chain', label: 'Augmenter puis diminuer', scaffold: 'none' }
+      { mk: 'chain', label: 'Augmenter puis diminuer', scaffold: 'none', stepQ: true }
     ],
 
     // Évaluation : 10 questions mélangées (mk = modèle du Carnet de méthodes, gen = modèle de ExerciseGenerators)

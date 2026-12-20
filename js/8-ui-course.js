@@ -16,7 +16,7 @@ UI.screens.cours = function (id) {
     list.replaceChildren(...c.course.map((l, i) => [l, i]).slice(pg * SZ, pg * SZ + SZ).map(([l, i]) => card(l, i)));
   };
   paint();
-  const cah = Chapters.cahiers(id), cahBtn = cah.length ? h('button', { class: 'icon-btn', 'aria-label': `Mon cahier : ${cah.filter(x => x.done).length} bilans écrits sur ${cah.length}`, text: '📓', onclick: () => UI.go('cahier', id) }) : null;
+  const cah = Chapters.cahiers(id), cahBtn = cah.length ? h('button', { class: 'btn alt small cah-top', 'aria-label': `Mon cahier : ${cah.filter(x => x.done).length} bilans écrits sur ${cah.length}`, text: '📓 Cahier', onclick: () => UI.go('cahier', id) }) : null;
   UI.show(h('div', { class: 'lp cl' },
     h('header', { class: 'top' }, h('h1', { text: 'Cours' }), cahBtn, h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
     h('details', { class: 'prog' }, h('summary', { text: 'ℹ️ Comment ça marche ?' }), h('p', { class: 'muted small', html: c.courseIntro })),
@@ -44,14 +44,13 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const block = (k, title, nodes) => { const [ic, def] = BLOCKS[k] || ['📌', '']; return h('section', { class: 'blk ' + k }, h('h2', { class: 'blk-h' }, h('span', { 'aria-hidden': 'true', text: ic }), h('span', { text: ' ' + (title || def) })), nodes); };
   const body = [];
   if (pg.t === 'text' || pg.t === 'cahier') {
-    const cah = pg.t === 'cahier', rev = !!UI._cahierRev, written = !!Chapters.rec(id).cahier[lid];
-    // Bilan à recopier : les mots à écrire sont remplacés par des pointillés tant qu'on n'a pas demandé les réponses
-    const src = cah ? pg.lines.map(l => l.replace(/\[\[([^\]]+)\]\]/g, (_, a) => rev ? `<strong class="ans">${a}</strong>` : `<span class="trou">${'…'.repeat(Math.max(2, Math.min(8, Math.round(a.length / 4))))}</span>`)).join('<br>') : pg.html;
+    const cah = pg.t === 'cahier', written = !!Chapters.rec(id).cahier[lid];
+    // Bilan à recopier en entier au cahier (les mots importants sont en gras)
+    const src = cah ? pg.lines.map(l => l.replace(/\[\[([^\]]+)\]\]/g, '<strong>$1</strong>')).join('<br>') : pg.html;
     const tp = { lines: String(src).split(/(?<=<br\s*\/?>)|(?=<table)|(?<=<\/table>)/i), p: h('p', { html: src }), barEl: pg.bar ? UI.barBox(pg.bar, 'full') : null }; textPage = tp;
     if (cah) {
-      cahBtns = h('div', { class: 'row cah-row' }, h('button', { class: 'btn alt', text: rev ? '🙈 Cacher les réponses' : '👀 Voir les réponses', onclick: () => { UI._cahierRev = !rev; UI.go('courseLesson', id, lid, i, sub); } }),
-        h('button', { class: 'btn' + (written ? ' alt' : ''), text: written ? '✅ Déjà écrit' : '✅ C’est écrit', onclick: () => { Chapters.markCahier(id, lid); UI.toast('Bien joué ✍️'); UI.go('courseLesson', id, lid, i, sub); } }));
-      body.push(block('retain', '✍️ Au cahier', [h('p', { class: 'muted small', text: 'Prends ton cahier : écris le titre, puis recopie en complétant les pointillés.' }), tp.p, cahBtns]));
+      cahBtns = h('div', { class: 'row cah-row' }, h('button', { class: 'btn' + (written ? ' alt' : ''), text: written ? '✅ Déjà écrit' : '✅ C’est écrit', onclick: () => { Chapters.markCahier(id, lid); UI.toast('Bien joué ✍️'); UI.go('courseLesson', id, lid, i, sub); } }));
+      body.push(block('retain', '✍️ Au cahier', [h('p', { class: 'muted small', text: 'Prends ton cahier : écris le titre, puis recopie ce bilan en entier.' }), tp.p, cahBtns]));
       if (written) unlock();
     } else {
       body.push(block(pg.k, pg.title, [tp.p, tp.barEl]));
@@ -76,19 +75,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', autocapitalize: 'off', class: 'num', 'aria-label': 'Ta réponse', enterkeyhint: 'done' });
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
-    const sc = q.schema, subs = pg.stepQ && sc && sc.k === 'whole' ? (() => {
-      const u = MethodKit.gcd(sc.p, 100), n = 100 / u, k = sc.p / u, each = sc.part / k;
-      return [{ t: `Étape 1 : ${sc.p} %, c’est combien de parts de ${u} % ?`, v: k, e: `${sc.p} ÷ ${u} = ${k} part${k > 1 ? 's' : ''}.` },
-        { t: `Étape 2 : ${k > 1 ? `ces ${k} parts valent` : 'cette part vaut'} ${sc.part}. Combien vaut UNE part ? (${sc.part} ÷ ${k})`, v: each, e: `${sc.part} ÷ ${k} = ${each}.` },
-        { t: `Étape 3 : la barre entière (100 %) fait combien de parts de ${u} % ?`, v: n, e: `100 ÷ ${u} = ${n} parts.` },
-        { t: `Étape 4 : combien vaut le tout ? (${n} × ${each})`, v: q.val, e: `${n} × ${each} = ${q.val}.` }];
-    })() : pg.stepQ && sc && sc.k === 'part' && sc.op === 'of' ? (() => {
-      const u = MethodKit.gcd(sc.p, 100), n = 100 / u, k = sc.p / u, pv = sc.b / n;
-      return [{ t: `Étape 1 : la barre (100 %) est coupée en parts de ${u} %. Combien de parts ?`, v: n, e: `100 ÷ ${u} = ${n} parts.` },
-        { t: `Étape 2 : combien vaut UNE part ? (${sc.b} ÷ ${n})`, v: pv, e: `${sc.b} ÷ ${n} = ${pv}.` },
-        { t: `Étape 3 : ${sc.p} % = combien de parts de ${u} % ?`, v: k, e: `${sc.p} ÷ ${u} = ${k}.` },
-        { t: `Étape 4 : combien valent ces ${k} part${k > 1 ? 's' : ''} ? (${k} × ${pv})`, v: q.val, e: `${k} × ${pv} = ${q.val}.` }];
-    })() : null; let si = 0;
+    const subs = pg.stepQ ? UI.stepSubs(q) : null; let si = 0;
     if (subs) bar = false;   // le schéma est une aide à la demande (il donnerait déjà la réponse de l'étape 1)
     const paint = () => barBox.replaceChildren(...(bar && q.schema ? [UI.barBox(q.schema, pg.scaffold === 'full' ? 'full' : 'half')] : []));
     const hint = q.schema ? h('button', { class: 'link', text: '💡 Indice : montre-moi le schéma', hidden: bar, onclick: () => { bar = true; paint(); hint.hidden = true; } }) : null;
@@ -137,7 +124,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       nextBtn)));
   // Texte trop long pour l'écran : il est coupé en plusieurs écrans (calcul mis en cache selon la taille de la fenêtre)
   if (textPage && !UI.fits()) {
-    const key = `${lid}.${i}${UI._cahierRev ? 'r' : ''}.${window.innerWidth}x${window.innerHeight}`;
+    const key = `${lid}.${i}.${window.innerWidth}x${window.innerHeight}`;
     const ch = UI._chunks[key] || (UI._chunks[key] = UI.splitLines(textPage));
     nChunks = ch.length; textPage.p.innerHTML = UI.joinLines(ch[Math.min(sub, nChunks - 1)]);
     if (textPage.barEl) textPage.barEl.hidden = sub < nChunks - 1;
@@ -153,7 +140,7 @@ UI.screens.cahier = function (id) {
     h('header', { class: 'top' }, h('h1', { text: '📓 Mon cahier' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au cours', text: '✕', onclick: () => UI.go('cours', id) })),
     h('p', { class: 'count', text: `${n} / ${list.length} bilan${list.length > 1 ? 's' : ''} écrit${n > 1 ? 's' : ''}` }),
     h('p', { class: 'muted', text: 'Après chaque bilan, prends ton cahier et recopie-le. Touche un bilan pour le revoir.' }),
-    h('div', { class: 'list' }, list.map(x => h('button', { class: 'card mcard', 'aria-label': `Leçon ${x.num} : ${x.title}, ${x.done ? 'écrit' : 'à écrire'}`, onclick: () => { UI._cahierRev = true; UI.go('courseLesson', id, x.lid, x.page); } },
+    h('div', { class: 'list' }, list.map(x => h('button', { class: 'card mcard', 'aria-label': `Leçon ${x.num} : ${x.title}, ${x.done ? 'écrit' : 'à écrire'}`, onclick: () => UI.go('courseLesson', id, x.lid, x.page) },
       h('span', { class: 'lnum' + (x.done ? ' done' : ''), 'aria-hidden': 'true', text: x.done ? '✓' : String(x.num) }),
       h('span', { class: 'mc-name' }, h('strong', { text: x.title }), h('small', { text: x.done ? 'Écrit dans le cahier' : 'À écrire' })),
       h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }))))));

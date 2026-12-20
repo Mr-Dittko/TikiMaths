@@ -168,7 +168,8 @@ UI.screens.guide = function (id, i = 0) {
   const bar = (q, level) => { const b = MethodKit.scaffoldBar(q.schema, level), box = h('div', { class: 'mbox' }); box.innerHTML = UI.methodBarHtml(b); return box; };
   const twin = () => {
     const q = Chapters.make(g);
-    let done = false, showBar = g.scaffold === 'half', barBox = h('div');
+    const subs = g.stepQ ? UI.stepSubs(q) : null; let si = 0, okAll = true;
+    let done = false, showBar = g.scaffold === 'half' && !subs, barBox = h('div');
     const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', autocapitalize: 'off', class: 'num', 'aria-label': 'Ta réponse', enterkeyhint: 'done' });
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     const paint = () => { barBox.replaceChildren(...(showBar && q.schema ? [bar(q, g.scaffold === 'none' ? 'half' : g.scaffold)] : [])); };
@@ -178,14 +179,24 @@ UI.screens.guide = function (id, i = 0) {
       if (done) return;
       if (input.value.trim() === '') { fb.replaceChildren(h('p', { class: 'msg ko', text: 'Écris ta réponse (un nombre).' })); return; }
       if (Answer.parse(input.value) === null) { fb.replaceChildren(h('p', { class: 'msg ko', text: 'Je ne comprends pas cette réponse : écris seulement un nombre, par exemple 12,5.' })); return; }
-      done = true; input.disabled = true; const right = Answer.matches(input.value, q.val);
+      done = true; input.disabled = true;
+      if (subs) {   // exemple en étapes : une question par étape, énoncé toujours visible
+        const cur = subs[si], right = Answer.matches(input.value, cur.v), more = si < subs.length - 1; okAll = okAll && right; go.hidden = true;
+        if (!more && okAll) Chapters.markGuide(id, i);
+        fb.replaceChildren(h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), html: `${right ? '✅ Bravo !' : '❌ Pas tout à fait.'} ${cur.e}` }),
+          more ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { si++; done = false; input.value = ''; input.disabled = false; go.hidden = false; fb.replaceChildren(); setPrompt(); } })
+            : h('button', { class: 'btn big', text: i + 1 < c.guide.length ? 'Exemple suivant' : 'Terminer', onclick: next }));
+        UI.squeeze([barBox, hint, row]); return;
+      }
+      const right = Answer.matches(input.value, q.val);
       if (right) Chapters.markGuide(id, i);
       go.hidden = true;
       fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: q.explain }),
         right ? h('button', { class: 'btn big', text: i + 1 < c.guide.length ? 'Exemple suivant' : 'Terminer', onclick: next }) : [h('button', { class: 'btn big', text: 'Essayer un autre exercice', onclick: twin }), h('button', { class: 'btn alt', text: 'Revoir l’exemple', onclick: () => UI.screens.guide(id, i) })]].flat().filter(Boolean));
       UI.squeeze([barBox, hint, row, promptEl]);
     };
-    const go = h('button', { class: 'btn big', text: 'Valider', onclick: submit }), promptEl = h('p', { class: 'prompt', html: q.prompt }), row = h('div', { class: 'answer-row' }, input, UI.unitEl(q.unit, input));
+    const go = h('button', { class: 'btn big', text: 'Valider', onclick: submit }), promptEl = h('p', { class: 'prompt', html: q.prompt }), setPrompt = () => { if (subs) promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${subs[si].t}</strong>`); }, row = h('div', { class: 'answer-row' }, input, UI.unitEl(q.unit, input));
+    setPrompt();
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
     UI.show(h('div', { class: 'lp' }, head(`À toi ! ${i + 1} / ${c.guide.length}`), h('p', { class: 'muted', text: g.label }), promptEl, barBox, row, hint, go, fb));
     paint();

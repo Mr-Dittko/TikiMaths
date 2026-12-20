@@ -59,6 +59,12 @@ CHAPTERS.pct.course = [
     { t: 'text', k: 'proof', title: 'Pourquoi la méthode de la barre marche', html: '<em>Propriété démontrée sur un exemple, valable pour tout pourcentage « qui tombe juste ».</em><br><strong>25 % de 80</strong> : 25 % = 1/4, et « prendre 1 part sur 4 », c’est multiplier par 1/4.<br>1/4 × 80 = 80 ÷ 4 = <strong>20</strong> : c’est la valeur d’UNE part.<br><strong>Retrouver le tout :</strong> si 1/4 du tout vaut 30, alors tout × 1/4 = 30. Pour « défaire » ×1/4, on fait l’opération inverse : tout = 30 ÷ 1/4 = 30 × 4 = <strong>120</strong>.' },
     { t: 'text', k: 'retain', html: '<strong>Toujours passer par UNE part.</strong><br>• <strong>Trouver une part :</strong> je divise le tout par le nombre de parts, puis je multiplie par le nombre de parts prises.<br>• <strong>Retrouver le tout :</strong> je divise par le nombre de parts connues pour avoir UNE part, puis je multiplie par le nombre total de parts.' },
     { t: 'text', k: 'trap', html: 'Avant de calculer, demande-toi : <strong>je connais le tout, ou seulement une part ?</strong> Si 20 % d’un prix valent 15 €, le prix entier est <em>plus grand</em> que 15 €.' },
+    { t: 'quiz', title: 'Je prépare mon bilan', qs: [
+      { p: 'Pour trouver une part, je cherche d’abord…', c: ['la valeur d’UNE part', 'le prix final', 'le pourcentage', 'le tout'], a: 0, e: 'On passe toujours par UNE part : tout ÷ nombre de parts.' },
+      { p: 'La valeur d’UNE part, c’est…', c: ['tout ÷ nombre de parts', 'tout × nombre de parts', 'tout − nombre de parts', 'nombre de parts ÷ tout'], a: 0, e: 'On partage le tout en parts égales : tout ÷ nombre de parts. 💡 Ex. : 80 ÷ 4 = 20.' },
+      { p: '25 % de 80 € : 80 ÷ ? = 20', c: ['4', '25', '2', '5'], a: 0, e: '25 % = 1/4 : on partage en 4 parts. 80 ÷ 4 = 20. 💡 25 % = un quart.' },
+      { p: 'Pour retrouver le tout, une fois la valeur d’UNE part connue, je…', c: ['multiplie par le nombre total de parts', 'divise par le nombre total de parts', 'ajoute le pourcentage', 'soustrais le pourcentage'], a: 0, e: 'Le tout = valeur d’UNE part × nombre total de parts.' },
+      { p: '25 % valent 30 €. Combien vaut le tout ?', c: ['120 €', '55 €', '7,50 €', '30 €'], a: 0, e: '1 part = 30 €, le tout = 4 parts : 4 × 30 = 120 €. 💡 25 % = 1/4 : le tout est 4 fois plus grand.' }] },
     { t: 'cahier', title: 'Bilan : la méthode de la barre', lines: [
       '<strong>Titre :</strong> Trouver une part, retrouver le tout.',
       '<strong>Trouver une part</strong> : je cherche la valeur d’<strong>UNE</strong> part : [[tout ÷ nombre de parts]]. Puis je multiplie par le nombre de parts [[prises]].',
@@ -81,15 +87,15 @@ CHAPTERS.pct.course = [
       'La partie est 12, le tout est 40 : la proportion est <strong>12/40</strong>.',
       'On simplifie par 4 : 12/40 = <strong>3/10</strong>.',
       'On met 100 en bas (× 10 en haut et en bas) : 3/10 = <strong>30/100</strong>, soit <strong>30 %</strong>.',
-      'Autre méthode : 12 ÷ 40 = 0,3 = 30/100 = <strong>30 %</strong>.'] },
+      'Autre méthode : 12 ÷ 40 = 0,3. Or 0,3 s’écrit aussi 0,30, soit 30 centièmes : 0,30 = 30/100 = <strong>30 %</strong>. (Ou : 0,3 × 100 = <strong>30</strong>, donc 30 %.)'] },
     { t: 'try', spec: { coef: 'prop' }, scaffold: 'none', label: 'À toi : exprime la proportion en %' },
     { t: 'text', k: 'proof', title: 'Pourquoi « partie ÷ tout × 100 »', html: '<em>Propriété démontrée.</em><br>On cherche le pourcentage p tel que partie/tout = p/100.<br>On multiplie les deux côtés par 100 : <strong>p = partie/tout × 100</strong>.<br>Exemple : p = 12/40 × 100 = 0,3 × 100 = <strong>30</strong>. C’est bien 30 %.' },
     { t: 'text', k: 'retain', html: '<strong>Proportion = partie ÷ tout.</strong><br>Pour l’écrire en pourcentage : une fraction égale sur 100, ou « partie ÷ tout » puis × 100.<br>12 sur 40 : 12/40 = 30/100 = <strong>30 %</strong>.' },
     { t: 'text', k: 'trap', html: '<strong>Le tout va en bas.</strong> 12 élèves sur 40 : 12/40 = 30 %, et non 40/12. Contrôle : une partie plus petite que le tout donne un pourcentage <em>inférieur à 100 %</em>.' },
     { t: 'quiz', title: 'Je vérifie', qs: [
-      { p: 'Dans un sac de 50 billes, 10 sont rouges. Quel pourcentage ?', c: ['20 %', '10 %', '5 %', '40 %'], a: 0, e: '10/50 = 20/100 = 20 %.' },
-      { p: 'Sur 20 élèves, 15 ont réussi le test. Quel pourcentage de réussite ?', c: ['75 %', '15 %', '85 %', '25 %'], a: 0, e: '15/20 = 75/100 = 75 %.' },
-      { p: '8 sur 10, c’est :', c: ['80 %', '8 %', '18 %', '10 %'], a: 0, e: '8/10 = 80/100 = 80 %.' }] }
+      { p: 'Dans un sac de 50 billes, 10 sont rouges. Quel pourcentage ?', c: ['20 %', '10 %', '5 %', '40 %'], a: 0, e: '10/50 = 20/100 = 20 %. 💡 De 50 à 100, on multiplie par 2 : 10 × 2 = 20.' },
+      { p: 'Sur 20 élèves, 15 ont réussi le test. Quel pourcentage de réussite ?', c: ['75 %', '15 %', '85 %', '25 %'], a: 0, e: '15/20 = 75/100 = 75 %. 💡 De 20 à 100, on multiplie par 5 : 15 × 5 = 75.' },
+      { p: '8 sur 10, c’est :', c: ['80 %', '8 %', '18 %', '10 %'], a: 0, e: '8/10 = 80/100 = 80 %. 💡 De 10 à 100, on multiplie par 10 : 8 × 10 = 80.' }] }
   ] },
 
   { id: 'l4', title: 'Augmenter et réduire', goal: 'Un prix après +25 % ou −25 %', pages: [
