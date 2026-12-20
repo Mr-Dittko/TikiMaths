@@ -54,7 +54,11 @@ const Chapters = {
   },
   STATUS_LABEL: { new: 'Nouveau', learning: 'En cours', validated: '✅ Validé', refresh: '↻ À rafraîchir' },
 
-  markCourse(id, lid) { this.rec(id).course[lid] = true; Storage.save(); },
+  markCourse(id, lid) { const r = this.rec(id), P = r.pos[lid]; r.course[lid] = true; if (P) P.at = 0; Storage.save(); },
+  // Position dans une leçon : at = page en cours (reprise), max = page la plus avancée atteinte (les pages avant sont « passées »)
+  pos(id, lid) { return this.rec(id).pos[lid] || { at: 0, max: 0 }; },
+  visit(id, lid, i) { const r = this.rec(id), o = r.pos[lid] || { at: 0, max: 0 }; r.pos[lid] = { at: i, max: Math.max(o.max, i) }; Storage.save(); },
+  passed(id, lid, i) { return !!this.rec(id).course[lid] || i < this.pos(id, lid).max; },
   markLesson(id, kind) { this.rec(id).lessons[kind] = true; Storage.save(); },
   markManip(id, i) { this.rec(id).manip['m' + i] = true; Storage.save(); },
   markResume(id) { this.rec(id).resume = true; Storage.save(); },

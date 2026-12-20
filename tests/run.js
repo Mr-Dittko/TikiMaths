@@ -409,6 +409,15 @@ const bk = (async () => {
     for (const v of [12, 24, 60]) { const cs = T.Games.calcsFor(v); check('astuces pour ' + v, cs.length > 3 && cs.every(c => c.tip && c.tier >= 0)); }
     check('triplets voisins (facile)', T.Games._triples().every(t => t[2] / t[0] <= T.CONFIG.GAMES.NEAR_RATIO));
   }
+  { const st = T.getState(), C = T.Chapters; st.chapters.pct.course = {}; st.chapters.pct.pos = {};
+    UI.go('courseLesson', 'pct', 'l1', 0); UI.go('courseLesson', 'pct', 'l1', 1); UI.go('courseLesson', 'pct', 'l1', 2); UI.go('courseLesson', 'pct', 'l1', 1);
+    check('cours : position mémorisée (en cours / plus avancée)', C.pos('pct', 'l1').at === 1 && C.pos('pct', 'l1').max === 2 && C.passed('pct', 'l1', 1) && !C.passed('pct', 'l1', 2));
+    UI.go('courseLesson', 'pct', 'l1', 1); check('cours : page déjà validée (quiz) → Suivant débloqué', !fakeRoot.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled);
+    const keepPos = st.chapters.pct.pos; st.chapters.pct.pos = {}; UI.go('courseLesson', 'pct', 'l1', 1); check('cours : page non validée (quiz) → Suivant bloqué', fakeRoot.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled); st.chapters.pct.pos = keepPos;
+    UI.go('cours', 'pct'); check('cours : reprise proposée', fakeRoot.text.includes('Reprendre page 2'));
+    check('cours : position migrée et bornée', JSON.stringify(T.Storage.migrate({ chapters: { pct: { pos: { l1: { at: 99, max: 3 }, zzz: { at: 1, max: 1 } } } } }).chapters.pct.pos) === JSON.stringify({ l1: { at: 3, max: 3 } }));
+    C.markCourse('pct', 'l1'); check('cours : leçon finie → tout navigable, reprise au début', C.passed('pct', 'l1', 5) && C.pos('pct', 'l1').at === 0);
+    st.chapters.pct.course = {}; st.chapters.pct.pos = {}; }
   for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) for (let n = 0; n < 60; n++) { const q = T.CoefKit.question(k); check('coefficient ' + k + ' valide', new Set(q.choices).size === 4 && q.answerIndex >= 0 && !/NaN|undefined/.test(q.prompt + q.explain) && Number.isFinite(q.val)); }
   const rc = T.getState().chapters.pct; rc.course = {}; T.Chapters.markCourse('pct', 'l1'); check('leçon marquée, étape en cours', rc.course.l1 && !T.Chapters.steps('pct')[0].done);
   for (const L of CR) if (!L.optional) T.Chapters.markCourse('pct', L.id); check('étape Cours terminée sans la leçon facultative', T.Chapters.steps('pct')[0].done);

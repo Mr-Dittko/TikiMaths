@@ -3,9 +3,9 @@ const BLOCKS = { goal: ['🎯', 'Objectif'], discover: ['👀', 'Je découvre'],
 
 UI.screens.cours = function (id) {
   const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), next = c.course.findIndex(l => !r.course[l.id] && !l.optional), SZ = CONFIG.COURSE_PAGE_SIZE;
-  const card = (l, i) => h('button', { class: 'card mcard' + (i === next ? ' next' : ''), onclick: () => UI.go('courseLesson', id, l.id, 0), 'aria-label': `Leçon ${i + 1} : ${l.title}${r.course[l.id] ? ', faite' : ''}` },
+  const card = (l, i) => h('button', { class: 'card mcard' + (i === next ? ' next' : ''), onclick: () => UI.go('courseLesson', id, l.id, r.course[l.id] ? 0 : Chapters.pos(id, l.id).at), 'aria-label': `Leçon ${i + 1} : ${l.title}${r.course[l.id] ? ', faite' : ''}` },
     h('span', { class: 'lnum' + (r.course[l.id] ? ' done' : ''), 'aria-hidden': 'true', text: r.course[l.id] ? '✓' : String(i + 1) }),
-    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), l.level ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (i === next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
+    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), l.level ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (!r.course[l.id] && Chapters.pos(id, l.id).at > 0 ? h('span', { class: 'chip-status st-learning', text: `▶ Reprendre page ${Chapters.pos(id, l.id).at + 1}/${l.pages.length}` }) : i === next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
     h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
   // Les leçons sont réparties en écrans de COURSE_PAGE_SIZE ; on ouvre celui de la prochaine leçon à faire
   const nPages = Math.ceil(c.course.length / SZ); let pg = UI._coursePg && UI._coursePg[id] != null ? UI._coursePg[id] : Math.max(0, Math.floor((next < 0 ? 0 : next) / SZ));
@@ -32,11 +32,14 @@ UI.quizItem = it => {
 UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const h = UI.h, c = CHAPTERS[id], L = c.course.find(l => l.id === lid), pages = L.pages, pg = pages[i], last = i === pages.length - 1;
   UI.rv && UI.rv(`chap.cours.${lid}.p${i + 1}`, `Leçon ${lid} · page ${i + 1}/${pages.length}`);
+  Chapters.visit(id, lid, i);
+  const seen = Chapters.passed(id, lid, i);   // page déjà validée : on peut naviguer sans répondre de nouveau
   let nChunks = 1, textPage = null;
   const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? '✅ Terminer la leçon' : 'Suivant ➜', onclick: () => {
     if (sub < nChunks - 1) UI.go('courseLesson', id, lid, i, sub + 1);
     else if (last) { Chapters.markCourse(id, lid); UI.toast('Leçon terminée ✅'); UI.go('cours', id); } else UI.go('courseLesson', id, lid, i + 1); } });
   const unlock = () => { nextBtn.disabled = false; };
+  if (seen) unlock();
   const block = (k, title, nodes) => { const [ic, def] = BLOCKS[k] || ['📌', '']; return h('section', { class: 'blk ' + k }, h('h2', { class: 'blk-h' }, h('span', { 'aria-hidden': 'true', text: ic }), h('span', { text: ' ' + (title || def) })), nodes); };
   const body = [];
   if (pg.t === 'text') {
@@ -45,7 +48,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     if (pg.k === 'goal') body.unshift(h('div', { class: 'tiki-say' }, UI.tiki('point')));
     unlock();
   } else if (pg.t === 'steps') {
-    let shown = 1, from = 0, all = false; const box = h('div');
+    let shown = seen ? pg.steps.length : 1, from = 0, all = false; const box = h('div');
     const paint = () => {
       box.replaceChildren(...[from > 0 ? h('button', { class: 'link', text: all ? '▲ Réduire les étapes' : `▼ Revoir les ${from} étape${from > 1 ? 's' : ''} précédente${from > 1 ? 's' : ''}`, onclick: () => { all = !all; paint(); } }) : null,
         h('ol', { class: 'ex-steps', 'aria-live': 'polite', start: String((all ? 0 : from) + 1) }, pg.steps.slice(all ? 0 : from, shown).map((t, k) => h('li', { html: t, class: (all ? 0 : from) + k === shown - 1 ? 'new' : '' }))),
