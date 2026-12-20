@@ -1,7 +1,24 @@
 /* ===== 8 · UI CORE : création d'éléments, changement d'écran, retour du téléphone ===== */
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const UI = {
   screens: {},   // nom → fonction d'affichage (déclarées dans 8-ui-*.js)
   cur: null,
+
+  // Fractions : « a/b » s'écrit avec la barre horizontale (numérateur au-dessus du dénominateur). ⟦num|den⟧ pour les fractions composées.
+  _frac(n, d) { return `<span class="frac" role="math" aria-label="${n.replace(/<[^>]+>/g, '')} sur ${d.replace(/<[^>]+>/g, '')}"><span class="fn" aria-hidden="true">${n}</span><span class="fd" aria-hidden="true">${d}</span></span>`; },
+  fracs(html) {
+    const s = String(html == null ? '' : html);
+    if (s.indexOf('/') < 0 && s.indexOf('⟦') < 0) return s;
+    const U = /^(km|m|cm|mm|g|kg|l|L|h|s|min|€|ou|et)$/, tok = '[−-]?\\d+(?:,\\d+)?|[A-Za-zÀ-ÿ]{1,8}';
+    const re = new RegExp(`(?<![\\w/>])(${tok})/(${tok})(?![\\w/])`, 'g');
+    return s.replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, n, d) => UI._frac(n, d)).split(/(<[^>]*>)/).map(part => part[0] === '<' || part.indexOf('/') < 0 ? part
+      : part.replace(re, (m, n, d) => (/^[A-Za-zÀ-ÿ]+$/.test(n) && /^[A-Za-zÀ-ÿ]+$/.test(d) && (U.test(n) || U.test(d))) ? m : UI._frac(n, d))).join('');
+  },
+  // Texte d'un élément (fractions comprises) ; _raw garde le texte brut pour pouvoir le préfixer (✓ / ✗)
+  setText(el, v) {
+    el._raw = String(v);
+    if (/\d\/\d|[A-Za-zÀ-ÿ]\/\d|\d\/[A-Za-zÀ-ÿ]|[A-Za-zÀ-ÿ]{2,}\/[A-Za-zÀ-ÿ]{2,}/.test(el._raw) && UI.fracs(esc(el._raw)) !== esc(el._raw)) el.innerHTML = UI.fracs(esc(el._raw)); else el.textContent = el._raw;
+  },
 
   // h('button', { class: 'btn', text: 'OK', onclick: fn }, enfants…) — html : contenu HTML généré par l'app (énoncés, explications)
   h(tag, attrs, ...kids) {
@@ -9,8 +26,8 @@ const UI = {
     for (const [k, v] of Object.entries(attrs || {})) {
       if (v === null || v === undefined || v === false) continue;
       if (k === 'class') el.className = v;
-      else if (k === 'text') el.textContent = v;
-      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'text') UI.setText(el, v);
+      else if (k === 'html') el.innerHTML = UI.fracs(v);
       else if (k === 'onclick') el.onclick = v;
       else if (k === 'disabled') el.disabled = true;
       else if (k === 'style') Object.assign(el.style, v);

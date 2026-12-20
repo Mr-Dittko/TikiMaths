@@ -14,8 +14,8 @@ UI.screens.session = function () {
     if (!r) return;
     btns.forEach((b, k) => {
       b.disabled = true;
-      if (k === r.correctIndex) { b.classList.add('correct'); b.textContent = '✓ ' + b.textContent; }
-      else if (k === i) { b.classList.add('wrong'); b.textContent = '✗ ' + b.textContent; }
+      if (k === r.correctIndex) { b.classList.add('correct'); UI.setText(b, '✓ ' + (b._raw || b.textContent)); }
+      else if (k === i) { b.classList.add('wrong'); UI.setText(b, '✗ ' + (b._raw || b.textContent)); }
     });
     fb.append(...[
       h('p', { class: 'verdict ' + (r.ok ? 'ok' : 'ko'), text: r.ok ? '✅ Bravo !' : '❌ Pas tout à fait' }),

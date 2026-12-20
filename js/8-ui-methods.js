@@ -132,7 +132,7 @@ UI.screens.workshop = function (id, focus) {
       const right = k === q.answerIndex;
       MethodEngine.recordLessonResult(q, right);
       if (right) ok++;
-      btns.forEach((b, j) => { b.disabled = true; if (j === q.answerIndex) { b.classList.add('correct'); b.textContent = '✓ ' + b.textContent; } else if (j === k) { b.classList.add('wrong'); b.textContent = '✗ ' + b.textContent; } });
+      btns.forEach((b, j) => { b.disabled = true; if (j === q.answerIndex) { b.classList.add('correct'); UI.setText(b, '✓ ' + (b._raw || b.textContent)); } else if (j === k) { b.classList.add('wrong'); b.textContent = '✗ ' + b.textContent; } });
       fb.append(h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), h('p', { class: 'explain', html: q.explain }));
       nx.hidden = false; nx.focus();
       if (!UI.fits()) btns.forEach((b, j) => { b.hidden = j !== q.answerIndex && j !== k; });
