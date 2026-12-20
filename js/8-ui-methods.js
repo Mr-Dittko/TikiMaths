@@ -89,7 +89,7 @@ UI.screens.lesson = function (schema, id, onDone) {
       count.textContent = `${picked.length} / ${a.need} ${a.unit || 'part'}${a.need > 1 ? 's' : ''}`;
       go.disabled = picked.length !== a.need;
       count.classList.toggle('ok', picked.length === a.need);
-      if (calc) { const sp = calc.querySelector('span'); sp.innerHTML = MethodKit.calcLine(a.calc, picked, a.need); calc.classList.toggle('ok', picked.length === a.need); }
+      if (calc) { const sp = calc.querySelector('span'); sp.innerHTML = UI.fracs(MethodKit.calcLine(a.calc, picked, a.need)); calc.classList.toggle('ok', picked.length === a.need); }
     }));
     UI.show(
       h('header', { class: 'top' }, UI.tiki(i === steps.length - 1 ? 'celebrate' : 'think'), h('div', { class: 'dots', role: 'img', 'aria-label': `Étape ${i + 1} sur ${steps.length}` }, steps.map((_, k) => h('span', { class: k <= i ? 'on' : '' }))),

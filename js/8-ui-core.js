@@ -116,7 +116,7 @@ UI.splitLines = function (tp) {
 // Cache, un par un, les éléments (du moins utile au plus utile) jusqu'à ce que tout tienne dans la fenêtre
 UI.squeeze = function (els) { for (const e of els) { if (UI.fits()) return; if (e) e.hidden = true; } };
 UI._chunks = {};
-UI.joinLines = ls => ls.join('').replace(/(<br\s*\/?>)+$/i, '');
+UI.joinLines = ls => UI.fracs(ls.join('').replace(/(<br\s*\/?>)+$/i, ''));   // fractions empilées aussi quand le texte est coupé en écrans
 
 // Unité après le champ de réponse : pour « % », un bouton qui ajoute/retire le symbole (absent de certains claviers)
 UI.unitEl = function (unit, input) {

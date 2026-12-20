@@ -13,7 +13,7 @@ Object.assign(UI, {
 
   methodBarHtml(bar, opts = {}) {
     const html = this._methodBarInner(bar, opts), alt = this.methodBarAlt(bar).replace(/"/g, '&quot;');
-    return `<div role="group" aria-label="${alt}">${html}</div>`;
+    return UI.fracs(`<div role="group" aria-label="${alt}">${html}</div>`);
   },
 
   _methodBarInner(bar, opts = {}) {
