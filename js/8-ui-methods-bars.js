@@ -27,7 +27,8 @@ Object.assign(UI, {
       const style = `--d:${i * 35}ms${seg ? `;flex-grow:${seg.w}` : ''}`;
       return opts.tap ? `<button type="button" class="${cls}" data-i="${i}" style="${style}">${lab}</button>` : `<div class="${cls}" style="${style}">${lab}</div>`;
     }).join('');
-    return `<div class="mbar${bar.cols ? ' grid' : ''}" style="--n:${bar.n};--cols:${bar.cols || bar.n}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div></div>`;
+    const rect = bar.n === 10 && !bar.cols && !bar.segs && opts.tap;   // 10 parts : un rectangle de 2 lignes × 5 colonnes (plus lisible qu'une barre étroite)
+    return `<div class="mbar${bar.cols ? ' grid' : ''}${rect ? ' rect' : ''}" style="--n:${bar.n};--cols:${bar.cols || (rect ? 5 : bar.n)}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div></div>`;
   },
 
   // Diagramme en barres verticales (statistiques) : hauteurs proportionnelles, repère (moyenne), barres inconnues en pointillés

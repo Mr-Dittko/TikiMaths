@@ -418,6 +418,8 @@ const bk = (async () => {
     check('cours : position migrée et bornée', JSON.stringify(T.Storage.migrate({ chapters: { pct: { pos: { l1: { at: 99, max: 3 }, zzz: { at: 1, max: 1 } } } } }).chapters.pct.pos) === JSON.stringify({ l1: { at: 3, max: 3 } }));
     C.markCourse('pct', 'l1'); check('cours : leçon finie → tout navigable, reprise au début', C.passed('pct', 'l1', 5) && C.pos('pct', 'l1').at === 0);
     st.chapters.pct.course = {}; st.chapters.pct.pos = {}; }
+  UI.go('courseLesson', 'pct', 'l3', 5); check('cours : exemple seul découpé en étapes (questions)', fakeRoot.text.includes('Étape 1') && !/NaN|undefined/.test(fakeRoot.text));
+  UI.go('courseLesson', 'pct', 'l2', 3); check('cours : fractions composées sans barre oblique', !fakeRoot.text.includes('⟦'));
   for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) for (let n = 0; n < 60; n++) { const q = T.CoefKit.question(k); check('coefficient ' + k + ' valide', new Set(q.choices).size === 4 && q.answerIndex >= 0 && !/NaN|undefined/.test(q.prompt + q.explain) && Number.isFinite(q.val)); }
   const rc = T.getState().chapters.pct; rc.course = {}; T.Chapters.markCourse('pct', 'l1'); check('leçon marquée, étape en cours', rc.course.l1 && !T.Chapters.steps('pct')[0].done);
   for (const L of CR) if (!L.optional) T.Chapters.markCourse('pct', L.id); check('étape Cours terminée sans la leçon facultative', T.Chapters.steps('pct')[0].done);

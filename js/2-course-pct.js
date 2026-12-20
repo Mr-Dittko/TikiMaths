@@ -26,13 +26,13 @@ CHAPTERS.pct.course = [
     { t: 'quiz', title: 'Rappel', qs: [
       { p: '25 % veut dire :', c: ['25 pour 100', '25 sur 10', '2,5 pour 100', '52 pour 100'], a: 0, e: '25 % = 25 pour 100 = 25/100.' },
       { p: 'Que vaut la barre entière ?', c: ['100 %', '10 %', '50 %', '1 %'], a: 0, e: 'La barre entière, c’est le tout : 100 %.' }] },
-    { t: 'text', k: 'discover', title: 'On partage 100 %', html: 'On partage la barre (100 %) en <strong>parts égales</strong>. Selon le nombre de parts, chaque part ne vaut pas la même chose :<table class="tbl"><tr><th>Nombre de parts</th><th>Chaque part vaut</th></tr><tr><td>2</td><td>50 %</td></tr><tr><td>4</td><td>25 %</td></tr><tr><td>5</td><td>20 %</td></tr><tr><td>10</td><td>10 %</td></tr><tr><td>100</td><td>1 %</td></tr></table>Exemple : 100 ÷ 4 = 25, donc 4 parts de 25 %. Et 1 % de N, c’est N ÷ 100.' },
+    { t: 'text', k: 'discover', title: 'On partage 100 %', html: 'On partage la barre (100 %) en <strong>parts égales</strong>. Selon le nombre de parts, chaque part ne vaut pas la même chose :<table class="tbl"><tr><th>Nombre de parts</th><th>Chaque part vaut</th></tr><tr><td>2</td><td>50 %</td></tr><tr><td>4</td><td>25 %</td></tr><tr><td>5</td><td>20 %</td></tr><tr><td>10</td><td>10 %</td></tr><tr><td>100</td><td>1 %</td></tr></table>Exemple : 100 ÷ 4 = 25, donc 4 parts de 25 %.' },
     { t: 'lesson', k: 'rep', title: 'Je manipule', html: 'Touche les parts pour voir à quelle fraction correspond un pourcentage.' },
     { t: 'steps', title: '60 % : pas un repère', intro: 'Comment écrire <strong>60 %</strong> en fraction ?', bar: { k: 'rep', p: 60 }, steps: [
       'Je cherche un partage qui « tombe juste » : 100 % se partage en <strong>5 parts de 20 %</strong>.',
       '60 % = 20 % + 20 % + 20 % : il me faut <strong>3 parts</strong>.',
       'J’ai pris 3 parts sur 5 : <strong>60 % = 3/5</strong>.'] },
-    { t: 'text', k: 'proof', title: 'Pourquoi 25 % = 1/4 et 60 % = 3/5', html: '<em>On applique la propriété des fractions égales.</em><br>25 % = 25/100. On divise le haut et le bas par <strong>25</strong> : 25/100 = (25 ÷ 25)/(100 ÷ 25) = <strong>1/4</strong>.<br>60 % = 60/100. On divise par <strong>20</strong> : 60/100 = (60 ÷ 20)/(100 ÷ 20) = <strong>3/5</strong>.<br>C’est exactement ce que montre la barre : 3 parts de 20 % sur 5 parts.' },
+    { t: 'text', k: 'proof', title: 'Pourquoi 25 % = 1/4 et 60 % = 3/5', html: '<em>On applique la propriété des fractions égales.</em><br>25 % = 25/100. On divise le haut et le bas par <strong>25</strong> : 25/100 = ⟦25 ÷ 25|100 ÷ 25⟧ = <strong>1/4</strong>.<br>60 % = 60/100. On divise par <strong>20</strong> : 60/100 = ⟦60 ÷ 20|100 ÷ 20⟧ = <strong>3/5</strong>.<br>C’est exactement ce que montre la barre : 3 parts de 20 % sur 5 parts.' },
     { t: 'text', k: 'retain', html: '<strong>100 % se partage en parts égales :</strong><br>2 parts de 50 % · 4 parts de 25 % · 5 parts de 20 % · 10 parts de 10 % · 100 parts de 1 %.<br><strong>Repères :</strong> 50 % = 1/2 · 25 % = 1/4 · 20 % = 1/5 · 10 % = 1/10.<br>Pour un autre pourcentage, on prend <strong>plusieurs parts</strong> : 60 % = 3 parts de 20 % sur 5 parts, soit 3/5.' },
     { t: 'text', k: 'trap', html: '<strong>25 % ne veut pas dire « 25 parts ».</strong> Cela veut dire 1 part sur 4, et chaque part vaut 25 %. Ne confonds pas le <em>nombre de parts</em> (4) et la <em>valeur d’une part</em> (25 %).' },
     { t: 'quiz', title: 'Je vérifie', qs: [
@@ -52,7 +52,7 @@ CHAPTERS.pct.course = [
       '60 % = 3 parts de 20 % : on partage le tout (30 €) en <strong>5 parts</strong>.',
       'Valeur d’UNE part : 30 ÷ 5 = <strong>6 €</strong>.',
       'On prend 3 parts : 3 × 6 = <strong>18 €</strong>.'] },
-    { t: 'try', spec: { mk: 'part', op: 'of' }, scaffold: 'half', label: 'À toi : trouve la part' },
+    { t: 'try', spec: { mk: 'part', op: 'of' }, stepQ: true, scaffold: 'half', label: 'À toi : trouve la part' },
     { t: 'text', k: 'discover', title: 'Retrouver le tout', html: 'Maintenant à l’envers. <strong>25 % valent 30 €.</strong> Combien vaut le tout ?<br>① 25 % = 1 part sur 4 : 1 part vaut 30 €.<br>② Le tout, ce sont les 4 parts : 4 × 30 = <strong>120 €</strong>.', bar: { k: 'whole', p: 25, part: 30 } },
     { t: 'lesson', k: 'whole', title: 'Je manipule', html: 'Retrouve le tout en touchant les cases.' },
     { t: 'try', spec: { mk: 'whole' }, scaffold: 'none', label: 'À toi : retrouve le tout' },
@@ -125,7 +125,7 @@ CHAPTERS.pct.course = [
     { t: 'text', k: 'discover', title: 'Retrouver le départ, enchaîner', html: '<strong>Retrouver le prix de départ :</strong> après une hausse de 20 %, un prix vaut 60 €. Départ × 1,2 = 60, donc départ = 60 ÷ 1,2 = <strong>50 €</strong>. <em>On divise par le coefficient.</em><br><strong>Enchaîner deux variations :</strong> on multiplie les coefficients. +20 % puis −20 % : 1,2 × 0,8 = 0,96, soit <strong>−4 %</strong> en tout (et pas 0 %).' },
     { t: 'try', spec: { coef: 'back' }, scaffold: 'none', label: 'À toi : retrouver le départ' },
     { t: 'try', spec: { coef: 'chain' }, scaffold: 'none', label: 'À toi : enchaîner' },
-    { t: 'text', k: 'proof', title: 'Pourquoi p % de q = q % de p', html: '<em>Propriété démontrée pour tous les nombres p et q.</em><br>p % de q = p/100 × q = (p × q)/100.<br>q % de p = q/100 × p = (q × p)/100.<br>Comme p × q = q × p, les deux sont <strong>égaux</strong>. Exemple : 4 % de 50 = 0,04 × 50 = 2 et 50 % de 4 = 0,5 × 4 = 2.<br><strong>Retrouver le départ :</strong> D × c = A, donc D = A ÷ c (on divise les deux côtés par c).' },
+    { t: 'text', k: 'proof', title: 'Pourquoi p % de q = q % de p', html: '<em>Propriété démontrée pour tous les nombres p et q.</em><br>p % de q = p/100 × q = ⟦p × q|100⟧.<br>q % de p = q/100 × p = ⟦q × p|100⟧.<br>Comme p × q = q × p, les deux sont <strong>égaux</strong>. Exemple : 4 % de 50 = 0,04 × 50 = 2 et 50 % de 4 = 0,5 × 4 = 2.<br><strong>Retrouver le départ :</strong> D × c = A, donc D = A ÷ c (on divise les deux côtés par c).' },
     { t: 'text', k: 'retain', html: '<strong>p % de N = p/100 × N</strong> (« de » = ×).<br><strong>Augmenter de t % :</strong> × (1 + t/100).<br><strong>Réduire de t % :</strong> × (1 − t/100).<br><strong>Retrouver le départ :</strong> ÷ le coefficient.<br><strong>Plusieurs variations :</strong> × les coefficients.<br>Astuce : <strong>p % de q = q % de p</strong> (4 % de 50 = 50 % de 4 = 2).' },
     { t: 'text', k: 'trap', html: '<strong>1,155 et 15,5 % ne sont pas la même chose :</strong> 1,155 est le <em>coefficient</em> d’une augmentation de 15,5 %. Et pour retrouver le départ, on <strong>divise</strong> par 1,155 : on ne « retire » pas 15,5 %.' },
     { t: 'quiz', title: 'Je vérifie', qs: [

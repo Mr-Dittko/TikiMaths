@@ -127,7 +127,7 @@ const MethodKit = {
     if (s.k === 'rep') {
       return [
         this._cut(s, `On veut écrire <strong>${s.p} %</strong> sous forme de fraction. Coupe la barre (100 %) en parts qui tombent juste !`, this._bar(1, '', 0, '100 %')),
-        { say: `${this.whyText(s)} Touche ${this._the(c.k)} qui ${c.k === 1 ? 'fait' : 'font'} ${s.p} %.`, bars: [this._bar(c.n, `${c.u} %`, 0, `1 part = ${c.u} %`)], act: { type: 'tap', need: c.k, calc: { term: `1/${c.n}`, done: ` = ${c.k}/${c.n}` } } },
+        { say: `${this.whyText(s)} Touche ${this._the(c.k)} qui ${c.k === 1 ? 'fait' : 'font'} ${s.p} %.`, bars: [this._bar(c.n, `${c.u} %`, 0, `1 part = ${c.u} %`)], act: { type: 'tap', need: c.k, calc: { term: `${c.u} %`, done: ` = ${s.p} %, soit ${c.k}/${c.n}` } } },
         { say: `<strong>${s.p} % = ${c.k}/${c.n}</strong> : ${c.k} part${S(c.k)} sur ${c.n}. Inversement, ${c.k}/${c.n} d’une barre = ${s.p} %.`, bars: [this._bar(c.n, `${c.u} %`, c.k, `${s.p} % = ${c.k}/${c.n}`)], act: { type: 'end' } }
       ];
     }

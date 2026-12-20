@@ -64,6 +64,15 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const q = Chapters.make(pg.spec); let done = false, bar = pg.scaffold !== 'none'; const barBox = h('div');
     const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', autocapitalize: 'off', class: 'num', 'aria-label': 'Ta réponse', enterkeyhint: 'done' });
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
+    // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
+    const sc = q.schema, subs = pg.stepQ && sc && sc.k === 'part' && sc.op === 'of' ? (() => {
+      const u = MethodKit.gcd(sc.p, 100), n = 100 / u, k = sc.p / u, pv = sc.b / n;
+      return [{ t: `Étape 1 : la barre (100 %) est coupée en parts de ${u} %. Combien de parts ?`, v: n, e: `100 ÷ ${u} = ${n} parts.` },
+        { t: `Étape 2 : combien vaut UNE part ? (${sc.b} ÷ ${n})`, v: pv, e: `${sc.b} ÷ ${n} = ${pv}.` },
+        { t: `Étape 3 : ${sc.p} % = combien de parts de ${u} % ?`, v: k, e: `${sc.p} ÷ ${u} = ${k}.` },
+        { t: `Étape 4 : combien valent ces ${k} part${k > 1 ? 's' : ''} ? (${k} × ${pv})`, v: q.val, e: q.explain }];
+    })() : null; let si = 0;
+    if (subs) bar = false;   // le schéma est une aide à la demande (il donnerait déjà la réponse de l'étape 1)
     const paint = () => barBox.replaceChildren(...(bar && q.schema ? [UI.barBox(q.schema, pg.scaffold === 'full' ? 'full' : 'half')] : []));
     const hint = q.schema ? h('button', { class: 'link', text: '💡 Indice : montre-moi le schéma', hidden: bar, onclick: () => { bar = true; paint(); hint.hidden = true; } }) : null;
     if (hint && bar) hint.hidden = true;
@@ -71,14 +80,16 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       if (done) return;
       if (Answer.parse(input.value) === null) { fb.replaceChildren(h('p', { class: 'msg ko', text: 'Écris seulement un nombre, par exemple 12,5.' })); return; }
       done = true; input.disabled = true; go.hidden = true;
-      const right = Answer.matches(input.value, q.val);
-      fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: q.explain })].filter(Boolean));
+      const cur = subs ? subs[si] : null, right = Answer.matches(input.value, cur ? cur.v : q.val), more = subs && si < subs.length - 1;
+      fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${cur ? CoefKit.f(cur.v) : q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: cur ? cur.e : q.explain }),
+        more ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { si++; done = false; input.value = ''; input.disabled = false; go.hidden = false; fb.replaceChildren(); setPrompt(); input.focus && input.focus(); } }) : null].filter(Boolean));
       UI.squeeze([barBox, hint, row, promptEl]);
-      unlock();
+      if (!more) unlock();
     };
     const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: submit }), row = h('div', { class: 'answer-row' }, input, UI.unitEl(q.unit, input));
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
-    const promptEl = h('p', { class: 'prompt', html: q.prompt });
+    const promptEl = h('p', { class: 'prompt', html: q.prompt }), setPrompt = () => { if (subs) promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${subs[si].t}</strong>`); };
+    setPrompt();
     body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, barBox, row, hint, go, fb]));
     paint();
   } else if (pg.t === 'quiz') {
