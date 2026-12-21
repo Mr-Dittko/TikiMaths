@@ -16,9 +16,9 @@ UI.screens.cours = function (id) {
     list.replaceChildren(...c.course.map((l, i) => [l, i]).slice(pg * SZ, pg * SZ + SZ).map(([l, i]) => card(l, i)));
   };
   paint();
-  const cah = Chapters.cahiers(id), cahBtn = cah.length ? h('button', { class: 'btn alt small cah-top', 'aria-label': `Mon cahier : ${cah.filter(x => x.done).length} bilans écrits sur ${cah.length}`, text: '📓 Cahier', onclick: () => UI.go('cahier', id) }) : null;
+  const cah = Chapters.cahiers(id);
   UI.show(h('div', { class: 'lp cl' },
-    h('header', { class: 'top' }, h('h1', { text: 'Cours' }), cahBtn, h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
+    h('header', { class: 'top' }, h('h1', { text: 'Cours' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
     h('details', { class: 'prog' }, h('summary', { text: 'ℹ️ Comment ça marche ?' }), h('p', { class: 'muted small', html: c.courseIntro })),
     nPages > 1 ? tabs : null, list,
     c.programme ? h('details', { class: 'prog' }, h('summary', { text: '📘 Programme officiel' }), h('p', { class: 'muted small', text: c.programme })) : null));
@@ -115,11 +115,11 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       const reveal = () => { const left = [...bank]; ids.forEach(x => { const j = left.findIndex(t => t.word === part.blanks[x]); placed[x] = left.splice(j, 1)[0]; status[x] = 'ok'; }); if (isLast) unlock(); draw(); };
       const bad = ids.filter(x => status[x] === 'ko').length;
       const hint = h('p', { class: 'muted small', text: pi === 0 && !ok ? 'Touche un mot, puis un trou.' : `Partie ${pi + 1} / ${pg.parts.length}` });
-      box.replaceChildren(hint, par, h('p', { class: 'ex', html: part.ex }),
+      box.replaceChildren(...[hint, par, h('p', { class: 'ex', html: part.ex }),
         ok ? null : h('div', { class: 'bank', role: 'group', 'aria-label': 'Mots disponibles' }, chips),
         h('p', { class: 'msg ' + (ok ? 'ok' : 'ko'), role: 'status', text: ok ? '✅ Juste !' : bad ? `${bad} trou${bad > 1 ? 's' : ''} à revoir : change le mot.` : '' }),
         ok ? (isLast ? null : h('button', { class: 'btn big', text: 'Partie suivante ➜', onclick: () => { pi++; placed = {}; status = {}; tries = 0; sel = null; bank = Cloze.bank(res(pi)); draw(); } }))
-          : h('div', { class: 'row cah-row' }, h('button', { class: 'btn', disabled: !full, text: 'Vérifier', onclick: check }), tries >= CONFIG.CLOZE_REVEAL_AFTER ? h('button', { class: 'btn alt', text: 'Voir la correction', onclick: reveal }) : null));
+          : h('div', { class: 'row cah-row' }, h('button', { class: 'btn', disabled: !full, text: 'Vérifier', onclick: check }), tries >= CONFIG.CLOZE_REVEAL_AFTER ? h('button', { class: 'btn alt', text: 'Voir la correction', onclick: reveal }) : null)].filter(Boolean));
       if (!UI.fits()) UI.squeeze([hint]);
     };
     body.push(block('retain', '✅ ' + pg.title, [box])); draw();

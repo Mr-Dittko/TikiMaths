@@ -41,8 +41,8 @@ CHAPTERS.pct.course = [
       { p: '40 % = 2 parts de 20 %. Quelle fraction ?', c: ['2/5', '2/4', '1/5', '4/5'], a: 0, e: '100 % = 5 parts de 20 %. On en prend 2 : 2/5.' }] }
   ] },
 
-  { id: 'l3', title: 'Trouver une part, retrouver le tout', goal: '25 % de 80 € · 25 % valent 30 €', pages: [
-    { t: 'text', k: 'goal', html: 'Tu sauras <strong>trouver une part</strong> (25 % de 80 €) et <strong>retrouver le tout</strong> quand on connaît une part (25 % valent 30 €).' },
+  { id: 'l3', title: 'Trouver une part', goal: '25 % de 80 €', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras <strong>trouver une part</strong> : par exemple 25 % de 80 €.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'On partage 100 % en 4 parts égales. Une part vaut :', c: ['25 %', '4 %', '20 %', '40 %'], a: 0, e: '100 ÷ 4 = 25 : chaque part vaut 25 %.' },
       { p: '60 % = 3 parts de 20 % sur 5 parts. Quelle fraction ?', c: ['3/5', '5/3', '3/20', '2/5'], a: 0, e: '3 parts sur 5 : 3/5.' }] },
@@ -53,28 +53,40 @@ CHAPTERS.pct.course = [
       'Valeur d’UNE part : 30 ÷ 5 = <strong>6 €</strong>.',
       'On prend 3 parts : 3 × 6 = <strong>18 €</strong>.'] },
     { t: 'try', spec: { mk: 'part', op: 'of' }, stepQ: true, scaffold: 'half', label: 'À toi : trouve la part' },
-    { t: 'text', k: 'discover', title: 'Retrouver le tout', html: 'Maintenant à l’envers. <strong>25 % valent 30 €.</strong> Combien vaut le tout ?<br>① 25 % = 1 part sur 4 : 1 part vaut 30 €.<br>② Le tout, ce sont les 4 parts : 4 × 30 = <strong>120 €</strong>.', bar: { k: 'whole', p: 25, part: 30 } },
-    { t: 'lesson', k: 'whole', title: 'Je manipule', html: 'Retrouve le tout en touchant les cases.' },
-    { t: 'try', spec: { mk: 'whole' }, stepQ: true, scaffold: 'none', label: 'À toi : retrouve le tout' },
-    { t: 'text', k: 'proof', title: 'Pourquoi la méthode de la barre marche', html: '<em>Propriété démontrée sur un exemple, valable pour tout pourcentage « qui tombe juste ».</em><br><strong>25 % de 80</strong> : 25 % = 1/4, et « prendre 1 part sur 4 », c’est multiplier par 1/4.<br>1/4 × 80 = 80 ÷ 4 = <strong>20</strong> : c’est la valeur d’UNE part.<br><strong>Retrouver le tout :</strong> si 1/4 du tout vaut 30, alors tout × 1/4 = 30. Pour « défaire » ×1/4, on fait l’opération inverse : tout = 30 ÷ 1/4 = 30 × 4 = <strong>120</strong>.' },
-    { t: 'text', k: 'trap', html: 'Avant de calculer, demande-toi : <strong>je connais le tout, ou seulement une part ?</strong> Si 20 % d’un prix valent 15 €, le prix entier est <em>plus grand</em> que 15 €.' },
+    { t: 'text', k: 'proof', title: 'Pourquoi la méthode de la barre marche', html: '<em>Propriété démontrée sur un exemple, valable pour tout pourcentage « qui tombe juste ».</em><br><strong>25 % de 80</strong> : 25 % = 1/4, et « prendre 1 part sur 4 », c’est multiplier par 1/4.<br>1/4 × 80 = 80 ÷ 4 = <strong>20</strong> : c’est la valeur d’UNE part.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'Pour <strong>trouver une part</strong> : valeur d’UNE part = {{a}} ÷ {{b}}.', blanks: { a: 'tout', b: 'nombre de parts' }, distract: ['prix'], ex: 'Ex. : 25 % de 80 € → 25 % = 1/4 ; 80 ÷ 4 = 20 € (UNE part).' },
-      { text: 'Puis je multiplie par le nombre de parts {{a}}.', blanks: { a: 'prises' }, distract: ['connues', 'totales'], ex: 'Ex. : 75 % de 80 € → 3 parts prises : 3 × 20 = 60 €.' },
+      { text: 'Puis je multiplie par le nombre de parts {{a}}.', blanks: { a: 'prises' }, distract: ['connues', 'totales'], ex: 'Ex. : 75 % de 80 € → 3 parts prises : 3 × 20 = 60 €.' }] },
+    { t: 'cahier', title: 'Bilan : trouver une part', lines: [
+      '<strong>Titre :</strong> Trouver une part.',
+      '<strong>Toujours passer par UNE part.</strong>',
+      '<strong>Trouver une part</strong> : valeur d’UNE part = [[tout ÷ nombre de parts]], puis × le nombre de parts [[prises]].<em class="ex">Ex. : 25 % de 80 € → 25 % = 1/4, donc 80 ÷ [[4]] = [[20]] €.</em>'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: '25 % de 80 € ?', c: ['20 €', '25 €', '32 €', '55 €'], a: 0, e: '80 ÷ 4 = 20.' },
+      { p: '60 % de 30 € ?', c: ['18 €', '6 €', '12 €', '20 €'], a: 0, e: '30 ÷ 5 = 6, puis 3 × 6 = 18.' }] }
+  ] },
+  { id: 'l9', title: 'Retrouver le tout', goal: '25 % valent 30 €', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras <strong>retrouver le tout</strong> quand on connaît une part : 25 % valent 30 €.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: '25 % d’un prix, c’est 1 part sur 4. Le prix entier, c’est :', c: ['4 parts', '1 part', '25 parts', '100 parts'], a: 0, e: 'Le tout, ce sont les 4 parts.' },
+      { p: 'Une part vaut 30 €. Combien valent 4 parts ?', c: ['120 €', '34 €', '7,50 €', '90 €'], a: 0, e: '4 × 30 = 120.' }] },
+    { t: 'text', k: 'discover', title: 'Retrouver le tout', html: 'Exemple : <strong>25 % valent 30 €.</strong> Combien vaut le tout ?<br>① 25 % = 1 part sur 4 : 1 part vaut 30 €.<br>② Le tout, ce sont les 4 parts : 4 × 30 = <strong>120 €</strong>.', bar: { k: 'whole', p: 25, part: 30 } },
+    { t: 'lesson', k: 'whole', title: 'Je manipule', html: 'Retrouve le tout en touchant les cases.' },
+    { t: 'try', spec: { mk: 'whole' }, stepQ: true, scaffold: 'none', label: 'À toi : retrouve le tout' },
+    { t: 'text', k: 'proof', title: 'Pourquoi la méthode marche', html: '<em>Propriété démontrée sur un exemple, valable pour tout pourcentage « qui tombe juste ».</em><br>Si 1/4 du tout vaut 30, alors tout × 1/4 = 30.<br>Pour « défaire » ×1/4, on fait l’opération inverse : tout = 30 ÷ 1/4 = 30 × 4 = <strong>120</strong>.' },
+    { t: 'text', k: 'trap', html: 'Avant de calculer, demande-toi : <strong>je connais le tout, ou seulement une part ?</strong> Si 20 % d’un prix valent 15 €, le prix entier est <em>plus grand</em> que 15 €.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'Pour <strong>retrouver le tout</strong> : valeur d’UNE part = {{a}} ÷ {{b}}.', blanks: { a: 'part connue', b: 'parts connues' }, distract: ['tout'], ex: 'Ex. : 25 % valent 30 € → 1 part connue : 30 ÷ 1 = 30 €.' },
       { text: 'Puis je multiplie par le nombre {{a}} de parts.', blanks: { a: 'total' }, distract: ['prises', 'connues'], ex: 'Ex. : 4 parts en tout : le tout = 4 × 30 = 120 €.' },
       { text: 'Avant de calculer, je me demande : je connais le {{a}} ou seulement une {{b}} ?', blanks: { a: 'tout', b: 'part' }, distract: ['prix'], ex: 'Ex. : si 20 % d’un prix valent 15 €, le prix entier est plus grand que 15 €.' }] },
-    { t: 'cahier', title: 'Bilan : la méthode de la barre', lines: [
-      '<strong>Titre :</strong> Trouver une part, retrouver le tout.',
-      '<strong>Toujours passer par UNE part.</strong>',
-      '<strong>Trouver une part</strong> : valeur d’UNE part = [[tout ÷ nombre de parts]], puis × le nombre de parts [[prises]].<em class="ex">Ex. : 25 % de 80 € → 25 % = 1/4, donc 80 ÷ [[4]] = [[20]] €.</em>',
+    { t: 'cahier', title: 'Bilan : retrouver le tout', lines: [
+      '<strong>Titre :</strong> Retrouver le tout.',
       '<strong>Retrouver le tout</strong> : valeur d’UNE part = [[part connue ÷ nombre de parts connues]], puis × le nombre [[total]] de parts.<em class="ex">Ex. : 25 % valent 30 € → 1 part = [[30]] €, donc le tout = [[4]] × 30 = [[120]] €.</em>',
       '<strong>Piège :</strong> je me demande toujours : je connais le [[tout]] ou seulement une [[part]] ?'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
-      { p: '25 % de 80 € ?', c: ['20 €', '25 €', '32 €', '55 €'], a: 0, e: '80 ÷ 4 = 20.' },
+      { p: '25 % valent 30 €. Quel est le tout ?', c: ['120 €', '7,50 €', '55 €', '75 €'], a: 0, e: '1 part = 30 €, 4 parts : 4 × 30 = 120.' },
       { p: '20 % d’un prix valent 15 €. Quel est le prix entier ?', c: ['75 €', '3 €', '15 €', '30 €'], a: 0, e: '20 % = 1 part sur 5. 1 part = 15 €, le tout = 5 × 15 = 75 €.' }] }
   ] },
-
   { id: 'l7', title: 'Exprimer une proportion en pourcentage', goal: '12 élèves sur 40, c’est quel pourcentage ?', pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras <strong>exprimer une proportion</strong> (une partie sur un tout) sous forme de <strong>pourcentage</strong> : 12 élèves sur 40, c’est quel pourcentage ?' },
     { t: 'quiz', title: 'Rappel', qs: [

@@ -343,7 +343,7 @@ const bk = (async () => {
   UI.go('chapters'); check('liste des chapitres sans NaN', !/NaN|undefined/.test(root.text));
   // Cours en leçons / pages
   const CR = CHAPTERS.pct.course; let nPages = 0;
-  check('cours : 8 leçons, ids uniques, deux facultatives (4e-3e et 3e)', CR.length === 8 && new Set(CR.map(l => l.id)).size === 8 && CR.filter(l => l.optional).length === 2);
+  check('cours : 9 leçons, ids uniques, deux facultatives (4e-3e et 3e)', CR.length === 9 && new Set(CR.map(l => l.id)).size === 9 && CR.filter(l => l.optional).length === 2);
   for (const L of CR) {
     check(`leçon ${L.id} : une démonstration`, L.pages.some(p => p.k === 'proof'));
     check(`leçon ${L.id} : objectif, à retenir et vérification`, L.pages[0].k === 'goal' || L.id === 'l6');
@@ -358,17 +358,17 @@ const bk = (async () => {
     });
   }
   { const st = T.getState(), C = T.Chapters, cl = C.cahiers('pct'); st.chapters.pct.cahier = {}; st.chapters.pct.pos = {}; st.chapters.pct.course = {};
-    check('cahier : un bilan (leçon 3), non écrit', cl.length === 1 && cl[0].lid === 'l3' && !cl[0].done && CR.find(l => l.id === 'l3').pages.every(p => p.t !== 'cahier' || p.lines.every(x => (x.match(/\[\[/g) || []).length === (x.match(/\]\]/g) || []).length)));
+    check('cahier : un bilan (leçon 3), non écrit', cl.length === 2 && cl[0].lid === 'l3' && cl[1].lid === 'l9' && !cl[0].done && CR.find(l => l.id === 'l3').pages.every(p => p.t !== 'cahier' || p.lines.every(x => (x.match(/\[\[/g) || []).length === (x.match(/\]\]/g) || []).length)));
     UI.go('courseLesson', 'pct', 'l3', cl[0].page); check('cahier : bilan complet + bouton C’est écrit, Suivant bloqué', root.text.includes('C’est écrit') && root.text.includes('tout ÷ nombre de parts') && !root.text.includes('…') && root.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled);
     { const pc = CR.find(l => l.id === 'l3').pages[cl[0].page - 1]; check('cahier : texte à trous avant le bilan (réponses valides, exemple sous chaque partie)', pc.t === 'cloze' && pc.parts.every(x => x.ex && Object.keys(x.blanks).every(id => x.text.includes('{{' + id + '}}')) && Object.values(x.blanks).every(w => !(x.distract || []).includes(w)))); }
     root.find(n => n.tagName === 'button' && n.text.includes('C’est écrit'))[0].onclick();
     check('cahier : écrit → Suivant débloqué, mémorisé', C.cahiers('pct')[0].done && !root.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled);
-    UI.go('cours', 'pct'); check('cahier : bouton « Cahier » dans le cours', root.find(n => n.tagName === 'button' && n.text.includes('Cahier')).length === 1); UI.go('cahier', 'pct'); check('cahier : écran liste', root.text.includes('1 / 1 bilan écrit') && !/NaN|undefined/.test(root.text));
+    UI.go('cours', 'pct'); check('barre du bas : onglet Cahier', fakeRoot.text !== undefined && T.UI._nav && T.UI._nav.text.includes('Cahier')); UI.go('cahier', 'pct'); check('cahier : écran liste', root.text.includes('1 / 2 bilans écrit') && !/NaN|undefined/.test(root.text));
     check('cahier : migration', T.Storage.migrate({ chapters: { pct: { cahier: { l3: true, zzz: true } } } }).chapters.pct.cahier.l3 === true && !('zzz' in T.Storage.migrate({ chapters: { pct: { cahier: { zzz: true } } } }).chapters.pct.cahier));
     st.chapters.pct.cahier = {}; st.chapters.pct.pos = {}; st.chapters.pct.course = {}; UI._cahierRev = false; }
   check('références officielles présentes dans le dépôt', ['BO-cycle4-programme-maths-annexe2.pdf', 'eduscol-4e-attendus-maths.pdf', 'eduscol-3e-attendus-maths.pdf', 'BO-cycle3-programme-maths-2025.pdf', 'BO-cycle4-programme-maths-2020.pdf', 'eduscol-cycle4-reperes-annuels-2019.pdf'].every(f => fs.existsSync(path.join(ROOT, 'docs/references', f))) && fs.existsSync(path.join(ROOT, 'docs/REFERENCES_OFFICIELLES.md')));
   check('chaque démonstration indique son statut (admise / démontrée / vérification)', CR.every(L => L.pages.filter(p => p.k === 'proof').every(p => /admise|démontrée|vérification|propriété des fractions/i.test(p.html))));
-  UI._coursePg = { pct: 0 }; UI.go('cours', 'pct'); const pg1 = root.text; UI._coursePg = { pct: 1 }; UI.go('cours', 'pct'); check('liste des leçons (2 écrans)', pg1.includes('Les repères') && !pg1.includes('Niveau 4e-3e') && root.text.includes('Niveau 4e-3e') && root.text.includes('Leçons 5 à 8'));
+  UI._coursePg = { pct: 0 }; UI.go('cours', 'pct'); const pg1 = root.text; UI._coursePg = { pct: 1 }; UI.go('cours', 'pct'); check('liste des leçons (2 écrans)', pg1.includes('Les repères') && !pg1.includes('Niveau 4e-3e') && root.text.includes('Niveau 4e-3e') && root.text.includes('Leçons 6 à 9'));
   UI._coursePg = null;
   // Jeux : coloriage magique
   { const lumC = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -450,7 +450,7 @@ const bk = (async () => {
   for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) for (let n = 0; n < 60; n++) { const q = T.CoefKit.question(k); check('coefficient ' + k + ' valide', new Set(q.choices).size === 4 && q.answerIndex >= 0 && !/NaN|undefined/.test(q.prompt + q.explain) && Number.isFinite(q.val)); }
   const rc = T.getState().chapters.pct; rc.course = {}; T.Chapters.markCourse('pct', 'l1'); check('leçon marquée, étape en cours', rc.course.l1 && !T.Chapters.steps('pct')[0].done);
   for (const L of CR) if (!L.optional) T.Chapters.markCourse('pct', L.id); check('étape Cours terminée sans la leçon facultative', T.Chapters.steps('pct')[0].done);
-  check('migration : leçons inconnues ignorées', Object.keys(T.Storage.migrate({ chapters: { pct: { course: { l1: true, zz: true } } } }).chapters.pct.course).join() === 'l1,l2,l3,l7,l4,l5,l8,l6');
+  check('migration : leçons inconnues ignorées', Object.keys(T.Storage.migrate({ chapters: { pct: { course: { l1: true, zz: true } } } }).chapters.pct.course).join() === 'l1,l2,l3,l9,l7,l4,l5,l8,l6');
 })();
 bk.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);

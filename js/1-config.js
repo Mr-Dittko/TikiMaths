@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 43,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 44,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
   SAVE_VERSION: 11,
@@ -51,7 +51,7 @@ const CONFIG = {
     COLOR_VALUES: [12, 15, 16, 18, 20, 24, 25, 30, 32, 36, 40, 45, 48, 50, 60, 64, 72, 75, 80, 90, 100, 120],
     VOYAGEUR_ROUNDS: 5, VOYAGEUR_PRICES: [40, 60, 80, 100, 120, 160, 200], VOYAGEUR_PCTS: [10, 20, 25, 30, 40, 50],
     PUZZLE_COLS: 4, PUZZLE_ROWS: 4, PUZZLE_JITTER: 0.3, PUZZLE_TIERS: [5, 11] },   // jeux : coloriage magique, tableau à débloquer (pièces de puzzle)
-  COURSE_PAGE_SIZE: 4,   // leçons par écran dans la liste du cours
+  COURSE_PAGE_SIZE: 5,   // leçons par écran dans la liste du cours
   REVIEW_TAGS: ['Énoncé flou', 'Explication trop longue', 'Erreur de calcul', 'Trop difficile', 'Trop facile', 'Faute / typo'],
   REVIEW_COMMENT_MAX: 400, REVIEW_SNAPSHOT_MAX: 500, REVIEW_KEEP: 600,   // relecture enseignant
   // Personnage de l'élève : 4 personnages × 4 stades (brouillons SVG). Le stade monte avec les chapitres validés.
