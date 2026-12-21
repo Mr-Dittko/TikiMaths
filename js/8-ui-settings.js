@@ -33,7 +33,8 @@ UI.screens.settings = function () {
       item('💾', 'Sauvegarde et données', 'Copier, restaurer ou effacer ma progression', () => UI.go('settingsSave')),
       item('🔍', 'Mode relecture : ' + (state.reviewOn ? 'ACTIVÉ' : 'désactivé'), state.reviewOn ? 'Touche pour désactiver' : 'Enseignant : naviguer et valider / noter', () => { state.reviewOn = !state.reviewOn; Storage.save(); UI.screens.settings(); UI.rvPaint(); }),
       state.reviewOn ? item('📋', 'Notes de relecture', `${Review.flags().length} à changer · à copier d’un coup`, () => UI.go('reviewNotes')) : null),
-    h('p', { class: 'muted small', text: `TikiMaths · build ${CONFIG.BUILD}` }));
+    h('p', { class: 'muted small', text: `TikiMaths · build ${CONFIG.BUILD}` }),
+    h('button', { class: 'btn alt', text: '🔄 Forcer la mise à jour', onclick: () => UI.forceUpdate() }));
 };
 
 UI.screens.settingsLook = function () {
@@ -55,4 +56,14 @@ UI.screens.settingsSave = function () {
     msg,
     h('button', { class: 'btn alt danger', text: 'Effacer ma progression', onclick: () => {
       if (confirm('Effacer toute ta progression ? Cette action est définitive.')) { Storage.reset(); UI.applySettings(); UI.go('home'); } } }));
+};
+
+// Force la dernière version : désinscrit le service worker, vide les caches, recharge (la progression n'est pas touchée : elle est dans localStorage)
+UI.forceUpdate = async function () {
+  UI.toast('Mise à jour… ⏳');
+  try {
+    if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+  } catch (e) { /* on recharge quand même */ }
+  location.reload();
 };
