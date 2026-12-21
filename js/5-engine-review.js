@@ -24,8 +24,6 @@ const Review = {
     for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) add('chap', `chap.coef.${k}`, `Coefficient : modèle ${k}`, { q: () => Chapters.make({ coef: k }) });
     METHODS.pct.recap.forEach((t, i) => add('meth', `meth.pct.recap.${i + 1}`, `Fiche Schémas en barres — à retenir ${i + 1}/${METHODS.pct.recap.length}`, { text: t }));
     c.manip.forEach((m, i) => add('chap', `chap.manip.${i + 1}`, `Manipulation : ${m.title}`, { text: m.text }));
-    c.resume.template.forEach((par, i) => add('chap', `chap.resume.${i + 1}`, `Résumé à compléter (¶ ${i + 1}/${c.resume.template.length}) — réponses entre [ ]`, { text: par.replace(/\{\{(\w+)\}\}/g, (_, k) => `<strong>[${c.resume.blanks[k].answer}]</strong>`) }));
-    c.guide.forEach((g, i) => add('chap', `chap.guide.${i + 1}`, `Exemple guidé : ${g.label}`, { q: () => Chapters.make(g) }));
     const seen = new Set();
     c.eval.forEach(sp => { const k = sp.mk ? `mk.${sp.mk}.${sp.op || ''}` : `gen.${sp.gen}.${sp.d}`; if (seen.has(k)) return; seen.add(k); add('chap', `chap.eval.${k}`, `Évaluation : ${sp.mk ? `modèle ${sp.mk}${sp.op ? ' (' + sp.op + ')' : ''}` : `${sp.gen} ${sp.d}`}`, { q: () => Chapters.make(sp) }); });
     for (const id of Object.keys(METHODS).filter(x => x !== 'pct')) METHODS[id].recap.forEach((t, i) => add('meth', `meth.${id}.${i + 1}`, `${METHODS[id].name} — à retenir ${i + 1}/${METHODS[id].recap.length}`, { text: t }));

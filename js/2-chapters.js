@@ -13,26 +13,6 @@ const CHAPTERS = {
       { type: 'voyageur', optional: true, title: 'Le voyageur s’est trompé', text: 'Soldes de Noël : trouve l’étape fausse dans le calcul de Mako.' }
     ],
 
-    // Résumé à compléter : {{id}} = trou ; la banque contient les bonnes réponses et quelques intrus
-    resume: {
-      template: [
-        'Un pourcentage exprime une part de {{a1}}. Par exemple, 25 % veut dire 25 pour {{a2}}, c’est-à-dire la fraction {{b}}.',
-        'Pour calculer 75 % de 80 : je coupe la barre en {{c}} parts égales (des parts de 25 %), la valeur d’UNE part est 80 ÷ {{c2}} = 20. Puis je multiplie par le nombre de parts : {{d}} × 20 = 60.',
-        'Pour retrouver le tout : 25 % veut dire que l’on partage le tout en <strong>4 parts égales</strong> (des quarts). Si 25 % (1 part) valent 30 €, alors 1 part vaut {{f}} € et le tout (4 parts, soit 100 %) vaut {{g}} €.',
-        'Après une hausse puis une baisse du même pourcentage, on ne retrouve pas le prix de départ : la baisse se calcule sur la {{e}} base.'
-      ],
-      blanks: { a1: { answer: '100' }, a2: { answer: '100' }, b: { answer: '1/4' }, c: { answer: '4' }, c2: { answer: '4' }, d: { answer: '3' }, f: { answer: '30' }, g: { answer: '120' }, e: { answer: 'nouvelle' } },
-      bars: { 2: { k: 'whole', p: 25, part: 30 } },   // schéma affiché sous le paragraphe n° (aide visuelle, sans donner la réponse)
-      distract: ['10', '1/2', 'même', '75']
-    },
-
-    // Exemples guidés : exemple expliqué pas à pas, puis exercice jumeau à compléter (l'aide s'efface : half → none)
-    guide: [
-      { mk: 'part', op: 'of', label: 'Trouver une part', scaffold: 'half' },
-      { mk: 'whole', label: 'Retrouver le tout', scaffold: 'none' },
-      { mk: 'chain', label: 'Augmenter puis diminuer', scaffold: 'none', stepQ: true }
-    ],
-
     // Évaluation : 10 questions mélangées (mk = modèle du Carnet de méthodes, gen = modèle de ExerciseGenerators)
     eval: [
       { mk: 'part', op: 'of' }, { mk: 'part', op: 'of' }, { mk: 'part', op: 'plus' }, { mk: 'part', op: 'minus' },

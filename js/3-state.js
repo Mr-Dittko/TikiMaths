@@ -1,6 +1,6 @@
 /* ===== 3 · STATE : état + sauvegarde localStorage + migrations ===== */
 // Progression d'un chapitre (état vierge)
-function blankChapter() { return { course: {}, lessons: {}, pos: {}, cahier: {}, manip: {}, resume: false, guide: {}, evals: [], passDays: [], lastPassT: 0 }; }
+function blankChapter() { return { course: {}, lessons: {}, pos: {}, cahier: {}, manip: {}, evals: [], passDays: [], lastPassT: 0 }; }
 function createDefaultState() {
   return {
     version: CONFIG.SAVE_VERSION,
@@ -50,8 +50,6 @@ const Storage = {
         if (p && typeof p === 'object') { const max = cl(p.max); c.pos[l.id] = { at: Math.min(cl(p.at), max), max }; }
       }
       c.manip = flags(o.manip, ch.manip.map((_, i) => 'm' + i));
-      c.guide = flags(o.guide, ch.guide.map((_, i) => 'g' + i));
-      c.resume = !!o.resume;
       c.passDays = (Array.isArray(o.passDays) ? o.passDays : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-10);
       c.lastPassT = num(o.lastPassT);
       c.evals = (Array.isArray(o.evals) ? o.evals : []).filter(e => e && Number.isFinite(e.t) && Array.isArray(e.items) && e.items.length).slice(-CONFIG.EVAL_KEEP).map(e => ({

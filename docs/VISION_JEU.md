@@ -30,5 +30,5 @@ Principe : **la trame récompense la maîtrise, jamais l'activité.** Ce documen
 5. Défi du jour / mission du jour (5 min : nouveau + à rafraîchir).
 
 ## Parcours d'un chapitre (décidé le 18/12/2026)
-Cours → **Manipuler** → Résumé à compléter → Exemples guidés (exemple pas à pas, puis exercice jumeau à saisir) → S'entraîner → Évaluation (10 questions, 80 % sur 2 jours différents = validé, « à rafraîchir » après 28 jours).
+Cours (manipulations, exercices guidés et bilans dans les leçons) → S'entraîner (séries + jeux facultatifs) → Évaluation (depuis le build 47) (10 questions, 80 % sur 2 jours différents = validé, « à rafraîchir » après 28 jours).
 **Règle : chaque chapitre contient au moins une activité de manipulation** (curseur, association, découpage…) pour aider la compréhension.

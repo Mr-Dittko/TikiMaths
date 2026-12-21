@@ -38,10 +38,7 @@ const Chapters = {
     const c = CHAPTERS[id], r = this.rec(id);
     return [
       { key: 'cours', label: 'Cours', sub: `${c.course.filter(l => r.course[l.id]).length} / ${c.course.length} leçons`, done: c.course.every(l => l.optional || r.course[l.id]) },
-      { key: 'manip', label: 'Manipuler', sub: `${c.manip.filter((_, i) => r.manip['m' + i]).length} / ${c.manip.length} activités`, done: c.manip.every((m, i) => m.optional || r.manip['m' + i]) },
-      { key: 'resume', label: 'Résumé à compléter', sub: r.resume ? 'réussi' : 'à faire', done: r.resume },
-      { key: 'guide', label: 'Exemples guidés', sub: `${c.guide.filter((_, i) => r.guide['g' + i]).length} / ${c.guide.length} réussis`, done: c.guide.every((_, i) => r.guide['g' + i]) },
-      { key: 'train', label: 'S’entraîner', sub: 'séries libres', done: state.sessions.some(s => s.cat === c.skill) },
+      { key: 'train', label: 'S’entraîner', sub: 'séries et jeux', done: state.sessions.some(s => s.cat === c.skill) },
       { key: 'eval', label: 'Évaluation', sub: r.passDays.length ? `réussie ${r.passDays.length} jour${r.passDays.length > 1 ? 's' : ''} sur ${CONFIG.EVAL_PASS_DAYS}` : 'à passer', done: r.passDays.length >= CONFIG.EVAL_PASS_DAYS }
     ];
   },
@@ -49,7 +46,7 @@ const Chapters = {
   status(id, now = Date.now()) {
     const r = this.rec(id);
     if (r.passDays.length >= CONFIG.EVAL_PASS_DAYS) return now - r.lastPassT > CONFIG.CHAPTER_REFRESH_DAYS * 86400000 ? 'refresh' : 'validated';
-    const started = r.resume || Object.values(r.course).some(Boolean) || r.evals.length || Object.values(r.lessons).some(Boolean) || Object.values(r.manip).some(Boolean) || Object.values(r.guide).some(Boolean);
+    const started = Object.values(r.course).some(Boolean) || r.evals.length || Object.values(r.lessons).some(Boolean) || Object.values(r.manip).some(Boolean);
     return started ? 'learning' : 'new';
   },
   STATUS_LABEL: { new: 'Nouveau', learning: 'En cours', validated: '✅ Validé', refresh: '↻ À rafraîchir' },
@@ -64,8 +61,6 @@ const Chapters = {
   passed(id, lid, i) { return !!this.rec(id).course[lid] || i < this.pos(id, lid).max; },
   markLesson(id, kind) { this.rec(id).lessons[kind] = true; Storage.save(); },
   markManip(id, i) { this.rec(id).manip['m' + i] = true; Storage.save(); },
-  markResume(id) { this.rec(id).resume = true; Storage.save(); },
-  markGuide(id, i) { this.rec(id).guide['g' + i] = true; Storage.save(); },
 
   // Une question à partir d'une description : { mk, op } (Carnet de méthodes), { gen, d } (modèle tiré) ou { g: [diff, index] } (modèle précis)
   // La question garde sa description (`ref`) : elle permet de la « repasser » avec d'autres nombres.

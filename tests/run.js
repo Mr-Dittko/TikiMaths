@@ -266,19 +266,12 @@ const bk = (async () => {
   // Chapitre pilote : saisie tolérante, texte à trous, étapes, migration, écrans
   const { Answer, Cloze, Chapters, CHAPTERS } = T;
   for (const [s, v, ok] of [['12,5', 12.5, 1], ['12.5', 12.5, 1], [' 12 ', 12, 1], ['12 %', 12, 1], ['12€', 12, 1], ['1 000', 1000, 1], ['1\u00a0000', 1000, 1], ['−3', -3, 1], ['abc', 12, 0], ['', 12, 0], ['12,5', 12, 0], ['1,2,3', 1, 0]]) check(`saisie « ${s} » vs ${v}`, Answer.matches(s, v) === !!ok);
-  const R = CHAPTERS.pct.resume, bank = Cloze.bank(R), nb = Object.keys(R.blanks).length;
-  check('texte à trous : banque = réponses + intrus, ids uniques', bank.length === nb + R.distract.length && new Set(bank.map(t => t.id)).size === bank.length);
-  check('texte à trous : chaque trou du texte a une réponse', R.template.join(' ').match(/\{\{(\w+)\}\}/g).length === nb && Object.keys(R.blanks).every(k => R.template.join(' ').includes('{{' + k + '}}')));
-  const good = {}; for (const k of Object.keys(R.blanks)) good[k] = bank.find(t => t.word === R.blanks[k].answer);
-  check('texte à trous : tout juste accepté', Cloze.check(R, good).all);
-  check('texte à trous : un trou faux refusé', !Cloze.check(R, { ...good, b: bank.find(t => t.word === '10') }).all);
-  const ST = Chapters.steps('pct'); check('chapitre : 6 étapes, statut nouveau', ST.length === 6 && Chapters.status('pct') === 'new');
-  Chapters.markResume('pct'); check('chapitre : statut en cours après une étape', Chapters.status('pct') === 'learning');
+  const ST = Chapters.steps('pct'); check('chapitre : 3 étapes (cours, s’entraîner, évaluation), statut nouveau', ST.length === 3 && ST.map(x => x.key).join() === 'cours,train,eval' && Chapters.status('pct') === 'new');
+  Chapters.markManip('pct', 0); check('chapitre : statut en cours après une étape', Chapters.status('pct') === 'learning');
   check('migration : chapters absent → restauré', (T.Storage.migrate({ version: 3 }).chapters.pct.evals || []).length === 0);
-  for (let i = 0; i < 40; i++) for (const sp of [...CHAPTERS.pct.guide, ...CHAPTERS.pct.eval]) { const q = Chapters.make(sp); check('question chapitre valide', new Set(q.choices).size === 4 && q.choices[q.answerIndex] !== undefined && !/NaN|undefined/.test(q.prompt + q.explain + q.choices.join()) && Number.isFinite(q.val) && q.ref); }
+  for (let i = 0; i < 40; i++) for (const sp of [...CHAPTERS.pct.eval]) { const q = Chapters.make(sp); check('question chapitre valide', new Set(q.choices).size === 4 && q.choices[q.answerIndex] !== undefined && !/NaN|undefined/.test(q.prompt + q.explain + q.choices.join()) && Number.isFinite(q.val) && q.ref); }
   check('explainSteps découpe en phrases', Chapters.explainSteps('A. B ! C ?').length === 3);
-  for (const [name, args] of [['chapters', []], ['chapter', ['pct']], ['cours', ['pct']], ['manip', ['pct']], ['manipSlider', ['pct', 0]], ['manipMatch', ['pct', 1]], ['resume', ['pct']], ['guide', ['pct', 0]]]) { UI.screens[name](...args); check('écran ' + name + ' sans NaN', !/NaN|undefined/.test(root.text) && root.text.length > 20, root.text.slice(0, 80)); }
-  UI.screens.guide('pct', 1); UI.screens.guide('pct', 2);
+  for (const [name, args] of [['chapters', []], ['chapter', ['pct']], ['cours', ['pct']], ['manip', ['pct']], ['manipSlider', ['pct', 0]], ['manipMatch', ['pct', 1]]]) { UI.screens[name](...args); check('écran ' + name + ' sans NaN', !/NaN|undefined/.test(root.text) && root.text.length > 20, root.text.slice(0, 80)); }
   // Évaluation : notation, historique, validation, repasser
   const Ev = T.Evaluation, day = n => new Date(2026, 0, n, 12).getTime(), rec = Chapters.rec('pct');
   const run = (okAll, now, mode) => { const E = mode || Ev.start('pct'); for (let k = 0; k < E.qs.length; k++) { Ev.pick(okAll ? E.qs[k].answerIndex : (E.qs[k].answerIndex + 1) % 4); Ev.next(); } return Ev.finish(now); };
@@ -444,7 +437,7 @@ const bk = (async () => {
       fakeRoot.find(n => n.tagName === 'button' && n.className.includes('pa'))[R[i].answerIndex].onclick();
       fakeRoot.find(n => n.tagName === 'button' && (n.text.includes('suivant') || n.text.trim() === 'Terminer'))[0].onclick(); }
     check('voyageur : erreur signalée puis manipulation validée', first && T.Chapters.rec('pct').manip.m3 === true);
-    check('voyageur : activité facultative (l’étape Manipuler reste validable avec 3/4)', T.Chapters.steps('pct').find(s => s.key === 'manip').sub.includes('/ 4')); }
+    check('voyageur : activité facultative', CHAPTERS.pct.manip.some(m => m.type === 'voyageur' && m.optional)); }
   for (let n = 0; n < 40; n++) { const subs = UI.stepSubs(T.Chapters.make({ mk: 'chain' })); if (!subs || subs.length !== 2 || subs.some(x => !Number.isFinite(x.v) || /NaN|undefined/.test(x.t + x.e))) { check('exemple guidé « augmenter puis diminuer » : étapes valides', false, JSON.stringify(subs)); break; } if (n === 39) check('exemple guidé « augmenter puis diminuer » : 2 étapes valides', true); }
   for (let n = 0; n < 40; n++) { const q = T.CoefKit.question('prop'); if (!q.explain.includes('💡')) { check('correction : astuce de calcul mental (proportion)', false, q.explain); break; } if (n === 39) check('correction : astuce de calcul mental (proportion)', true); }
   for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) for (let n = 0; n < 60; n++) { const q = T.CoefKit.question(k); check('coefficient ' + k + ' valide', new Set(q.choices).size === 4 && q.answerIndex >= 0 && !/NaN|undefined/.test(q.prompt + q.explain) && Number.isFinite(q.val)); }
