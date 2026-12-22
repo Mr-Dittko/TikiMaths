@@ -246,3 +246,4 @@ body.with-nav .rvbar { bottom:64px; } body.rv-on #app { padding-bottom:84px; } b
 .replay { min-height:44px; margin-top:6px; }
 @media (prefers-reduced-motion: reduce) { .mcell.anim-in, .mcell.anim-out, .mbar-brace span, .mcell.new::before, .mcell.anim-out .la, .mcell.anim-out .lb { animation:none; } .mcell.anim-out { border-style:dashed; } .mcell.anim-out .la { display:none; } .mcell.anim-out .lb { display:inline; } }
 .helprow { display:flex; flex-wrap:wrap; gap:4px 16px; } .helprow:empty { display:none; } .helprow .link { min-height:44px; }
+.lp.cl .mcard { padding:6px 12px; } .lp.cl .list { gap:6px; }

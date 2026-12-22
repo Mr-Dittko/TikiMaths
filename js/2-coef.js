@@ -57,6 +57,8 @@ const CoefKit = {
       const [t, b] = find([10, 20, 25, 15, 5, 50], [40, 60, 80, 100, 120, 200], (t, b) => b * (1 + t / 100));
       const c = Math.round((1 + t / 100) * 1000) / 1000, after = Math.round(b * c * 100) / 100; val = b; unit = '€';
       prompt = `Après une augmentation de ${f(t)} %, un article coûte ${f(after)} €. Quel était son prix de départ ?`;
+      subs = [{ t: `Étape 1 : une hausse de ${f(t)} %, c’est multiplier par combien ?`, v: c, e: `1 + ${f(t)}/100 = ${f(c)}.`, unit: '' },
+        { t: `Étape 2 : quel est le prix de départ ? (${f(after)} ÷ ${f(c)})`, v: b, e: `${f(after)} ÷ ${f(c)} = ${f(b)} €. On divise par le coefficient.` }];
       explain = `Coefficient : ${f(c)}. Départ × ${f(c)} = ${f(after)}, donc départ = ${f(after)} ÷ ${f(c)} = ${f(b)} €. On divise par le coefficient. 💡 Astuce : vérifie en repartant de ton résultat : ${f(b)} × ${f(c)} = ${f(after)}.`; deltas = [-10, -5, 5, 10, after - b, -(after - b)];
     } else if (kind === 'prop') {
       let pct = 50, tout = 20, part = 10;
@@ -74,6 +76,9 @@ const CoefKit = {
       const [a, d] = P([[20, 20], [10, 10], [50, 50], [25, 20], [10, 20], [50, 20]]);
       const c1 = 1 + a / 100, c2 = 1 - d / 100; val = Math.round(c1 * c2 * 1000) / 1000;
       prompt = `Un prix augmente de ${a} % puis diminue de ${d} %. Par quel nombre est-il multiplié en tout ?`;
+      subs = [{ t: `Étape 1 : augmenter de ${a} %, c’est multiplier par combien ?`, v: c1, e: `1 + ${a}/100 = ${f(c1)}.`, unit: '' },
+        { t: `Étape 2 : diminuer de ${d} %, c’est multiplier par combien ?`, v: c2, e: `1 − ${d}/100 = ${f(c2)}.`, unit: '' },
+        { t: `Étape 3 : par quel nombre est-il multiplié en tout ? (${f(c1)} × ${f(c2)})`, v: val, e: `${f(c1)} × ${f(c2)} = ${f(val)}.`, unit: '' }];
       explain = `Augmenter de ${a} % : × ${f(c1)}. Diminuer de ${d} % : × ${f(c2)}. En tout : ${f(c1)} × ${f(c2)} = ${f(val)}. 💡 Astuce : les pourcentages ne s’additionnent pas, ce sont les coefficients qu’on multiplie.`; deltas = [-0.2, -0.1, -0.01, 0.01, 0.1, 0.2];
     }
     const { choices, answerIndex } = this._choices(val, deltas, unit);

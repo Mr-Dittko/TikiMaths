@@ -336,9 +336,9 @@ const bk = (async () => {
   UI.go('chapters'); check('liste des chapitres sans NaN', !/NaN|undefined/.test(root.text));
   // Cours en leçons / pages
   const CR = CHAPTERS.pct.course; let nPages = 0;
-  check('cours : 9 leçons, ids uniques, deux facultatives (4e-3e et 3e)', CR.length === 9 && new Set(CR.map(l => l.id)).size === 9 && CR.filter(l => l.optional).length === 2);
+  check('cours : 12 leçons, ids uniques, cinq facultatives (4e-3e et 3e)', CR.length === 12 && new Set(CR.map(l => l.id)).size === 12 && CR.filter(l => l.optional).length === 5);
   for (const L of CR) {
-    check(`leçon ${L.id} : une démonstration (sauf l9 : aucune propriété à démontrer, décision du 22/12)`, L.id === 'l9' || L.pages.some(p => p.k === 'proof'));
+    check(`leçon ${L.id} : une démonstration (sauf l9 et l10 : aucune propriété à démontrer)`, ['l9', 'l10'].includes(L.id) || L.pages.some(p => p.k === 'proof'));
     check(`leçon ${L.id} : objectif, à retenir et vérification`, L.pages[0].k === 'goal' || L.id === 'l6');
     L.pages.forEach((pg, i) => {
       nPages++; check(`${L.id} p${i + 1} : type connu`, ['text', 'steps', 'lesson', 'try', 'quiz', 'cahier', 'cloze'].includes(pg.t));
@@ -351,12 +351,12 @@ const bk = (async () => {
     });
   }
   { const st = T.getState(), C = T.Chapters, cl = C.cahiers('pct'), c3 = cl.find(x => x.lid === 'l3'); st.chapters.pct.cahier = {}; st.chapters.pct.pos = {}; st.chapters.pct.course = {};
-    check('cahier : 8 bilans (leçons 1 à 8, hors l6), non écrits', cl.length === 8 && c3 && cl.every(x => !x.done) && CR.find(l => l.id === 'l3').pages.every(p => p.t !== 'cahier' || p.lines.every(x => (x.match(/\[\[/g) || []).length === (x.match(/\]\]/g) || []).length)));
+    check('cahier : 11 bilans (toutes les leçons sauf l6), non écrits', cl.length === 11 && c3 && cl.every(x => !x.done) && CR.find(l => l.id === 'l3').pages.every(p => p.t !== 'cahier' || p.lines.every(x => (x.match(/\[\[/g) || []).length === (x.match(/\]\]/g) || []).length)));
     UI.go('courseLesson', 'pct', 'l3', c3.page); check('cahier : bilan complet + bouton C’est écrit, Suivant bloqué', root.text.includes('C’est écrit') && root.text.includes('tout ÷ nombre de parts') && !root.text.includes('…') && root.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled);
     { const pc = CR.find(l => l.id === 'l3').pages[c3.page - 1]; check('cahier : texte à trous avant le bilan (réponses valides, exemple sous chaque partie)', pc.t === 'cloze' && pc.parts.every(x => x.ex && Object.keys(x.blanks).every(id => x.text.includes('{{' + id + '}}')) && Object.values(x.blanks).every(w => !(x.distract || []).includes(w)))); }
     root.find(n => n.tagName === 'button' && n.text.includes('C’est écrit'))[0].onclick();
     check('cahier : écrit → Suivant débloqué, mémorisé', C.cahiers('pct').find(x => x.lid === 'l3').done && !root.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled);
-    UI.go('cours', 'pct'); check('barre du bas : onglet Cahier', fakeRoot.text !== undefined && T.UI._nav && T.UI._nav.text.includes('Cahier')); UI.go('cahier', 'pct'); check('cahier : écran liste', root.text.includes('1 / 8 bilans écrit') && !/NaN|undefined/.test(root.text));
+    UI.go('cours', 'pct'); check('barre du bas : onglet Cahier', fakeRoot.text !== undefined && T.UI._nav && T.UI._nav.text.includes('Cahier')); UI.go('cahier', 'pct'); check('cahier : écran liste', root.text.includes('1 / 11 bilans écrit') && !/NaN|undefined/.test(root.text));
     check('cahier : migration', T.Storage.migrate({ chapters: { pct: { cahier: { l3: true, zzz: true } } } }).chapters.pct.cahier.l3 === true && !('zzz' in T.Storage.migrate({ chapters: { pct: { cahier: { zzz: true } } } }).chapters.pct.cahier));
     st.chapters.pct.cahier = {}; st.chapters.pct.pos = {}; st.chapters.pct.course = {}; UI._cahierRev = false; }
   { const K = T.MethodKit, ab = K.animBar({ m: 'pct', k: 'part', p: 25, b: 80, op: 'plus', anim: true }), db = K.animBar({ m: 'pct', k: 'part', p: 25, b: 80, op: 'minus', anim: true });
@@ -371,10 +371,10 @@ const bk = (async () => {
     check('aide pas à pas : schéma non géré → null', K.helpSteps({ k: 'chain', b: 100, p: 20 }) === null);
     UI.go('courseLesson', 'pct', 'l4', 4); check('cours : bouton « Pas à pas » sur l’exercice', root.find(n => n.tagName === 'button' && n.text.includes('Pas à pas')).length === 1);
     const pr = root.text; root.find(n => n.tagName === 'button' && n.text.includes('Pas à pas'))[0].onclick(); check('aide pas à pas : s’ouvre sur la leçon en étapes', root.text.includes('Suivant') && !/NaN|undefined|null/.test(root.text)); }
-  for (const kd of ['up', 'down']) for (let n = 0; n < 30; n++) { const q = T.Chapters.make({ coef: kd }), sb = T.UI.stepSubs(q); if (!sb || sb.length !== 2 || sb.some(x => !Number.isFinite(x.v) || /NaN|undefined/.test(x.t + x.e)) || sb[1].v !== q.val || sb[0].unit !== '') { check('coefficient ' + kd + ' : 2 sous-questions (coefficient puis prix)', false); break; } if (n === 29) check('coefficient ' + kd + ' : 2 sous-questions (coefficient puis prix)', true); }
+  for (const [kd, nb] of [['up', 2], ['down', 2], ['back', 2], ['chain', 3]]) for (let n = 0; n < 30; n++) { const q = T.Chapters.make({ coef: kd }), sb = T.UI.stepSubs(q); if (!sb || sb.length !== nb || sb.some(x => !Number.isFinite(x.v) || /NaN|undefined/.test(x.t + x.e)) || sb[nb - 1].v !== q.val || sb[0].unit !== '') { check('coefficient ' + kd + ' : sous-questions cohérentes (la dernière donne la réponse)', false); break; } if (n === 29) check('coefficient ' + kd + ' : sous-questions cohérentes (la dernière donne la réponse)', true); }
   check('références officielles présentes dans le dépôt', ['BO-cycle4-programme-maths-annexe2.pdf', 'eduscol-4e-attendus-maths.pdf', 'eduscol-3e-attendus-maths.pdf', 'BO-cycle3-programme-maths-2025.pdf', 'BO-cycle4-programme-maths-2020.pdf', 'eduscol-cycle4-reperes-annuels-2019.pdf'].every(f => fs.existsSync(path.join(ROOT, 'docs/references', f))) && fs.existsSync(path.join(ROOT, 'docs/REFERENCES_OFFICIELLES.md')));
   check('chaque démonstration indique son statut (admise / démontrée / vérification)', CR.every(L => L.pages.filter(p => p.k === 'proof').every(p => /admise|démontrée|vérification|propriété des fractions/i.test(p.html))));
-  UI._coursePg = { pct: 0 }; UI.go('cours', 'pct'); const pg1 = root.text; UI._coursePg = { pct: 1 }; UI.go('cours', 'pct'); check('liste des leçons (2 écrans)', pg1.includes('Les repères') && !pg1.includes('Niveau 4e-3e') && root.text.includes('Niveau 4e-3e') && root.text.includes('Leçons 6 à 9'));
+  UI._coursePg = { pct: 0 }; UI.go('cours', 'pct'); const pg1 = root.text; UI._coursePg = { pct: 1 }; UI.go('cours', 'pct'); check('liste des leçons (3 écrans)', pg1.includes('Les repères') && !pg1.includes('Niveau 4e-3e') && root.text.includes('Niveau 4e-3e') && root.text.includes('Leçons 5 à 8'));
   UI._coursePg = null;
   // Jeux : coloriage magique
   { const lumC = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -456,7 +456,7 @@ const bk = (async () => {
   for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) for (let n = 0; n < 60; n++) { const q = T.CoefKit.question(k); check('coefficient ' + k + ' valide', new Set(q.choices).size === 4 && q.answerIndex >= 0 && !/NaN|undefined/.test(q.prompt + q.explain) && Number.isFinite(q.val)); }
   const rc = T.getState().chapters.pct; rc.course = {}; T.Chapters.markCourse('pct', 'l1'); check('leçon marquée, étape en cours', rc.course.l1 && !T.Chapters.steps('pct')[0].done);
   for (const L of CR) if (!L.optional) T.Chapters.markCourse('pct', L.id); check('étape Cours terminée sans la leçon facultative', T.Chapters.steps('pct')[0].done);
-  check('migration : leçons inconnues ignorées', Object.keys(T.Storage.migrate({ chapters: { pct: { course: { l1: true, zz: true } } } }).chapters.pct.course).join() === 'l1,l2,l3,l9,l7,l4,l5,l8,l6');
+  check('migration : leçons inconnues ignorées', Object.keys(T.Storage.migrate({ chapters: { pct: { course: { l1: true, zz: true } } } }).chapters.pct.course).join() === 'l1,l2,l3,l9,l7,l4,l5,l10,l11,l12,l8,l6');
 })();
 bk.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);

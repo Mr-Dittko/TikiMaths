@@ -163,12 +163,12 @@ CHAPTERS.pct.course = [
       { p: 'On augmente un prix de 10 %, puis on le diminue de 10 %. Le prix final est :', c: ['plus petit que le prix de départ', 'égal au prix de départ', 'plus grand que le prix de départ', 'nul'], a: 0, e: 'Le 2e pourcentage se calcule sur un prix plus grand : on enlève plus qu’on a ajouté. Exemple : 100 → 110 → 99.' }] }
   ] },
 
-  { id: 'l5', title: 'Méthode générale : le coefficient', goal: 'Marche avec 15,5 %, 7 %…', optional: true, level: '4e-3e', pages: [
-    { t: 'text', k: 'goal', html: 'Tu sauras calculer avec <em>n’importe quel</em> pourcentage (15,5 %, 7 %…) grâce à une méthode générale : le <strong>coefficient multiplicateur</strong>.<br><em>Au programme : coefficient multiplicateur défini en 4e, lien pourcentage d’évolution ↔ coefficient en 3e. En 6e ou 5e, tu peux passer cette leçon.</em>' },
+  { id: 'l5', title: 'p % d’une quantité', goal: '15,5 % de 200', optional: true, level: '4e-3e', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras calculer <strong>p % d’une quantité</strong> pour <em>n’importe quel</em> pourcentage (15,5 %, 7 %…).<br><em>Au programme : coefficient multiplicateur défini en 4e, lien pourcentage d’évolution ↔ coefficient en 3e. En 6e ou 5e, tu peux passer cette leçon.</em>' },
     { t: 'text', k: 'discover', title: 'Pourquoi une autre méthode ?', html: 'La barre est parfaite quand le pourcentage se découpe joliment (50 %, 25 %, 20 %, 10 %). Mais pour <strong>15,5 %</strong> ou <strong>7 %</strong>, il n’y a pas de beau découpage.<br>Il nous faut une méthode qui marche <strong>tout le temps</strong>. Une calculatrice peut aider.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: '25 % de 80 vaut :', c: ['20', '25', '32', '55'], a: 0, e: '80 ÷ 4 = 20.' },
-      { p: 'Un prix de 80 € augmente de 25 %. Nouveau prix ?', c: ['100 €', '105 €', '20 €', '60 €'], a: 0, e: '25 % de 80 = 20, donc 80 + 20 = 100 €.' }] },
+      { p: 'Le pourcentage 25 % s’écrit en fraction :', c: ['25/100', '25/10', '100/25', '1/25'], a: 0, e: '25 % = 25 pour 100 = 25/100.' }] },
     { t: 'text', k: 'discover', title: '« de » veut dire ×', html: 'Dans un énoncé, le mot <strong>« de »</strong> veut dire <strong>multiplier</strong>.<br>25 % de 80 = <strong>25/100 × 80</strong> = 0,25 × 80 = 20.<br>Prendre un pourcentage d’une quantité, c’est multiplier la quantité par la fraction <strong>p/100</strong>.' },
     { t: 'steps', title: '15,5 % de 200', steps: [
       '« de » veut dire × : 15,5 % de 200 = <strong>15,5/100 × 200</strong>.',
@@ -176,35 +176,88 @@ CHAPTERS.pct.course = [
       '0,155 × 200 = <strong>31</strong>.',
       '<strong>À la calculatrice</strong>, on tape tout à la suite : <strong>15,5 × 200 ÷ 100</strong> (la barre de fraction se tape ÷) ou <strong>15,5 ÷ 100 × 200</strong>.'] },
     { t: 'try', spec: { coef: 'of' }, scaffold: 'none', label: 'À toi : p % de N' },
+    { t: 'text', k: 'proof', title: 'Pourquoi p % de q = q % de p', html: '<em>Propriété démontrée pour tous les nombres p et q.</em><br>p % de q = p/100 × q = ⟦p × q|100⟧.<br>q % de p = q/100 × p = ⟦q × p|100⟧.<br>Comme p × q = q × p, les deux sont <strong>égaux</strong>. Exemple : 4 % de 50 = 0,04 × 50 = 2 et 50 % de 4 = 0,5 × 4 = 2.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Calculer p % d’une quantité N, c’est {{a}} N par {{b}}.', blanks: { a: 'multiplier', b: 'p/100' }, distract: ['diviser', 'p', '1 + p/100'], ex: 'Ex. : 15,5 % de 200 = 15,5/100 × 200 = 0,155 × 200 = 31.' },
+      { text: 'À la calculatrice, la barre de fraction se tape {{a}}.', blanks: { a: '÷' }, distract: ['×', '+', '−'], ex: 'Ex. : 15,5 % de 200 → on tape 15,5 × 200 ÷ 100 = 31.' }] },
+    { t: 'cahier', title: 'Bilan : p % d’une quantité', lines: [
+      '<strong>Titre :</strong> Calculer p % d’une quantité (4e-3e).',
+      'p % de N = [[p/100]] × N (« de » veut dire [[×]]).',
+      'Ex. : 15,5 % de 200 = 15,5/100 × 200 = [[0,155]] × 200 = [[31]].',
+      'À la calculatrice : 15,5 × 200 [[÷]] 100 (la barre de fraction se tape ÷).'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: '15 % de 40 ?', c: ['6', '15', '25', '55'], a: 0, e: '15/100 × 40 = 0,15 × 40 = 6.' },
+      { p: '7 % de 300 ?', c: ['21', '2,1', '210', '37'], a: 0, e: '7/100 × 300 = 0,07 × 300 = 21.' }] }
+  ] },
+  { id: 'l10', title: 'Le coefficient multiplicateur', goal: 'Augmenter de 15,5 %, c’est × 1,155', optional: true, level: '4e-3e', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras <strong>augmenter ou réduire</strong> une quantité avec <strong>un seul calcul</strong> : une multiplication par le <strong>coefficient multiplicateur</strong>.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: '15 % de 40 vaut :', c: ['6', '15', '25', '55'], a: 0, e: '15/100 × 40 = 0,15 × 40 = 6.' },
+      { p: 'Un prix de 80 € augmente de 25 %. Nouveau prix ?', c: ['100 €', '105 €', '20 €', '60 €'], a: 0, e: '25 % de 80 = 20, donc 80 + 20 = 100 €.' }] },
     { t: 'text', k: 'discover', title: 'Le coefficient multiplicateur', html: '<strong>Augmenter de 15,5 %</strong> : on garde 100 % <em>et</em> on ajoute 15,5 %, soit 115,5 % du départ. 115,5/100 = <strong>1,155</strong> : on multiplie par 1,155.<br><strong>Réduire de 15,5 %</strong> : 100 % − 15,5 % = 84,5 %, on multiplie par <strong>0,845</strong>.<table class="tbl"><tr><th>Variation</th><th>On multiplie par</th></tr><tr><td>+ 20 %</td><td>1,2</td></tr><tr><td>− 20 %</td><td>0,8</td></tr><tr><td>+ 15,5 %</td><td>1,155</td></tr><tr><td>− 50 %</td><td>0,5</td></tr></table>' },
     { t: 'steps', title: '40 € augmentés de 15 %', steps: [
       'Augmenter de 15 % : coefficient <strong>1 + 15/100 = 1,15</strong>.',
       'Nouveau prix : 40 × 1,15 = <strong>46 €</strong>.'] },
     { t: 'try', spec: { coef: 'up' }, stepQ: true, scaffold: 'none', label: 'À toi : une augmentation' },
     { t: 'try', spec: { coef: 'down' }, stepQ: true, scaffold: 'none', label: 'À toi : une réduction' },
-    { t: 'text', k: 'discover', title: 'Retrouver le départ, enchaîner', html: '<strong>Retrouver le prix de départ :</strong> après une hausse de 20 %, un prix vaut 60 €. Départ × 1,2 = 60, donc départ = 60 ÷ 1,2 = <strong>50 €</strong>. <em>On divise par le coefficient.</em><br><strong>Enchaîner deux variations :</strong> on multiplie les coefficients. +20 % puis −20 % : 1,2 × 0,8 = 0,96, soit <strong>−4 %</strong> en tout (et pas 0 %).' },
-    { t: 'try', spec: { coef: 'back' }, scaffold: 'none', label: 'À toi : retrouver le départ' },
-    { t: 'try', spec: { coef: 'chain' }, scaffold: 'none', label: 'À toi : enchaîner' },
-    { t: 'text', k: 'proof', title: 'Pourquoi p % de q = q % de p', html: '<em>Propriété démontrée pour tous les nombres p et q.</em><br>p % de q = p/100 × q = ⟦p × q|100⟧.<br>q % de p = q/100 × p = ⟦q × p|100⟧.<br>Comme p × q = q × p, les deux sont <strong>égaux</strong>. Exemple : 4 % de 50 = 0,04 × 50 = 2 et 50 % de 4 = 0,5 × 4 = 2.<br><strong>Retrouver le départ :</strong> D × c = A, donc D = A ÷ c (on divise les deux côtés par c).' },
-    { t: 'text', k: 'trap', html: '<strong>1,155 et 15,5 % ne sont pas la même chose :</strong> 1,155 est le <em>coefficient</em> d’une augmentation de 15,5 %. Et pour retrouver le départ, on <strong>divise</strong> par 1,155 : on ne « retire » pas 15,5 %.' },
+    { t: 'text', k: 'trap', html: '<strong>1,155 et 15,5 % ne sont pas la même chose :</strong> 1,155 est le <em>coefficient</em> d’une augmentation de 15,5 %.<br>Réduire de 20 %, ce n’est pas multiplier par 0,2 : c’est multiplier par <strong>0,8</strong>.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
-      { text: 'Calculer p % d’une quantité N, c’est {{a}} N par {{b}}.', blanks: { a: 'multiplier', b: 'p/100' }, distract: ['diviser', 'p', '1 + p/100'], ex: 'Ex. : 15,5 % de 200 = 15,5/100 × 200 = 0,155 × 200 = 31.' },
-      { text: 'Augmenter de t %, c’est multiplier par {{a}} ; réduire de t %, c’est multiplier par {{b}}.', blanks: { a: '1 + t/100', b: '1 − t/100' }, distract: ['t/100', '100 + t', '1 × t/100'], ex: 'Ex. : +15 % → × 1,15 (40 × 1,15 = 46 €) ; −20 % → × 0,8.' },
-      { text: 'Pour retrouver le départ, on {{a}} par le coefficient ; pour enchaîner deux variations, on {{b}} les coefficients.', blanks: { a: 'divise', b: 'multiplie' }, distract: ['additionne', 'soustrait', 'inverse'], ex: 'Ex. : après +20 %, prix = 60 € → départ = 60 ÷ 1,2 = 50 € ; +20 % puis −20 % → 1,2 × 0,8 = 0,96 (−4 %).' }] },
+      { text: 'Augmenter de t %, c’est multiplier par {{a}} ; réduire de t %, c’est multiplier par {{b}}.', blanks: { a: '1 + t/100', b: '1 − t/100' }, distract: ['t/100', '100 + t', '1 × t/100'], ex: 'Ex. : +15 % → × 1,15 ; −20 % → × 0,8.' },
+      { text: 'Pour trouver le nouveau prix, je {{a}} le prix de départ par le {{b}}.', blanks: { a: 'multiplie', b: 'coefficient' }, distract: ['divise', 'taux'], ex: 'Ex. : 40 € avec +15 % → 40 × 1,15 = 46 €.' }] },
     { t: 'cahier', title: 'Bilan : le coefficient multiplicateur', lines: [
       '<strong>Titre :</strong> Le coefficient multiplicateur (4e-3e).',
-      'p % de N = [[p/100]] × N (« de » veut dire [[×]]).',
       'Hausse de t % : [[× (1 + t/100)]] · Baisse de t % : [[× (1 − t/100)]].',
       'Ex. : 40 € avec +15 % → 40 × [[1,15]] = [[46]] €.',
-      'Retrouver le départ : [[÷]] le coefficient (Ex. : 60 ÷ [[1,2]] = 50 €).',
-      'Enchaîner : [[×]] les coefficients (Ex. : 1,2 × 0,8 = [[0,96]], soit −4 %).',
-      'Piège : pour annuler +15 %, on [[divise]] par 1,15 (on ne retire pas 15 %).'] },
+      'Ex. : −20 % → on multiplie par [[0,8]].',
+      'Piège : une baisse de 20 %, c’est × 0,8 et non × [[0,2]].'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: 'Quel coefficient correspond à une augmentation de 8 % ?', c: ['1,08', '0,08', '0,92', '1,8'], a: 0, e: '1 + 8/100 = 1,08.' },
       { p: 'Quel coefficient correspond à une baisse de 30 % ?', c: ['0,7', '0,3', '1,3', '0,03'], a: 0, e: '1 − 30/100 = 0,7.' },
-      { p: 'Après une hausse de 25 %, un prix vaut 100 €. Quel était le prix de départ ?', c: ['80 €', '75 €', '125 €', '25 €'], a: 0, e: '100 ÷ 1,25 = 80.' }] }
+      { p: 'Un prix de 50 € baisse de 30 %. Nouveau prix ?', c: ['35 €', '15 €', '65 €', '20 €'], a: 0, e: '50 × 0,7 = 35.' }] }
   ] },
-
+  { id: 'l11', title: 'Retrouver le prix de départ', goal: 'Après +20 %, un prix vaut 60 € : départ ?', optional: true, level: '4e-3e', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras <strong>retrouver le prix de départ</strong> quand on connaît le prix après une augmentation ou une réduction.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Quel coefficient correspond à une augmentation de 20 % ?', c: ['1,2', '0,2', '0,8', '2'], a: 0, e: '1 + 20/100 = 1,2.' },
+      { p: 'On a 5 × ? = 20. Pour trouver ?, on :', c: ['divise 20 par 5', 'multiplie 20 par 5', 'ajoute 5 à 20', 'retire 5 de 20'], a: 0, e: '20 ÷ 5 = 4 : on « défait » la multiplication par une division.' }] },
+    { t: 'text', k: 'discover', title: 'Retrouver le départ', html: 'Après une hausse de 20 %, un prix vaut <strong>60 €</strong>. Quel était le prix de départ ?<br>① Coefficient : <strong>1,2</strong>.<br>② Départ × 1,2 = 60.<br>③ Donc départ = 60 ÷ 1,2 = <strong>50 €</strong>. <em>On divise par le coefficient.</em>' },
+    { t: 'try', spec: { coef: 'back' }, stepQ: true, scaffold: 'none', label: 'À toi : retrouver le départ' },
+    { t: 'text', k: 'proof', title: 'Pourquoi on divise par le coefficient', html: '<em>Propriété démontrée.</em><br>Départ × coefficient = prix final.<br>On divise les deux membres de l’égalité par le coefficient : <strong>départ = prix final ÷ coefficient</strong>.<br>Exemple : D × 1,2 = 60, donc D = 60 ÷ 1,2 = 50.' },
+    { t: 'text', k: 'trap', html: 'Pour annuler une hausse de 25 %, on <strong>divise</strong> par 1,25. On ne « retire » pas 25 % du nouveau prix : 100 € après +25 %, c’est 100 ÷ 1,25 = <strong>80 €</strong>, et non 75 €.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Pour retrouver le départ, je {{a}} le prix final par le {{b}}.', blanks: { a: 'divise', b: 'coefficient' }, distract: ['multiplie', 'taux', 'retire'], ex: 'Ex. : après +20 %, prix = 60 € → départ = 60 ÷ 1,2 = 50 €.' },
+      { text: 'Pour annuler une hausse de 15 %, je divise par {{a}} et je ne retire pas {{b}} %.', blanks: { a: '1,15', b: '15' }, distract: ['0,85', '1,5'], ex: 'Ex. : après +25 %, prix = 100 € → départ = 100 ÷ 1,25 = 80 €, et non 75 €.' }] },
+    { t: 'cahier', title: 'Bilan : retrouver le prix de départ', lines: [
+      '<strong>Titre :</strong> Retrouver le prix de départ (4e-3e).',
+      'Départ × [[coefficient]] = prix final, donc départ = prix final [[÷]] coefficient.',
+      'Ex. : après +20 %, prix = 60 € → départ = 60 ÷ [[1,2]] = [[50]] €.',
+      'Piège : pour annuler +25 %, on [[divise]] par 1,25 (on ne retire pas 25 %) : 100 ÷ 1,25 = [[80]] €, pas 75 €.'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Après une hausse de 25 %, un prix vaut 100 €. Quel était le prix de départ ?', c: ['80 €', '75 €', '125 €', '25 €'], a: 0, e: '100 ÷ 1,25 = 80.' },
+      { p: 'Après une baisse de 20 %, un prix vaut 40 €. Quel était le prix de départ ?', c: ['50 €', '32 €', '48 €', '60 €'], a: 0, e: '40 ÷ 0,8 = 50.' }] }
+  ] },
+  { id: 'l12', title: 'Enchaîner deux variations', goal: '+20 % puis −20 %, c’est −4 %', optional: true, level: '4e-3e', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras calculer l’effet de <strong>deux variations qui se suivent</strong> : +20 % puis −20 % ne fait <em>pas</em> 0 %.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Quel coefficient correspond à une augmentation de 20 % ?', c: ['1,2', '0,2', '0,8', '2'], a: 0, e: '1 + 20/100 = 1,2.' },
+      { p: 'Quel coefficient correspond à une baisse de 20 % ?', c: ['0,8', '0,2', '1,2', '0,98'], a: 0, e: '1 − 20/100 = 0,8.' }] },
+    { t: 'text', k: 'discover', title: 'Enchaîner deux variations', html: '+20 % puis −20 % : ce n’est <strong>pas</strong> 0 %.<br>① Hausse de 20 % : coefficient <strong>1,2</strong>.<br>② Baisse de 20 % : coefficient <strong>0,8</strong>.<br>③ On multiplie les coefficients : 1,2 × 0,8 = <strong>0,96</strong>, soit <strong>−4 %</strong> en tout.' },
+    { t: 'try', spec: { coef: 'chain' }, stepQ: true, scaffold: 'none', label: 'À toi : enchaîner' },
+    { t: 'text', k: 'proof', title: 'Pourquoi on multiplie les coefficients', html: '<em>Propriété démontrée.</em><br>Un prix P devient P × 1,2, puis (P × 1,2) × 0,8.<br>On peut regrouper les facteurs : P × (1,2 × 0,8) = P × 0,96.<br>Comme 0,96 = 1 − 0,04, le prix a baissé de <strong>4 %</strong> en tout.' },
+    { t: 'text', k: 'trap', html: '<strong>Les pourcentages ne s’additionnent pas</strong> : ce sont les coefficients qu’on multiplie.<br>100 € avec +20 % : 120 €. Puis −20 % de 120 € : 24 €, soit 96 €. On ne retrouve pas 100 €.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Pour enchaîner deux variations, on {{a}} les {{b}}.', blanks: { a: 'multiplie', b: 'coefficients' }, distract: ['additionne', 'taux', 'pourcentages'], ex: 'Ex. : +20 % puis −20 % → 1,2 × 0,8 = 0,96.' },
+      { text: 'Un coefficient de 0,96 correspond à une {{a}} de {{b}} %.', blanks: { a: 'baisse', b: '4' }, distract: ['hausse', '96'], ex: 'Ex. : 1 − 0,96 = 0,04 : en tout, −4 %.' }] },
+    { t: 'cahier', title: 'Bilan : enchaîner deux variations', lines: [
+      '<strong>Titre :</strong> Enchaîner deux variations (4e-3e).',
+      'On [[multiplie]] les [[coefficients]] (les pourcentages ne s’additionnent pas).',
+      'Ex. : +20 % puis −20 % → 1,2 × 0,8 = [[0,96]], soit [[−4 %]] en tout.',
+      'Ex. : 100 € → 120 € → [[96]] €.',
+      'Piège : +20 % puis −20 % ne fait pas [[0 %]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Une hausse de 10 % puis une baisse de 10 % : par quel nombre multiplie-t-on en tout ?', c: ['0,99', '1', '0,9', '1,1'], a: 0, e: '1,1 × 0,9 = 0,99 : −1 % en tout.' },
+      { p: 'Un prix de 200 € augmente de 20 % puis baisse de 20 %. Prix final ?', c: ['192 €', '200 €', '240 €', '160 €'], a: 0, e: '200 × 1,2 × 0,8 = 200 × 0,96 = 192.' }] }
+  ] },
   { id: 'l8', title: 'Retrouver un taux d’évolution', goal: 'De 80 € à 100 €, c’est +25 %', optional: true, level: '3e', pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras calculer <strong>de combien de pour cent</strong> une quantité a augmenté ou baissé, à partir de la valeur de départ et de la valeur d’arrivée.<br><em>Niveau 3e : « traduire une augmentation ou une diminution en pourcentage ».</em>' },
     { t: 'quiz', title: 'Rappel', qs: [
@@ -239,7 +292,7 @@ CHAPTERS.pct.course = [
 
   { id: 'l6', title: 'Bilan et fiche mémo', goal: 'Tout en une page', pages: [
     { t: 'text', k: 'retain', title: 'Ce que tu sais faire', html: '• Dire ce que veut dire « 25 % » (25 pour 100).<br>• Partager la barre (100 %) en parts égales et utiliser les repères.<br>• Trouver une part, ou retrouver le tout.<br>• Calculer après une augmentation ou une réduction.<br>• Exprimer une proportion en pourcentage (12 sur 40 = 30 %).<br>• <em>(4e-3e)</em> Utiliser « de » = × et le coefficient multiplicateur.<br>• <em>(3e)</em> Retrouver un taux d’évolution : (arrivée − départ) ÷ départ.' },
-    { t: 'text', k: 'proof', title: 'Les deux méthodes sont d’accord', html: '<em>Vérification sur un exemple : ce n’est pas une preuve générale (voir les démonstrations des leçons 3 et 5).</em><br>Avec la barre : 25 % de 80 → 80 ÷ 4 = 20.<br>Avec le calcul : 25 % de 80 = 25/100 × 80 = 0,25 × 80 = 20.<br>C’est le même résultat, car 25/100 = 1/4 et × 1/4 = ÷ 4. La barre aide à <strong>comprendre</strong>, le calcul marche <strong>pour tous les pourcentages</strong>.' },
+    { t: 'text', k: 'proof', title: 'Les deux méthodes sont d’accord', html: '<em>Vérification sur un exemple : ce n’est pas une preuve générale (voir les démonstrations des leçons « Trouver une part » et « p % d’une quantité »).</em><br>Avec la barre : 25 % de 80 → 80 ÷ 4 = 20.<br>Avec le calcul : 25 % de 80 = 25/100 × 80 = 0,25 × 80 = 20.<br>C’est le même résultat, car 25/100 = 1/4 et × 1/4 = ÷ 4. La barre aide à <strong>comprendre</strong>, le calcul marche <strong>pour tous les pourcentages</strong>.' },
     { t: 'text', k: 'retain', title: 'Fiche mémo — Les pourcentages', html: 'Sens : 25 % = <strong>25/100</strong> ; la barre entière vaut <strong>100 %</strong>.<br>Repères : 50 % = 1/2 · 25 % = 1/4 · 20 % = 1/5 · 10 % = 1/10.<br>Part / Tout : toujours passer par <strong>UNE part</strong> (diviser, puis multiplier).<br>Proportion : partie ÷ tout puis × 100 (le tout est en bas).<br>Hausse / Baisse : j’ajoute ou j’enlève le % du <strong>départ</strong> (la base change après chaque variation).<br>(4e-3e) Coefficient : p % de N = p/100 × N · hausse : × (1 + t/100) · baisse : × (1 − t/100) · départ : ÷ coef.<br>(3e) Taux : (arrivée − départ) ÷ départ (ou arrivée ÷ départ − 1).' },
     { t: 'text', k: 'discover', title: 'Et maintenant ?', html: 'Pour t’entraîner : <strong>S’entraîner</strong> (séries et jeux), puis l’<strong>Évaluation</strong> du chapitre.' }
   ] }
