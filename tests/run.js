@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, FracKit, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, FracKit, FracGames, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -144,6 +144,20 @@ G.cats = null;
   G.cats = ['fraction']; let only = true; for (let i = 0; i < 100; i++) { const q = G.generate('medium'); only = only && q.cat === 'fraction' && valid(q); }
   const f1 = G.forCat('fraction'); G.cats = null;
   check('compétence Fractions : séries possibles', only && f1.cat === 'fraction' && valid(f1));
+}
+// --- Jeux des fractions : tirages et règles ---
+{ const F = T.FracGames, C = T.CONFIG.FRAC_GAMES, g = (a, b) => (b ? g(b, a % b) : Math.abs(a));
+  let bad = '';
+  for (let i = 0; i < 1500 && !bad; i++) {
+    const s = F.sight(); if (!F.CUTS.includes(s.d) || g(s.n, s.d) !== 1 || s.n <= 0 || s.n >= C.SIGHT_MAX * s.d) bad = 'viseur ' + JSON.stringify(s);
+    const t = F.cutter(i % 4); if (t.n <= 0 || t.n > t.M || t.M % t.b || t.M % t.d || t.M / t.b > 6 || t.M / t.d > 6 || t.a >= t.b || t.c >= t.d || (i % 4 < 2 && t.M !== Math.max(t.b, t.d))) bad = 'découpeur ' + JSON.stringify(t);
+    const b = F.blade(i % 2); if (!F.common(b.top, b.bottom) || [b.top, b.bottom].some(r => r.flatMap(v => F.primes(v)).length > 6)) bad = 'sabre ' + JSON.stringify(b);
+    const m = F.mirror(), all = F.MOVES.map(([k]) => F.apply(k, m.n, m.d).join('/')); if (new Set(all).size !== 3 || !F.MOVES.some(([k]) => k === m.answer) || /NaN|undefined/.test(m.from + m.to) || (m.from.startsWith('÷') && m.answer !== 'inv')) bad = 'miroir ' + JSON.stringify(m);
+    const [n, d] = F.apply(m.answer, m.n, m.d), val = m.n / m.d, want = { opp: -val, inv: 1 / val, both: -1 / val }[m.answer]; if (Math.abs(n / d - want) > 1e-9) bad = 'miroir valeur ' + JSON.stringify(m);
+  }
+  check('jeux fractions : tirages valides (viseur, découpeur, sabre, miroir)', !bad, bad);
+  check('viseur : toute graduation qui tombe pile est acceptée', F.sightCheck({ n: 7, d: 4 }, 4, 7).ok && F.sightCheck({ n: 7, d: 4 }, 8, 14).ok && F.sightCheck({ n: 7, d: 4 }, 3, 5).why === 'cut' && F.sightCheck({ n: 7, d: 4 }, 4, 6).why === 'place');
+  { const t = { b: 8, d: 6, M: 24 }; check('découpeur : il faut le plus petit découpage commun', F.cutState(t, 3, 4).least && !F.cutState(t, 6, 8).least && F.cutState(t, 6, 8).same && !F.cutState(t, 1, 1).same); }
 }
 // --- Fraction écrite par l'élève ---
 { const F = (v, s) => T.Answer.frac(v, s), five = { t: 'frac', n: 5, d: 6 }, simp = { t: 'frac', n: 3, d: 4, simplest: true }, mix = { t: 'mixed', w: 3, n: 2, d: 5 };
@@ -611,6 +625,29 @@ const bk = (async () => {
       check('évaluation fractions : 10 questions distinctes, jamais au-dessus de la classe de l’élève', ok, detail);
       st.settings.grade = 1; const before = st.chapters.frac.evals.length; T.Evaluation.start('frac'); for (let i = 0; i < 10; i++) { T.Evaluation.pick(T.Evaluation.question().answerIndex); T.Evaluation.next(); } const att = T.Evaluation.finish(); check('évaluation fractions : réussie en 6e, elle compte pour la validation', att.passed && st.chapters.frac.evals.length === before + 1 && st.chapters.frac.passDays.length === 1);
       st.chapters.frac.evals = []; st.chapters.frac.passDays = []; st.chapters.frac.lastPassT = 0; st.settings.grade = keep; T.Evaluation.cur = null; }
+    { const byText = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], man = CHAPTERS.frac.manip, F = T.FracGames;
+      UI.go('manip', 'frac'); check('menu fractions : 4 jeux', man.length === 4 && man.every(m => fakeRoot.text.includes(m.title)));
+      for (const [i, s] of ['manipSight', 'manipCutter', 'manipBlade', 'manipMirror'].entries()) { UI.go(s, 'frac', i); check(`jeu ${man[i].type} : écran sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes(man[i].title), fakeRoot.text.slice(0, 80)); }
+      // miroir : 10 bonnes réponses d'affilée valident le jeu
+      st.chapters.frac.manip = {}; const keepM = F.mirror; F.mirror = () => ({ n: -3, d: 5, answer: 'inv', from: '−3/5', to: '−5/3' }); UI.go('manipMirror', 'frac', 3); byText('Commencer').onclick(); byText('Opposé (±)').onclick(); const reset = fakeRoot.text.includes('repart à 0'); for (let i = 0; i < 10; i++) byText('Inverse (↕)').onclick(); F.mirror = keepM;
+      check('miroir : une erreur remet la série à zéro, 10 d’affilée la valident', reset && st.chapters.frac.manip.m3 === true);
+      // sabre : on découpe, on élimine deux à deux, puis on déclare
+      const keepB = F.blade; F.blade = () => ({ kind: 'frac', top: [18], bottom: [24] }); UI.go('manipBlade', 'frac', 2);
+      const bub = (v, where) => fakeRoot.find(n => n.tagName === 'button' && String(n.attrs['aria-label'] || '').startsWith(`${v} ${where}`))[0];
+      const play = () => { bub(18, 'en haut').onclick(); bub(24, 'en bas').onclick(); bub(2, 'en haut').onclick(); bub(2, 'en bas').onclick(); bub(3, 'en haut').onclick(); bub(3, 'en bas').onclick(); byText('C’est irréductible').onclick(); };
+      byText('C’est irréductible').onclick(); const early = fakeRoot.text.includes('il reste un facteur commun');
+      play(); const first = fakeRoot.text.includes('✅ Fraction irréductible : 3/4') || fakeRoot.find(n => /msg ok/.test(n.className)).length === 1;
+      for (let i = 1; i < 5; i++) { byText('Suivante').onclick(); play(); } byText('Terminer').onclick(); F.blade = keepB;
+      check('sabre : 18/24 devient 3/4, 5 d’affilée valident le jeu', early && first && st.chapters.frac.manip.m2 === true);
+      // viseur : 5 fractions placées
+      const keepS = F.sight; F.sight = () => ({ n: 7, d: 4 }); UI.go('manipSight', 'frac', 0);
+      for (let r = 0; r < 5; r++) { byText('4').onclick(); byText('+1').onclick(); for (let k = 0; k < 3; k++) byText('▶').onclick(); byText('Placer ici').onclick(); byText(r < 4 ? 'Fraction suivante' : 'Terminer').onclick(); } F.sight = keepS;
+      check('viseur : 5 fractions placées valident le jeu', st.chapters.frac.manip.m0 === true);
+      // découpeur : découpage commun, rassembler, écrire le résultat
+      const keepC = F.cutter; F.cutter = () => ({ a: 1, b: 2, c: 1, d: 4, op: '+', M: 4, x: 2, y: 1, n: 3 }); UI.go('manipCutter', 'frac', 1);
+      let done = 0; for (let r = 0; r < 4; r++) { const locked = byText('Rassembler').disabled; byText('×2').onclick(); byText('Rassembler').onclick(); const boxes = fakeRoot.find(n => n.tagName === 'input'); boxes[0].value = '3'; boxes[1].value = '4'; byText('Valider').onclick(); if (locked) done++; byText(r < 3 ? 'Calcul suivant' : 'Terminer').onclick(); } F.cutter = keepC;
+      check('découpeur : 4 calculs valident le jeu', done === 4 && st.chapters.frac.manip.m1 === true);
+      st.chapters.frac.manip = {}; }
     { const R = T.Recovery, old = R.parse('2BBH-BG50-R050-4200-0008-0400');   // code créé avec le build 63 (version 1)
       check('code court : un ancien code (build 63) reste lisible', old.ok && old.state.settings.grade === 3 && old.state.hero.id === 'c' && old.state.days.best === 12 && old.state.chapters.pct.course.l8 && old.state.chapters.pct.cahier.l1 && old.state.chapters.pct.passDays.length === 2 && old.state.methods.pct.lesson && !Object.values(old.state.chapters.frac.course).some(Boolean), JSON.stringify(old.error));
       const base = T.Storage.migrate(null); base.chapters.pct.course = { l1: true }; const v1 = R.encode(base);

@@ -21,10 +21,16 @@ const CHAPTERS = {
     ]
   },
 
-  // Fractions : 6e à 3e. Les manipulations arrivent (liste vide = jeux masqués)
+  // Fractions : 6e à 3e
   frac: {
     id: 'frac', icon: '½', title: 'Les fractions', tagline: 'Quotient, fractions égales, comparer, calculer', grade: 1, skill: 'fraction',
-    lessons: [], manip: [],
+    lessons: [],
+    manip: [
+      { type: 'sight', title: 'Le viseur gradué', text: '6e · Place Tiki sur la demi-droite, à la bonne fraction.' },
+      { type: 'cutter', title: 'Le découpeur de barres', text: '6e-5e · Découpe deux barres pour les additionner.' },
+      { type: 'blade', title: 'Le sabre à facteurs', text: '4e-3e · Élimine les facteurs communs.' },
+      { type: 'mirror', title: 'Le miroir signe et inverse', text: '4e · Opposé, inverse ou les deux ?' }
+    ],
     // Évaluation : chaque élève n'a que des questions de sa classe et des classes inférieures (1 = 6e … 4 = 3e)
     evalByGrade: {
       1: ['ev1', 'ev1', 'ev2', 'ev2', 'ev3', 'ev3', 'compare', 'compare', 'addsub', 'addsub'].map(frac => ({ frac })),
