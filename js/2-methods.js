@@ -228,8 +228,8 @@ const MethodKit = {
     const E = ExerciseGenerators, p = E._pick([50, 25, 75, 20, 40, 60, 80, 10, 30, 70, 90, 5]), u = this.gcd(p, 100), n = 100 / u, k = p / u;
     const ask = E._pick(['p', k === 1 ? 'n' : 'k']), schema = { m: 'pct', k: 'rep', p, ask };
     const why = `${p} % = ${k}/${n} : la barre est coupée en ${n} parts de ${u} % et on en prend ${k}.`;
-    if (ask === 'n') return { prompt: `${p} % s’écrit 1/… (une fraction de la barre). Quel est le nombre manquant ?`, val: n, explain: why, schema, wrongs: [n + 1, n - 1, n * 2, p, n + 5], diff: 'medium' };
-    if (ask === 'k') return { prompt: `${p} % s’écrit …/${n}. Quel est le numérateur manquant ?`, val: k, explain: why, schema, wrongs: [k + 1, k - 1, n - k, n, p], diff: 'medium' };
+    if (ask === 'n') return { prompt: `${p} % s’écrit ⟦1|…⟧ (une fraction de la barre). Quel est le nombre manquant ?`, val: n, explain: why, schema, wrongs: [n + 1, n - 1, n * 2, p, n + 5], diff: 'medium' };
+    if (ask === 'k') return { prompt: `${p} % s’écrit ⟦…|${n}⟧. Quel est le numérateur manquant ?`, val: k, explain: why, schema, wrongs: [k + 1, k - 1, n - k, n, p], diff: 'medium' };
     return { prompt: `${k}/${n} d’une barre, c’est ? %`, val: p, unit: '%', explain: why, schema, wrongs: [n, 100 - p, p + 10, p - 10, p * 2], diff: 'medium' };
   },
 

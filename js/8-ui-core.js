@@ -17,7 +17,7 @@ const UI = {
   // Texte d'un élément (fractions comprises) ; _raw garde le texte brut pour pouvoir le préfixer (✓ / ✗)
   setText(el, v) {
     el._raw = String(v);
-    if (/\d\/\d|[A-Za-zÀ-ÿ]\/\d|\d\/[A-Za-zÀ-ÿ]|[A-Za-zÀ-ÿ]{2,}\/[A-Za-zÀ-ÿ]{2,}/.test(el._raw) && UI.fracs(esc(el._raw)) !== esc(el._raw)) el.innerHTML = UI.fracs(esc(el._raw)); else el.textContent = el._raw;
+    if (/⟦|\d\/\d|[A-Za-zÀ-ÿ]\/\d|\d\/[A-Za-zÀ-ÿ]|[A-Za-zÀ-ÿ]{2,}\/[A-Za-zÀ-ÿ]{2,}/.test(el._raw) && UI.fracs(esc(el._raw)) !== esc(el._raw)) el.innerHTML = UI.fracs(esc(el._raw)); else el.textContent = el._raw;
   },
 
   // h('button', { class: 'btn', text: 'OK', onclick: fn }, enfants…) — html : contenu HTML généré par l'app (énoncés, explications)

@@ -78,7 +78,7 @@ CHAPTERS.frac.course = [
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Par quel nombre multiplie-t-on 4 pour obtenir 28 ?', c: ['7', '6', '8', '24'], a: 0, e: 'Dans la table de 4 : 4 × 7 = 28.' },
       { p: 'Quel nombre est divisible à la fois par 2 et par 5 ?', c: ['30', '25', '18', '12'], a: 0, e: 'Un nombre divisible par 2 et par 5 se termine par 0, comme 30.' }] },
-    { t: 'text', k: 'discover', title: 'Compléter 2/3 = …/12', html: '① Pour passer de 3 à 12, on multiplie par 4 : 3 × 4 = 12.<br>② On multiplie aussi le numérateur par 4 : 2 × 4 = 8.<br>③ On obtient une fraction égale : 2/3 = 8/12.', bar: [{ m: 'frac', n: 3, lit: 2, top: '2/3' }, { m: 'frac', n: 12, lit: 8, top: '8/12' }] },
+    { t: 'text', k: 'discover', title: 'Compléter 2/3 = ⟦…|12⟧', html: '① Pour passer de 3 à 12, on multiplie par 4 : 3 × 4 = 12.<br>② On multiplie aussi le numérateur par 4 : 2 × 4 = 8.<br>③ On obtient une fraction égale : 2/3 = 8/12.', bar: [{ m: 'frac', n: 3, lit: 2, top: '2/3' }, { m: 'frac', n: 12, lit: 8, top: '8/12' }] },
     { t: 'steps', title: 'Simplifier 15/20', steps: [
       'On cherche un <strong>diviseur commun</strong> à 15 et 20.',
       '15 et 20 se terminent par 5 ou 0 : ils sont divisibles par 5.',

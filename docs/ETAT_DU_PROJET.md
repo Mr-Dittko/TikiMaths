@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 65 (22/12/2026). Tests : `node tests/run.js` → OK (1895 vérifications).
+Dernière mise à jour : build 66 (22/12/2026). Tests : `node tests/run.js` → OK (1909 vérifications).
 
 **Chapitres** : Les pourcentages (complet) · Les fractions (**lot 1 sur 4** : leçons f1, f1b, f2 à f6, niveau 6e ; sources : `docs/contenu/fractions_lot1.md` et `fractions_f1b.md`).
 
@@ -17,7 +17,7 @@ PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Pro
 
 ## 3. Architecture (modules à bannières numérotées, un module n'utilise jamais un module situé plus bas)
 - `1-config.js` : tous les réglages (BUILD, SAVE_VERSION, séries, jeux, classes…).
-- `2-*` données/générateurs (jamais de DOM) : `2-exercises*.js` (modèles de questions par compétence), `2-methods*.js` (Carnet de méthodes, schémas en barres), `2-coef.js` (CoefKit : questions de coefficient, avec sous-questions `subs`), `2-games.js` (coloriage, puzzle, voyageur), `2-chapters.js` (chapitres : manipulations, évaluation), **`2-course-pct.js` (le cours « pourcentages » : 12 leçons)**, `2-course-frac.js` (fractions, f1 à f6), `2-frac.js` (FracKit : questions de fractions à 4 choix, `spec: {frac}` dans les pages `try`, compétence « Fractions »). Une question peut porter un dessin `figure` (demi-droite, segment) qui fait partie de l'énoncé : séries, « À toi », erreurs.
+- `2-*` données/générateurs (jamais de DOM) : `2-exercises*.js` (modèles de questions par compétence), `2-methods*.js` (Carnet de méthodes, schémas en barres), `2-coef.js` (CoefKit : questions de coefficient, avec sous-questions `subs`), `2-games.js` (coloriage, puzzle, voyageur), `2-chapters.js` (chapitres : manipulations, évaluation), **`2-course-pct.js` (le cours « pourcentages » : 12 leçons)**, `2-course-frac.js` (fractions, f1 à f6), `2-frac.js` (FracKit : questions de fractions à 4 choix, `spec: {frac}` dans les pages `try`, compétence « Fractions »). Une question peut porter un dessin `figure` (demi-droite, segment) qui fait partie de l'énoncé : séries, « À toi », erreurs. Si la réponse est une fraction (`answer`), l'élève l'**écrit** (`UI.fracInput`, vérifiée par `Answer.frac`) dans les pages « À toi » et les séries du chapitre ; la série mélangée reste en 4 choix.
 - `3-state.js` : état + `Storage.migrate` (toute nouvelle propriété d'état a sa migration).
 - `5-engine-*` (jamais de DOM) : `chapter` (parcours, séries par leçon, niveaux), `eval`, `session`, `progress`, `hero`, `review` (mode relecture), `backup` (code long TM1 + fichier), **`recovery` (code de reprise court)**.
 - `8-ui-*` : écrans. `UI.h(tag, attrs, ...kids)` crée le DOM ; `UI.go(nom, ...args)` change d'écran ; `UI.fits()/squeeze/splitLines` pour tenir à 360 × 740 ; `9-main.js` démarre.
@@ -40,6 +40,7 @@ Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [
 6. Exercices à étapes : **d'abord le coefficient, puis le calcul** ; dans le cours le pas à pas est permis, pas dans les séries.
 7. Questions : résultats entiers ou décimaux simples, 4 choix distincts, explication courte, vocabulaire de 14-15 ans, contextes variés (pas toujours des soldes).
 8. Contenu **facultatif** pour les niveaux supérieurs (`optional`), jamais caché.
+9. Une fraction s'écrit toujours numérateur au-dessus du dénominateur, même avec « … » ou une expression : `⟦numérateur|dénominateur⟧` (un test le vérifie).
 
 ## 6. Fonctions de l'app (pour mémoire)
 Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (24 caractères ; 36 dès que les fractions sont commencées, version 2) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : pourcentages 16 leçons, fractions 20, 8 manipulations chacun).

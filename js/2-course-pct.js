@@ -275,7 +275,7 @@ CHAPTERS.pct.course = [
     { t: 'quiz', title: 'À toi : avec le coefficient', qs: [
       { p: 'De 50 € à 60 €. Coefficient : 60 ÷ 50 = 1,2. Quel est le taux d’évolution ?', c: ['+20 %', '+12 %', '−20 %', '+120 %'], a: 0, e: '1,2 = 1 + 0,2, donc une hausse de 20 %.' },
       { p: 'De 200 € à 150 €. Coefficient : 150 ÷ 200 = 0,75. Quel est le taux d’évolution ?', c: ['−25 %', '−75 %', '+25 %', '−15 %'], a: 0, e: '0,75 = 1 − 0,25, donc une baisse de 25 %.' }] },
-    { t: 'text', k: 'proof', title: 'Pourquoi (arrivée − départ) ÷ départ', html: '<em>Propriété démontrée.</em><br>Soit D le départ, A l’arrivée et t le taux (en écriture décimale). On a A = D × (1 + t).<br>On divise par D (D ≠ 0) : A/D = 1 + t, donc <strong>t = A/D − 1 = (A − D)/D</strong>.<br>Exemple : (100 − 80)/80 = 0,25 = 25 %.' },
+    { t: 'text', k: 'proof', title: 'Pourquoi (arrivée − départ) ÷ départ', html: '<em>Propriété démontrée.</em><br>Soit D le départ, A l’arrivée et t le taux (en écriture décimale). On a A = D × (1 + t).<br>On divise par D (D ≠ 0) : A/D = 1 + t, donc <strong>t = A/D − 1 = ⟦A − D|D⟧</strong>.<br>Exemple : ⟦100 − 80|80⟧ = 0,25 = 25 %.' },
     { t: 'text', k: 'trap', title: 'Un contre-exemple', html: 'Affirmation : « si une hausse de 25 % fait passer de 80 à 100, une baisse de 25 % ramène de 100 à 80 ». <strong>Elle est fausse</strong> : 25 % de 100 = 25, donc 100 − 25 = <strong>75</strong>, pas 80.<br>On divise toujours par la valeur de <strong>départ</strong> : de 100 à 80, c’est −20/100 = <strong>−20 %</strong>.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'Le taux d’évolution se calcule avec la formule : (arrivée − départ) ÷ {{a}}.', blanks: { a: 'départ' }, distract: ['arrivée', '100', 'variation'], ex: 'Ex. : de 80 € à 100 € → (100 − 80) ÷ 80 = 20/80 = 0,25 = +25 %.' },
@@ -289,8 +289,8 @@ CHAPTERS.pct.course = [
       'Ex. : de 50 € à 40 € → (40 − 50) ÷ [[50]] = [[−0,2]] = [[−20 %]].',
       'Piège : on divise toujours par le [[départ]] (de 100 à 80 : −20 ÷ [[100]] = −20 %, pas −25 %).'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
-      { p: 'Un prix passe de 50 € à 60 €. Quel est le taux d’évolution ?', c: ['+20 %', '+10 %', '+60 %', '−20 %'], a: 0, e: '(60 − 50)/50 = 0,2 = +20 %.' },
-      { p: 'Un stock passe de 200 à 150. Quel est le taux d’évolution ?', c: ['−25 %', '−50 %', '+25 %', '−33 %'], a: 0, e: '(150 − 200)/200 = −0,25 = −25 %.' },
+      { p: 'Un prix passe de 50 € à 60 €. Quel est le taux d’évolution ?', c: ['+20 %', '+10 %', '+60 %', '−20 %'], a: 0, e: '⟦60 − 50|50⟧ = 0,2 = +20 %.' },
+      { p: 'Un stock passe de 200 à 150. Quel est le taux d’évolution ?', c: ['−25 %', '−50 %', '+25 %', '−33 %'], a: 0, e: '⟦150 − 200|200⟧ = −0,25 = −25 %.' },
       { p: 'Le coefficient d’une évolution est 1,15. Le taux d’évolution est :', c: ['+15 %', '+1,15 %', '+115 %', '−15 %'], a: 0, e: '1,15 = 1 + 0,15, donc +15 %.' }] }
   ] },
 

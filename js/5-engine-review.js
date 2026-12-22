@@ -1,6 +1,6 @@
 /* ===== 5 · ENGINE RELECTURE (enseignant) : liste de contenus à relire, avis ✅ / 🚩 + commentaire, export en lot. ZÉRO DOM ===== */
 const Review = {
-  plain(html) { return String(html == null ? '' : html).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); },
+  plain(html) { return String(html == null ? '' : html).replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, n, d) => (/[ +−×÷]/.test(n) ? `(${n})` : n) + '/' + d).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); },
   hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); },
 
   // Les groupes, dans l'ordre d'affichage

@@ -113,6 +113,16 @@ G.cats = null;
   check('saisie : entier + fraction inférieure à 1', F({ w: '3', n: '2', d: '5' }, mix).ok && F({ w: '3', n: '4', d: '10' }, mix).ok && !F({ w: '2', n: '7', d: '5' }, mix).ok && F({ w: '2', n: '7', d: '5' }, mix).note.includes('inférieure à 1') && !F({ w: '2', n: '3', d: '5' }, mix).ok);
   check('saisie : case vide, texte ou dénominateur nul signalés', [{ n: '', d: '6' }, { n: '5', d: 'x' }, { n: '2,5', d: '3' }, { n: '-1', d: '3' }].every(v => F(v, five).err) && F({ n: '5', d: '0' }, five).err.includes('0') && !!F({ w: '', n: '2', d: '5' }, mix).err);
 }
+// --- Toute fraction affichée est composée (numérateur au-dessus du dénominateur), même « …/12 » ou « (A − D)/D » ---
+{ const raw = [], seen = new Set();
+  const look = (where, s) => { if (!/\/|⟦/.test(s)) return; const left = T.UI.fracs(s).replace(/<[^>]*>/g, ''); if (/…\s*\/|\/\s*…|\?\/|\/\?|\)\s*\/\s*[0-9A-Z(]|⟦/.test(left)) raw.push(where + ' : ' + left.slice(0, 80)); };
+  const walk = (where, o) => { if (typeof o === 'string') return look(where, o); if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); for (const k of Object.keys(o)) walk(where + '.' + k, o[k]); };
+  walk('CHAPTERS', T.CHAPTERS); walk('METHODS', T.METHODS);
+  for (let i = 0; i < 300; i++) { const q = T.MethodKit.repBuild(); look('repères', q.prompt); look('repères', q.explain); }
+  for (const k of Object.keys(T.FracKit._build)) for (let i = 0; i < 100; i++) { const q = T.FracKit.question(k); walk('gen.' + k, { p: q.prompt, c: q.choices, e: q.explain, s: (q.subs || []).map(x => x.t + ' ' + x.e) }); }
+  check('fractions toujours composées dans les contenus', !raw.length, raw.slice(0, 4));
+  const el = T.UI.h('h2', { text: 'Compléter 2/3 = ⟦…|12⟧' }); check('titre avec fraction à trou : composé', !/⟦|\/12/.test(el.innerHTML.replace(/<[^>]*>/g, '')) && el.innerHTML.includes('frac'), el.innerHTML);
+  check('relecture : la fraction composée reste lisible dans l’export', T.Review.plain('a ⟦A − D|D⟧ b ⟦…|12⟧') === 'a (A − D)/D b …/12'); }
 // Textes de méthodes sans mot du jeu
 for (const id of Object.keys(T.METHODS)) check('fiche sans mot du jeu : ' + id, !GAME.test(JSON.stringify(T.METHODS[id], (k, v) => typeof v === 'function' ? '' : v)));
 // Sauvegarde : migration d'une sauvegarde vide / abîmée / ancienne
