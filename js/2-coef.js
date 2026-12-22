@@ -71,6 +71,8 @@ const CoefKit = {
       for (let k = 0; k < 80; k++) { t = P(up ? [10, 20, 25, 50, 5, 15, 30, 40] : [10, 20, 25, 50, 5, 15, 30, 40]); d = P([40, 50, 60, 80, 100, 120, 200, 250]); a = d * (1 + sg * t / 100); if (Number.isInteger(a)) break; }
       unit = '%'; val = t; const dv = Math.abs(a - d);
       prompt = up ? `Un article passe de ${d} € à ${a} €. De quel pourcentage a-t-il augmenté ?` : `Un article passe de ${d} € à ${a} €. De quel pourcentage a-t-il baissé ?`;
+      subs = [{ t: `Étape 1 : quelle est la variation de prix, en euros ? (${up ? a + ' − ' + d : d + ' − ' + a})`, v: dv, e: `${up ? a + ' − ' + d : d + ' − ' + a} = ${f(dv)} €.`, unit: '€' },
+        { t: `Étape 2 : de quel pourcentage ${up ? 'a-t-il augmenté' : 'a-t-il baissé'} ? (${f(dv)} ÷ ${d})`, v: t, e: `${f(dv)} ÷ ${d} = ${f(t / 100)} = ${t} %.`, unit: '%' }];
       explain = `Variation : ${a} − ${d} = ${a - d} €. On compare au prix de départ : ${dv}/${d} = ${f(t / 100)} = ${t} %. ${up ? 'Hausse' : 'Baisse'} de ${t} %. (Coefficient : ${a} ÷ ${d} = ${f(a / d)}.) 💡 Astuce : ${dv} ÷ ${d} = ${f(dv / d)}, soit ${t} %.`; deltas = [-10, -5, 5, 10, -20, 20, 15];
     } else {
       const [a, d] = P([[20, 20], [10, 10], [50, 50], [25, 20], [10, 20], [50, 20]]);

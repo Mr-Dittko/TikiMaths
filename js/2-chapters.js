@@ -10,7 +10,7 @@ const CHAPTERS = {
       { type: 'slider', title: 'La barre magique', text: 'Calcule la valeur d’une case, colorie, puis trouve le résultat.', missions: 3, bases: [40, 60, 80, 120, 200], steps: [25, 20, 10] },
       { type: 'match', title: 'Associer', text: 'Relie chaque pourcentage à sa fraction.', pairs: [['50 %', '1/2'], ['25 %', '1/4'], ['75 %', '3/4'], ['10 %', '1/10'], ['20 %', '1/5'], ['5 %', '1/20']], count: 4 },
       { type: 'color', title: 'Coloriage magique', text: 'Calcule chaque case, choisis la couleur : un dessin polynésien apparaît.' },
-      { type: 'voyageur', optional: true, title: 'Le voyageur s’est trompé', text: 'Soldes de Noël : trouve l’étape fausse dans le calcul de Mako.' }
+      { type: 'voyageur', optional: true, title: 'Le voyageur s’est trompé', text: 'Soldes, rentrée, sport : trouve l’étape fausse dans le calcul.' }
     ],
 
     // Évaluation : 10 questions mélangées (mk = modèle du Carnet de méthodes, gen = modèle de ExerciseGenerators)

@@ -1,49 +1,12 @@
 /* ===== 8 · UI JEUX : coloriage magique (une case à la fois : je calcule, je choisis la couleur, le dessin apparaît) ===== */
-UI.screens.manipColorGrid = function (id, idx) {
-  const h = UI.h, m = CHAPTERS[id].manip[idx], G = Games.colorGrid(), N = G.cells.length;
-  let k = 0, errors = 0, tries = 0, msg = '', shake = false; UI._colorGame = G;
-  const cell = (c, i) => {
-    const col = G.colors[c.color], done = i < k, cur = i === k;
-    const el = h('span', { class: 'ccell' + (cur ? ' cur' : '') + (cur && shake ? ' shake' : '') + (done ? ' done' : ''), 'aria-hidden': 'true', text: done ? col.sym : cur ? '?' : '' });
-    if (done) Object.assign(el.style, { background: col.bg, color: col.fg, borderColor: col.bg });
-    return el;
-  };
-  const draw = () => {
-    const finished = k >= N, c = G.cells[Math.min(k, N - 1)];
-    const answers = G.colors.map((col, ci) => {
-      const b = h('button', { class: 'cans', 'aria-label': `${col.name}, ${G.values[ci]}`, text: `${col.sym} ${G.values[ci]}`, onclick: () => pick(ci) });
-      Object.assign(b.style, { background: col.bg, color: col.fg, borderColor: col.bg });
-      return b;
-    });
-    UI.refresh(h('div', { class: 'lp' },
-      h('header', { class: 'top' }, h('h1', { text: m.title }), h('button', { class: 'icon-btn', 'aria-label': 'Quitter', text: '✕', onclick: () => UI.go('manip', id) })),
-      h('p', { class: 'count', text: finished ? `${G.icon} ${G.name}` : `Case ${k + 1} / ${N} · calcule, puis choisis` }),
-      h('div', { class: 'colgrid', role: 'img', 'aria-label': `${k} cases coloriées sur ${N}`, style: { gridTemplateColumns: `repeat(${G.n}, 1fr)` } }, G.cells.map(cell)),
-      finished ? [h('p', { class: 'msg ok', role: 'status', text: errors ? `Dessin terminé avec ${errors} erreur${errors > 1 ? 's' : ''}. Bravo !` : 'Dessin terminé, sans faute !' }),
-        h('button', { class: 'btn big', text: 'Terminer', onclick: () => { Chapters.markManip(id, idx); UI.show(UI.doneBlock(errors ? 'Bien joué !' : 'Sans faute !', () => UI.go('manip', id))); } })]
-        : [h('p', { class: 'prompt ccalc', text: `Calcule : ${c.prompt}` }), h('div', { class: 'cansrow', role: 'group', 'aria-label': 'Choisis le résultat' }, answers),
-          h('p', { class: 'msg ko', role: 'status', text: msg })]));
-    shake = false;
-  };
-  function pick(ci) {
-    const c = G.cells[k];
-    if (ci === c.color) { k++; tries = 0; msg = ''; return draw(); }
-    errors++; tries++; shake = true;
-    msg = tries >= 2 ? `Pas ${G.values[ci]}. ${c.explain} 💡 ${c.tip}` : 'Pas tout à fait. Pense à la barre : 1 % = 1 part sur 100. Essaie encore !';
-    draw();
-  }
-  draw();
-};
-
-// Choix du mode : tableau à puzzle (principal) ou grille 5 × 5 (facile)
+// Coloriage magique : présentation, puis tableau à puzzle
 UI.screens.manipColor = function (id, idx) {
   const h = UI.h, m = CHAPTERS[id].manip[idx], got = Games.PICTURES.filter(p => state.collection.got[p.id]).length;
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: m.title }), h('button', { class: 'icon-btn', 'aria-label': 'Retour', text: '✕', onclick: () => UI.go('manip', id) })),
     UI.tiki('think', 'big'),
     h('p', { class: 'center', text: 'Chaque bon calcul débloque une pièce du tableau. Tableau terminé = image pour ta collection (' + got + '/' + Games.PICTURES.length + ').' }),
-    h('button', { class: 'btn big', text: '🧩 Tableau à puzzle', onclick: () => UI.go('manipPuzzle', id, idx) }),
-    h('button', { class: 'btn big alt', text: '🎨 Version facile (grille 5 × 5)', onclick: () => UI.go('manipColorGrid', id, idx) })));
+    h('button', { class: 'btn big', text: '🧩 Tableau à puzzle', onclick: () => UI.go('manipPuzzle', id, idx) })));
 };
 
 // Tableau à puzzle : pièces irrégulières à débloquer par de bons calculs
@@ -105,7 +68,7 @@ UI.screens.collectionItem = function (pid) {
     h('div', { class: 'puzzle' }, h('img', { src: x.src, alt: x.alt }))));
 };
 
-// Le voyageur s'est trompé : trouve l'étape fausse, puis la bonne valeur (soldes de Noël)
+// Le voyageur s'est trompé : trouve l'étape fausse, puis la bonne valeur (histoires d’achats et de soldes)
 UI.screens.manipVoyageur = function (id, idx) {
   UI.rv && UI.rv(`chap.manip.${idx + 1}`, `Manipulation : ${CHAPTERS[id].manip[idx].title}`);
   const h = UI.h, m = CHAPTERS[id].manip[idx], R = Games.voyageurSet(), N = R.length;
@@ -120,7 +83,7 @@ UI.screens.manipVoyageur = function (id, idx) {
       cntEl,
       storyEl,
       h('div', { class: 'vsteps', role: 'group', 'aria-label': 'Étapes du calcul' }, phase === 0 ? steps : steps.filter((_, i) => i === q.wrong)),
-      phase === 0 ? [h('p', { class: 'prompt', text: 'Touche l’étape où Mako s’est trompé.' }), h('p', { class: 'msg ko', role: 'status', text: msg })]
+      phase === 0 ? [h('p', { class: 'prompt', text: 'Touche l’étape fausse du calcul.' }), h('p', { class: 'msg ko', role: 'status', text: msg })]
         : phase === 1 ? [h('p', { class: 'prompt', text: q.fixPrompt }),
           h('div', { class: 'pans one', role: 'group' }, q.choices.map((c, i) => h('button', { class: 'cans pa' + (picked === i ? (ok ? ' good' : ' bad') : ''), text: c, onclick: () => fix(i) }))),
           h('p', { class: 'msg ko', role: 'status', text: msg })]

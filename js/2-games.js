@@ -1,15 +1,5 @@
-/* ===== 2 · DATA JEUX : générateurs de jeux pédagogiques (coloriage magique 5 × 5, tableau à débloquer). Aucun DOM. ===== */
+/* ===== 2 · DATA JEUX : générateurs de jeux pédagogiques (coloriage magique, tableau à débloquer). Aucun DOM. ===== */
 const Games = {
-  // Dessins 5 × 5 en 3 couleurs (version facile du coloriage magique). Chiffre = indice de couleur.
-  DRAWINGS: [
-    { id: 'tortue', name: 'La tortue de mer', icon: '🐢', grid: ['00200', '21112', '01110', '21112', '00200'],
-      colors: [{ name: 'turquoise', bg: '#2bb3c0', fg: '#052e33', sym: '●' }, { name: 'vert', bg: '#5fb760', fg: '#0a2a0c', sym: '■' }, { name: 'jaune', bg: '#f6c744', fg: '#3b2b00', sym: '▲' }] },
-    { id: 'pirogue', name: 'La pirogue', icon: '⛵', grid: ['00200', '02220', '22222', '11111', '01110'],
-      colors: [{ name: 'turquoise', bg: '#2bb3c0', fg: '#052e33', sym: '●' }, { name: 'brun', bg: '#8b5a2b', fg: '#ffffff', sym: '■' }, { name: 'crème', bg: '#fff1cf', fg: '#4a3700', sym: '▲' }] },
-    { id: 'tiare', name: 'La fleur de tiaré', icon: '🌸', grid: ['00100', '01210', '12221', '01210', '00100'],
-      colors: [{ name: 'vert', bg: '#5fb760', fg: '#0a2a0c', sym: '●' }, { name: 'crème', bg: '#fff1cf', fg: '#4a3700', sym: '■' }, { name: 'jaune', bg: '#f6c744', fg: '#3b2b00', sym: '▲' }] }
-  ],
-
   // Images à collectionner (tableaux à débloquer). Remplaçables : déposer le fichier dans assets/collection/ et changer src.
   PICTURES: [
     { id: 'lagon', title: 'Le lagon au coucher du soleil', src: 'assets/collection/lagon.svg', alt: 'Un lagon turquoise au coucher du soleil, avec un cocotier et une île au loin' },
@@ -53,32 +43,6 @@ const Games = {
     return { choices: all.map(f), answerIndex: all.indexOf(c.val) };
   },
 
-  // --- Coloriage magique 5 × 5 (version facile) : 25 calculs, 3 résultats voisins (un par couleur) ---
-  _triples() {
-    const V = [...CONFIG.GAMES.COLOR_VALUES].sort((a, b) => a - b), C = CONFIG.GAMES, out = [];
-    for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) for (let k = j + 1; k < V.length; k++)
-      if (V[j] - V[i] >= C.NEAR_GAP && V[k] - V[j] >= C.NEAR_GAP && V[k] / V[i] <= C.NEAR_RATIO) out.push([V[i], V[j], V[k]]);
-    return out;
-  },
-  // Choisit, case après case (ordre de lecture), un calcul de la difficulté voulue parmi ceux de la couleur
-  _assign(cells, calcs, rng) {
-    const n = cells.length, used = new Set();
-    return cells.map((cell, i) => {
-      const target = i < n * 0.36 ? 0 : i < n * 0.72 ? 1 : 2, left = calcs[cell.color].filter(c => !used.has(c.prompt));
-      const best = Math.min(...left.map(c => Math.abs(c.tier - target))), pool = left.filter(c => Math.abs(c.tier - target) === best), k = this._pick(pool, rng);
-      used.add(k.prompt); return { ...cell, ...k };
-    });
-  },
-  colorGrid(rng = Math.random, drawingId) {
-    const d = drawingId ? this.DRAWINGS.find(x => x.id === drawingId) : this._pick(this.DRAWINGS, rng);
-    const flat = d.grid.join('').split('').map(Number), need = [0, 1, 2].map(ci => flat.filter(x => x === ci).length), max = Math.max(...need);
-    const triples = this._shuffle(this._triples(), rng).filter(t => t.every(v => this.calcsFor(v).length >= max + 1));
-    const values = this._shuffle(triples[0] || [12, 15, 18], rng);
-    const calcs = values.map(v => this.calcsFor(v));
-    const cells = this._assign(d.grid.flatMap((row, r) => row.split('').map((ch, c) => ({ r, c, color: Number(ch) }))), calcs, rng);
-    return { id: d.id, name: d.name, icon: d.icon, n: d.grid.length, colors: d.colors, values, cells };
-  },
-
   // --- Tableau à débloquer : image découpée en pièces de puzzle irrégulières (cellules de Voronoï) ---
   _clip(poly, a, b) {   // garde la partie du polygone plus proche de a que de b
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], side = p => (p[0] - mx) * dx + (p[1] - my) * dy;
@@ -113,7 +77,14 @@ const Games = {
     return { picture: pic, pieces };
   },
   // --- « Le voyageur s'est trompé » : un calcul de soldes de Noël en étapes, dont une est fausse ---
-  VOYAGEUR_ITEMS: ['un casque audio', 'une console portable', 'un sapin lumineux', 'une paire de baskets', 'un coffret de jeux', 'un blouson', 'une enceinte', 'un grand puzzle'],
+  // Contextes du voyageur : une situation d'achat, un prénom, des objets, un lieu (varier les histoires)
+  VOYAGEUR_CTX: [
+    { ic: '🎄', who: 'Mako', intro: 'Mako fait les soldes de Noël.', shop: 'une boutique de Noël', items: ['un casque audio', 'une console portable', 'un sapin lumineux', 'une paire de baskets', 'un coffret de jeux', 'un blouson', 'une enceinte', 'un grand puzzle'] },
+    { ic: '☀️', who: 'Lina', intro: 'Lina fait les soldes d’été.', shop: 'une boutique de plage', items: ['un maillot de bain', 'une planche de surf', 'des lunettes de soleil', 'un ventilateur', 'une paire de tongs', 'un parasol'] },
+    { ic: '🎒', who: 'Noa', intro: 'C’est la rentrée : Noa prépare ses affaires.', shop: 'une papeterie', items: ['un cartable', 'une calculatrice', 'une trousse', 'un agenda', 'un lot de cahiers', 'une règle graduée'] },
+    { ic: '⚽', who: 'Teva', intro: 'Teva équipe son club de sport.', shop: 'un magasin de sport', items: ['un ballon', 'une paire de crampons', 'un maillot', 'un sac de sport', 'une raquette'] },
+    { ic: '🎂', who: 'Hina', intro: 'Hina cherche un cadeau d’anniversaire.', shop: 'un magasin de jeux', items: ['un jeu de société', 'un casque audio', 'une enceinte', 'un coffret de peinture', 'un grand puzzle'] }
+  ],
   VOYAGEUR_KINDS: ['solde-plus', 'solde-signe', 'solde-remise', 'double', 'initial'],
   _eur(v) { return CoefKit.f(this._r2(v)) + ' €'; },
   // 4 propositions : la bonne + 3 fausses plausibles (toutes positives, distinctes) ; renvoie { choices, answerIndex }
@@ -133,22 +104,22 @@ const Games = {
     return { choices: all, answerIndex: all.indexOf(right) };
   },
   voyageur(rng = Math.random, kind) {
-    const C = CONFIG.GAMES, k = kind || this._pick(this.VOYAGEUR_KINDS, rng), item = this._pick(this.VOYAGEUR_ITEMS, rng), E = v => this._eur(v), f = CoefKit.f;
+    const C = CONFIG.GAMES, k = kind || this._pick(this.VOYAGEUR_KINDS, rng), X = this._pick(this.VOYAGEUR_CTX, rng), item = this._pick(X.items, rng), who = X.who, E = v => this._eur(v), f = CoefKit.f;
     let b, p, r, fin, o;
     if (k.startsWith('solde')) {
       p = this._pick(k === 'solde-remise' ? C.VOYAGEUR_PCTS.filter(x => x !== 50) : C.VOYAGEUR_PCTS, rng); b = this._pick(C.VOYAGEUR_PRICES.filter(x => x !== 100), rng); r = b * p / 100; fin = b - r;   // (pas 100 € : la remise vaudrait le nombre de %, les propositions se confondraient)
-      const story = `🎄 Mako fait les soldes de Noël. ${item[0].toUpperCase() + item.slice(1)} coûte ${E(b)}, avec ${p} % de remise. Voici son calcul :`;
+      const story = `${X.ic} ${X.intro} ${item[0].toUpperCase() + item.slice(1)} coûte ${E(b)}, avec ${p} % de remise. Voici son calcul :`;
       const s1 = `Remise : ${p} % de ${b} € = ${b} × ${p}/100 = ${f(r)} €.`, tip = this.tipOf(p, b);
       const okStep2 = `Prix soldé : ${b} − ${f(r)} = ${f(fin)} €.`, fixP = 'Corrige l’étape 2 : laquelle est juste ?';
-      if (k === 'solde-plus') { const w = `Prix soldé : ${b} + ${f(r)} = ${f(b + r)} €.`; return { kind: k, story, steps: [s1, w, `Mako paie ${E(b + r)}.`], wrong: 1, hint: 'Une remise fait-elle monter ou baisser le prix ? Regarde le signe.', fixPrompt: fixP, ...this._txt(okStep2, [`Prix soldé : ${b} − ${p} = ${f(b - p)} €.`, `Prix soldé : ${b} × ${f(r)} = ${f(b * r)} €.`, `Prix soldé : ${f(r)} €.`], [w], rng), why: `Une remise se soustrait : ${b} − ${f(r)} = ${f(fin)} €. Mako doit donc payer ${E(fin)}.`, tip }; }
-      if (k === 'solde-signe') { const w = `Prix soldé : ${b} − ${p} = ${f(b - p)} €.`; return { kind: k, story, steps: [s1, w, `Mako paie ${E(b - p)}.`], wrong: 1, hint: 'Regarde le nombre qu’on retire : est-ce bien la remise en euros ?', fixPrompt: fixP, ...this._txt(okStep2, [`Prix soldé : ${b} + ${f(r)} = ${f(b + r)} €.`, `Prix soldé : ${f(r)} €.`, `Prix soldé : ${b} × ${f(r)} = ${f(b * r)} €.`], [w], rng), why: `On retire la remise en euros (${f(r)} €), pas le nombre ${p} : ${b} − ${f(r)} = ${f(fin)} €. Mako doit payer ${E(fin)}.`, tip }; }
+      if (k === 'solde-plus') { const w = `Prix soldé : ${b} + ${f(r)} = ${f(b + r)} €.`; return { kind: k, story, steps: [s1, w, `${who} paie ${E(b + r)}.`], wrong: 1, hint: 'Une remise fait-elle monter ou baisser le prix ? Regarde le signe.', fixPrompt: fixP, ...this._txt(okStep2, [`Prix soldé : ${b} − ${p} = ${f(b - p)} €.`, `Prix soldé : ${b} × ${f(r)} = ${f(b * r)} €.`, `Prix soldé : ${f(r)} €.`], [w], rng), why: `Une remise se soustrait : ${b} − ${f(r)} = ${f(fin)} €. Mako doit donc payer ${E(fin)}.`, tip }; }
+      if (k === 'solde-signe') { const w = `Prix soldé : ${b} − ${p} = ${f(b - p)} €.`; return { kind: k, story, steps: [s1, w, `${who} paie ${E(b - p)}.`], wrong: 1, hint: 'Regarde le nombre qu’on retire : est-ce bien la remise en euros ?', fixPrompt: fixP, ...this._txt(okStep2, [`Prix soldé : ${b} + ${f(r)} = ${f(b + r)} €.`, `Prix soldé : ${f(r)} €.`, `Prix soldé : ${b} × ${f(r)} = ${f(b * r)} €.`], [w], rng), why: `On retire la remise en euros (${f(r)} €), pas le nombre ${p} : ${b} − ${f(r)} = ${f(fin)} €. Mako doit payer ${E(fin)}.`, tip }; }
       const w1 = `Remise : ${p} % de ${b} € = ${f(b - r)} €.`, ok1 = `Remise : ${p} % de ${b} € = ${b} × ${p}/100 = ${f(r)} €.`;
-      return { kind: k, story, steps: [w1, `Prix soldé : ${b} − ${f(b - r)} = ${f(r)} €.`, `Mako paie ${E(r)}.`], wrong: 0, hint: `${p} % de ${b}, c’est ${p < 50 ? 'moins' : 'plus'} que la moitié de ${b}. Cette remise est-elle raisonnable ?`, fixPrompt: 'Corrige l’étape 1 : laquelle est juste ?', ...this._txt(ok1, [`Remise : ${p} % de ${b} € = ${p} €.`, `Remise : ${p} % de ${b} € = ${b} + ${p} = ${b + p} €.`, `Remise : ${p} % de ${b} € = ${f(r * 2)} €.`], [w1], rng), why: `${p} % de ${b} = ${f(r)} €. Le calcul de Mako donne ${f(b - r)} €, c’est ${100 - p} % de ${b}. Le prix soldé est donc ${b} − ${f(r)} = ${f(fin)} €.`, tip };
+      return { kind: k, story, steps: [w1, `Prix soldé : ${b} − ${f(b - r)} = ${f(r)} €.`, `${who} paie ${E(r)}.`], wrong: 0, hint: `${p} % de ${b}, c’est ${p < 50 ? 'moins' : 'plus'} que la moitié de ${b}. Cette remise est-elle raisonnable ?`, fixPrompt: 'Corrige l’étape 1 : laquelle est juste ?', ...this._txt(ok1, [`Remise : ${p} % de ${b} € = ${p} €.`, `Remise : ${p} % de ${b} € = ${b} + ${p} = ${b + p} €.`, `Remise : ${p} % de ${b} € = ${f(r * 2)} €.`], [w1], rng), why: `${p} % de ${b} = ${f(r)} €. Le calcul de Mako donne ${f(b - r)} €, c’est ${100 - p} % de ${b}. Le prix soldé est donc ${b} − ${f(r)} = ${f(fin)} €.`, tip };
     }
     if (k === 'double') {
       const pairs = [[20, 10], [50, 20], [10, 10], [20, 25], [50, 50], [25, 20]]; const [p1, p2] = this._pick(pairs, rng); b = this._pick([100, 200, 400], rng);
       fin = b * (100 - p1) * (100 - p2) / 10000; const sum = p1 + p2, wf = b * (100 - sum) / 100;
-      if (Number.isInteger(fin) && wf !== fin) return { kind: k, story: `🎄 Dans une boutique de Noël, ${item} à ${E(b)} subit deux remises : −${p1} %, puis −${p2} % sur le nouveau prix. Voici le calcul de Mako :`,
+      if (Number.isInteger(fin) && wf !== fin) return { kind: k, story: `${X.ic} Dans ${X.shop}, ${item} à ${E(b)} subit deux remises : −${p1} %, puis −${p2} % sur le nouveau prix. Voici le calcul de ${who} :`,
         steps: [`Deux remises : ${p1} % et ${p2} %. J’additionne : ${sum} %.`, `Remise : ${sum} % de ${b} € = ${f(b * sum / 100)} €.`, `Prix final : ${b} − ${f(b * sum / 100)} = ${f(wf)} €.`], wrong: 0,
         hint: 'La 2e remise s’applique-t-elle au prix de départ, ou au prix déjà réduit ?', fixPrompt: 'Corrige l’étape 1 : laquelle est juste ?', ...this._txt(`Je les applique l’une après l’autre : × ${f((100 - p1) / 100)} puis × ${f((100 - p2) / 100)}.`, [`Je prends la plus grande : ${Math.max(p1, p2)} %.`, `Je les soustrais : ${Math.abs(p1 - p2)} %.`, `Je les multiplie : ${p1} × ${p2} = ${p1 * p2} %.`], [`Deux remises : ${p1} % et ${p2} %. J’additionne : ${sum} %.`], rng),
         why: `On applique les remises l’une après l’autre : ${b} × ${f((100 - p1) / 100)} = ${f(b * (100 - p1) / 100)}, puis on multiplie par ${f((100 - p2) / 100)} : ${f(b * (100 - p1) / 100)} × ${f((100 - p2) / 100)} = ${f(fin)} €. Deux remises ne s’additionnent pas.`, tip: `Coefficients : ${f((100 - p1) / 100)} × ${f((100 - p2) / 100)} = ${f((100 - p1) * (100 - p2) / 10000)}.` };
@@ -157,7 +128,7 @@ const Games = {
     for (let n = 0; n < 60; n++) {   // initial : prix soldé connu, on cherche le prix de départ
       p = this._pick([20, 25, 50], rng); const bb = this._pick([40, 60, 80, 100, 120, 160, 200], rng), s = bb * (100 - p) / 100, r2 = s * p / 100;
       if (!Number.isInteger(s) || !Number.isInteger(r2)) continue;
-      return { kind: k, story: `🎄 ${item[0].toUpperCase() + item.slice(1)} est soldé à ${E(s)} après une remise de ${p} %. Mako veut connaître le prix avant les soldes :`,
+      return { kind: k, story: `${X.ic} ${item[0].toUpperCase() + item.slice(1)} est soldé à ${E(s)} après une remise de ${p} %. ${who} veut connaître le prix avant les soldes :`,
         steps: [`Le prix soldé est ${s} € après −${p} %.`, `Remise : ${p} % de ${s} € = ${f(r2)} €.`, `Prix de départ : ${s} + ${f(r2)} = ${f(s + r2)} €.`], wrong: 1,
         hint: `Les ${p} % de remise se calculent sur quel prix : le prix de départ ou le prix soldé ?`, fixPrompt: 'Corrige l’étape 2 : laquelle est juste ?', ...this._txt(`Le prix soldé représente ${100 - p} % du prix de départ : départ × ${f((100 - p) / 100)} = ${s} €.`, [`Le prix soldé représente ${p} % du prix de départ.`, `Le prix de départ représente ${100 - p} % du prix soldé.`, `La remise est de ${p} €, donc le départ vaut ${s} + ${p} €.`], [`Remise : ${p} % de ${s} € = ${f(r2)} €.`], rng),
         why: `La remise porte sur le prix de départ, pas sur ${s} €. Après −${p} %, on paie ${100 - p} % du prix : ${s} ÷ ${f((100 - p) / 100)} = ${bb} €.`, tip: p === 50 ? `50 % du prix = ${s} € : c’est la moitié, donc le prix de départ est le double : 2 × ${s} = ${bb}.` : p === 25 ? `75 % = 3 parts de 25 % : ${s} ÷ 3 = ${f(s / 3)} pour une part. Le tout, c’est 4 parts : 4 × ${f(s / 3)} = ${bb}.` : `80 % = 4 parts de 20 % : ${s} ÷ 4 = ${f(s / 4)} pour une part. Le tout, c’est 5 parts : 5 × ${f(s / 4)} = ${bb}.` };

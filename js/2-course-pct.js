@@ -269,9 +269,12 @@ CHAPTERS.pct.course = [
       'Variation : 40 − 50 = <strong>−10 €</strong> (le prix a baissé).',
       'On compare au prix de départ : −10/50 = <strong>−0,2</strong>.',
       '−0,2 = −20/100 : c’est une <strong>baisse de 20 %</strong>.'] },
-    { t: 'try', spec: { coef: 'evolup' }, scaffold: 'none', label: 'À toi : une hausse' },
-    { t: 'try', spec: { coef: 'evoldown' }, scaffold: 'none', label: 'À toi : une baisse' },
+    { t: 'try', spec: { coef: 'evolup' }, stepQ: true, scaffold: 'none', label: 'À toi : une hausse' },
+    { t: 'try', spec: { coef: 'evoldown' }, stepQ: true, scaffold: 'none', label: 'À toi : une baisse' },
     { t: 'text', k: 'discover', title: 'Avec le coefficient', html: 'Autre méthode : le <strong>coefficient</strong> est <strong>arrivée ÷ départ</strong>.<br>De 80 à 100 : 100 ÷ 80 = 1,25 = 1 + 0,25, donc <strong>+25 %</strong>.<br>De 50 à 40 : 40 ÷ 50 = 0,8 = 1 − 0,2, donc <strong>−20 %</strong>.' },
+    { t: 'quiz', title: 'À toi : avec le coefficient', qs: [
+      { p: 'De 50 € à 60 €. Coefficient : 60 ÷ 50 = 1,2. Quel est le taux d’évolution ?', c: ['+20 %', '+12 %', '−20 %', '+120 %'], a: 0, e: '1,2 = 1 + 0,2, donc une hausse de 20 %.' },
+      { p: 'De 200 € à 150 €. Coefficient : 150 ÷ 200 = 0,75. Quel est le taux d’évolution ?', c: ['−25 %', '−75 %', '+25 %', '−15 %'], a: 0, e: '0,75 = 1 − 0,25, donc une baisse de 25 %.' }] },
     { t: 'text', k: 'proof', title: 'Pourquoi (arrivée − départ) ÷ départ', html: '<em>Propriété démontrée.</em><br>Soit D le départ, A l’arrivée et t le taux (en écriture décimale). On a A = D × (1 + t).<br>On divise par D (D ≠ 0) : A/D = 1 + t, donc <strong>t = A/D − 1 = (A − D)/D</strong>.<br>Exemple : (100 − 80)/80 = 0,25 = 25 %.' },
     { t: 'text', k: 'trap', title: 'Un contre-exemple', html: 'Affirmation : « si une hausse de 25 % fait passer de 80 à 100, une baisse de 25 % ramène de 100 à 80 ». <strong>Elle est fausse</strong> : 25 % de 100 = 25, donc 100 − 25 = <strong>75</strong>, pas 80.<br>On divise toujours par la valeur de <strong>départ</strong> : de 100 à 80, c’est −20/100 = <strong>−20 %</strong>.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [

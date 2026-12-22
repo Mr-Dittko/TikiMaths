@@ -379,28 +379,8 @@ const bk = (async () => {
   // Jeux : coloriage magique
   { const lumC = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
     const rat = (a, b) => { const [x, y] = [lumC(a), lumC(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    for (const d of T.Games.DRAWINGS) {
-      check(`jeu ${d.id} : grille 5 × 5, 3 couleurs`, d.grid.length === 5 && d.grid.every(r => r.length === 5 && /^[012]+$/.test(r)) && d.colors.length === 3);
-      d.colors.forEach(c => check(`jeu ${d.id} : contraste symbole ${c.name} ≥ 4,5`, rat(c.bg, c.fg) >= 4.5, rat(c.bg, c.fg).toFixed(2)));
-      let okAll = true, why = '';
-      for (let n = 0; n < 40; n++) {
-        const g = T.Games.colorGrid(Math.random, d.id), prompts = g.cells.map(c => c.prompt);
-        const calc = c => { let m; if ((m = c.prompt.match(/^(\d+) % de (\d+)$/))) return m[1] * m[2] / 100; if ((m = c.prompt.match(/^(\d+) augmenté de (\d+) %$/))) return m[1] * (100 + +m[2]) / 100; if ((m = c.prompt.match(/^(\d+) diminué de (\d+) %$/))) return m[1] * (100 - m[2]) / 100; return NaN; };
-        if (g.cells.length !== 25 || new Set(g.values).size !== 3 || new Set(prompts).size !== 25 || !g.cells.every(c => Math.abs(calc(c) - g.values[c.color]) < 1e-9 && c.val === g.values[c.color] && Number.isInteger(c.val) && c.explain && !/NaN|undefined/.test(c.prompt + c.explain))) { okAll = false; why = JSON.stringify(g.cells.slice(0, 3)); break; }
-      }
-      check(`jeu ${d.id} : 40 grilles valides (25 calculs distincts, résultats = couleurs)`, okAll, why);
-    }
     UI.go('manip', 'pct'); check('menu manipuler : coloriage magique', fakeRoot.text.includes('Coloriage magique'));
-    UI.go('manipColor', 'pct', 2); check('coloriage magique : choix du mode', fakeRoot.text.includes('Tableau à puzzle') && fakeRoot.text.includes('facile'));
-    UI.go('manipColorGrid', 'pct', 2); check('coloriage magique : écran sans NaN', !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Calcule'));
-    const Gm = UI._colorGame; let wrongFirst = true;
-    for (let i = 0; i < 25; i++) {
-      const bs = fakeRoot.find(n => n.tagName === 'button' && n.className.includes('cans')), good = Gm.cells[i].color;
-      if (i === 0) { bs[(good + 1) % 3].onclick(); wrongFirst = fakeRoot.text.includes('Essaie encore'); }
-      fakeRoot.find(n => n.tagName === 'button' && n.className.includes('cans'))[good].onclick();
-    }
-    check('coloriage magique : erreur signalée puis dessin terminé', wrongFirst && fakeRoot.text.includes('Dessin terminé avec 1 erreur'));
-    fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === 'Terminer')[0].onclick(); check('coloriage magique : manipulation validée', T.Chapters.rec('pct').manip.m2 === true);
+    UI.go('manipColor', 'pct', 2); check('coloriage magique : présentation + tableau à puzzle, plus de grille facile', fakeRoot.text.includes('Tableau à puzzle') && !fakeRoot.text.includes('facile'));
     // Tableau à puzzle + collection
     for (let n = 0; n < 60; n++) {
       const P = T.Games.puzzle(), pcs = P.pieces; let ok = pcs.length === 16 && new Set(pcs.map(x => x.prompt)).size === 16;
@@ -422,7 +402,6 @@ const bk = (async () => {
     check('collection : sauvegarde conservée', T.Storage.migrate(JSON.parse(JSON.stringify(T.getState()))).collection.got[Object.keys(T.getState().collection.got)[0]] > 0 && Object.keys(T.Storage.migrate({ collection: { got: { zzz: 5, lagon: 'x' } } }).collection.got).length === 0 && !!T.Storage.migrate({}).collection.got && !!T.Storage.migrate({ collection: 7 }).collection.got);
     { const ib = UI.unitEl('%', { value: '12' }); ib.onclick(); check('bouton % présent', ib.className.includes('unitbtn') && UI.unitEl('', {}) === null && UI.unitEl('€', {}).tagName === 'span'); }
     for (const v of [12, 24, 60]) { const cs = T.Games.calcsFor(v); check('astuces pour ' + v, cs.length > 3 && cs.every(c => c.tip && c.tier >= 0)); }
-    check('triplets voisins (facile)', T.Games._triples().every(t => t[2] / t[0] <= T.CONFIG.GAMES.NEAR_RATIO));
   }
   { const st = T.getState(), C = T.Chapters; st.chapters.pct.course = {}; st.chapters.pct.pos = {};
     UI.go('courseLesson', 'pct', 'l1', 0); UI.go('courseLesson', 'pct', 'l1', 1); UI.go('courseLesson', 'pct', 'l1', 2); UI.go('courseLesson', 'pct', 'l1', 1);
