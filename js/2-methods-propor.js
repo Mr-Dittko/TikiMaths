@@ -17,7 +17,6 @@ METHODS.propor = {
     'Ce qu’on fait sur la 1re ligne (× ou ÷), on le fait <strong>pareil sur la 2e</strong>.',
     'Si une seule flèche ne suffit pas : on passe par un <strong>nombre commun</strong>, souvent <strong>1</strong> (÷ puis ×).',
     'Vitesse : <strong>1 h → v km</strong>, donc distance = vitesse × temps.',
-    '<strong>Vérifie</strong> : plus la 1re grandeur augmente, plus la 2e augmente.',
     'Un tableau est <strong>proportionnel</strong> si <strong>chaque colonne</strong> donne le même coefficient (bas ÷ haut). Une colonne différente est l’<strong>intrus</strong>.'
   ]
 };
