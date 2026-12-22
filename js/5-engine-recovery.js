@@ -3,9 +3,10 @@
    jours de réussite, meilleure note d'évaluation, étoiles des méthodes. PERDU (le fichier .tikimaths garde tout) : questions à revoir, historique des séries,
    position exacte dans une leçon, détail des évaluations, pseudo-notes de relecture.
    Format (bits) : version 4 · clé de contrôle 15 · champs fixes (voir fields). Alphabet « Crockford » (sans I, L, O, U ; O→0, I/L→1 acceptés).
+   Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; utilisée seulement si l'élève a avancé dans les fractions (sinon le code reste court).
    ÉVOLUTION : les listes ci-dessous ne font que GROSSIR (ajouter À LA FIN, sans dépasser la largeur réservée) ; un test le vérifie. Changer un champ = nouvelle VERSION. */
 const Recovery = {
-  VERSION: 1,
+  VERSION: 2,
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
@@ -13,13 +14,25 @@ const Recovery = {
     course: ['l1', 'l2', 'l3', 'l9', 'l7', 'l4', 'l5', 'l10', 'l11', 'l12', 'l8', 'l6', '', '', '', ''],   // 16 cases : leçons terminées
     cahier: ['l1', 'l2', 'l3', 'l9', 'l7', 'l4', 'l5', 'l10', 'l11', 'l12', 'l8', 'l6', '', '', '', ''],   // 16 cases : bilans écrits
     lessons: ['part', 'whole', 'chain', 'rep'],                                   // 4 cases : leçons du Carnet
-    manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },                  // 8 cases : manipulations
-  // Champs fixes, dans l'ordre : [nom, nombre de bits]
-  fields() {
+    manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },                  // 8 cases : manipulations
+    frac: { since: 2,   // bloc ajouté par la version 2 (20 cases : 17 leçons prévues et un peu de marge)
+      course: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13', 'f14', 'f15', 'f16', 'f17', '', '', ''],
+      cahier: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13', 'f14', 'f15', 'f16', 'f17', '', '', ''],
+      lessons: [],
+      manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
+  // Champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.
+  fields(ver = this.VERSION) {
     const f = [['grade', 2], ['asked', 1], ['hero', 3], ['heroAsked', 1], ['streak', 9], ['best', 9], ['pics', 8]];
-    for (const id of Object.keys(this.CH)) f.push([id + '.course', 16], [id + '.cahier', 16], [id + '.lessons', 4], [id + '.manip', 8], [id + '.pass', 2], [id + '.eval', 7]);
+    const block = id => { const L = this.CH[id]; f.push([id + '.course', L.course.length], [id + '.cahier', L.cahier.length], [id + '.lessons', L.lessons.length], [id + '.manip', L.manip.length], [id + '.pass', 2], [id + '.eval', 7]); };
+    const ids = Object.keys(this.CH);
+    ids.filter(id => !this.CH[id].since).forEach(block);
     f.push(['methods', 15]);
+    ids.filter(id => this.CH[id].since && this.CH[id].since <= ver).forEach(block);
     return f;
+  },
+  // Plus petite version capable de garder la progression (un code sans fractions reste en version 1)
+  _versionFor(d) {
+    return Object.keys(this.CH).reduce((v, id) => (this.CH[id].since && ['course', 'cahier', 'manip', 'pass', 'eval'].some(k => d[id + '.' + k]) ? Math.max(v, this.CH[id].since) : v), 1);
   },
   _flags(list, has) { return list.reduce((a, k, i) => a | (k && has(k) ? 1 << (list.length - 1 - i) : 0), 0); },
   _unflags(list, v) { const o = {}; list.forEach((k, i) => { if (k && (v >> (list.length - 1 - i)) & 1) o[k] = true; }); return o; },
@@ -44,10 +57,10 @@ const Recovery = {
   },
   // Partie → code « K7QM-4TZ9-… »
   encode(st) {
-    const d = this.extract(st), body = [];
-    for (const [k, n] of this.fields()) this._put(body, this._cap(d[k] || 0, n), n);
+    const d = this.extract(st), body = [], ver = this._versionFor(d);
+    for (const [k, n] of this.fields(ver)) this._put(body, this._cap(d[k] || 0, n), n);
     while ((4 + 15 + body.length) % 5) body.push(0);
-    const bits = []; this._put(bits, this.VERSION, 4); this._put(bits, this._crc(body), 15); bits.push(...body);
+    const bits = []; this._put(bits, ver, 4); this._put(bits, this._crc(body), 15); bits.push(...body);
     let s = '';
     for (let i = 0; i < bits.length; i += 5) s += this.ALPHA[(bits[i] << 4) | (bits[i + 1] << 3) | (bits[i + 2] << 2) | (bits[i + 3] << 1) | bits[i + 4]];
     return s.match(/.{1,4}/g).join('-');
@@ -66,7 +79,7 @@ const Recovery = {
     if (ver < 1 || ver > this.VERSION) return { ok: false, error: 'Code créé avec une autre version : mets l’app à jour.' };
     if (crc !== this._crc(body)) return { ok: false, error: 'Code incorrect : un caractère est faux. Vérifie chaque caractère.' };
     const d = {}, p = { i: 0 };
-    for (const [k, n] of this.fields()) d[k] = this._get(body, p, n);
+    for (const [k, n] of this.fields(ver)) d[k] = this._get(body, p, n);
     return { ok: true, d };
   },
   // Valeurs → état équivalent (on garde le thème et la taille du texte de ce téléphone)
@@ -81,7 +94,7 @@ const Recovery = {
       const r = s.chapters[id];
       r.course = this._unflags(L.course, d[id + '.course']); r.cahier = this._unflags(L.cahier, d[id + '.cahier']);
       r.lessons = this._unflags(L.lessons, d[id + '.lessons']); r.manip = this._unflags(L.manip, d[id + '.manip']);
-      r.passDays = Array.from({ length: d[id + '.pass'] }, (_, i) => Progress.dayKey(now - (d[id + '.pass'] - 1 - i) * 86400000)); r.lastPassT = r.passDays.length ? now : 0;
+      r.passDays = Array.from({ length: d[id + '.pass'] || 0 }, (_, i) => Progress.dayKey(now - (d[id + '.pass'] - 1 - i) * 86400000)); r.lastPassT = r.passDays.length ? now : 0;
       if (d[id + '.eval']) r.evals = [{ t: now, kind: 'full', ok: d[id + '.eval'], total: 100, sec: 0, passed: d[id + '.eval'] >= CONFIG.EVAL_PASS_PCT, items: [{ p: 'Note restaurée depuis ton code', g: '—', c: '—', e: '', ok: true, ref: null }] }];
     }
     this.METHOD_IDS.forEach((m, i) => { if (!m) return; const v = (d.methods >> (3 * (4 - i))) & 7; s.methods[m].lesson = !!(v & 1); s.methods[m].workshop = !!(v & 2); s.methods[m].gold = !!(v & 4); });

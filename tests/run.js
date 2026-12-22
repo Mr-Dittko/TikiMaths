@@ -532,6 +532,13 @@ const bk = (async () => {
     UI.go('cahier', 'frac'); check('cahier fractions : 6 bilans, onglets des chapitres', fakeRoot.text.includes('0 / 6 bilans') && fakeRoot.text.includes('Pourcentages'));
     check('migration : dernier chapitre', T.Storage.migrate({ lastChapter: 'zz' }).lastChapter === 'pct' && T.Storage.migrate({ lastChapter: 'frac' }).lastChapter === 'frac' && T.Storage.migrate({ version: 11 }).chapters.frac.evals.length === 0);
     { T.Review._cache = null; const it = T.Review.inGroup('frac'); check('relecture : pages du cours fractions', it.some(x => x.id === 'chap.cours.f1.p1') && it.every(x => x.title.startsWith('Fractions · ')) && T.Review.inGroup('chap').some(x => x.id === 'chap.cours.l1.p1')); }
+    { const R = T.Recovery, old = R.parse('2BBH-BG50-R050-4200-0008-0400');   // code créé avec le build 63 (version 1)
+      check('code court : un ancien code (build 63) reste lisible', old.ok && old.state.settings.grade === 3 && old.state.hero.id === 'c' && old.state.days.best === 12 && old.state.chapters.pct.course.l8 && old.state.chapters.pct.cahier.l1 && old.state.chapters.pct.passDays.length === 2 && old.state.methods.pct.lesson && !Object.values(old.state.chapters.frac.course).some(Boolean), JSON.stringify(old.error));
+      const base = T.Storage.migrate(null); base.chapters.pct.course = { l1: true }; const v1 = R.encode(base);
+      base.chapters.frac.course = { f1: true, f6: true }; base.chapters.frac.cahier = { f2: true }; base.methods.pct.lesson = true; const v2 = R.encode(base), back = R.parse(v2);
+      check('code court : fractions gardées (version 2, ≤ 36 caractères)', back.ok && back.state.chapters.frac.course.f1 && back.state.chapters.frac.course.f6 && !back.state.chapters.frac.course.f2 && back.state.chapters.frac.cahier.f2 && back.state.chapters.pct.course.l1 && back.state.methods.pct.lesson && v2.replace(/-/g, '').length <= 36 && R.isShort(v2), v2);
+      check('code court : sans fractions, il reste aussi court qu’avant', v1.replace(/-/g, '').length === 24, v1);
+      check('code court : la liste des fractions couvre le cours', CHAPTERS.frac.course.every(l => R.CH.frac.course.includes(l.id) && R.CH.frac.cahier.includes(l.id))); }
     st.lastChapter = 'pct';
     st.chapters.frac.pos = {};
   }
