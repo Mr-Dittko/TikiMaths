@@ -1,6 +1,6 @@
 # CLAUDE.md — application de révision de mathématiques (collège)
 
-Lis `docs/BRIEF_CLAUDE_CODE.md` (produit) et `docs/docs_pack/REUTILISATION_MANALAB.md` (code repris de ManaLab) avant toute modification.
+Lis d'abord `docs/ETAT_DU_PROJET.md` (état, architecture, règles pédagogiques, organisation Gemini → Claude), puis `docs/BRIEF_CLAUDE_CODE.md` (produit) et `docs/docs_pack/REUTILISATION_MANALAB.md` (code repris de ManaLab) avant toute modification.
 Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiques en français** (conventional commits : `feat(...)`, `fix(...)`, `docs(...)`).
 
 ## Le propriétaire
@@ -18,6 +18,9 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - **Un écran = tout le contenu visible sans défiler** (téléphone 360 × 740) : si ça dépasse, couper en écrans (Suivant / onglets `seg-row` / `UI.splitLines`, `UI.squeeze`, `UI.fits()` mesurent la vraie fenêtre, donc ça s'adapte aux tablettes et ordinateurs). Seules les listes longues peuvent défiler. Envelopper l'écran dans `<div class="lp">` (version compacte) et vérifier à 360 × 740 avant de conclure.
 - **Chantiers multi-fichiers** : propose un **mini-plan** et attends « OK ». **Micro-corrections** : directement.
 - Questions de maths : **résultats entiers ou décimaux simples**, **4 choix distincts**, explication en français courte, énoncés adaptés à des collégiens (14-15 ans max de vocabulaire), pas de jargon de jeu.
+
+## Contenu pédagogique
+- Le **contenu** (leçons, exercices, bilans) est rédigé par **Gemini NotebookLM** d'après `docs/BRIEF_GEMINI.md` ; Claude **intègre** (format décrit dans `docs/ETAT_DU_PROJET.md` § 4), code les générateurs d'exercices, et vérifie les calculs et le respect des règles pédagogiques (§ 5) avant d'intégrer.
 
 ## Références officielles
 - **Avant tout contenu pédagogique** (leçons, exercices, niveaux) : lis `docs/REFERENCES_OFFICIELLES.md` et les PDF de `docs/references/` (BO cycle 3 2025 (6e), cycle 4 2026 (5e) et cycle 4 2020 (4e, 3e) = textes qui font foi ; cycle 4 2020 = texte en vigueur en 4e/3e jusqu'en 2027/2028 ; Eduscol 2019 = documents d'accompagnement). Ce sont les références institutionnelles (décision du 19/12/2026). Chaque leçon comporte une démonstration dont le statut (admise / démontrée) est indiqué.

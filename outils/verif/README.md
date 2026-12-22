@@ -1,0 +1,14 @@
+# Vérifications à 360 × 740 (Playwright, hors tests Node)
+
+Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé dans la session cloud), lancer depuis `/home/user/TikiMaths`.
+
+| Script | Rôle | Résultat attendu |
+|---|---|---|
+| `fit2.js` | tous les écrans principaux tiennent sans défiler | `viewport 740 tabbar 0` puis `[]` (filtrer avec `grep -v "^ok"`) |
+| `bl.js` | remplit tous les textes à trous et feuillette tous les bilans de toutes les leçons | `[]` (l'ordre des mots est aléatoire : relancer 2-3 fois) |
+| `cq2.js` | pages « À toi » (étapes, mauvaises réponses) de l5/l10/l11/l12 | `[]` |
+| `cl.js` | hauteur des onglets de la liste du cours | 740 partout |
+| `gr.js` | liste du cours pour les 4 classes (3 onglets) | 740 partout |
+| `sv2.js` | aller-retour du code de reprise dans un vrai navigateur | classe et leçons restaurées |
+
+Ces scripts modifient parfois `crs.png` : `git checkout crs.png` avant de commiter. Leurs chemins sont écrits pour `/home/user/TikiMaths`.

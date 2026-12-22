@@ -1,0 +1,48 @@
+# État du projet TikiMaths — à lire en premier pour reprendre
+
+Dernière mise à jour : build 63 (22/12/2026). Tests : `node tests/run.js` → OK (1735 vérifications).
+
+## 1. Ce que c'est
+PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Propriétaire : enseignant de maths, travaille **sur smartphone**, en français, veut des **réponses courtes** + un **« test 20 s sur téléphone »** à la fin de chaque tâche + une **notification** (`PushNotification`) quand un travail est terminé. Règles de code : `CLAUDE.md`. Produit : `docs/BRIEF_CLAUDE_CODE.md`. Jeu : `docs/VISION_JEU.md`. Références officielles : `docs/REFERENCES_OFFICIELLES.md` + `docs/references/` (PDF).
+
+## 2. Organisation du travail (depuis le 22/12/2026)
+- **Gemini NotebookLM** (avec tous les textes officiels) **écrit le contenu pédagogique** des chapitres, suivant `docs/BRIEF_GEMINI.md`.
+- **Claude Code** fait le **code** et **intègre** le contenu livré (leçons, exercices, bilans), puis teste.
+- Le propriétaire relit dans l'app avec le **mode relecture** (Réglages) et colle l'export « RELECTURE TikiMaths — n à changer » dans la discussion ; Claude applique.
+- Chantier multi-fichiers : **mini-plan puis « OK »** ; micro-correction : directement. Commits atomiques en français, push sur la branche de la session **et** `main` en fast-forward (`git push -q -u origin <branche> && git push -q origin HEAD:main`).
+- À chaque changement : `CONFIG.BUILD` (`js/1-config.js`) et `CACHE_NAME` (`sw.js`) augmentent ensemble ; `FILES` de `sw.js` et `<script>` d'`index.html` à jour (un test le vérifie).
+
+## 3. Architecture (modules à bannières numérotées, un module n'utilise jamais un module situé plus bas)
+- `1-config.js` : tous les réglages (BUILD, SAVE_VERSION, séries, jeux, classes…).
+- `2-*` données/générateurs (jamais de DOM) : `2-exercises*.js` (modèles de questions par compétence), `2-methods*.js` (Carnet de méthodes, schémas en barres), `2-coef.js` (CoefKit : questions de coefficient, avec sous-questions `subs`), `2-games.js` (coloriage, puzzle, voyageur), `2-chapters.js` (chapitres : manipulations, évaluation), **`2-course-pct.js` (le cours « pourcentages » : 12 leçons)**.
+- `3-state.js` : état + `Storage.migrate` (toute nouvelle propriété d'état a sa migration).
+- `5-engine-*` (jamais de DOM) : `chapter` (parcours, séries par leçon, niveaux), `eval`, `session`, `progress`, `hero`, `review` (mode relecture), `backup` (code long TM1 + fichier), **`recovery` (code de reprise court)**.
+- `8-ui-*` : écrans. `UI.h(tag, attrs, ...kids)` crée le DOM ; `UI.go(nom, ...args)` change d'écran ; `UI.fits()/squeeze/splitLines` pour tenir à 360 × 740 ; `9-main.js` démarre.
+- Tests : `tests/run.js` (vm Node + faux DOM). Piège : le faux DOM n'ignore pas `null` dans `replaceChildren` (un vrai navigateur écrit « null ») → toujours `.filter(Boolean)`. Vérifs visuelles Playwright : `outils/verif/README.md`.
+
+## 4. Le cours : modèle de données (`CHAPTERS.pct.course`)
+Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [...] }`. Le bilan final (l6) n'a pas de `level`. Types de pages :
+- `text` (`k`: goal / discover / proof / retain / trap, `html`, option `bar` = schéma en barre, `anim: true` = animation) ; `parts: [{lid, html}]` = bilan qui n'affiche que les leçons terminées.
+- `steps` (titre, `steps[]`, `bar`), `lesson` (manipulation du Carnet), `quiz` (`qs: [{p, c[4], a, e}]`), `try` (exercice généré : `spec: {mk|coef|g}`, `stepQ: true` = en sous-questions, `scaffold`, `label`).
+- `cloze` : texte à trous (`parts: [{text avec {{a}}, blanks, distract, ex}]`), puis `cahier` : lignes à recopier (`[[mot]]` en gras).
+**Ordre actuel** : l1, l2, l3, l9, l7, l4, l5, l10, l11, l12, l8, l6. **Niveaux** : 6e = l1 l2 l3 l9 l7 ; 5e = l4 ; 4e = l5 l10 ; 3e = l11 l12 l8. L'écran Cours range par classe de l'élève (choisie au 1er lancement) : **Rappels | Mon niveau | À venir**.
+**Ajouter un chapitre** : fichier `js/2-course-<id>.js` + entrée dans `2-chapters.js` + générateurs `try` + tests + `<script>`/`FILES`/BUILD.
+
+## 5. Règles pédagogiques fixées par le propriétaire (à respecter dans tout contenu)
+1. **Une compétence par leçon** ; chaque leçon finit par un **texte à trous** (exemple sous chaque phrase), un **bilan à recopier au cahier** et un **quiz « Je vérifie »**.
+2. **Ne jamais mélanger langage naturel et écriture mathématique** dans une même phrase (« on multiplie par 3 : 3 × 6 = 18 », jamais « puis × 3 = 6 »).
+3. Chaque leçon a une **démonstration** dont le statut est dit (propriété admise / démontrée / vérification sur exemple) ; **pas de démonstration s'il n'y a rien à démontrer** ; préciser les conditions (diviseur ≠ 0). Utiliser **numérateur / dénominateur**.
+4. **Astuce de calcul mental** seulement s'il existe une vraie astuce ; sinon aucune.
+5. Éviter les pourcentages « évidents » (50 %, 20 %…) dans les exercices « retrouver le tout » (`CONFIG.WHOLE_PCTS`).
+6. Exercices à étapes : **d'abord le coefficient, puis le calcul** ; dans le cours le pas à pas est permis, pas dans les séries.
+7. Questions : résultats entiers ou décimaux simples, 4 choix distincts, explication courte, vocabulaire de 14-15 ans, contextes variés (pas toujours des soldes).
+8. Contenu **facultatif** pour les niveaux supérieurs (`optional`), jamais caché.
+
+## 6. Fonctions de l'app (pour mémoire)
+Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (28 caractères, recopiable) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : 16 leçons, 8 manipulations).
+
+## 7. Reste à faire / idées (non planifiées)
+- Contenu des **chapitres suivants** (proportionnalité, fractions, calcul littéral… à décider) : écrit par Gemini, intégré par Claude.
+- Relire les nouveaux bilans de l5, l10, l11, l12 et les 4 lignes de mémo ajoutées.
+- Jeu « Enseigne à Tiki » (remettre les étapes d'une méthode dans l'ordre) ; modèles d'exercices type LearningApps dans « S'entraîner » ; images WebP de la collection (le propriétaire les fournira) ; illustrations finales des personnages.
+- Les documents officiels (`education.gouv.fr`) ne sont **pas accessibles** depuis la session cloud (blocage réseau) : ne pas contourner ; demander les PDF au propriétaire.
