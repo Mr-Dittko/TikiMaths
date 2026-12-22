@@ -2,10 +2,10 @@
    Contenu rédigé en brouillon : à relire avec Réglages > Relecture.
    Pages : text {k:'goal|discover|retain|trap', title?, html, bar?} · steps {title, intro?, steps[], bar?} · lesson {k} (manipulation du Carnet)
            try {spec, scaffold, label} (exercice jumeau, réponse tapée) · quiz {title, qs[]} (qs : {p, c[4], a, e} ou spec de question) */
-CHAPTERS.pct.programme = 'Leçons 1 à 5 : 6e (« définition d’un pourcentage », « appliquer un pourcentage », « calculer une proportion et l’exprimer en pourcentage »). Leçon 6 : 5e. Leçons 7 à 10 : « coefficient multiplicateur » (cycle 4, 4e-3e). Leçon 11 : « taux d’évolution » (3e d’après les repères). Leçon 12 : bilan. Sources : BO cycle 3 (2025), cycle 4 (2026 et 2020), voir docs/references.';
-CHAPTERS.pct.courseIntro = 'Un cours en <strong>12 leçons courtes</strong>, à faire dans l’ordre. Dès la 5e, « Mon niveau » vient en premier et les « Rappels » de 6e sont à côté. Tu as manqué le cours ? Commence par les rappels. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
+CHAPTERS.pct.programme = 'Niveau de chaque leçon : 6e (définition, repères, trouver une part, retrouver le tout, proportion), 5e (augmenter et réduire), 4e (pourcentage d’une quantité, coefficient multiplicateur), 3e (prix de départ, enchaînement, taux d’évolution). Sources : BO cycle 3 (2025), cycle 4 (2026 et 2020), voir docs/references.';
+CHAPTERS.pct.courseIntro = 'Un cours en <strong>12 leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe : « Rappels », « Mon niveau » et « À venir ». Tu as manqué le cours ? Commence par les rappels. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
 CHAPTERS.pct.course = [
-  { id: 'l1', title: 'Ce qu’est un pourcentage', goal: 'Dire ce que veut dire « 25 % »', pages: [
+  { id: 'l1', level: '6e', title: 'Ce qu’est un pourcentage', goal: 'Dire ce que veut dire « 25 % »', pages: [
     { t: 'text', k: 'goal', html: 'À la fin de cette leçon, tu sauras dire ce que veut dire « 25 % » et dessiner la barre qui le représente.<br>Durée : environ 5 minutes.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Combien font 100 ÷ 4 ?', c: ['25', '20', '40', '4'], a: 0, e: '100 ÷ 4 = 25 : on partage 100 en 4 parts égales.' },
@@ -29,7 +29,7 @@ CHAPTERS.pct.course = [
       { p: 'Dans une classe, 5 élèves sur 20 portent des lunettes. Quel pourcentage ?', c: ['25 %', '5 %', '20 %', '50 %'], a: 0, e: '5/20 = 25/100 = 25 %.' }] }
   ] },
 
-  { id: 'l2', title: 'Les repères', goal: 'Partager 100 % en parts égales', pages: [
+  { id: 'l2', level: '6e', title: 'Les repères', goal: 'Partager 100 % en parts égales', pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras partager la barre (100 %) en parts égales et connaître les repères à retenir : 50 %, 25 %, 20 %, 10 %.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: '25 % veut dire :', c: ['25 pour 100', '25 sur 10', '2,5 pour 100', '52 pour 100'], a: 0, e: '25 % = 25 pour 100 = 25/100.' },
@@ -58,7 +58,7 @@ CHAPTERS.pct.course = [
       { p: '40 % = 2 parts de 20 %. Quelle fraction ?', c: ['2/5', '2/4', '1/5', '4/5'], a: 0, e: '100 % = 5 parts de 20 %. On en prend 2 : 2/5.' }] }
   ] },
 
-  { id: 'l3', title: 'Trouver une part', goal: '25 % de 80 €', pages: [
+  { id: 'l3', level: '6e', title: 'Trouver une part', goal: '25 % de 80 €', pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras <strong>trouver une part</strong> : par exemple 25 % de 80 €.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'On partage 100 % en 4 parts égales. Une part vaut :', c: ['25 %', '4 %', '20 %', '40 %'], a: 0, e: '100 ÷ 4 = 25 : chaque part vaut 25 %.' },
@@ -83,7 +83,7 @@ CHAPTERS.pct.course = [
       { p: '25 % de 80 € ?', c: ['20 €', '25 €', '32 €', '55 €'], a: 0, e: '80 ÷ 4 = 20.' },
       { p: '60 % de 30 € ?', c: ['18 €', '6 €', '12 €', '20 €'], a: 0, e: '30 ÷ 5 = 6, puis 3 × 6 = 18.' }] }
   ] },
-  { id: 'l9', title: 'Retrouver le tout', goal: '25 % valent 30 €', pages: [
+  { id: 'l9', level: '6e', title: 'Retrouver le tout', goal: '25 % valent 30 €', pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras <strong>retrouver le tout</strong> quand on connaît une part : 25 % valent 30 €.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: '25 % d’un prix, c’est 1 part sur 4. Le prix entier, c’est :', c: ['4 parts', '1 part', '25 parts', '100 parts'], a: 0, e: 'Le tout, ce sont les 4 parts.' },
@@ -106,7 +106,7 @@ CHAPTERS.pct.course = [
       { p: '25 % valent 30 €. Quel est le tout ?', c: ['120 €', '7,50 €', '55 €', '75 €'], a: 0, e: '1 part = 30 €, 4 parts : 4 × 30 = 120.' },
       { p: '20 % d’un prix valent 15 €. Quel est le prix entier ?', c: ['75 €', '3 €', '15 €', '30 €'], a: 0, e: '20 % = 1 part sur 5. 1 part = 15 €, le tout = 5 × 15 = 75 €.' }] }
   ] },
-  { id: 'l7', title: 'Exprimer une proportion en pourcentage', goal: '12 élèves sur 40, c’est quel pourcentage ?', pages: [
+  { id: 'l7', level: '6e', title: 'Exprimer une proportion en pourcentage', goal: '12 élèves sur 40, c’est quel pourcentage ?', pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras <strong>exprimer une proportion</strong> (une partie sur un tout) sous forme de <strong>pourcentage</strong> : 12 élèves sur 40, c’est quel pourcentage ?' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Quelle fraction est égale à 25 % ?', c: ['1/4', '1/2', '2/5', '1/5'], a: 0, e: '25 % = 25/100 = 1/4.' },
@@ -135,7 +135,7 @@ CHAPTERS.pct.course = [
       { p: '8 sur 10, c’est :', c: ['80 %', '8 %', '18 %', '10 %'], a: 0, e: '8/10 = 80/100 = 80 %. 💡 De 10 à 100, on multiplie par 10 : 8 × 10 = 80.' }] }
   ] },
 
-  { id: 'l4', title: 'Augmenter et réduire', goal: 'Un prix après +25 % ou −25 %', pages: [
+  { id: 'l4', level: '5e', title: 'Augmenter et réduire', goal: 'Un prix après +25 % ou −25 %', pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras calculer un prix <strong>après une augmentation ou une réduction</strong> en pourcentage, avec la barre.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: '20 % de 50 € ?', c: ['10 €', '20 €', '30 €', '25 €'], a: 0, e: '20 % = 1 part sur 5 : 50 ÷ 5 = 10.' },
@@ -163,7 +163,7 @@ CHAPTERS.pct.course = [
       { p: 'On augmente un prix de 10 %, puis on le diminue de 10 %. Le prix final est :', c: ['plus petit que le prix de départ', 'égal au prix de départ', 'plus grand que le prix de départ', 'nul'], a: 0, e: 'Le 2e pourcentage se calcule sur un prix plus grand : on enlève plus qu’on a ajouté. Exemple : 100 → 110 → 99.' }] }
   ] },
 
-  { id: 'l5', title: 'Prendre un pourcentage d’une quantité', goal: 'Prendre 15,5 % de 200', optional: true, level: '4e-3e', pages: [
+  { id: 'l5', level: '4e', title: 'Prendre un pourcentage d’une quantité', goal: 'Prendre 15,5 % de 200', optional: true, pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras <strong>prendre un pourcentage d’une quantité</strong>, pour <em>n’importe quel</em> pourcentage (15,5 %, 7 %…).<br><em>Au programme : coefficient multiplicateur défini en 4e, lien pourcentage d’évolution ↔ coefficient en 3e. En 6e ou 5e, tu peux passer cette leçon.</em>' },
     { t: 'text', k: 'discover', title: 'Pourquoi une autre méthode ?', html: 'La barre est parfaite quand le pourcentage se découpe joliment (50 %, 25 %, 20 %, 10 %). Mais pour <strong>15,5 %</strong> ou <strong>7 %</strong>, il n’y a pas de beau découpage.<br>Il nous faut une méthode qui marche <strong>tout le temps</strong>. Une calculatrice peut aider.' },
     { t: 'quiz', title: 'Rappel', qs: [
@@ -189,7 +189,7 @@ CHAPTERS.pct.course = [
       { p: '15 % de 40 ?', c: ['6', '15', '25', '55'], a: 0, e: '15/100 × 40 = 0,15 × 40 = 6.' },
       { p: '7 % de 300 ?', c: ['21', '2,1', '210', '37'], a: 0, e: '7/100 × 300 = 0,07 × 300 = 21.' }] }
   ] },
-  { id: 'l10', title: 'Le coefficient multiplicateur', goal: 'Augmenter de 15,5 %, c’est × 1,155', optional: true, level: '4e-3e', pages: [
+  { id: 'l10', level: '4e', title: 'Le coefficient multiplicateur', goal: 'Augmenter de 15,5 %, c’est × 1,155', optional: true, pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras <strong>augmenter ou réduire</strong> une quantité avec <strong>un seul calcul</strong> : une multiplication par le <strong>coefficient multiplicateur</strong>.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: '15 % de 40 vaut :', c: ['6', '15', '25', '55'], a: 0, e: '15/100 × 40 = 0,15 × 40 = 6.' },
@@ -215,7 +215,7 @@ CHAPTERS.pct.course = [
       { p: 'Quel coefficient correspond à une baisse de 30 % ?', c: ['0,7', '0,3', '1,3', '0,03'], a: 0, e: '1 − 30/100 = 0,7.' },
       { p: 'Un prix de 50 € baisse de 30 %. Nouveau prix ?', c: ['35 €', '15 €', '65 €', '20 €'], a: 0, e: '50 × 0,7 = 35.' }] }
   ] },
-  { id: 'l11', title: 'Retrouver le prix de départ', goal: 'Après +20 %, un prix vaut 60 € : départ ?', optional: true, level: '4e-3e', pages: [
+  { id: 'l11', level: '3e', title: 'Retrouver le prix de départ', goal: 'Après +20 %, un prix vaut 60 € : départ ?', optional: true, pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras <strong>retrouver le prix de départ</strong> quand on connaît le prix après une augmentation ou une réduction.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Quel coefficient correspond à une augmentation de 20 % ?', c: ['1,2', '0,2', '0,8', '2'], a: 0, e: '1 + 20/100 = 1,2.' },
@@ -237,7 +237,7 @@ CHAPTERS.pct.course = [
       { p: 'Après une hausse de 25 %, un prix vaut 100 €. Quel était le prix de départ ?', c: ['80 €', '75 €', '125 €', '25 €'], a: 0, e: '100 ÷ 1,25 = 80.' },
       { p: 'Après une baisse de 20 %, un prix vaut 40 €. Quel était le prix de départ ?', c: ['50 €', '32 €', '48 €', '60 €'], a: 0, e: '40 ÷ 0,8 = 50.' }] }
   ] },
-  { id: 'l12', title: 'Enchaîner deux variations', goal: '+20 % puis −20 %, c’est −4 %', optional: true, level: '4e-3e', pages: [
+  { id: 'l12', level: '3e', title: 'Enchaîner deux variations', goal: '+20 % puis −20 %, c’est −4 %', optional: true, pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras calculer l’effet de <strong>deux variations qui se suivent</strong> : +20 % puis −20 % ne fait <em>pas</em> 0 %.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Quel coefficient correspond à une augmentation de 20 % ?', c: ['1,2', '0,2', '0,8', '2'], a: 0, e: '1 + 20/100 = 1,2.' },
@@ -259,7 +259,7 @@ CHAPTERS.pct.course = [
       { p: 'Une hausse de 10 % puis une baisse de 10 % : par quel nombre multiplie-t-on en tout ?', c: ['0,99', '1', '0,9', '1,1'], a: 0, e: '1,1 × 0,9 = 0,99 : −1 % en tout.' },
       { p: 'Un prix de 200 € augmente de 20 % puis baisse de 20 %. Prix final ?', c: ['192 €', '200 €', '240 €', '160 €'], a: 0, e: '200 × 1,2 × 0,8 = 200 × 0,96 = 192.' }] }
   ] },
-  { id: 'l8', title: 'Retrouver un taux d’évolution', goal: 'De 80 € à 100 €, c’est +25 %', optional: true, level: '3e', pages: [
+  { id: 'l8', level: '3e', title: 'Retrouver un taux d’évolution', goal: 'De 80 € à 100 €, c’est +25 %', optional: true, pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras calculer <strong>de combien de pour cent</strong> une quantité a augmenté ou baissé, à partir de la valeur de départ et de la valeur d’arrivée.<br><em>Niveau 3e : « traduire une augmentation ou une diminution en pourcentage ».</em>' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Quel coefficient correspond à une augmentation de 25 % ?', c: ['1,25', '0,25', '0,75', '2,5'], a: 0, e: '1 + 25/100 = 1,25.' },
@@ -295,9 +295,12 @@ CHAPTERS.pct.course = [
   ] },
 
   { id: 'l6', title: 'Bilan et fiche mémo', goal: 'Tout en une page', pages: [
-    { t: 'text', k: 'retain', title: 'Ce que tu sais faire', html: '• Dire ce que veut dire « 25 % » (25 pour 100).<br>• Partager la barre (100 %) en parts égales et utiliser les repères.<br>• Trouver une part, ou retrouver le tout.<br>• Calculer après une augmentation ou une réduction.<br>• Exprimer une proportion en pourcentage (12 sur 40 = 30 %).<br>• <em>(4e-3e)</em> Utiliser « de » = × et le coefficient multiplicateur.<br>• <em>(3e)</em> Retrouver un taux d’évolution : (arrivée − départ) ÷ départ.' },
+    { t: 'text', k: 'retain', title: 'Ce que tu sais faire', parts: [{ lid: 'l1', html: '• Dire ce que veut dire « 25 % » (25 pour 100).' }, { lid: 'l2', html: '• Partager la barre (100 %) en parts égales et utiliser les repères.' }, { lid: 'l3', html: '• Trouver une part.' }, { lid: 'l9', html: '• Retrouver le tout.' }, { lid: 'l4', html: '• Calculer après une augmentation ou une réduction.' }, { lid: 'l7', html: '• Exprimer une proportion en pourcentage (12 sur 40 = 30 %).' }, { lid: 'l5', html: '• Prendre un pourcentage d’une quantité : « de » = ×.' }, { lid: 'l10', html: '• Utiliser le coefficient multiplicateur.' }, { lid: 'l11', html: '• Retrouver un prix de départ en divisant par le coefficient.' }, { lid: 'l12', html: '• Enchaîner deux variations en multipliant les coefficients.' }, { lid: 'l8', html: '• Retrouver un taux d’évolution : (arrivée − départ) ÷ départ.' }] },
     { t: 'text', k: 'proof', title: 'Les deux méthodes sont d’accord', html: '<em>Vérification sur un exemple : ce n’est pas une preuve générale (voir les démonstrations des leçons « Trouver une part » et « Prendre un pourcentage d’une quantité »).</em><br>Avec la barre : 25 % de 80 → 80 ÷ 4 = 20.<br>Avec le calcul : 25 % de 80 = 25/100 × 80 = 0,25 × 80 = 20.<br>C’est le même résultat, car 25/100 = 1/4 et × 1/4 = ÷ 4. La barre aide à <strong>comprendre</strong>, le calcul marche <strong>pour tous les pourcentages</strong>.' },
-    { t: 'text', k: 'retain', title: 'Fiche mémo — Les pourcentages', html: 'Sens : 25 % = <strong>25/100</strong> ; la barre entière vaut <strong>100 %</strong>.<br>Repères : 50 % = 1/2 · 25 % = 1/4 · 20 % = 1/5 · 10 % = 1/10.<br>Part / Tout : toujours passer par <strong>UNE part</strong> (diviser, puis multiplier).<br>Proportion : partie ÷ tout puis × 100 (le tout est en bas).<br>Hausse / Baisse : j’ajoute ou j’enlève le % du <strong>départ</strong> (la base change après chaque variation).<br>(4e-3e) Coefficient : p % de N = p/100 × N · hausse : × (1 + t/100) · baisse : × (1 − t/100) · départ : ÷ coef.<br>(3e) Taux : (arrivée − départ) ÷ départ (ou arrivée ÷ départ − 1).' },
+    { t: 'text', k: 'retain', title: 'Fiche mémo — Les pourcentages', parts: [{ lid: 'l1', html: 'Sens : 25 % = <strong>25/100</strong> ; la barre entière vaut <strong>100 %</strong>.' }, { lid: 'l2', html: 'Repères : 50 % = 1/2 · 25 % = 1/4 · 20 % = 1/5 · 10 % = 1/10.' }, { lid: 'l3', html: 'Part / Tout : toujours passer par <strong>UNE part</strong> (diviser, puis multiplier).' }, { lid: 'l7', html: 'Proportion : partie ÷ tout puis × 100 (le tout est en bas).' }, { lid: 'l4', html: 'Hausse / Baisse : j’ajoute ou j’enlève le % du <strong>départ</strong> (la base change après chaque variation).' }, { lid: 'l5', html: 'Pourcentage d’une quantité : p % de N = p/100 × N.' }, { lid: 'l10', html: 'Coefficient : hausse de t % : × (1 + t/100) · baisse de t % : × (1 − t/100).' }, { lid: 'l11', html: 'Prix de départ : prix final ÷ coefficient.' }, { lid: 'l12', html: 'Deux variations : on multiplie les deux coefficients.' }, { lid: 'l8', html: 'Taux : (arrivée − départ) ÷ départ (ou arrivée ÷ départ − 1).' }] },
     { t: 'text', k: 'discover', title: 'Et maintenant ?', html: 'Pour t’entraîner : <strong>S’entraîner</strong> (séries et jeux), puis l’<strong>Évaluation</strong> du chapitre.' }
   ] }
 ];
+
+// Pages « bilan » : le texte complet (relecture) est la somme des morceaux ; l'écran n'affiche que les leçons terminées
+for (const L of CHAPTERS.pct.course) for (const pg of L.pages) if (pg.parts) pg.html = pg.parts.map(x => x.html).join('<br>');

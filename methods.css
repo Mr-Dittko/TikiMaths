@@ -254,8 +254,9 @@ body.with-nav .rvbar { bottom:64px; } body.rv-on #app { padding-bottom:84px; } b
 .lp .btn.big{margin:6px 0 0}
 .lp .list.tight{gap:4px}
 
-.lp.cl .list.dense .mcard{padding:3px 12px;min-height:48px} .lp.cl .list.dense .chip-status{display:none}
+.lp.cl .list.dense{gap:4px} .lp.cl .list.dense .mcard{padding:2px 12px;min-height:44px} .lp.cl .list.dense .chip-status{display:none}
 
 /* Code de reprise : grand, lisible, copiable */
 .bigcode{font:700 1.5rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;word-break:break-all;padding:12px 8px;margin:6px 0;border:2px dashed var(--accent);border-radius:14px;background:var(--card);user-select:all;-webkit-user-select:all}
 textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+.lp.cl .list.dense .lnum{width:32px;height:32px;font-size:.9rem} .lp.cl .list.dense .mcard{padding:0 10px;min-height:44px;gap:8px} .lp.cl .list.dense strong{line-height:1.15}

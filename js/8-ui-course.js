@@ -5,21 +5,17 @@ UI.screens.cours = function (id) {
   const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), next = c.course.findIndex(l => !r.course[l.id] && !l.optional), SZ = CONFIG.COURSE_PAGE_SIZE;
   const card = (l, i) => h('button', { class: 'card mcard' + (i === next ? ' next' : ''), onclick: () => UI.go('courseLesson', id, l.id, r.course[l.id] ? 0 : Chapters.pos(id, l.id).at), 'aria-label': `Leçon ${i + 1} : ${l.title}${r.course[l.id] ? ', faite' : ''}` },
     h('span', { class: 'lnum' + (r.course[l.id] ? ' done' : ''), 'aria-hidden': 'true', text: r.course[l.id] ? '✓' : String(i + 1) }),
-    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), l.level ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (!r.course[l.id] && Chapters.pos(id, l.id).at > 0 ? h('span', { class: 'chip-status st-learning', text: `▶ Reprendre page ${Chapters.pos(id, l.id).at + 1} sur ${l.pages.length}` }) : i === next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
+    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), Chapters.relOf(l, state.settings.grade) > 0 ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (!r.course[l.id] && Chapters.pos(id, l.id).at > 0 ? h('span', { class: 'chip-status st-learning', text: `▶ Reprendre page ${Chapters.pos(id, l.id).at + 1} sur ${l.pages.length}` }) : i === next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
     h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
-  // Les leçons sont réparties en écrans de COURSE_PAGE_SIZE. Dès la 5e : « Mon niveau » d'abord, puis les « Rappels » de 6e.
-  const g = state.settings.grade, idx = c.course.map((_, i) => i);
-  let groups;
-  if (g > 1) {
-    const own = idx.filter(i => Chapters.minGrade(c.course[i]) > 1), old = idx.filter(i => Chapters.minGrade(c.course[i]) === 1), half = Math.ceil(old.length / 2);
-    groups = [{ label: 'Mon niveau', items: own }, { label: old.length > SZ ? 'Rappels (1)' : 'Rappels', items: old.slice(0, old.length > SZ ? half : old.length) }, ...(old.length > SZ ? [{ label: 'Rappels (2)', items: old.slice(half) }] : [])].filter(x => x.items.length);
-  } else groups = Array.from({ length: Math.ceil(idx.length / SZ) }, (_, k) => ({ label: `Leçons ${k * SZ + 1} à ${Math.min(idx.length, (k + 1) * SZ)}`, items: idx.slice(k * SZ, (k + 1) * SZ) }));
-  const nPages = groups.length; let pg = UI._coursePg && UI._coursePg[id] != null ? Math.min(UI._coursePg[id], nPages - 1) : (g > 1 ? 0 : Math.max(0, Math.floor((next < 0 ? 0 : next) / SZ)));
+  // Trois onglets selon la classe : Rappels (niveau inférieur), Mon niveau (même niveau, bilans compris), À venir (niveau supérieur)
+  const g = state.settings.grade, rel = i => Chapters.relOf(c.course[i], g), idx = c.course.map((_, i) => i);
+  const groups = [['Rappels', -1], ['Mon niveau', 0], ['À venir', 1]].map(([label, r]) => ({ label, items: idx.filter(i => rel(i) === r) })).filter(x => x.items.length);
+  const nPages = groups.length, own = Math.max(0, groups.findIndex(x => x.label === 'Mon niveau')); let pg = UI._coursePg && UI._coursePg[id] != null ? Math.min(UI._coursePg[id], nPages - 1) : own;
   const tabs = h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Leçons' }), list = h('div', { class: 'list' });
   const paint = () => {
     UI._coursePg = Object.assign(UI._coursePg || {}, { [id]: pg });
     tabs.replaceChildren(...groups.map((gr, k) => h('button', { class: 'choice' + (pg === k ? ' selected' : ''), 'aria-pressed': String(pg === k), text: gr.label, onclick: () => { pg = k; paint(); } })));
-    list.className = 'list' + (groups[pg].items.length > SZ ? ' dense' : '');
+    list.className = 'list' + (groups[pg].items.length > SZ ? ' dense' : '');   // beaucoup de leçons : cartes serrées
     list.replaceChildren(...groups[pg].items.map(i => card(c.course[i], i)));
   };
   paint();
@@ -52,7 +48,9 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   if (pg.t === 'text' || pg.t === 'cahier') {
     const cah = pg.t === 'cahier', written = !!Chapters.rec(id).cahier[lid];
     // Bilan à recopier en entier au cahier (les mots importants sont en gras)
-    const src = cah ? pg.lines.map(l => l.replace(/\[\[([^\]]+)\]\]/g, '<strong>$1</strong>')).join('<br>') : pg.html;
+    // Page « bilan » à morceaux : seules les leçons terminées en entier y figurent
+    const rd = Chapters.rec(id).course, mine = pg.parts ? pg.parts.filter(x => rd[x.lid]) : null;
+    const src = cah ? pg.lines.map(l => l.replace(/\[\[([^\]]+)\]\]/g, '<strong>$1</strong>')).join('<br>') : mine ? (mine.length ? mine.map(x => x.html).join('<br>') + (mine.length < pg.parts.length ? '<br><em>La suite s’ajoute quand tu termines d’autres leçons.</em>' : '') : '<em>Termine une leçon : son résumé s’ajoute ici.</em>') : pg.html;
     const tp = { lines: String(src).split(/(?<=<br\s*\/?>)|(?=<table)|(?<=<\/table>)/i), p: h('p', { html: src }), barEl: pg.bar ? UI.barBox(pg.bar, 'full') : null }; textPage = tp;
     if (cah) {
       cahBtns = h('div', { class: 'row cah-row' }, h('button', { class: 'btn' + (written ? ' alt' : ''), text: written ? '✅ Déjà écrit' : '✅ C’est écrit', onclick: () => { Chapters.markCahier(id, lid); UI.toast('Bien joué ✍️'); UI.go('courseLesson', id, lid, i, sub); } }));

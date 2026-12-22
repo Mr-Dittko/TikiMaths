@@ -72,7 +72,9 @@ const Chapters = {
     return q;
   },
   // Niveau minimal d'une leçon (1 = 6e … 4 = 3e) d'après son étiquette « 4e-3e » ; sans étiquette : 6e
-  minGrade(L) { const m = /(\d)e/.exec(L.level || ''); const i = m ? CONFIG.GRADE_LABELS.indexOf(m[1] + 'e') : 0; return i < 0 ? 1 : i + 1; },
+  minGrade(L) { const i = CONFIG.GRADE_LABELS.indexOf(L.level); return i < 0 ? 1 : i + 1; },
+  // Place d'une leçon pour un élève de classe g : -1 rappel (niveau inférieur), 0 son niveau (ou bilan sans niveau), 1 à venir
+  relOf(L, g) { if (!L.level) return 0; const m = this.minGrade(L); return m < g ? -1 : m === g ? 0 : 1; },
   // Descriptions de questions d'une leçon (celles de ses pages « À toi »), sans doublon
   lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const k = JSON.stringify(p.spec); if (!seen.has(k)) { seen.add(k); out.push(p.spec); } } return out; },
   // Leçons proposées dans le menu des séries (celles qui ont des exercices)
