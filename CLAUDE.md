@@ -22,6 +22,8 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 ## Contenu pédagogique
 - Le **contenu** (leçons, exercices, bilans) est rédigé par **Gemini NotebookLM** d'après `docs/BRIEF_GEMINI.md` ; Claude **intègre** (format décrit dans `docs/ETAT_DU_PROJET.md` § 4), code les générateurs d'exercices, et vérifie les calculs et le respect des règles pédagogiques (§ 5) avant d'intégrer.
 
+- **Vérifier avant d'implémenter** : à chaque contenu ou demande, contrôler d'abord ; en cas de problème, demander l'avis du propriétaire avant de coder.
+
 ## Références officielles
 - **Avant tout contenu pédagogique** (leçons, exercices, niveaux) : lis `docs/REFERENCES_OFFICIELLES.md` et les PDF de `docs/references/` (BO cycle 3 2025 (6e), cycle 4 2026 (5e) et cycle 4 2020 (4e, 3e) = textes qui font foi ; cycle 4 2020 = texte en vigueur en 4e/3e jusqu'en 2027/2028 ; Eduscol 2019 = documents d'accompagnement). Ce sont les références institutionnelles (décision du 19/12/2026). Chaque leçon comporte une démonstration dont le statut (admise / démontrée) est indiqué.
 

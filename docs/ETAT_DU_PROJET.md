@@ -1,8 +1,24 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 73 (22/12/2026). Tests : `node tests/run.js` → OK (2134 vérifications).
+Dernière mise à jour : build 74 (22/12/2026). Tests : `node tests/run.js` → OK (2134 vérifications).
 
 **Chapitres** : Les pourcentages (complet) · Les fractions (**lots 1 à 4** : 6e = f1, f1b, f2 à f6 ; 5e = f7 à f9 ; 4e = f10 à f15, f11 facultative ; 3e = f16, f17 ; fiche mémo `fm` ; évaluation par classe `evalByGrade` ; sources : `docs/contenu/fractions_lot1.md`, `fractions_f1b.md`, `fractions_lot2.md`, `fractions_lot3.md`, `fractions_lot4.md`).
+
+## 0. REPRISE : prochain chantier = chapitre Proportionnalité (nouvelle discussion)
+**Rien n'est codé pour ce chapitre.** Ordre à suivre :
+1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (v2) : **d'abord** analyse + découpage en leçons (à valider), **puis** les leçons par lots de niveau, la fiche mémo, l'évaluation et les jeux.
+2. À chaque livraison : **lire, vérifier** (calculs, programme, règles du § 5, tirages des générateurs), **signaler les problèmes et attendre l'accord** avant de coder.
+3. Intégrer lot par lot ; garder le texte livré dans `docs/contenu/proportionnalite_*.md` avec la liste des corrections ; relire la source avant d'écrire les leçons (ne pas réécrire de mémoire).
+
+**Déjà réutilisable** : fiche « Proportionnalité en tableaux » du Carnet (`2-methods-propor.js` : tableau, coefficient, passage par un nombre commun, intrus). Les pourcentages sont déjà un chapitre à part.
+
+**Modèle à suivre : les fractions** (`2-course-frac.js`, `2-frac.js`, `2-frac-games.js`, `8-ui-frac-games.js`, `evalByGrade` dans `2-chapters.js`). Choisir un identifiant (ex. `prop`), puis, en plus de la liste du § 4 :
+- `CHAPTER_ORDER` et `evalByGrade` (évaluation filtrée selon la classe) ;
+- `5-engine-recovery.js` : nouveau bloc `since: 3`, sans toucher aux listes existantes ;
+- `5-engine-review.js` : les jeux sont ajoutés à la relecture chapitre par chapitre (ligne à écrire) ;
+- `8-ui-chapter.js` : table `SCREEN` (type de jeu → écran).
+
+**En attente côté propriétaire** : relecture des fractions sur téléphone ; § 7 (exemple de leçon) absent du brief v2, à remettre ou non ; document n° 14 (modalités du brevet) à fournir en PDF.
 
 ## 1. Ce que c'est
 PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Propriétaire : enseignant de maths, travaille **sur smartphone**, en français, veut des **réponses courtes** + un **« test 20 s sur téléphone »** à la fin de chaque tâche + une **notification** (`PushNotification`) quand un travail est terminé. Règles de code : `CLAUDE.md`. Produit : `docs/BRIEF_CLAUDE_CODE.md`. Jeu : `docs/VISION_JEU.md`. Références officielles : `docs/REFERENCES_OFFICIELLES.md` + `docs/references/` (PDF).
@@ -50,4 +66,4 @@ Cours en leçons courtes (une idée par page, bouton Suivant, position mémoris�
 - Contenu des **autres chapitres** (proportionnalité, calcul littéral… à décider) : écrit par Gemini, intégré par Claude.
 - Relire les nouveaux bilans de l5, l10, l11, l12 et les 4 lignes de mémo ajoutées.
 - Jeu « Enseigne à Tiki » (remettre les étapes d'une méthode dans l'ordre) ; modèles d'exercices type LearningApps dans « S'entraîner » ; images WebP de la collection (le propriétaire les fournira) ; illustrations finales des personnages.
-- Les documents officiels (`education.gouv.fr`) ne sont **pas accessibles** depuis la session cloud (blocage réseau) : ne pas contourner ; demander les PDF au propriétaire.
+- Documents officiels : 13 des 14 sources de Gemini sont dans `docs/references/` (index : `docs/REFERENCES_OFFICIELLES.md`). La page BO des modalités du brevet refuse le téléchargement automatique : demander le PDF au propriétaire.
