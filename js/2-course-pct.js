@@ -118,7 +118,7 @@ CHAPTERS.pct.course = [
       'On met 100 en bas (× 10 en haut et en bas) : 3/10 = <strong>30/100</strong>, soit <strong>30 %</strong>.',
       'Autre méthode : 12 ÷ 40 = 0,3. Or 0,3 s’écrit aussi 0,30, soit 30 centièmes : 0,30 = 30/100 = <strong>30 %</strong>. (Ou : 0,3 × 100 = <strong>30</strong>, donc 30 %.)'] },
     { t: 'try', spec: { coef: 'prop' }, scaffold: 'none', label: 'À toi : exprime la proportion en %' },
-    { t: 'text', k: 'proof', title: 'Pourquoi « partie ÷ tout × 100 »', html: '<em>Propriété démontrée.</em><br>On cherche le pourcentage p tel que partie/tout = p/100.<br>On multiplie les deux côtés par 100 : <strong>p = partie/tout × 100</strong>.<br>Exemple : p = 12/40 × 100 = 0,3 × 100 = <strong>30</strong>. C’est bien 30 %.' },
+    { t: 'text', k: 'proof', title: 'Pourquoi « partie ÷ tout × 100 »', html: '<em>Propriété démontrée.</em><br>On cherche le pourcentage p tel que partie/tout = p/100.<br>On multiplie les deux membres de l’égalité (celui de gauche et celui de droite) par 100 : <strong>p = partie/tout × 100</strong>.<br>Exemple : p = 12/40 × 100 = 0,3 × 100 = <strong>30</strong>. C’est bien 30 %.' },
     { t: 'text', k: 'trap', html: '<strong>Le tout va en bas.</strong> 12 élèves sur 40 : 12/40 = 30 %, et non 40/12. Contrôle : une partie plus petite que le tout donne un pourcentage <em>inférieur à 100 %</em>.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'La proportion d’une partie dans un tout est le quotient {{a}} ÷ {{b}}.', blanks: { a: 'partie', b: 'tout' }, distract: ['100', 'pourcentage', 'reste'], ex: 'Ex. : 12 élèves sur 40 → proportion = 12/40.' },
