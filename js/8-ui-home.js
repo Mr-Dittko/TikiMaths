@@ -1,7 +1,8 @@
 /* ===== 8 · UI HOME : accueil ===== */
 UI.launch = function (opts) {   // lance une série puis affiche la première question
   UI.lastCats = opts && opts.cats ? opts.cats : null;
-  const s = opts && opts.errors ? Session.startErrors() : Session.start(opts || {});
+  UI.lastSerie = opts && opts.serie ? opts.serie : null;   // { id, lids } : série choisie leçon par leçon
+  const s = opts && opts.errors ? Session.startErrors() : opts && opts.serie ? Session.start({ questions: Chapters.series(opts.serie.id, opts.serie.lids) }) : Session.start(opts || {});
   if (s) UI.go('session');
 };
 

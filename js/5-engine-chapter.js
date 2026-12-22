@@ -71,6 +71,23 @@ const Chapters = {
     else { const m = spec.g || G.pickModel(spec.gen, spec.d); q = G.fromModel(m[0], m[1]); q.ref = { g: m }; }
     return q;
   },
+  // Niveau minimal d'une leçon (1 = 6e … 4 = 3e) d'après son étiquette « 4e-3e » ; sans étiquette : 6e
+  minGrade(L) { const m = /(\d)e/.exec(L.level || ''); const i = m ? CONFIG.GRADE_LABELS.indexOf(m[1] + 'e') : 0; return i < 0 ? 1 : i + 1; },
+  // Descriptions de questions d'une leçon (celles de ses pages « À toi »), sans doublon
+  lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const k = JSON.stringify(p.spec); if (!seen.has(k)) { seen.add(k); out.push(p.spec); } } return out; },
+  // Leçons proposées dans le menu des séries (celles qui ont des exercices)
+  seriesLessons(id) { return CHAPTERS[id].course.filter(L => this.lessonSpecs(L).length); },
+  // Série de n questions tirées des leçons choisies (tour à tour, sans doublon d'énoncé)
+  series(id, lids, n = CONFIG.SESSION_LENGTH) {
+    const specs = CHAPTERS[id].course.filter(L => lids.includes(L.id)).flatMap(L => this.lessonSpecs(L));
+    if (!specs.length) return [];
+    const out = [], seen = new Set();
+    for (let k = 0, guard = 0; out.length < n && guard < n * 12; k++, guard++) {
+      const q = this.make(specs[k % specs.length]);
+      if (!seen.has(q.prompt)) { seen.add(q.prompt); out.push(q); }
+    }
+    return out;
+  },
   // Extrait un exemple expliqué en étapes (une phrase = une étape)
   explainSteps(text) { return String(text).split(/(?<=[.!?])\s+(?=[^\s])/).map(s => s.trim()).filter(Boolean); }
 };

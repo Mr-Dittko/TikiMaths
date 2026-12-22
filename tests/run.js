@@ -403,6 +403,13 @@ const bk = (async () => {
     { const ib = UI.unitEl('%', { value: '12' }); ib.onclick(); check('bouton % présent', ib.className.includes('unitbtn') && UI.unitEl('', {}) === null && UI.unitEl('€', {}).tagName === 'span'); }
     for (const v of [12, 24, 60]) { const cs = T.Games.calcsFor(v); check('astuces pour ' + v, cs.length > 3 && cs.every(c => c.tip && c.tier >= 0)); }
   }
+  { const C = T.Chapters, ls = C.seriesLessons('pct');
+    check('série par leçons : 9 leçons avec exercices', ls.length === 9 && ls.every(L => C.lessonSpecs(L).length > 0), ls.map(L => L.id).join());
+    check('niveau minimal des leçons', C.minGrade(CR.find(l => l.id === 'l3')) === 1 && C.minGrade(CR.find(l => l.id === 'l10')) === 3 && C.minGrade(CR.find(l => l.id === 'l8')) === 4);
+    let okS = true; for (const lid of ['l3', 'l8', 'l12']) for (let n = 0; n < 20; n++) { const qs = C.series('pct', [lid]); okS = okS && qs.length >= 5 && qs.length <= 10 && new Set(qs.map(q => q.prompt)).size === qs.length && qs.every(q => q.choices.length === 4 && new Set(q.choices).size === 4 && !/NaN|undefined/.test(q.prompt + q.explain + q.choices.join())); }
+    check('série par leçons : questions distinctes valides (5 à 10)', okS, JSON.stringify(['l3','l8','l12'].map(l=>{const q=C.series('pct',[l]);return [q.length,new Set(q.map(x=>x.prompt)).size]})));
+    UI.go('serie', 'pct'); check('écran série : menu des leçons', fakeRoot.text.includes('Lancer la série') && fakeRoot.text.includes('Retrouver le tout') && !/NaN|undefined/.test(fakeRoot.text));
+    UI.launch({ serie: { id: 'pct', lids: ['l4', 'l9'] } }); check('série lancée depuis les leçons choisies', T.Session.total === 10 && !!T.Session.cur && UI.lastSerie.lids.length === 2); }
   { const st = T.getState(), C = T.Chapters; st.chapters.pct.course = {}; st.chapters.pct.pos = {};
     UI.go('courseLesson', 'pct', 'l1', 0); UI.go('courseLesson', 'pct', 'l1', 1); UI.go('courseLesson', 'pct', 'l1', 2); UI.go('courseLesson', 'pct', 'l1', 1);
     check('cours : position mémorisée (en cours / plus avancée)', C.pos('pct', 'l1').at === 1 && C.pos('pct', 'l1').max === 2 && C.passed('pct', 'l1', 1) && !C.passed('pct', 'l1', 2));

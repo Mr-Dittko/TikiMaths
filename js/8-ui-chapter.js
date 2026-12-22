@@ -44,7 +44,7 @@ UI.screens.manip = function (id) {
   const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id);
   const cards = c.manip.map((m, i) => h('button', { class: 'btn alt left', onclick: () => UI.go(m.type === 'slider' ? 'manipSlider' : m.type === 'color' ? 'manipColor' : m.type === 'voyageur' ? 'manipVoyageur' : 'manipMatch', id, i) },
     (r.manip['m' + i] ? '✓ ' : '') + m.title, h('small', { class: 'block', text: m.text })));
-  const serie = h('button', { class: 'btn big left', onclick: () => UI.launch({ cats: [c.skill] }) }, '🎯 Série d’exercices', h('small', { class: 'block', text: 'Des questions au choix, à ton rythme.' }));
+  const serie = h('button', { class: 'btn big left', onclick: () => UI.go('serie', id) }, '🎯 Série d’exercices', h('small', { class: 'block', text: 'Choisis les leçons à travailler.' }));
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: 'S’entraîner' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
     h('p', { class: 'muted', text: 'Une série, ou des jeux pour manipuler la barre.' }), h('div', { class: 'list' }, serie, cards));
@@ -121,4 +121,25 @@ UI.screens.manipMatch = function (id, idx) {
       all ? h('button', { class: 'btn big', text: 'Terminer', onclick: () => { Chapters.markManip(id, idx); UI.show(UI.doneBlock(errors ? 'Bien joué !' : 'Sans faute !', () => UI.go('manip', id))); } }) : null);
   };
   draw();
+};
+
+// ---------- Série d'exercices : choix des leçons à travailler ----------
+UI.screens.serie = function (id) {
+  const h = UI.h, c = CHAPTERS[id], g = state.settings.grade, ls = Chapters.seriesLessons(id);
+  UI._serieSel = UI._serieSel || {};
+  let sel = UI._serieSel[id] || ls.filter(L => Chapters.minGrade(L) <= g).map(L => L.id);
+  if (!sel.length) sel = ls.map(L => L.id);
+  const go = h('button', { class: 'btn big', onclick: () => { UI._serieSel[id] = sel; UI.launch({ serie: { id, lids: sel } }); } });
+  const list = h('div', { class: 'list tight' });
+  const paint = () => {
+    go.textContent = sel.length ? `▶ Lancer la série (${sel.length} leçon${sel.length > 1 ? 's' : ''})` : 'Choisis au moins une leçon'; go.disabled = !sel.length;
+    list.replaceChildren(...ls.map(L => { const on = sel.includes(L.id);
+      return h('button', { class: 'choice serow' + (on ? ' selected' : ''), 'aria-pressed': String(on), onclick: () => { sel = on ? sel.filter(x => x !== L.id) : [...sel, L.id]; paint(); } },
+        (on ? '☑ ' : '☐ ') + L.title); }));
+  };
+  paint();
+  UI.show(h('div', { class: 'lp' },
+    h('header', { class: 'top' }, h('h1', { text: 'Quelles leçons ?' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour', text: '✕', onclick: () => UI.go('manip', id) })),
+    list,
+    h('div', { class: 'serall' }, h('button', { class: 'btn alt', text: 'Tout', onclick: () => { sel = ls.map(L => L.id); paint(); } }), h('button', { class: 'btn alt', text: 'Aucune', onclick: () => { sel = []; paint(); } })), go));
 };
