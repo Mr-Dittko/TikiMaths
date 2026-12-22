@@ -6,20 +6,41 @@ const settingsHelpers = redraw => {
     class: 'choice' + (current === it.id ? ' selected' : ''), 'aria-pressed': String(current === it.id), text: (current === it.id ? '✓ ' : '') + it.label,
     onclick: () => { onPick(it.id); Storage.save(); UI.applySettings(); redraw(); } })));
   const msg = h('p', { class: 'msg', role: 'status' });
-  const code = h('textarea', { class: 'code', rows: 4, 'aria-label': 'Code de sauvegarde', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off' });
+  const code = h('textarea', { class: 'code', rows: 3, 'aria-label': 'Code de reprise', placeholder: 'Écris ou colle ton code ici', spellcheck: 'false', autocapitalize: 'characters', autocomplete: 'off' });
   const say = (t, ok) => { msg.className = 'msg ' + (ok ? 'ok' : 'ko'); msg.textContent = t; };
+  const short = () => Recovery.encode(state);
   const copy = async () => {
-    const c = await Backup.export(); code.value = c;
-    try { await navigator.clipboard.writeText(c); say('Code copié ! Garde-le dans tes notes ou envoie-le-toi.', true); }
-    catch (e) { code.focus(); code.select(); say('Code affiché : copie-le à la main.', true); }
+    try { await navigator.clipboard.writeText(short()); say('Code copié ! Colle-le dans tes notes ou un message.', true); }
+    catch (e) { say('Copie impossible : recopie le code à la main.', false); }
   };
-  const restore = async () => {
-    const r = await Backup.parse(code.value);
+  // Feuille de partage du téléphone : AirDrop (iPhone), Partage rapide / Samsung / Bluetooth (Android), Messages, mail…
+  const share = async () => {
+    const text = `Mon code TikiMaths : ${short()}`;
+    if (navigator.share) { try { await navigator.share({ title: 'Mon code TikiMaths', text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    copy();
+  };
+  const fileName = () => `tikimaths-${Progress.dayKey(Date.now())}.tikimaths`;
+  const shareFile = async () => {
+    const full = await Backup.export(), file = typeof File !== 'undefined' ? new File([full], fileName(), { type: 'text/plain' }) : null;
+    try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Ma sauvegarde TikiMaths' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([full], { type: 'text/plain' })); a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); say('Fichier enregistré dans tes téléchargements.', true); }
+    catch (e) { say('Envoi du fichier impossible sur ce téléphone.', false); }
+  };
+  const apply = async text => {
+    const r = Recovery.isShort(text) ? Recovery.parse(text, { theme: state.settings.theme, textSize: state.settings.textSize }) : await Backup.parse(text);
     if (!r.ok) return say(r.error, false);
     if (!confirm('Remplacer ta progression actuelle par celle de ce code ?')) return;
     state = r.state; Storage.save(); UI.applySettings(); UI.go('home'); UI.toast('Progression restaurée ✅');
   };
-  return { h, st, seg, msg, code, copy, restore };
+  const restore = () => apply(code.value);
+  const paste = async () => {
+    try { code.value = (await navigator.clipboard.readText()).trim(); say(code.value ? 'Code collé : touche « Restaurer ».' : 'Rien à coller : copie d’abord ton code.', !!code.value); }
+    catch (e) { code.focus(); say('Colle à la main : appui long dans la case.', false); }
+  };
+  const openFile = h('input', { type: 'file', accept: '.tikimaths,.txt,text/plain', hidden: '', 'aria-label': 'Ouvrir un fichier de sauvegarde', onchange: async () => {
+    const f = openFile.files && openFile.files[0]; if (!f) return;
+    try { code.value = (await f.text()).trim(); apply(code.value); } catch (e) { say('Fichier illisible.', false); } openFile.value = ''; } });
+  return { h, st, seg, msg, code, copy, share, shareFile, paste, openFile, restore, short };
 };
 const settingsTop = (title, back) => UI.h('header', { class: 'top' }, UI.h('h1', { text: title }), UI.h('button', { class: 'icon-btn', 'aria-label': back ? 'Retour aux réglages' : 'Retour à l’accueil', text: '✕', onclick: () => UI.go(back ? 'settings' : 'home') }));
 
@@ -47,25 +68,24 @@ UI.screens.settingsLook = function () {
 };
 
 UI.screens.settingsSave = function () {
-  const { h, msg, code, copy, restore } = settingsHelpers(() => UI.screens.settingsSave());
-  UI.show(settingsTop('Sauvegarde et données', true),
-    h('p', { class: 'muted', text: 'Pas de compte : ta progression reste sur ce téléphone. Pour la garder ou la changer de téléphone, copie ton code.' }),
-    h('button', { class: 'btn', text: 'Copier mon code', onclick: copy }),
+  const { h, msg, code, copy, share, shareFile, paste, openFile, restore, short } = settingsHelpers(() => UI.screens.settingsSave());
+  const tab = UI._saveTab || 'save', setTab = t => { UI._saveTab = t; UI.screens.settingsSave(); };
+  const tabs = h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Sauvegarde' }, [['save', 'Sauvegarder'], ['restore', 'Restaurer']].map(([id, label]) => h('button', { class: 'choice' + (tab === id ? ' selected' : ''), 'aria-pressed': String(tab === id), text: label, onclick: () => setTab(id) })));
+  const body = tab === 'save' ? [
+    h('div', { class: 'bigcode', 'aria-label': 'Ton code de reprise', text: short() }),
+    h('p', { class: 'muted small', text: 'Note ce code sur papier. Il garde ta classe, ton personnage, tes leçons, bilans et notes (pas les questions à revoir).' }),
+    h('button', { class: 'btn big', text: '📤 Envoyer mon code', onclick: share }),
+    h('p', { class: 'muted small', text: 'iPhone : AirDrop. Android : Partage rapide, Samsung, Bluetooth. Ou Messages, mail…' }),
+    h('button', { class: 'btn', text: '📋 Copier le code', onclick: copy }),
+    h('button', { class: 'btn alt', text: '📄 Envoyer le fichier complet', onclick: shareFile }), msg
+  ] : [
+    h('p', { class: 'muted small', text: 'Écris le code (tirets et majuscules facultatifs), colle-le ou ouvre un fichier .tikimaths.' }),
     code,
-    h('button', { class: 'btn alt', text: 'Restaurer depuis ce code', onclick: restore }),
-    msg,
+    h('div', { class: 'serall' }, h('button', { class: 'btn alt', text: '📋 Coller', onclick: paste }), h('button', { class: 'btn alt', text: '📂 Ouvrir un fichier', onclick: () => openFile.click() }), openFile),
+    h('button', { class: 'btn big', text: 'Restaurer', onclick: restore }), msg,
     h('button', { class: 'btn alt danger', text: 'Effacer ma progression', onclick: () => {
-      if (confirm('Effacer toute ta progression ? Cette action est définitive.')) { Storage.reset(); UI.applySettings(); UI.go('home'); } } }));
-};
-
-// Force la dernière version : désinscrit le service worker, vide les caches, recharge (la progression n'est pas touchée : elle est dans localStorage)
-UI.forceUpdate = async function () {
-  UI.toast('Mise à jour… ⏳');
-  try {
-    if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
-    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
-  } catch (e) { /* on recharge quand même */ }
-  location.reload();
+      if (confirm('Effacer toute ta progression ? Cette action est définitive.')) { Storage.reset(); UI.applySettings(); UI.go('home'); } } })];
+  UI.show(settingsTop('Sauvegarde', true), tabs, ...body);
 };
 
 // 1er lancement : dans quelle classe es-tu ? (la 6e voit tout le cours ; les autres classes : « Mon niveau » d'abord, puis les « Rappels »)

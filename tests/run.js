@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -173,7 +173,7 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   check('réglages : menu à 4 entrées', ['Ma classe et affichage', 'Mon personnage', 'Sauvegarde et données', 'Enseignant'].every(s => fakeRoot.text.includes(s)));
   btn('Ma classe et affichage').onclick(); sane('réglages : affichage');
   btn('4e').onclick(); check('réglages : niveau 4e enregistré', T.getState().settings.grade === 3 && JSON.parse(store.tikimaths_save).settings.grade === 3);
-  UI.go('settingsSave'); sane('réglages : sauvegarde');
+  UI._saveTab = 'restore'; UI.go('settingsSave'); sane('réglages : sauvegarde');
   btn('Effacer').onclick(); check('réglages : effacer remet le niveau par défaut', T.getState().settings.grade === 4 && T.getState().sessions.length === 0);
 }
 
@@ -262,7 +262,8 @@ const bk = (async () => {
   for (const [name, V] of [['clair', light], ['sombre', dark]]) for (const [f, b] of pairs) check(`contraste ${name} ${f}/${b} ≥ 4,5`, V[f] && V[b] && ratio(V[f], V[b]) >= 4.5, V[f] && V[b] ? ratio(V[f], V[b]).toFixed(2) : 'var manquante');
   // Écrans progression et réglages
   const root = fakeRoot, UI = T.UI; UI.go('progress'); check('écran progression sans NaN', !/NaN|undefined/.test(root.text) && root.text.includes('Ma progression'), root.text.slice(0, 100));
-  UI.go('settingsLook'); const lk = root.text; UI.go('settingsSave'); check('réglages : thème, texte, sauvegarde', ['Auto', 'Sombre', 'Très grand'].every(s => lk.includes(s)) && ['Copier mon code', 'Restaurer'].every(s => root.text.includes(s)));
+  UI.go('settingsLook'); const lk = root.text; UI._saveTab = 'save'; UI.go('settingsSave'); check('réglages : thème, texte, sauvegarde', ['Auto', 'Sombre', 'Très grand'].every(s => lk.includes(s)) && ['Envoyer mon code', 'Copier le code', 'fichier complet'].every(s => root.text.includes(s)) && /[0-9A-Z]{4}-[0-9A-Z]{4}/.test(root.text), root.text.slice(0, 400));
+  UI._saveTab = 'restore'; UI.go('settingsSave'); check('réglages : onglet Restaurer', ['Coller', 'Ouvrir un fichier', 'Restaurer', 'Effacer'].every(s => root.text.includes(s))); UI._saveTab = 'save';
   // Chapitre pilote : saisie tolérante, texte à trous, étapes, migration, écrans
   const { Answer, Cloze, Chapters, CHAPTERS } = T;
   for (const [s, v, ok] of [['12,5', 12.5, 1], ['12.5', 12.5, 1], [' 12 ', 12, 1], ['12 %', 12, 1], ['12€', 12, 1], ['1 000', 1000, 1], ['1\u00a0000', 1000, 1], ['−3', -3, 1], ['abc', 12, 0], ['', 12, 0], ['12,5', 12, 0], ['1,2,3', 1, 0]]) check(`saisie « ${s} » vs ${v}`, Answer.matches(s, v) === !!ok);
@@ -410,6 +411,21 @@ const bk = (async () => {
     check('collection : sauvegarde conservée', T.Storage.migrate(JSON.parse(JSON.stringify(T.getState()))).collection.got[Object.keys(T.getState().collection.got)[0]] > 0 && Object.keys(T.Storage.migrate({ collection: { got: { zzz: 5, lagon: 'x' } } }).collection.got).length === 0 && !!T.Storage.migrate({}).collection.got && !!T.Storage.migrate({ collection: 7 }).collection.got);
     { const ib = UI.unitEl('%', { value: '12' }); ib.onclick(); check('bouton % présent', ib.className.includes('unitbtn') && UI.unitEl('', {}) === null && UI.unitEl('€', {}).tagName === 'span'); }
     for (const v of [12, 24, 60]) { const cs = T.Games.calcsFor(v); check('astuces pour ' + v, cs.length > 3 && cs.every(c => c.tip && c.tier >= 0)); }
+  }
+  { const R = T.Recovery, st = JSON.parse(JSON.stringify(T.getState()));
+    const L = R.CH.pct, ids = CR.map(l => l.id), cah = CR.filter(l => l.pages.some(p => p.t === 'cahier')).map(l => l.id);
+    check('code court : listes figées couvrent le cours, le carnet et les manipulations', ids.every(i => L.course.includes(i)) && cah.every(i => L.cahier.includes(i)) && T.CHAPTERS.pct.lessons.every(k => L.lessons.includes(k)) && T.CHAPTERS.pct.manip.every((_, i) => L.manip.includes('m' + i)) && Object.keys(T.METHODS).every(k => R.METHOD_IDS.includes(k)) && T.Games.PICTURES.every(p => R.PICS.includes(p.id)) && L.course.length === 16 && L.cahier.length === 16 && L.lessons.length === 4 && L.manip.length === 8 && R.PICS.length === 8 && R.METHOD_IDS.length === 5);
+    st.settings.grade = 3; st.settings.asked = true; st.hero.id = 'c'; st.hero.asked = true; st.days = { streak: 5, best: 12, last: '2026-12-22' }; st.collection.got = { lagon: 1, pirogue: 2 };
+    const ch = st.chapters.pct; ch.course = { l1: true, l3: true, l8: true }; ch.cahier = { l1: true, l9: true }; ch.lessons = { whole: true }; ch.manip = { m0: true, m2: true }; ch.passDays = ['2026-12-20', '2026-12-21']; ch.evals = [{ t: 1, kind: 'full', ok: 7, total: 10, sec: 1, items: [{ p: 'x', g: 'y', c: 'z', e: '', ok: true, ref: null }] }, { t: 2, kind: 'full', ok: 9, total: 10, sec: 1, items: [{ p: 'x', g: 'y', c: 'z', e: '', ok: true, ref: null }] }];
+    st.methods.pct.lesson = true; st.methods.pct.gold = true;
+    const code = R.encode(st); check('code court : recopiable (≤ 30 caractères, groupes de 4)', /^([0-9A-Z]{4}-)+[0-9A-Z]{1,4}$/.test(code) && code.replace(/-/g, '').length <= 30, code);
+    const back = R.parse(code).state, bc = back.chapters.pct;
+    check('code court : aller-retour (classe, personnage, jours, collection)', back.settings.grade === 3 && back.settings.asked && back.hero.id === 'c' && back.hero.asked && back.days.streak === 5 && back.days.best === 12 && back.collection.got.lagon > 0 && back.collection.got.pirogue > 0 && !back.collection.got.tortue);
+    check('code court : aller-retour (leçons, bilans, exercices, évaluation, méthodes)', bc.course.l1 && bc.course.l3 && bc.course.l8 && !bc.course.l2 && bc.cahier.l1 && bc.cahier.l9 && !bc.cahier.l2 && bc.lessons.whole && !bc.lessons.part && bc.manip.m0 && bc.manip.m2 && !bc.manip.m1 && bc.passDays.length === 2 && bc.evals.length === 1 && bc.evals[0].ok === 90 && back.methods.pct.lesson && back.methods.pct.gold && !back.methods.pct.workshop, JSON.stringify([bc.course, bc.cahier, bc.lessons, bc.manip, bc.passDays, bc.evals.length, back.methods.pct]));
+    check('code court : saisie tolérante (minuscules, espaces, O/0, I/1)', R.parse(code.toLowerCase().replace(/-/g, ' ').replace(/0/g, 'o').replace(/1/g, 'l')).ok && R.isShort(code) && !R.isShort('TM1.abc.zdef'));
+    const flip = code.replace(/-/g, ''), c0 = flip[7], bad = flip.slice(0, 7) + (c0 === 'A' ? 'B' : 'A') + flip.slice(8);
+    check('code court : un caractère faux est détecté', !R.parse(bad).ok && /incorrect/.test(R.parse(bad).error) && !R.parse('hello').ok && !R.parse('').ok);
+    const fresh = T.Storage.migrate(null); check('code court : partie vierge', R.parse(R.encode(fresh)).ok && R.encode(fresh).length <= 35);
   }
   { const C = T.Chapters, ls = C.seriesLessons('pct');
     check('série par leçons : 9 leçons avec exercices', ls.length === 9 && ls.every(L => C.lessonSpecs(L).length > 0), ls.map(L => L.id).join());
