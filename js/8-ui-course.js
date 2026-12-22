@@ -43,7 +43,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     else if (last) { Chapters.markCourse(id, lid); UI.toast('Leçon terminée ✅'); UI.go('cours', id); } else UI.go('courseLesson', id, lid, i + 1); } });
   const unlock = () => { nextBtn.disabled = false; };
   if (seen) unlock();
-  const block = (k, title, nodes) => { const [ic, def] = BLOCKS[k] || ['📌', '']; return h('section', { class: 'blk ' + k }, h('h2', { class: 'blk-h' }, h('span', { 'aria-hidden': 'true', text: ic }), h('span', { text: ' ' + (title || def) })), nodes); };
+  const block = (k, title, nodes, extra) => { const [ic, def] = BLOCKS[k] || ['📌', '']; return h('section', { class: 'blk ' + k + (extra ? ' ' + extra : '') }, h('h2', { class: 'blk-h' }, h('span', { 'aria-hidden': 'true', text: ic }), h('span', { text: ' ' + (title || def) })), nodes); };
   const body = [];
   if (pg.t === 'text' || pg.t === 'cahier') {
     const cah = pg.t === 'cahier', written = !!Chapters.rec(id).cahier[lid];
@@ -89,7 +89,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
         if (!UI.fits()) btns.forEach((b, m) => { b.hidden = m !== n && m !== q.answerIndex; });
         UI.squeeze(btns.filter((b, m) => m !== q.answerIndex));
         unlock(); } }));
-      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), h('div', { class: 'choices', role: 'group' }, btns), fb]));
+      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), q.figure ? UI.figure(q.figure) : null, h('div', { class: 'choices', role: 'group' }, btns), fb].filter(Boolean), q.figure ? 'hasfig' : ''));
     } else {
     if (subs) bar = false;   // le schéma est une aide à la demande (il donnerait déjà la réponse de l'étape 1)
     const paint = () => barBox.replaceChildren(...(bar && q.schema ? [UI.barBox(q.schema, pg.scaffold === 'full' ? 'full' : 'half')] : []));
@@ -104,13 +104,15 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       fb.replaceChildren(...(cur ? [h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), html: `${right ? '✅ Bravo !' : '❌ Pas tout à fait.'} ${cur.e}` })] : [h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: q.explain })]).concat([
         more ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { si++; done = false; input.value = ''; input.disabled = false; go.hidden = false; fb.replaceChildren(); setPrompt(); input.focus && input.focus(); } }) : null]).filter(Boolean));
       UI.squeeze(subs ? [barBox, hint, row] : [barBox, hint, row, promptEl]);   // étapes : l'énoncé reste toujours visible
+      if (cur && q.figure && !UI.fits()) promptEl.innerHTML = UI.fracs(`<strong>${cur.t}</strong>`);   // avec un dessin : on replie l’histoire, on garde la question de l’étape
       if (!more) unlock();
     };
     const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: submit }), row = h('div', { class: 'answer-row' }, input, UI.unitEl(q.unit, input));
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
-    const promptEl = h('p', { class: 'prompt', html: q.prompt }), setPrompt = () => { if (subs) { promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${subs[si].t}</strong>`); row.replaceChildren(...[input, UI.unitEl(subs[si].unit !== undefined ? subs[si].unit : q.unit, input)].filter(Boolean)); } };
+    const promptEl = h('p', { class: 'prompt', html: q.prompt }), setPrompt = () => { if (subs) { promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${subs[si].t}</strong>`); row.replaceChildren(...[input, UI.unitEl(subs[si].unit !== undefined ? subs[si].unit : q.unit, input), q.figure ? go : null].filter(Boolean)); } };
     setPrompt();
-    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, barBox, row, h('div', { class: 'helprow' }, hint, help), go, fb]));
+    const figEl = q.figure ? UI.figure(q.figure) : null;   // le dessin fait partie de l’énoncé : toujours visible
+    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, figEl, barBox, row, h('div', { class: 'helprow' }, hint, help), q.figure ? null : go, fb].filter(Boolean), q.figure ? 'hasfig' : ''));
     paint();
     }
   } else if (pg.t === 'cloze') {

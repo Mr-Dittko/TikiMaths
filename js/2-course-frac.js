@@ -1,7 +1,7 @@
-/* ===== 2 · DATA COURS « Les fractions » : lot 1 (6e, leçons f1 à f6). Aucune logique, aucun DOM.
+/* ===== 2 · DATA COURS « Les fractions » : lot 1 (6e, leçons f1, f1b, f2 à f6). Aucune logique, aucun DOM.
    Contenu rédigé par Gemini (docs/contenu/fractions_lot1.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
    Même format de pages que 2-course-pct.js ; `bar` : { m: 'frac', n, lit, lit2, top, labels } ou { m: 'frac', line: { den, max, mark } } (ou une liste). ===== */
-CHAPTERS.frac.programme = 'Niveau 6e : sens quotient, fractions égales, entier + fraction, fraction d’un nombre, comparaison, addition et soustraction. Source : BO cycle 3 (2025), rubrique « Les fractions », voir docs/references.';
+CHAPTERS.frac.programme = 'Niveau 6e : sens quotient, demi-droite graduée, fractions égales, entier + fraction, fraction d’un nombre, comparaison, addition et soustraction. Source : BO cycle 3 (2025), rubrique « Les fractions », voir docs/references.';
 CHAPTERS.frac.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon. La suite du chapitre (5e, 4e, 3e) arrive bientôt.';
 CHAPTERS.frac.course = [
   { id: 'f1', level: '6e', title: 'La fraction comme quotient', goal: 'Compléter 7 × … = 5', pages: [
@@ -33,6 +33,44 @@ CHAPTERS.frac.course = [
       { p: 'Quel nombre complète exactement 9 × … = 4 ?', c: ['4/9', '9/4', '5', '4/13'], a: 0, e: 'Le quotient exact de 4 par 9 s’écrit 4/9, car 9 × 4/9 = 4.' },
       { p: 'Combien vaut 11 × 7/11 ?', c: ['7', '11', '77', '7/121'], a: 0, e: 'Par définition du quotient, multiplier 7/11 par 11 redonne 7.' },
       { p: 'Laquelle de ces fractions n’est PAS un nombre décimal ?', c: ['2/3', '3/4', '7/2', '12/3'], a: 0, e: 'La division de 2 par 3 ne s’arrête jamais, alors que 3/4 = 0,75, 7/2 = 3,5 et 12/3 = 4.' }] }
+  ] },
+
+  { id: 'f1b', level: '6e', title: 'Demi-droite graduée et segment', goal: 'Placer 7/4', pages: [
+    { t: 'text', k: 'goal', html: 'Une fraction est un nombre qui a sa place précise sur une <strong>demi-droite graduée</strong>.<br>Tu sauras la placer et partager un segment en parts égales.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'On partage une bande de 1 m en 5 parts égales. Quelle fraction de mètre mesure une part ?', c: ['1/5', '5/1', '1/4', '1/6'], a: 0, e: 'Une part sur 5 parts égales mesure un cinquième de mètre, soit 1/5.' },
+      { p: 'On partage une ficelle de 3 m en 4 morceaux égaux. Quelle fraction de mètre mesure un morceau ?', c: ['3/4', '4/3', '1/4', '3/7'], a: 0, e: 'Le quotient exact de 3 par 4 s’écrit 3/4.' }] },
+    { t: 'text', k: 'discover', title: 'Placer 7/4', html: '① Le dénominateur est 4 : on partage chaque unité en 4 intervalles égaux.<br>② Chaque intervalle vaut 1/4 (un quart d’unité).<br>③ Le numérateur est 7 : on avance de 7 intervalles à partir de 0.', bar: { m: 'frac', line: { den: 4, max: 2, mark: 7, arcs: 7 } } },
+    { t: 'steps', title: 'Lire une abscisse', intro: 'Lis la fraction repérée par le point M, placé <strong>2 intervalles après 1</strong> quand l’unité vaut 5 intervalles.', steps: [
+      'Entre 0 et 1, on compte 5 intervalles égaux : le dénominateur est 5.',
+      'De 0 à 1, il y a déjà 5 intervalles : le nombre 1 correspond à 5/5.',
+      'Le point M est 2 intervalles plus loin : 5 + 2 = 7 intervalles depuis 0.',
+      'L’abscisse du point M est <strong>7/5</strong>.'], bar: { m: 'frac', line: { den: 5, max: 2, points: [{ i: 7, l: 'M' }], arcs: [5, 2] } } },
+    { t: 'steps', title: 'Graduer un segment', intro: 'Gradue [AB], long de 3 cm, en <strong>5 parts égales</strong>.', steps: [
+      'Pour 2, 4 ou 8 parts, un pliage en deux répété suffit. Pour 5 parts, on utilise un <strong>guide-âne</strong> (droites parallèles régulièrement espacées).',
+      'On place A sur la droite 0 et B sur la droite 5 : les droites coupent le segment en 5 parts égales.',
+      'Une part mesure le quotient de 3 par 5 : 3/5 cm.',
+      'Depuis A, les graduations indiquent 3/5, 6/5, 9/5, 12/5 et 15/5 (soit 3 cm).'], bar: { m: 'frac', guide: { parts: 5, total: '3 cm', labels: ['', '3/5', '6/5', '9/5', '12/5', ''] } } },
+    { t: 'try', spec: { frac: 'read' }, stepQ: true, label: 'À toi : lis l’abscisse' },
+    { t: 'try', spec: { frac: 'place' }, label: 'À toi : trouve le point' },
+    { t: 'try', spec: { frac: 'segment' }, stepQ: true, label: 'À toi : gradue le segment' },
+    { t: 'text', k: 'proof', title: 'Deux démarches, un point', html: '<em>Propriété vérifiée sur un exemple (le partage régulier avec le guide-âne est admis en 6e ; il sera démontré plus tard au collège).</em><br>Partager un segment de longueur 3 en 4 parts égales donne une part égale à 3 ÷ 4, soit 3/4.<br>En quarts, 3 intervalles de 1/4 mesurent aussi 3 × 1/4 = 3/4.' },
+    { t: 'text', k: 'trap', html: 'Compte les <strong>intervalles</strong>, jamais les traits !<br>Contre-exemple : entre 0 et 1, avec 3 petits traits, l’unité est coupée en 4 intervalles égaux. Ce sont des quarts, pas des tiers.', bar: { m: 'frac', top: '3 traits, mais 4 intervalles', line: { den: 4, max: 1, arcs: 4 } } },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Sur une demi-droite graduée, le {{a}} indique le nombre d’{{b}} égaux dans une unité.', blanks: { a: 'dénominateur', b: 'intervalles' }, distract: ['numérateur', 'extrémités', 'entiers'], ex: 'Ex. : pour placer 7/4, on partage chaque unité en 4 intervalles égaux.' },
+      { text: 'À partir de 0, on avance du nombre d’intervalles indiqué par le {{a}}.', blanks: { a: 'numérateur' }, distract: ['dénominateur', 'quotient', 'reste'], ex: 'Ex. : pour 7/4, on avance de 7 intervalles à partir de 0.' },
+      { text: 'Pour graduer un segment en 5 ou 7 parts égales sans règle graduée, on utilise un {{a}}.', blanks: { a: 'guide-âne' }, distract: ['compas', 'rapporteur', 'pliage'], ex: 'Ex. : avec un guide-âne, un segment de 3 cm partagé en 5 donne des parts de 3/5 cm.' }] },
+    { t: 'cahier', title: 'Bilan : demi-droite graduée et segment', lines: [
+      '<strong>Titre :</strong> Demi-droite graduée et segment.',
+      '① Le [[dénominateur]] donne le nombre d’[[intervalles]] égaux dans une unité.',
+      '② Le [[numérateur]] donne le nombre de pas à partir de [[zéro]].',
+      '③ Pour graduer un segment : [[pliage]] (en 2, 4 ou 8) ou [[guide-âne]].',
+      '⚠️ On compte les intervalles, jamais les traits !',
+      'Ex. : 7/4 se place à [[7]] intervalles après 0 quand l’unité vaut [[4]] intervalles.'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Entre 0 et 1, il y a 3 petits traits régulièrement espacés. Quelle est la valeur d’un intervalle ?', c: ['1/4', '1/3', '1/2', '1/5'], a: 0, e: 'Trois traits découpent l’unité en 4 intervalles égaux : chacun vaut 1/4.' },
+      { p: 'Chaque unité est partagée en 6 intervalles égaux. Quelle fraction se trouve 1 intervalle après 1 ?', c: ['7/6', '1/6', '2/6', '6/7'], a: 0, e: 'Le nombre 1 correspond à 6/6 : un intervalle plus loin, on obtient 7/6.' },
+      { p: 'On coupe 4 cm en 5 parts égales. Quelle fraction de cm indique la 2e graduation ?', c: ['8/5', '2/5', '4/5', '6/5'], a: 0, e: 'Une part mesure 4/5 cm : 2 parts mesurent 2 × 4/5 = 8/5 cm.' }] }
   ] },
 
   { id: 'f2', level: '6e', title: 'Fractions égales et simplification', goal: '15/20 = 3/4', pages: [

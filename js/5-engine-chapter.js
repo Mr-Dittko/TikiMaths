@@ -89,7 +89,7 @@ const Chapters = {
     const out = [], seen = new Set();
     for (let k = 0, guard = 0; out.length < n && guard < n * 12; k++, guard++) {
       const q = this.make(specs[k % specs.length]);
-      if (!seen.has(q.prompt)) { seen.add(q.prompt); out.push(q); }
+      const sig = ExerciseGenerators._sig(q); if (!seen.has(sig)) { seen.add(sig); out.push(q); }
     }
     return out;
   },

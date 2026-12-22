@@ -7,10 +7,18 @@ Object.assign(UI, {
     const L = (bar.labels || []).map(l => (l === '?' ? 'inconnu' : (l === '' || l == null ? 'vide' : l)));
     const t = bar.table;
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
-    if (bar.line) return `Demi-droite graduée de 0 à ${bar.line.max}, chaque unité partagée en ${bar.line.den} parts égales. Point placé à ${bar.line.mark}/${bar.line.den}.`;
+    if (bar.line) {
+      const l = bar.line, pts = l.points ? (l.points.length > 1 ? ` Points ${l.points.map(x => `${x.l} à la graduation ${x.i}`).join(', ')} après 0.` : ` Point ${l.points[0].l} à la graduation ${l.points[0].i} après 0.`) : (l.mark ? ` Point placé à ${l.mark}/${l.den}.` : '');
+      return `Demi-droite graduée de 0 à ${l.max}, chaque unité partagée en ${l.den} parts égales.${pts}`;
+    }
+    if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
+    if (bar.guide) return `Guide-âne : ${bar.guide.parts + 1} droites parallèles numérotées de 0 à ${bar.guide.parts}. Le segment [AB] de ${bar.guide.total} va de la droite 0 à la droite ${bar.guide.parts}.`;
     if (bar.chart) return `Diagramme en barres, ${bar.n} barres : ${L.join(', ')}.${bar.chart.line ? ` Repère : ${bar.chart.line.label}.` : ''}`;
     return `Schéma en barre de ${bar.n} parties${bar.top ? ` (${String(bar.top).replace(/<[^>]*>/g, '')})` : ''} : ${L.join(', ')}. ${bar.lit.length} partie${bar.lit.length > 1 ? 's' : ''} colorée${bar.lit.length > 1 ? 's' : ''}.${bar.lit2 && bar.lit2.length ? ` ${bar.lit2.length} autre${bar.lit2.length > 1 ? 's' : ''} d’une seconde couleur.` : ''}`;
   },
+
+  // Dessin qui fait partie d'un énoncé (question de fractions)
+  figure(fig) { return UI.h('div', { class: 'mbox qfig', html: UI.methodBarHtml(MethodKit.fracBar(fig)) }); },
 
   methodBarHtml(bar, opts = {}) {
     const html = this._methodBarInner(bar, opts), alt = this.methodBarAlt(bar).replace(/"/g, '&quot;');
@@ -22,6 +30,8 @@ Object.assign(UI, {
     if (bar.table) return this.methodTableHtml(bar, opts);
     if (bar.chart) return this.methodChartHtml(bar, opts);
     if (bar.line) return this.methodLineHtml(bar);
+    if (bar.seg) return this.methodSegHtml(bar);
+    if (bar.guide) return this.methodGuideHtml(bar);
     const cells = Array.from({ length: bar.n }, (_, i) => {
       const seg = bar.segs ? bar.segs[i] : null;
       const cls = `mcell${bar.segs ? ' seg' : ''}${bar.lit.includes(i) ? ' lit' : ''}${bar.lit2 && bar.lit2.includes(i) ? ' lit2' : ''}${sel.includes(i) ? ' sel' : ''}${bar.anim && bar.anim.in.includes(i) ? ' new anim-in' : ''}${bar.anim && bar.anim.out.includes(i) ? ' gone anim-out' : ''}`;
@@ -35,12 +45,33 @@ Object.assign(UI, {
     return `<div class="mbar${bar.cols ? ' grid' : ''}${rect ? ' rect' : ''}${bar.anim ? ' anim' : ''}" style="--n:${bar.n};--cols:${bar.cols || (rect ? 5 : bar.n)}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div>${brace}</div>`;
   },
 
-  // Demi-droite graduée : de 0 à `max`, chaque unité partagée en `den` parts ; point à mark/den
+  // Demi-droite graduée : de 0 à `max`, chaque unité partagée en `den` parts.
+  // `mark` : point à mark/den avec son trait ; `points` : [{ i: graduation, l: nom }] ; `arcs` : bonds depuis 0 (un nombre, ou plusieurs groupes [5, 2])
   methodLineHtml(bar) {
-    const { den, max, mark } = bar.line, total = den * max, at = i => `left:${Math.round(i * 1000 / total) / 10}%`;
+    const { den, max, mark, points, arcs } = bar.line, total = den * max, pc = i => Math.round(i * 1000 / total) / 10, at = i => `left:${pc(i)}%`;
     const ticks = Array.from({ length: total + 1 }, (_, i) => `<i class="${i % den ? '' : 'u'}" style="${at(i)}"></i>`).join('');
     const units = Array.from({ length: max + 1 }, (_, k) => `<b style="${at(k * den)}">${k}</b>`).join('');
-    return `<div class="mbar">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mline" aria-hidden="true"><span class="ax"></span><span class="done" style="width:${Math.round(mark * 1000 / total) / 10}%"></span>${ticks}${units}<span class="pt" style="${at(mark)}">${mark}/${den}<br>▼</span></div></div>`;
+    const hops = [].concat(arcs || []).flatMap((n, g) => Array(n).fill(g)).map((g, i) => `<s class="${g % 2 ? 'alt' : ''}" style="${at(i)};width:${pc(1)}%"></s>`).join('');
+    const dots = (points || []).map(p => `<em style="${at(p.i)}"></em><span class="mp" style="${at(p.i)}">${p.l}</span>`).join('');
+    const last = mark ? `<span class="done" style="width:${pc(mark)}%"></span>` : '';
+    const pt = mark ? `<span class="pt" style="${at(mark)}">${mark}/${den}<br>▼</span>` : '';
+    return `<div class="mbar">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mline${hops ? ' hops' : ''}${points ? ' named' : ''}" aria-hidden="true"><span class="ax"></span>${last}${ticks}${units}${hops}${dots}${pt}</div></div>`;
+  },
+
+  // Segment [AB] partagé en `parts` parts égales : longueur au-dessus, flèche sur la graduation `arrow`, étiquettes sous les graduations
+  methodSegHtml(bar) {
+    const { parts, total, arrow, labels } = bar.seg, at = i => `left:${Math.round(i * 1000 / parts) / 10}%`;
+    const ticks = Array.from({ length: parts + 1 }, (_, i) => `<i class="${i % parts ? '' : 'u'}" style="${at(i)}"></i>`).join('');
+    const labs = (labels || []).map((l, i) => (l ? `<span class="ms-lab" style="${at(i)}">${l}</span>` : '')).join('');
+    return `<div class="mbar"><div class="mbar-top">[AB] = ${total}</div><div class="mseg${labels ? ' labelled' : ''}" aria-hidden="true">${arrow ? `<span class="ms-arrow" style="${at(arrow)}">?<br>▼</span>` : ''}<span class="ax"></span>${ticks}<b style="left:0">A</b><b style="left:100%">B</b>${labs}</div></div>`;
+  },
+
+  // Guide-âne : droites parallèles numérotées, segment posé en biais de la droite 0 à la dernière
+  methodGuideHtml(bar) {
+    const { parts, labels = [] } = bar.guide, gap = 26, y = k => 14 + k * gap, x = k => 18 + k * 50 / parts;
+    const rows = Array.from({ length: parts + 1 }, (_, k) => `<span class="mg-row" style="top:${y(k)}px"><b>${k}</b></span>`).join('');
+    const dots = Array.from({ length: parts + 1 }, (_, k) => `<em style="left:${x(k)}%;top:${y(k)}px"></em>${k === 0 || k === parts ? `<span class="mg-end" style="left:${x(k)}%;top:${y(k)}px">${k ? 'B' : 'A'}</span>` : ''}${labels[k] ? `<span class="mg-lab" style="left:${x(k)}%;top:${y(k)}px">${labels[k]}</span>` : ''}`).join('');
+    return `<div class="mbar"><div class="mguide" style="height:${y(parts) + 22}px" aria-hidden="true">${rows}<svg width="100%" height="100%" viewBox="0 0 100 ${y(parts) + 22}" preserveAspectRatio="none"><line x1="${x(0)}" y1="${y(0)}" x2="${x(parts)}" y2="${y(parts)}" vector-effect="non-scaling-stroke"/></svg>${dots}</div></div>`;
   },
 
   // Diagramme en barres verticales (statistiques) : hauteurs proportionnelles, repère (moyenne), barres inconnues en pointillés

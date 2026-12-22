@@ -18,7 +18,7 @@ UI.screens.summaryErrors = function (k = 0) {
   k = Math.max(0, Math.min(n - 1, k)); const e = sum.errors[k];
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: `À revoir ${k + 1} / ${n}` }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au bilan', text: '✕', onclick: () => UI.go('summary') })),
-    h('div', { class: 'err' }, h('p', { class: 'prompt', html: e.prompt }),
+    h('div', { class: 'err' }, h('p', { class: 'prompt', html: e.prompt }), e.figure ? UI.figure(e.figure) : null,
       h('p', { text: `Ta réponse : ${e.choices[e.chosen]} · Bonne réponse : ${e.choices[e.answerIndex]}` }),
       h('p', { class: 'explain', html: e.explain })),
     h('div', { class: 'pagefoot' }, h('div', { class: 'row' },

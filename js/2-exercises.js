@@ -60,6 +60,9 @@ const ExerciseGenerators = {
 
   // Méthode du Carnet liée à une question (si elle a un schéma) : { method, schema }
   _method(raw) { return raw.schema ? { method: raw.schema.m || 'pct', schema: raw.schema } : {}; },
+  // Dessin qui fait partie de l'énoncé (demi-droite, segment) : gardé avec la question, et dans sa clé (l'énoncé seul ne la distingue pas)
+  _figure(raw) { return raw.figure ? { figure: raw.figure } : {}; },
+  _sig(raw) { return raw.figure ? raw.prompt + JSON.stringify(raw.figure) : raw.prompt; },
 
   _randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -203,7 +206,7 @@ const ExerciseGenerators = {
       const kind = this._pick(this._byGrade(diff));
       const q = kind.make(this);
       const { choices, answerIndex } = (q.choices ? q : this._buildChoices(q.val, q.unit, q.deltas));
-      out = { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false, val: q.val, unit: q.unit, model: [diff, this.KINDS[diff].indexOf(kind)], ...this._method(q) };
+      out = { key: `${letter}:${this._sig(q)}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false, val: q.val, unit: q.unit, model: [diff, this.KINDS[diff].indexOf(kind)], ...this._method(q), ...this._figure(q) };
       if (!this._isRecent(out.key)) break;
     }
     return this._remember(out);
@@ -217,7 +220,7 @@ const ExerciseGenerators = {
     let out = null;
     for (let t = 0; t < 6; t++) {
       const q = kind.make(this), { choices, answerIndex } = (q.choices ? q : this._buildChoices(q.val, q.unit, q.deltas));
-      out = { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false, val: q.val, unit: q.unit, model: [diff, i], ...this._method(q) };
+      out = { key: `${letter}:${this._sig(q)}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false, val: q.val, unit: q.unit, model: [diff, i], ...this._method(q), ...this._figure(q) };
       if (!this._isRecent(out.key)) break;
     }
     return this._remember(out);
@@ -245,7 +248,7 @@ const ExerciseGenerators = {
       const { k, diff } = this._pick(pool);
       const raw = k.make(this);
       const { choices, answerIndex } = (raw.choices ? raw : this._buildChoices(raw.val, raw.unit, raw.deltas));
-      q = { key: `${{ easy: 'E', medium: 'M', hard: 'H' }[diff]}:${raw.prompt}`, difficulty: diff, cat, prompt: raw.prompt, choices, answerIndex, explain: raw.explain, isReview: false, val: raw.val, unit: raw.unit, model: [diff, this.KINDS[diff].indexOf(k)], ...this._method(raw) };
+      q = { key: `${{ easy: 'E', medium: 'M', hard: 'H' }[diff]}:${this._sig(raw)}`, difficulty: diff, cat, prompt: raw.prompt, choices, answerIndex, explain: raw.explain, isReview: false, val: raw.val, unit: raw.unit, model: [diff, this.KINDS[diff].indexOf(k)], ...this._method(raw), ...this._figure(raw) };
       if ((!avoid || !avoid.includes(q.prompt)) && !this._isRecent(q.key)) break;
     }
     return this._remember(q);

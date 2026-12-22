@@ -269,3 +269,38 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .mline i.u { top:36px; height:23px; width:3px; margin-left:-1.5px; }
 .mline b { position:absolute; top:62px; transform:translateX(-50%); }
 .mline .pt { position:absolute; top:0; transform:translateX(-50%); text-align:center; line-height:1.1; font-weight:800; color:var(--accent); }
+/* Demi-droite : bonds, points nommés */
+.mline.hops { margin-top:4px; }
+.mline s { position:absolute; top:28px; height:14px; border:2px solid var(--accent); border-bottom:0; border-radius:50% 50% 0 0 / 100% 100% 0 0; box-sizing:border-box; text-decoration:none; }
+.mline s.alt { border-color:var(--ok); }
+.mline em { position:absolute; top:42px; width:11px; height:11px; margin-left:-5.5px; border-radius:50%; background:var(--accent); }
+.mline .mp { position:absolute; top:16px; transform:translateX(-50%); font-weight:800; color:var(--accent); }
+.mline.named { height:80px; margin-top:-8px; }
+.mline.named.hops .mp { top:6px; }
+/* Page « À toi » avec un dessin : tout doit tenir à l'écran */
+.lp .hasfig .prompt { font-size:1rem; line-height:1.4; margin:2px 0 4px; }
+.lp .hasfig .helprow:empty { display:none; }
+.lp .hasfig .answer-row { margin:4px 0; }
+.lp .hasfig .answer-row .btn { flex:0 0 auto; width:auto; margin:0; }
+.lp .hasfig .answer-row .num { flex:1; min-width:0; }
+.lp .hasfig .mbar { margin:0; }
+.lp .hasfig .choices { display:grid; grid-template-columns:1fr 1fr; }
+/* Segment [AB] partagé en parts égales */
+.mseg { position:relative; height:76px; margin:0 20px; }
+.mseg .ax { position:absolute; left:0; right:0; top:46px; border-top:3px solid var(--fg); }
+.mseg i { position:absolute; top:41px; width:2px; height:13px; margin-left:-1px; background:var(--fg); }
+.mseg i.u { top:36px; height:23px; width:3px; margin-left:-1.5px; }
+.mseg b { position:absolute; top:58px; transform:translateX(-50%); }
+.mseg .ms-arrow { position:absolute; top:0; transform:translateX(-50%); text-align:center; line-height:1.1; font-weight:800; color:var(--accent); }
+.mseg .ms-lab { position:absolute; top:58px; transform:translateX(-50%); font-size:0.889rem; font-weight:700; }
+.mseg.labelled { height:100px; }
+/* Guide-âne */
+.mguide { position:relative; margin:0 6px; }
+.mguide svg { position:absolute; left:0; top:0; }
+.mguide line { stroke:var(--accent); stroke-width:4px; }
+.mguide .mg-row { position:absolute; left:18px; right:0; border-top:2px solid var(--muted); }
+.mguide .mg-row b { position:absolute; left:-18px; top:-13px; font-size:0.889rem; }
+.mguide em { position:absolute; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:50%; background:var(--accent); }
+.mguide .mg-end { position:absolute; transform:translate(-160%,-50%); font-weight:800; }
+.mguide .mg-lab { position:absolute; transform:translate(14px,-50%); font-size:0.889rem; font-weight:700; background:var(--card); padding:0 3px; }
+

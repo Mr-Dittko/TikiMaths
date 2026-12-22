@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f6). Aucun DOM. =====
-   Kinds : quotient (f1) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6).
+   Kinds : quotient (f1) · read, place et segment (f1b, avec un dessin `figure`) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6).
    Chaque question a 4 choix de valeurs différentes. Les sous-questions (`subs`) servent aux pages « À toi » et attendent un nombre. */
 const FracKit = {
   _int(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); },
@@ -17,6 +17,8 @@ const FracKit = {
   _f(n, d) { return { t: `${n}/${d}`, v: n / d }; },               // fraction
   _n(x, unit) { return { t: unit ? `${x} ${unit}` : `${x}`, v: x }; },  // nombre entier
   _m(q, r, b) { return { t: `${q} + ${r}/${b}`, v: q + r / b }; },   // entier + fraction
+  // Fraction irréductible non entière placée entre 0 et 2 sur une demi-droite : [numérateur, dénominateur]
+  _onLine() { return this._draw(() => { const b = this._pick([3, 4, 5, 6, 8]); return [this._int(2, 2 * b - 1), b]; }, ([a, b]) => this._gcd(a, b) === 1); },
 
   _build: {
     quotient() {
@@ -30,6 +32,51 @@ const FracKit = {
         explain: `Le quotient exact de ${a} par ${b} est la fraction ${a}/${b}, car ${b} × ${a}/${b} = ${a}.`,
         subs: [{ t: 'Étape 1 : quel nombre divise-t-on ? Il va au numérateur.', v: a, e: `On divise ${a}.` },
           { t: 'Étape 2 : par quel nombre divise-t-on ? Il va au dénominateur.', v: b, e: `La fraction exacte est ${a}/${b}, car ${b} × ${a}/${b} = ${a}.` }]
+      };
+    },
+    read() {
+      const [a, b] = this._onLine(), F = this._f.bind(this);
+      return {
+        prompt: this._pick(['Sur cette demi-droite graduée, quelle est l’abscisse du point M ?',
+          'Sur cette piste graduée en km, une coureuse est au point M. Quelle fraction de kilomètre a-t-elle parcourue ?',
+          'Sur cette règle graduée en m, une plante atteint le point M. Quelle fraction de mètre mesure-t-elle ?']),
+        figure: { m: 'frac', line: { den: b, max: 2, points: [{ i: a, l: 'M' }] } },
+        ...this._choices(F(a, b), [F(a, b + 1), F(a + 1, b), F(b, a)], [F(a - 1, b), F(a, b - 1)]),
+        explain: `L’unité est partagée en ${b} intervalles égaux : le dénominateur est ${b}. On avance de ${a} intervalles depuis 0 : l’abscisse est ${a}/${b}.`,
+        subs: [{ t: 'Dénominateur : combien d’intervalles égaux de 0 à 1 ?', v: b, e: `L’unité est partagée en ${b} intervalles égaux.` },
+          { t: 'Numérateur : combien d’intervalles de 0 jusqu’à M ?', v: a, e: `L’abscisse de M est ${a}/${b}.` }]
+      };
+    },
+    place() {
+      const [a, b] = this._onLine();
+      // Les 3 autres points reprennent des erreurs de comptage (trait 0 compté, un intervalle de trop, départ à 1)
+      const at = [a];
+      for (const i of [a - 1, a + 1, a > b ? a - b : a + b, ...this._mix(Array.from({ length: 2 * b - 1 }, (_, k) => k + 1))]) if (at.length < 4 && i > 0 && i < 2 * b && !at.includes(i)) at.push(i);
+      at.sort((x, y) => x - y);
+      const L = ['E', 'F', 'G', 'H'], right = L[at.indexOf(a)];
+      return {
+        prompt: this._pick([`Quel point de cette demi-droite graduée a pour abscisse ${a}/${b} ?`,
+          `Un coureur a parcouru ${a}/${b} km. Quel point montre où il est ?`,
+          `Une plante mesure ${a}/${b} m. Quel point de la règle montre sa hauteur ?`]),
+        figure: { m: 'frac', line: { den: b, max: 2, points: at.map((i, k) => ({ i, l: L[k] })) } },
+        choices: L.map(l => 'Point ' + l), answerIndex: at.indexOf(a),
+        explain: `Chaque unité est partagée en ${b} intervalles égaux. On part de 0 et on avance de ${a} intervalles : on arrive au point ${right}.`
+      };
+    },
+    segment() {
+      const [n, l, k] = this._draw(() => [this._pick([5, 7, 11]), this._int(2, 5), this._int(2, 4)], ([n, l, k]) => l < n && k < n && k !== l && k + l !== n);
+      const c = this._pick([
+        { u: 'cm', p: `Au guide-âne, on partage [AB], long de ${l} cm, en ${n} parts égales. Quelle fraction de cm indique la ${k}e graduation depuis A ?` },
+        { u: 'm', p: `Une planche de ${l} m est graduée en ${n} parts égales. Quelle fraction de mètre indique la ${k}e marque depuis A ?` },
+        { u: 'dm', p: `Une pâte de ${l} dm est découpée en ${n} parts égales. Quelle fraction de dm correspond à la ${k}e marque depuis A ?` }]);
+      const F = this._f.bind(this), v = k * l;
+      return {
+        prompt: c.p,
+        figure: { m: 'frac', seg: { parts: n, total: `${l} ${c.u}`, arrow: k } },
+        ...this._choices(F(v, n), [F(k, n), F(l, n), F(k + l, n)], [F(v + 1, n), F(v - 1, n)]),
+        explain: `Une part mesure ${l}/${n} ${c.u}, car on partage ${l} ${c.u} en ${n} parts égales. À la ${k}e graduation, on a ${k} parts : ${k} × ${l}/${n} = ${v}/${n}.`,
+        subs: [{ t: `Une part mesure ⟦?|${n}⟧ ${c.u}. Numérateur ?`, v: l, e: `On partage ${l} ${c.u} en ${n} parts : une part mesure ${l}/${n} ${c.u}.` },
+          { t: `Et ${k} parts : ⟦?|${n}⟧ ${c.u}. Numérateur ?`, v, e: `${k} × ${l} = ${v}, donc ${v}/${n} ${c.u}.` }]
       };
     },
     equal() {
@@ -134,10 +181,10 @@ const FracKit = {
 
   question(kind) {
     const q = this._build[kind].call(this);
-    return { key: `F:${q.prompt}`, difficulty: 'medium', cat: 'fraction', isReview: false, ...q };
+    return { key: `F:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}`, difficulty: 'medium', cat: 'fraction', isReview: false, ...q };
   }
 };
 
 // Les modèles rejoignent aussi les séries mélangées et la compétence « Fractions » (ajoutés À LA FIN : les numéros des autres modèles ne bougent pas)
-for (const [diff, kind] of [['easy', 'quotient'], ['easy', 'compare'], ['medium', 'equal'], ['medium', 'simplify'], ['medium', 'mixed'], ['medium', 'of'], ['hard', 'addsub']])
+for (const [diff, kind] of [['easy', 'quotient'], ['easy', 'compare'], ['easy', 'read'], ['medium', 'place'], ['medium', 'segment'], ['medium', 'equal'], ['medium', 'simplify'], ['medium', 'mixed'], ['medium', 'of'], ['hard', 'addsub']])
   ExerciseGenerators.KINDS[diff].push({ grade: 1, cat: 'fraction', make() { return FracKit.question(kind); } });
