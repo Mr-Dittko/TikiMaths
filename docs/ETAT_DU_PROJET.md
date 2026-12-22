@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 69 (22/12/2026). Tests : `node tests/run.js` → OK (2069 vérifications).
+Dernière mise à jour : build 70 (22/12/2026). Tests : `node tests/run.js` → OK (2069 vérifications).
 
 **Chapitres** : Les pourcentages (complet) · Les fractions (**lots 1 à 3** : 6e = f1, f1b, f2 à f6 ; 5e = f7 à f9 ; 4e = f10 à f15, f11 facultative ; sources : `docs/contenu/fractions_lot1.md`, `fractions_f1b.md`, `fractions_lot2.md`, `fractions_lot3.md`).
 

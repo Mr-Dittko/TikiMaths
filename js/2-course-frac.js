@@ -329,7 +329,7 @@ CHAPTERS.frac.course = [
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Quel est le signe du produit (−4) × (−3) ?', c: ['Positif', 'Négatif', 'Nul', 'On ne peut pas savoir'], a: 0, e: 'Le produit de deux nombres négatifs est positif : (−4) × (−3) = 12.' },
       { p: 'Quel est l’opposé du nombre −7 ?', c: ['7', '−7', '1/7', '−1/7'], a: 0, e: 'Deux nombres opposés ont une somme égale à 0 : −7 + 7 = 0.' }] },
-    { t: 'text', k: 'discover', title: 'La règle des signes', html: 'Une fraction est un quotient : elle suit la règle des signes de la division.<br>① Un seul signe moins (quotient négatif) :<br>(−4)/3 = 4/(−3) = −4/3.<br>② Deux signes moins (quotient positif) :<br>(−4)/(−3) = 4/3.<br>③ Le plus simple est de placer le signe moins devant la barre de fraction.' },
+    { t: 'text', k: 'discover', title: 'La règle des signes', html: 'Une fraction est un quotient : elle suit la même règle des signes que la division de nombres relatifs.<br>① Un seul signe moins (quotient négatif) :<br>(−4)/3 = 4/(−3) = −4/3.<br>② Deux signes moins (quotient positif) :<br>(−4)/(−3) = 4/3.<br>③ Le plus simple est de placer le signe moins devant la barre de fraction.' },
     { t: 'steps', title: 'Simplifier les signes', intro: 'Simplifie l’écriture de <strong>−((−5)/(−7))</strong>.', steps: [
       'On compte les signes moins : un devant la fraction, un au numérateur et un au dénominateur.',
       'Il y a 3 signes moins au total.',
@@ -388,7 +388,7 @@ CHAPTERS.frac.course = [
   ] },
 
   { id: 'f12', level: '4e', title: 'Multiplier deux fractions', goal: '2/3 × 4/5', pages: [
-    { t: 'text', k: 'goal', html: 'Pour multiplier deux fractions, pas besoin de dénominateur commun !<br>Tu sauras les multiplier, <strong>simplifier avant de calculer</strong> et prendre la fraction d’une fraction.' },
+    { t: 'text', k: 'goal', html: 'Pour multiplier deux fractions, pas besoin de dénominateur commun !<br>Tu sauras les multiplier (positives ou négatives), <strong>simplifier avant de calculer</strong> et prendre la fraction d’une fraction.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Combien vaut 3 × 2/5 ?', c: ['6/5', '6/15', '5/5', '2/15'], a: 0, e: 'On multiplie seulement le numérateur par 3 : 3 × 2 = 6, donc 6/5.' },
       { p: 'Quel est le signe du produit (−5) × (−2) ?', c: ['Positif', 'Négatif', 'Nul', 'On ne peut pas savoir'], a: 0, e: 'Le produit de deux nombres négatifs est positif : (−5) × (−2) = 10.' }] },
@@ -419,7 +419,7 @@ CHAPTERS.frac.course = [
       { p: 'Léa boit les 3/4 de la moitié d’une bouteille de jus. Quelle fraction de la bouteille entière a-t-elle bue ?', c: ['3/8', '3/2', '5/4', '1/4'], a: 0, e: 'Prendre 3/4 de 1/2 revient à multiplier : 3/4 × 1/2 = 3/8.' }] }
   ] },
 
-  { id: 'f13', level: '4e', title: 'L’inverse d’un nombre', goal: 'L’inverse de 3/4', pages: [
+  { id: 'f13', level: '4e', title: 'L’inverse d’un nombre ou d’une fraction', goal: 'L’inverse de 3/4', pages: [
     { t: 'text', k: 'goal', html: 'Pour diviser par une fraction, tu as besoin d’un outil clé : <strong>l’inverse</strong>.<br>Tu sauras trouver l’inverse de tout nombre non nul, sans le confondre avec son opposé.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Combien vaut 5 × 1/5 ?', c: ['1', '0', '5', '25'], a: 0, e: 'Multiplier 1/5 par 5 donne 5/5, qui est égal à 1.' },
@@ -464,7 +464,7 @@ CHAPTERS.frac.course = [
     { t: 'text', k: 'discover', title: 'Diviser par un entier', html: 'Pour diviser une fraction par un entier non nul, on écrit l’entier sur 1 : 4 = 4/1, dont l’inverse est 1/4.<br>(−3/5) ÷ 4 = (−3/5) × (1/4) = −3/20.' },
     { t: 'try', spec: { frac: 'div' }, stepQ: true, label: 'À toi : divise' },
     { t: 'text', k: 'proof', title: 'Pourquoi l’inverse', html: '<em>Propriété démontrée (calcul littéral et définition du quotient, avec b ≠ 0, c ≠ 0 et d ≠ 0).</em><br>Soit q = (a/b) ÷ (c/d). Par définition du quotient, (c/d) × q = a/b.<br>On multiplie les deux membres par d/c, l’inverse de c/d :<br>1 × q = (a/b) × (d/c), donc q = (a/b) × (d/c).' },
-    { t: 'text', k: 'trap', html: 'On inverse toujours la <strong>deuxième</strong> fraction (le diviseur), jamais la première !<br>Contre-exemple : écrire 1/2 ÷ 3/4 = 2/1 × 3/4 est faux.<br>Le bon calcul : 1/2 ÷ 3/4 = 1/2 × 4/3 = 2/3.' },
+    { t: 'text', k: 'trap', html: 'On inverse toujours la <strong>deuxième</strong> fraction (le diviseur), jamais la première !<br>Contre-exemple : écrire 1/2 ÷ 3/4 = 2/1 × 3/4 = 3/2 est faux.<br>Le bon calcul : 1/2 ÷ 3/4 = 1/2 × 4/3 = 2/3.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'Diviser par un nombre non nul revient à {{a}} par son {{b}}.', blanks: { a: 'multiplier', b: 'inverse' }, distract: ['additionner', 'opposé', 'dénominateur'], ex: 'Ex. : 7/4 ÷ 2/3 = 7/4 × 3/2 = 21/8.' },
       { text: 'Dans une division de deux fractions, on garde la {{a}} fraction et on inverse la {{b}}.', blanks: { a: 'première', b: 'deuxième' }, distract: ['plus grande', 'négative', 'simplifiée'], ex: 'Ex. : 5/6 ÷ 10/9 = 5/6 × 9/10 = 3/4.' }] },
@@ -481,11 +481,11 @@ CHAPTERS.frac.course = [
       { p: 'Combien vaut 2/3 ÷ (−4/9) sous forme simplifiée ?', c: ['−3/2', '−8/27', '3/2', '−2/3'], a: 0, e: 'On calcule 2/3 × (−9/4) et on simplifie par 2 et par 3 : −3/2.' }] }
   ] },
 
-  { id: 'f15', level: '4e', title: 'Enchaîner les opérations', goal: '5/3 − 6 × 1/5', pages: [
+  { id: 'f15', level: '4e', title: 'Enchaîner des opérations sur les fractions', goal: '5/3 − 6 × 1/5', pages: [
     { t: 'text', k: 'goal', html: 'Avec les fractions, les règles de <strong>priorité</strong> ne changent pas !<br>Tu sauras dans quel ordre effectuer un calcul avec plusieurs opérations et des parenthèses.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Dans le calcul 5/3 − 6 × 1/5, quelle opération effectue-t-on en premier ?', c: ['La multiplication 6 × 1/5', 'La soustraction 5/3 − 6', 'On lit de gauche à droite', 'On met tout sur 15 d’abord'], a: 0, e: 'La multiplication est prioritaire sur la soustraction.' },
-      { p: 'Dans le calcul 7/6 − (−1/2 + 1/3), par quoi commence-t-on ?', c: ['Le calcul entre parenthèses', 'La soustraction avec 7/6', 'Multiplier par 6', 'Supprimer les parenthèses sans changer les signes'], a: 0, e: 'Les calculs entre parenthèses sont toujours prioritaires.' }] },
+      { p: 'Dans le calcul 7/6 − (−1/2 + 1/3), par quoi commence-t-on ?', c: ['Le calcul entre parenthèses (−1/2 + 1/3)', 'La soustraction 7/6 − (−1/2)', 'Multiplier par 6', 'Supprimer les parenthèses sans changer les signes'], a: 0, e: 'Les calculs entre parenthèses sont toujours prioritaires.' }] },
     { t: 'text', k: 'discover', title: '5/3 − 6 × 1/5', html: '① La multiplication est prioritaire : 6 × 1/5 = 6/5.<br>② On recopie le reste : 5/3 − 6/5.<br>③ On met sur 15 : 25/15 − 18/15 = 7/15.' },
     { t: 'steps', title: 'Avec des parenthèses', intro: 'Calcule <strong>7/6 − (−1/2 + 1/3)</strong>.', steps: [
       'D’abord l’intérieur des parenthèses, sur 6 : −1/2 + 1/3 = −3/6 + 2/6 = −1/6.',

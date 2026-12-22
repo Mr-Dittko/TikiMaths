@@ -358,7 +358,7 @@ const FracKit = {
       const answer = { t: 'frac', n: right.n, d: right.d, signed: true, simplest: !plain };
       return {
         prompt: kind === 'calc' ? `Calcule et simplifie : ${calc}.`
-          : kind === 'choco' ? `Il reste ${B} d’une tablette de chocolat. Léa mange ${A} de ce reste. Quelle fraction de la tablette entière a-t-elle mangée ?`
+          : kind === 'choco' ? `Il reste ${B} d’une tablette de chocolat. Léa mange les ${A} de ce reste. Quelle fraction de la tablette entière a-t-elle mangée ?`
             : `Dans un parc, la forêt couvre ${B} du terrain, et ${A} de cette forêt est composée de chênes. Quelle fraction du parc représentent les chênes ?`,
         ...this._choices(right, wrongs, [this._r(right.n + 1, right.d), this._r(right.n + 2, right.d)], true),
         explain: `Le produit est ${s < 0 ? 'négatif' : 'positif'}. On simplifie par ${k} en haut et en bas avant de multiplier, puis on multiplie les numérateurs entre eux et les dénominateurs entre eux : on obtient ${right.t}.`,
