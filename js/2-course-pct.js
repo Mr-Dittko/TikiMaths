@@ -2,8 +2,8 @@
    Contenu rédigé en brouillon : à relire avec Réglages > Relecture.
    Pages : text {k:'goal|discover|retain|trap', title?, html, bar?} · steps {title, intro?, steps[], bar?} · lesson {k} (manipulation du Carnet)
            try {spec, scaffold, label} (exercice jumeau, réponse tapée) · quiz {title, qs[]} (qs : {p, c[4], a, e} ou spec de question) */
-CHAPTERS.pct.programme = 'Leçons 1 à 4 : 6e (« définition d’un pourcentage », « appliquer un pourcentage », « calculer une proportion et l’exprimer en pourcentage »). Leçon 5 : 5e. Leçon 6 : « coefficient multiplicateur » (cycle 4). Leçon 7 : « taux d’évolution » (3e d’après les repères). Sources : BO cycle 3 (2025), cycle 4 (2026 et 2020), voir docs/references.';
-CHAPTERS.pct.courseIntro = 'Un cours en <strong>8 leçons courtes</strong>, à faire dans l’ordre. Tu as manqué le cours ? Commence par la leçon 1. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
+CHAPTERS.pct.programme = 'Leçons 1 à 5 : 6e (« définition d’un pourcentage », « appliquer un pourcentage », « calculer une proportion et l’exprimer en pourcentage »). Leçon 6 : 5e. Leçons 7 à 10 : « coefficient multiplicateur » (cycle 4, 4e-3e). Leçon 11 : « taux d’évolution » (3e d’après les repères). Leçon 12 : bilan. Sources : BO cycle 3 (2025), cycle 4 (2026 et 2020), voir docs/references.';
+CHAPTERS.pct.courseIntro = 'Un cours en <strong>12 leçons courtes</strong>, à faire dans l’ordre. Tu as manqué le cours ? Commence par la leçon 1. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
 CHAPTERS.pct.course = [
   { id: 'l1', title: 'Ce qu’est un pourcentage', goal: 'Dire ce que veut dire « 25 % »', pages: [
     { t: 'text', k: 'goal', html: 'À la fin de cette leçon, tu sauras dire ce que veut dire « 25 % » et dessiner la barre qui le représente.<br>Durée : environ 5 minutes.' },
@@ -72,7 +72,7 @@ CHAPTERS.pct.course = [
     { t: 'try', spec: { mk: 'part', op: 'of' }, stepQ: true, scaffold: 'half', label: 'À toi : trouve la part' },
     { t: 'text', k: 'proof', title: 'Pourquoi la méthode de la barre marche', html: '<em>Propriété démontrée sur un exemple, valable pour tout pourcentage « qui tombe juste ».</em><br><strong>25 % de 80</strong> : 25 % = 1/4, et « prendre 1 part sur 4 », c’est multiplier par 1/4.<br>1/4 × 80 = 80 ÷ 4 = <strong>20</strong> : c’est la valeur d’UNE part.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
-      { text: 'Étape 1 : je trouve UNE part en calculant {{a}} ÷ {{b}}.', blanks: { a: 'tout', b: 'nombre de parts' }, distract: ['pourcentage', '100', 'parts prises'], ex: 'Ex. : 60 % de 30 € (3/5) → 1 part : 30 ÷ 5 = 6 €.' },
+      { text: 'Étape 1 : je trouve la valeur d’UNE part en divisant le {{a}} par le {{b}}.', blanks: { a: 'tout', b: 'nombre de parts' }, distract: ['pourcentage', '100', 'parts prises'], ex: 'Ex. : 60 % de 30 € (3/5) → 1 part : 30 ÷ 5 = 6 €.' },
       { text: 'Étape 2 : je {{a}} une part par le nombre de parts {{b}}.', blanks: { a: 'multiplie', b: 'prises' }, distract: ['divise', 'ajoute', 'totales'], ex: 'Ex. : 60 % = 3 parts prises → 3 × 6 = 18 €.' }] },
     { t: 'cahier', title: 'Bilan : trouver une part', lines: [
       '<strong>Titre :</strong> Trouver une part.',
@@ -93,7 +93,7 @@ CHAPTERS.pct.course = [
     { t: 'try', spec: { mk: 'whole' }, stepQ: true, scaffold: 'none', label: 'À toi : retrouve le tout' },
     { t: 'text', k: 'trap', html: 'Avant de calculer, demande-toi : <strong>je connais le tout, ou seulement une part ?</strong> Si 20 % d’un prix valent 15 €, le prix entier est <em>plus grand</em> que 15 € : 20 % = 1 part sur 5, donc le prix entier est 5 × 15 = <strong>75 €</strong>.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
-      { text: 'Étape 1 : je trouve UNE part en calculant {{a}} ÷ {{b}}.', blanks: { a: 'valeur connue', b: 'nombre de parts connues' }, distract: ['tout', '100', 'nombre total de parts'], ex: 'Ex. : 75 % valent 60 € (3/4) → 1 part : 60 ÷ 3 = 20 €.' },
+      { text: 'Étape 1 : je trouve la valeur d’UNE part en divisant la {{a}} par le {{b}}.', blanks: { a: 'valeur connue', b: 'nombre de parts connues' }, distract: ['tout', '100', 'nombre total de parts'], ex: 'Ex. : 75 % valent 60 € (3/4) → 1 part : 60 ÷ 3 = 20 €.' },
       { text: 'Étape 2 : je multiplie par le nombre {{a}} de parts pour obtenir le {{b}}.', blanks: { a: 'total', b: 'tout' }, distract: ['connu', 'pourcentage', 'reste'], ex: 'Ex. : 4 parts en tout → le tout = 4 × 20 = 80 €.' },
       { text: 'Avant de calculer, je vérifie si je connais le {{a}} ou seulement une {{b}}.', blanks: { a: 'tout', b: 'part' }, distract: ['taux', 'prix final', 'différence'], ex: 'Ex. : si 20 % valent 15 €, le prix entier est plus grand que 15 € (75 €).' }] },
     { t: 'cahier', title: 'Bilan : retrouver le tout', lines: [
@@ -118,11 +118,11 @@ CHAPTERS.pct.course = [
       'On met 100 en bas (× 10 en haut et en bas) : 3/10 = <strong>30/100</strong>, soit <strong>30 %</strong>.',
       'Autre méthode : 12 ÷ 40 = 0,3. Or 0,3 s’écrit aussi 0,30, soit 30 centièmes : 0,30 = 30/100 = <strong>30 %</strong>. (Ou : 0,3 × 100 = <strong>30</strong>, donc 30 %.)'] },
     { t: 'try', spec: { coef: 'prop' }, scaffold: 'none', label: 'À toi : exprime la proportion en %' },
-    { t: 'text', k: 'proof', title: 'Pourquoi « partie ÷ tout × 100 »', html: '<em>Propriété démontrée.</em><br>On cherche le pourcentage p tel que partie/tout = p/100.<br>On multiplie les deux membres de l’égalité (celui de gauche et celui de droite) par 100 : <strong>p = partie/tout × 100</strong>.<br>Exemple : p = 12/40 × 100 = 0,3 × 100 = <strong>30</strong>. C’est bien 30 %.' },
+    { t: 'text', k: 'proof', title: 'Pourquoi « partie ÷ tout × 100 »', html: '<em>Propriété démontrée.</em><br>On cherche le pourcentage p tel que partie/tout = p/100 (le tout est différent de 0).<br>On multiplie les deux membres de l’égalité (celui de gauche et celui de droite) par 100 : <strong>p = partie/tout × 100</strong>.<br>Exemple : p = 12/40 × 100 = 0,3 × 100 = <strong>30</strong>. C’est bien 30 %.' },
     { t: 'text', k: 'trap', html: '<strong>Le tout va en bas.</strong> 12 élèves sur 40 : 12/40 = 30 %, et non 40/12. Contrôle : une partie plus petite que le tout donne un pourcentage <em>inférieur à 100 %</em>.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
-      { text: 'La proportion d’une partie dans un tout est le quotient {{a}} ÷ {{b}}.', blanks: { a: 'partie', b: 'tout' }, distract: ['100', 'pourcentage', 'reste'], ex: 'Ex. : 12 élèves sur 40 → proportion = 12/40.' },
-      { text: 'Pour passer en pourcentage, on écrit une fraction sur {{a}} ou on calcule partie ÷ tout {{b}}.', blanks: { a: '100', b: '× 100' }, distract: ['10', '÷ 100', '+ 100'], ex: 'Ex. : 12 ÷ 40 = 0,3 → 0,3 × 100 = 30 %.' }] },
+      { text: 'La proportion est le quotient de la {{a}} par le {{b}}.', blanks: { a: 'partie', b: 'tout' }, distract: ['100', 'pourcentage', 'reste'], ex: 'Ex. : 12 élèves sur 40 → proportion = 12/40.' },
+      { text: 'Pour passer en pourcentage, on écrit une fraction sur {{a}}, ou on {{b}} la proportion par 100.', blanks: { a: '100', b: 'multiplie' }, distract: ['10', 'divise', 'additionne'], ex: 'Ex. : 12 ÷ 40 = 0,3 → 0,3 × 100 = 30 %.' }] },
     { t: 'cahier', title: 'Bilan : exprimer une proportion en pourcentage', lines: [
       '<strong>Titre :</strong> Exprimer une proportion en pourcentage.',
       'Proportion = [[partie]] ÷ [[tout]] (le tout est toujours [[en bas]]).',
@@ -163,8 +163,8 @@ CHAPTERS.pct.course = [
       { p: 'On augmente un prix de 10 %, puis on le diminue de 10 %. Le prix final est :', c: ['plus petit que le prix de départ', 'égal au prix de départ', 'plus grand que le prix de départ', 'nul'], a: 0, e: 'Le 2e pourcentage se calcule sur un prix plus grand : on enlève plus qu’on a ajouté. Exemple : 100 → 110 → 99.' }] }
   ] },
 
-  { id: 'l5', title: 'p % d’une quantité', goal: '15,5 % de 200', optional: true, level: '4e-3e', pages: [
-    { t: 'text', k: 'goal', html: 'Tu sauras calculer <strong>p % d’une quantité</strong> pour <em>n’importe quel</em> pourcentage (15,5 %, 7 %…).<br><em>Au programme : coefficient multiplicateur défini en 4e, lien pourcentage d’évolution ↔ coefficient en 3e. En 6e ou 5e, tu peux passer cette leçon.</em>' },
+  { id: 'l5', title: 'Prendre un pourcentage d’une quantité', goal: 'Prendre 15,5 % de 200', optional: true, level: '4e-3e', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras <strong>prendre un pourcentage d’une quantité</strong>, pour <em>n’importe quel</em> pourcentage (15,5 %, 7 %…).<br><em>Au programme : coefficient multiplicateur défini en 4e, lien pourcentage d’évolution ↔ coefficient en 3e. En 6e ou 5e, tu peux passer cette leçon.</em>' },
     { t: 'text', k: 'discover', title: 'Pourquoi une autre méthode ?', html: 'La barre est parfaite quand le pourcentage se découpe joliment (50 %, 25 %, 20 %, 10 %). Mais pour <strong>15,5 %</strong> ou <strong>7 %</strong>, il n’y a pas de beau découpage.<br>Il nous faut une méthode qui marche <strong>tout le temps</strong>. Une calculatrice peut aider.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: '25 % de 80 vaut :', c: ['20', '25', '32', '55'], a: 0, e: '80 ÷ 4 = 20.' },
@@ -175,13 +175,13 @@ CHAPTERS.pct.course = [
       '15,5 ÷ 100 = <strong>0,155</strong>.',
       '0,155 × 200 = <strong>31</strong>.',
       '<strong>À la calculatrice</strong>, on tape tout à la suite : <strong>15,5 × 200 ÷ 100</strong> (la barre de fraction se tape ÷) ou <strong>15,5 ÷ 100 × 200</strong>.'] },
-    { t: 'try', spec: { coef: 'of' }, scaffold: 'none', label: 'À toi : p % de N' },
+    { t: 'try', spec: { coef: 'of' }, scaffold: 'none', label: 'À toi : prendre un pourcentage' },
     { t: 'text', k: 'proof', title: 'Pourquoi p % de q = q % de p', html: '<em>Propriété démontrée pour tous les nombres p et q.</em><br>p % de q = p/100 × q = ⟦p × q|100⟧.<br>q % de p = q/100 × p = ⟦q × p|100⟧.<br>Comme p × q = q × p, les deux sont <strong>égaux</strong>. Exemple : 4 % de 50 = 0,04 × 50 = 2 et 50 % de 4 = 0,5 × 4 = 2.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
-      { text: 'Calculer p % d’une quantité N, c’est {{a}} N par {{b}}.', blanks: { a: 'multiplier', b: 'p/100' }, distract: ['diviser', 'p', '1 + p/100'], ex: 'Ex. : 15,5 % de 200 = 15,5/100 × 200 = 0,155 × 200 = 31.' },
+      { text: 'Pour prendre un pourcentage d’une quantité, on {{a}} la quantité par le pourcentage écrit en fraction sur {{b}}.', blanks: { a: 'multiplie', b: '100' }, distract: ['divise', '10', '1000'], ex: 'Ex. : 15,5 % de 200 = 15,5/100 × 200 = 0,155 × 200 = 31.' },
       { text: 'À la calculatrice, la barre de fraction se tape {{a}}.', blanks: { a: '÷' }, distract: ['×', '+', '−'], ex: 'Ex. : 15,5 % de 200 → on tape 15,5 × 200 ÷ 100 = 31.' }] },
-    { t: 'cahier', title: 'Bilan : p % d’une quantité', lines: [
-      '<strong>Titre :</strong> Calculer p % d’une quantité (4e-3e).',
+    { t: 'cahier', title: 'Bilan : prendre un pourcentage d’une quantité', lines: [
+      '<strong>Titre :</strong> Prendre un pourcentage d’une quantité (4e-3e).',
       'p % de N = [[p/100]] × N (« de » veut dire [[×]]).',
       'Ex. : 15,5 % de 200 = 15,5/100 × 200 = [[0,155]] × 200 = [[31]].',
       'À la calculatrice : 15,5 × 200 [[÷]] 100 (la barre de fraction se tape ÷).'] },
@@ -202,7 +202,7 @@ CHAPTERS.pct.course = [
     { t: 'try', spec: { coef: 'down' }, stepQ: true, scaffold: 'none', label: 'À toi : une réduction' },
     { t: 'text', k: 'trap', html: '<strong>1,155 et 15,5 % ne sont pas la même chose :</strong> 1,155 est le <em>coefficient</em> d’une augmentation de 15,5 %.<br>Réduire de 20 %, ce n’est pas multiplier par 0,2 : c’est multiplier par <strong>0,8</strong>.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
-      { text: 'Augmenter de t %, c’est multiplier par {{a}} ; réduire de t %, c’est multiplier par {{b}}.', blanks: { a: '1 + t/100', b: '1 − t/100' }, distract: ['t/100', '100 + t', '1 × t/100'], ex: 'Ex. : +15 % → × 1,15 ; −20 % → × 0,8.' },
+      { text: 'Augmenter de 15 %, c’est multiplier par {{a}} ; réduire de 15 %, c’est multiplier par {{b}}.', blanks: { a: '1,15', b: '0,85' }, distract: ['0,15', '1,5', '0,015'], ex: 'Ex. : 1 + 15/100 = 1,15 et 1 − 15/100 = 0,85.' },
       { text: 'Pour trouver le nouveau prix, je {{a}} le prix de départ par le {{b}}.', blanks: { a: 'multiplie', b: 'coefficient' }, distract: ['divise', 'taux'], ex: 'Ex. : 40 € avec +15 % → 40 × 1,15 = 46 €.' }] },
     { t: 'cahier', title: 'Bilan : le coefficient multiplicateur', lines: [
       '<strong>Titre :</strong> Le coefficient multiplicateur (4e-3e).',
@@ -220,18 +220,19 @@ CHAPTERS.pct.course = [
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Quel coefficient correspond à une augmentation de 20 % ?', c: ['1,2', '0,2', '0,8', '2'], a: 0, e: '1 + 20/100 = 1,2.' },
       { p: 'On a 5 × ? = 20. Pour trouver ?, on :', c: ['divise 20 par 5', 'multiplie 20 par 5', 'ajoute 5 à 20', 'retire 5 de 20'], a: 0, e: '20 ÷ 5 = 4 : on « défait » la multiplication par une division.' }] },
-    { t: 'text', k: 'discover', title: 'Retrouver le départ', html: 'Après une hausse de 20 %, un prix vaut <strong>60 €</strong>. Quel était le prix de départ ?<br>① Coefficient : <strong>1,2</strong>.<br>② Départ × 1,2 = 60.<br>③ Donc départ = 60 ÷ 1,2 = <strong>50 €</strong>. <em>On divise par le coefficient.</em>' },
+    { t: 'text', k: 'discover', title: 'Retrouver le prix de départ', html: 'Après une hausse de 20 %, un prix vaut <strong>60 €</strong>. Quel était le prix de départ ?<br>① Coefficient : <strong>1,2</strong>.<br>② Prix de départ × 1,2 = 60.<br>③ Donc prix de départ = 60 ÷ 1,2 = <strong>50 €</strong>. <em>On divise par le coefficient.</em>' },
     { t: 'try', spec: { coef: 'back' }, stepQ: true, scaffold: 'none', label: 'À toi : retrouver le départ' },
-    { t: 'text', k: 'proof', title: 'Pourquoi on divise par le coefficient', html: '<em>Propriété démontrée.</em><br>Départ × coefficient = prix final.<br>On divise les deux membres de l’égalité par le coefficient : <strong>départ = prix final ÷ coefficient</strong>.<br>Exemple : D × 1,2 = 60, donc D = 60 ÷ 1,2 = 50.' },
-    { t: 'text', k: 'trap', html: 'Pour annuler une hausse de 25 %, on <strong>divise</strong> par 1,25. On ne « retire » pas 25 % du nouveau prix : 100 € après +25 %, c’est 100 ÷ 1,25 = <strong>80 €</strong>, et non 75 €.' },
+    { t: 'text', k: 'proof', title: 'Pourquoi on divise par le coefficient', html: '<em>Propriété démontrée.</em><br>Prix de départ × coefficient = prix final, avec un coefficient <strong>c ≠ 0</strong>.<br>On divise les deux membres de l’égalité par c : <strong>prix de départ = prix final ÷ c</strong>.<br>Exemple : D × 1,2 = 60, donc D = 60 ÷ 1,2 = 50.<br><em>Pour trouver le nombre manquant d’une multiplication à trous, on fait une division.</em>' },
+    { t: 'text', k: 'trap', html: 'Pour annuler une hausse de 25 %, on <strong>divise</strong> par 1,25 : 100 ÷ 1,25 = <strong>80 €</strong>.<br>Erreur fréquente : faire une baisse de 25 %, c’est-à-dire multiplier par 0,75 : 100 × 0,75 = 75 € <em>(faux)</em>.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
-      { text: 'Pour retrouver le départ, je {{a}} le prix final par le {{b}}.', blanks: { a: 'divise', b: 'coefficient' }, distract: ['multiplie', 'taux', 'retire'], ex: 'Ex. : après +20 %, prix = 60 € → départ = 60 ÷ 1,2 = 50 €.' },
-      { text: 'Pour annuler une hausse de 15 %, je divise par {{a}} et je ne retire pas {{b}} %.', blanks: { a: '1,15', b: '15' }, distract: ['0,85', '1,5'], ex: 'Ex. : après +25 %, prix = 100 € → départ = 100 ÷ 1,25 = 80 €, et non 75 €.' }] },
+      { text: 'Pour retrouver le prix de départ, je {{a}} le prix final par le {{b}}.', blanks: { a: 'divise', b: 'coefficient' }, distract: ['multiplie', 'taux', 'retire'], ex: 'Ex. : après +20 %, prix = 60 € → prix de départ = 60 ÷ 1,2 = 50 €.' },
+      { text: 'Pour annuler une hausse de 15 %, je divise par {{a}} ; je ne multiplie pas par {{b}}.', blanks: { a: '1,15', b: '0,85' }, distract: ['0,15', '1,5'], ex: 'Ex. : après +25 %, prix = 100 € → 100 ÷ 1,25 = 80 €. Multiplier par 0,75 donnerait 75 € (faux).' }] },
     { t: 'cahier', title: 'Bilan : retrouver le prix de départ', lines: [
       '<strong>Titre :</strong> Retrouver le prix de départ (4e-3e).',
-      'Départ × [[coefficient]] = prix final, donc départ = prix final [[÷]] coefficient.',
-      'Ex. : après +20 %, prix = 60 € → départ = 60 ÷ [[1,2]] = [[50]] €.',
-      'Piège : pour annuler +25 %, on [[divise]] par 1,25 (on ne retire pas 25 %) : 100 ÷ 1,25 = [[80]] €, pas 75 €.'] },
+      'Prix de départ × [[coefficient]] = prix final, donc prix de départ = prix final [[÷]] coefficient (coefficient ≠ 0).',
+      'Pour trouver le nombre manquant d’une multiplication à trous, on fait une [[division]].',
+      'Ex. : après +20 %, prix = 60 € → prix de départ = 60 ÷ [[1,2]] = [[50]] €.',
+      'Piège : pour annuler +25 %, on [[divise]] par 1,25 : 100 ÷ 1,25 = [[80]] €. Multiplier par 0,75 donne 75 € : c’est faux.'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: 'Après une hausse de 25 %, un prix vaut 100 €. Quel était le prix de départ ?', c: ['80 €', '75 €', '125 €', '25 €'], a: 0, e: '100 ÷ 1,25 = 80.' },
       { p: 'Après une baisse de 20 %, un prix vaut 40 €. Quel était le prix de départ ?', c: ['50 €', '32 €', '48 €', '60 €'], a: 0, e: '40 ÷ 0,8 = 50.' }] }
@@ -271,7 +272,7 @@ CHAPTERS.pct.course = [
     { t: 'try', spec: { coef: 'evolup' }, scaffold: 'none', label: 'À toi : une hausse' },
     { t: 'try', spec: { coef: 'evoldown' }, scaffold: 'none', label: 'À toi : une baisse' },
     { t: 'text', k: 'discover', title: 'Avec le coefficient', html: 'Autre méthode : le <strong>coefficient</strong> est <strong>arrivée ÷ départ</strong>.<br>De 80 à 100 : 100 ÷ 80 = 1,25 = 1 + 0,25, donc <strong>+25 %</strong>.<br>De 50 à 40 : 40 ÷ 50 = 0,8 = 1 − 0,2, donc <strong>−20 %</strong>.' },
-    { t: 'text', k: 'proof', title: 'Pourquoi (arrivée − départ) ÷ départ', html: '<em>Propriété démontrée.</em><br>Soit D le départ, A l’arrivée et t le taux (en écriture décimale). On a A = D × (1 + t).<br>On divise par D : A/D = 1 + t, donc <strong>t = A/D − 1 = (A − D)/D</strong>.<br>Exemple : (100 − 80)/80 = 0,25 = 25 %.' },
+    { t: 'text', k: 'proof', title: 'Pourquoi (arrivée − départ) ÷ départ', html: '<em>Propriété démontrée.</em><br>Soit D le départ, A l’arrivée et t le taux (en écriture décimale). On a A = D × (1 + t).<br>On divise par D (D ≠ 0) : A/D = 1 + t, donc <strong>t = A/D − 1 = (A − D)/D</strong>.<br>Exemple : (100 − 80)/80 = 0,25 = 25 %.' },
     { t: 'text', k: 'trap', title: 'Un contre-exemple', html: 'Affirmation : « si une hausse de 25 % fait passer de 80 à 100, une baisse de 25 % ramène de 100 à 80 ». <strong>Elle est fausse</strong> : 25 % de 100 = 25, donc 100 − 25 = <strong>75</strong>, pas 80.<br>On divise toujours par la valeur de <strong>départ</strong> : de 100 à 80, c’est −20/100 = <strong>−20 %</strong>.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'Le taux d’évolution se calcule avec la formule : (arrivée − départ) ÷ {{a}}.', blanks: { a: 'départ' }, distract: ['arrivée', '100', 'variation'], ex: 'Ex. : de 80 € à 100 € → (100 − 80) ÷ 80 = 20/80 = 0,25 = +25 %.' },
@@ -292,7 +293,7 @@ CHAPTERS.pct.course = [
 
   { id: 'l6', title: 'Bilan et fiche mémo', goal: 'Tout en une page', pages: [
     { t: 'text', k: 'retain', title: 'Ce que tu sais faire', html: '• Dire ce que veut dire « 25 % » (25 pour 100).<br>• Partager la barre (100 %) en parts égales et utiliser les repères.<br>• Trouver une part, ou retrouver le tout.<br>• Calculer après une augmentation ou une réduction.<br>• Exprimer une proportion en pourcentage (12 sur 40 = 30 %).<br>• <em>(4e-3e)</em> Utiliser « de » = × et le coefficient multiplicateur.<br>• <em>(3e)</em> Retrouver un taux d’évolution : (arrivée − départ) ÷ départ.' },
-    { t: 'text', k: 'proof', title: 'Les deux méthodes sont d’accord', html: '<em>Vérification sur un exemple : ce n’est pas une preuve générale (voir les démonstrations des leçons « Trouver une part » et « p % d’une quantité »).</em><br>Avec la barre : 25 % de 80 → 80 ÷ 4 = 20.<br>Avec le calcul : 25 % de 80 = 25/100 × 80 = 0,25 × 80 = 20.<br>C’est le même résultat, car 25/100 = 1/4 et × 1/4 = ÷ 4. La barre aide à <strong>comprendre</strong>, le calcul marche <strong>pour tous les pourcentages</strong>.' },
+    { t: 'text', k: 'proof', title: 'Les deux méthodes sont d’accord', html: '<em>Vérification sur un exemple : ce n’est pas une preuve générale (voir les démonstrations des leçons « Trouver une part » et « Prendre un pourcentage d’une quantité »).</em><br>Avec la barre : 25 % de 80 → 80 ÷ 4 = 20.<br>Avec le calcul : 25 % de 80 = 25/100 × 80 = 0,25 × 80 = 20.<br>C’est le même résultat, car 25/100 = 1/4 et × 1/4 = ÷ 4. La barre aide à <strong>comprendre</strong>, le calcul marche <strong>pour tous les pourcentages</strong>.' },
     { t: 'text', k: 'retain', title: 'Fiche mémo — Les pourcentages', html: 'Sens : 25 % = <strong>25/100</strong> ; la barre entière vaut <strong>100 %</strong>.<br>Repères : 50 % = 1/2 · 25 % = 1/4 · 20 % = 1/5 · 10 % = 1/10.<br>Part / Tout : toujours passer par <strong>UNE part</strong> (diviser, puis multiplier).<br>Proportion : partie ÷ tout puis × 100 (le tout est en bas).<br>Hausse / Baisse : j’ajoute ou j’enlève le % du <strong>départ</strong> (la base change après chaque variation).<br>(4e-3e) Coefficient : p % de N = p/100 × N · hausse : × (1 + t/100) · baisse : × (1 − t/100) · départ : ÷ coef.<br>(3e) Taux : (arrivée − départ) ÷ départ (ou arrivée ÷ départ − 1).' },
     { t: 'text', k: 'discover', title: 'Et maintenant ?', html: 'Pour t’entraîner : <strong>S’entraîner</strong> (séries et jeux), puis l’<strong>Évaluation</strong> du chapitre.' }
   ] }
