@@ -1,5 +1,5 @@
-/* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f6). Aucun DOM. =====
-   Kinds : quotient (f1) · read, place et segment (f1b, avec un dessin `figure`) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6).
+/* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f8). Aucun DOM. =====
+   Kinds : quotient (f1) · read, place et segment (f1b, avec un dessin `figure`) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6) · addany (f7) · half et prop (f8).
    Chaque question a 4 choix de valeurs différentes. Si la réponse est une fraction, `answer` la décrit ({ t: 'frac', n, d, simplest } ou
    { t: 'mixed', w, n, d }) : l'élève l'écrit lui-même dans les pages « À toi » et les séries du chapitre.
    Les sous-questions (`subs`) des pages « À toi » attendent un nombre (`v`) ou une fraction (`answer`). */
@@ -21,6 +21,9 @@ const FracKit = {
   _m(q, r, b) { return { t: `${q} + ${r}/${b}`, v: q + r / b }; },   // entier + fraction
   // Fraction irréductible non entière placée entre 0 et 2 sur une demi-droite : [numérateur, dénominateur]
   _onLine() { return this._draw(() => { const b = this._pick([3, 4, 5, 6, 8]); return [this._int(2, 2 * b - 1), b]; }, ([a, b]) => this._gcd(a, b) === 1); },
+
+  _lcm(a, b) { return a / this._gcd(a, b) * b; },
+  _s(n, word) { return `${n} ${word}${n > 1 ? 's' : ''}`; },   // « 1 but », « 5 buts »
 
   _build: {
     quotient() {
@@ -183,15 +186,77 @@ const FracKit = {
           { t: `Étape 3 : écris le résultat de ${m}/${d} ${op} ${c}/${d}.`, answer: { t: 'frac', n, d }, e: `${m} ${op} ${c} = ${n}. Le résultat est ${n}/${d}.` }],
         answer: { t: 'frac', n, d }
       };
+    },
+    // Dénominateurs quelconques (f7). Pas de couple (6, 10) : le résultat se simplifierait toujours.
+    addany() {
+      const plus = Math.random() < 0.5, op = plus ? '+' : '−';
+      let [b, d] = this._pick([[3, 4], [3, 5], [4, 5], [3, 7], [4, 7], [5, 6], [4, 6], [6, 8], [6, 9], [8, 12], [9, 12]]);
+      if (Math.random() < 0.5) [b, d] = [d, b];
+      const m = this._lcm(b, d), kb = m / b, kd = m / d;
+      const [a, c] = this._draw(() => [this._int(1, b - 1), this._int(1, d - 1)], ([a, c]) => {
+        const n = plus ? a * kb + c * kd : a * kb - c * kd;
+        return this._gcd(a, b) === 1 && this._gcd(c, d) === 1 && n > 0 && this._gcd(n, m) === 1 && (!plus || (a + c) * m !== (a * kb + c) * (b + d));
+      });
+      const x = a * kb, y = c * kd, n = plus ? x + y : x - y, F = this._f.bind(this);
+      const story = plus ? `Pour préparer un jus de fruits, on mélange ${a}/${b} L de jus d’orange et ${c}/${d} L de jus d’ananas. Quelle fraction de litre obtient-on ?`
+        : `Sur une piste d’échauffement, Maya a couru ${a}/${b} km et Léo a couru ${c}/${d} km. Quelle est la différence entre leurs deux distances, en km ?`;
+      const wrongs = plus ? [F(a + c, b + d), F(a + c, m), F(x + c, m)] : [F(x + y, m), F(x - c, m), F(n, 2 * m)];
+      return {
+        prompt: this._pick([`Calcule : ${a}/${b} ${op} ${c}/${d}.`, story]),
+        ...this._choices(F(n, m), wrongs, [F(n + 1, m), F(n + 2, m), F(n, m + b), F(n + 3, m)]),
+        explain: `Le plus petit multiple commun à ${b} et ${d} est ${m}. On remplace ${a}/${b} par ${x}/${m} et ${c}/${d} par ${y}/${m}, puis on calcule avec les numérateurs : ${x}/${m} ${op} ${y}/${m} = ${n}/${m}.`,
+        answer: { t: 'frac', n, d: m },
+        subs: [{ t: `Étape 1 : quel est le plus petit dénominateur commun à ${b} et ${d} ?`, v: m, e: `${m} est le plus petit multiple commun à ${b} et ${d}.` },
+          { t: `Étape 2 : ${a}/${b} = ⟦?|${m}⟧. Quel est le numérateur ?`, v: x, e: `${a} × ${kb} = ${x}, donc ${a}/${b} = ${x}/${m}.` },
+          { t: `Étape 3 : ${c}/${d} = ⟦?|${m}⟧. Quel est le numérateur ?`, v: y, e: `${c} × ${kd} = ${y}, donc ${c}/${d} = ${y}/${m}.` },
+          { t: `Étape 4 : écris le résultat de ${x}/${m} ${op} ${y}/${m}.`, answer: { t: 'frac', n, d: m }, e: `${x} ${op} ${y} = ${n}. Le résultat est ${n}/${m}.` }]
+      };
+    },
+    // Repère 0,5 (f8) : une seule fraction dépasse la moitié. `sig` distingue deux tirages au même énoncé.
+    half() {
+      const over = [[3, 5], [4, 7], [5, 9], [6, 11], [7, 13], [5, 8], [7, 12]], under = [[2, 5], [3, 7], [4, 9], [5, 11], [6, 13], [3, 8], [5, 12]];
+      const ok = this._pick(over), all = this._mix([ok, ...this._mix([...under]).slice(0, 3)]), t = p => `${p[0]}/${p[1]}`;
+      const c = this._pick([
+        { p: 'Parmi ces quatre fractions, laquelle est supérieure à 0,5 ?' },
+        { p: 'Quatre joueuses ont chacune une proportion de matchs gagnés. Laquelle a gagné plus de la moitié de ses matchs ?', who: ['Lina', 'Inès', 'Jade', 'Zoé'] },
+        { p: 'Quatre classes ont voté pour une sortie. Dans laquelle plus de la moitié des élèves ont-ils voté oui ?', who: ['5e A', '5e B', '5e C', '5e D'] }]);
+      const choices = all.map((p, i) => (c.who ? `${c.who[i]} : ${t(p)}` : t(p)));
+      return {
+        prompt: c.p, choices, answerIndex: all.indexOf(ok), sig: choices.join(' ; '),
+        explain: `On compare le double du numérateur au dénominateur : 2 × ${ok[0]} = ${2 * ok[0]} et ${2 * ok[0]} > ${ok[1]}, donc ${t(ok)} > 0,5. Les trois autres sont sous la moitié.`
+      };
+    },
+    // Deux proportions du même côté de 0,5 (f8) : au moins une fois sur deux, comparer les seuls numérateurs ne suffit pas
+    prop() {
+      const trap = Math.random() < 0.5;
+      const [b, d, a, c] = this._draw(() => { const [b, d] = this._pick([[3, 4], [3, 5], [4, 5], [4, 6], [5, 6], [6, 8], [6, 9], [8, 12], [9, 12]]); return [b, d, this._int(1, b - 1), this._int(1, d - 1)]; },
+        ([b, d, a, c]) => { const m = this._lcm(b, d), x = a * m / b, y = c * m / d; return this._gcd(a, b) === 1 && this._gcd(c, d) === 1 && x !== y && (2 * a - b) * (2 * c - d) > 0 && (!trap || a === c || (a > c) !== (x > y)); });
+      const m = this._lcm(b, d), x = a * m / b, y = c * m / d, first = x > y, big = Math.max(x, y);
+      const [p, q] = this._mix(['Lina', 'Tom', 'Inès', 'Noah', 'Jade', 'Léo']), A = `${a}/${b}`, C = `${c}/${d}`, who = first ? p : q;
+      const right = `${who} réussit mieux : ${A} ${first ? '>' : '<'} ${C}`;
+      const choices = this._mix([right, `${first ? q : p} réussit mieux : ${A} ${first ? '<' : '>'} ${C}`, `Même proportion : ${A} = ${C}`, 'Les deux fractions dépassent 1']);
+      return {
+        prompt: this._pick([`Au handball, ${p} a marqué ${this._s(a, 'but')} sur ${b} tirs et ${q} a marqué ${this._s(c, 'but')} sur ${d} tirs. Quelle comparaison est vraie ?`,
+          `Dans un tournoi, ${p} a gagné ${this._s(a, 'partie')} sur ${b} et ${q} en a gagné ${c} sur ${d}. Quelle comparaison est vraie ?`,
+          `À deux quiz différents, ${p} a réussi ${this._s(a, 'question')} sur ${b} et ${q} en a réussi ${c} sur ${d}. Quelle comparaison est vraie ?`]),
+        choices, answerIndex: choices.indexOf(right),
+        explain: `On met sur ${m} : ${A} = ${x}/${m} et ${C} = ${y}/${m}. On compare les numérateurs ${x} et ${y} : ${A} ${first ? '>' : '<'} ${C}, donc ${who} réussit mieux.`,
+        subs: [{ t: `Étape 1 : quel est le plus petit dénominateur commun à ${b} et ${d} ?`, v: m, e: `${m} est le plus petit multiple commun à ${b} et ${d}.` },
+          { t: `Étape 2 : ${A} = ⟦?|${m}⟧. Quel est le numérateur ?`, v: x, e: `${a} × ${m / b} = ${x}, donc ${A} = ${x}/${m}.` },
+          { t: `Étape 3 : ${C} = ⟦?|${m}⟧. Quel est le numérateur ?`, v: y, e: `${c} × ${m / d} = ${y}, donc ${C} = ${y}/${m}.` },
+          { t: 'Étape 4 : écris la plus grande des deux fractions.', answer: { t: 'frac', n: big, d: m }, e: `${big} est le plus grand numérateur : ${who} réussit mieux.` }]
+      };
     }
   },
 
   question(kind) {
     const q = this._build[kind].call(this);
-    return { key: `F:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}`, difficulty: 'medium', cat: 'fraction', isReview: false, ...q };
+    return { key: `F:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}`, difficulty: 'medium', cat: 'fraction', isReview: false, ...q };
   }
 };
 
 // Les modèles rejoignent aussi les séries mélangées et la compétence « Fractions » (ajoutés À LA FIN : les numéros des autres modèles ne bougent pas)
 for (const [diff, kind] of [['easy', 'quotient'], ['easy', 'compare'], ['easy', 'read'], ['medium', 'place'], ['medium', 'segment'], ['medium', 'equal'], ['medium', 'simplify'], ['medium', 'mixed'], ['medium', 'of'], ['hard', 'addsub']])
   ExerciseGenerators.KINDS[diff].push({ grade: 1, cat: 'fraction', make() { return FracKit.question(kind); } });
+for (const [diff, kind] of [['medium', 'half'], ['hard', 'addany'], ['hard', 'prop']])   // 5e
+  ExerciseGenerators.KINDS[diff].push({ grade: 2, cat: 'fraction', make() { return FracKit.question(kind); } });

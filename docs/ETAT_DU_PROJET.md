@@ -1,8 +1,8 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 66 (22/12/2026). Tests : `node tests/run.js` → OK (1909 vérifications).
+Dernière mise à jour : build 67 (22/12/2026). Tests : `node tests/run.js` → OK (1948 vérifications).
 
-**Chapitres** : Les pourcentages (complet) · Les fractions (**lot 1 sur 4** : leçons f1, f1b, f2 à f6, niveau 6e ; sources : `docs/contenu/fractions_lot1.md` et `fractions_f1b.md`).
+**Chapitres** : Les pourcentages (complet) · Les fractions (**lots 1 et 2** : 6e = f1, f1b, f2 à f6 ; 5e = f7, f8 ; **f9 attendue** ; sources : `docs/contenu/fractions_lot1.md`, `fractions_f1b.md`, `fractions_lot2.md`).
 
 ## 1. Ce que c'est
 PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Propriétaire : enseignant de maths, travaille **sur smartphone**, en français, veut des **réponses courtes** + un **« test 20 s sur téléphone »** à la fin de chaque tâche + une **notification** (`PushNotification`) quand un travail est terminé. Règles de code : `CLAUDE.md`. Produit : `docs/BRIEF_CLAUDE_CODE.md`. Jeu : `docs/VISION_JEU.md`. Références officielles : `docs/REFERENCES_OFFICIELLES.md` + `docs/references/` (PDF).
@@ -46,7 +46,7 @@ Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [
 Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (24 caractères ; 36 dès que les fractions sont commencées, version 2) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : pourcentages 16 leçons, fractions 20, 8 manipulations chacun).
 
 ## 7. Reste à faire / idées (non planifiées)
-- **Fractions** : lots 2 (5e : f7-f9), 3 (4e : f10-f15) et 4 (3e : f16-f17, fiche mémo, évaluation, manipulations) à demander à Gemini ; ajouter les nouveaux modèles de `2-frac.js` et les leçons au cours (les listes du code de reprise prévoient déjà f1 à f17).
+- **Fractions** : f9 (fin du lot 2, document Gemini coupé à « À toi (1) »), lots 3 (4e : f10-f15) et 4 (3e : f16-f17, fiche mémo, évaluation, manipulations) à demander à Gemini ; ajouter les nouveaux modèles de `2-frac.js` et les leçons au cours (les listes du code de reprise prévoient déjà f1 à f17).
 - Contenu des **autres chapitres** (proportionnalité, calcul littéral… à décider) : écrit par Gemini, intégré par Claude.
 - Relire les nouveaux bilans de l5, l10, l11, l12 et les 4 lignes de mémo ajoutées.
 - Jeu « Enseigne à Tiki » (remettre les étapes d'une méthode dans l'ordre) ; modèles d'exercices type LearningApps dans « S'entraîner » ; images WebP de la collection (le propriétaire les fournira) ; illustrations finales des personnages.

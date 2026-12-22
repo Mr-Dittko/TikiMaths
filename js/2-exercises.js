@@ -62,7 +62,7 @@ const ExerciseGenerators = {
   _method(raw) { return raw.schema ? { method: raw.schema.m || 'pct', schema: raw.schema } : {}; },
   // Dessin qui fait partie de l'énoncé (demi-droite, segment) : gardé avec la question, et dans sa clé (l'énoncé seul ne la distingue pas)
   _figure(raw) { return raw.figure ? { figure: raw.figure } : {}; },
-  _sig(raw) { return raw.figure ? raw.prompt + JSON.stringify(raw.figure) : raw.prompt; },
+  _sig(raw) { return raw.figure ? raw.prompt + JSON.stringify(raw.figure) : raw.prompt + (raw.sig || ''); },
 
   _randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;

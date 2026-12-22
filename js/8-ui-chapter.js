@@ -133,7 +133,7 @@ UI.screens.serie = function (id) {
   let sel = UI._serieSel[id] || ls.filter(L => Chapters.minGrade(L) <= g).map(L => L.id);
   if (!sel.length) sel = ls.map(L => L.id);
   const go = h('button', { class: 'btn big', onclick: () => { UI._serieSel[id] = sel; UI.launch({ serie: { id, lids: sel } }); } });
-  const list = h('div', { class: 'list tight' });
+  const list = h('div', { class: 'list tight' + (ls.length > 7 ? ' two' : '') });
   const paint = () => {
     go.textContent = sel.length ? `▶ Lancer la série (${sel.length} leçon${sel.length > 1 ? 's' : ''})` : 'Choisis au moins une leçon'; go.disabled = !sel.length;
     list.replaceChildren(...ls.map(L => { const on = sel.includes(L.id);

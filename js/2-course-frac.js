@@ -1,8 +1,8 @@
-/* ===== 2 · DATA COURS « Les fractions » : lot 1 (6e, leçons f1, f1b, f2 à f6). Aucune logique, aucun DOM.
-   Contenu rédigé par Gemini (docs/contenu/fractions_lot1.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
+/* ===== 2 · DATA COURS « Les fractions » : 6e (f1, f1b, f2 à f6) et 5e (f7, f8). Aucune logique, aucun DOM.
+   Contenu rédigé par Gemini (docs/contenu/fractions_lot1.md, fractions_f1b.md, fractions_lot2.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
    Même format de pages que 2-course-pct.js ; `bar` : { m: 'frac', n, lit, lit2, top, labels } ou { m: 'frac', line: { den, max, mark } } (ou une liste). ===== */
-CHAPTERS.frac.programme = 'Niveau 6e : sens quotient, demi-droite graduée, fractions égales, entier + fraction, fraction d’un nombre, comparaison, addition et soustraction. Source : BO cycle 3 (2025), rubrique « Les fractions », voir docs/references.';
-CHAPTERS.frac.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon. La suite du chapitre (5e, 4e, 3e) arrive bientôt.';
+CHAPTERS.frac.programme = 'Niveau 6e : sens quotient, demi-droite graduée, fractions égales, entier + fraction, fraction d’un nombre, comparaison, addition et soustraction. Niveau 5e : dénominateurs quelconques, comparaison. Sources : BO cycle 3 (2025), « Les fractions » ; BO cycle 4 (2026), « Nombres rationnels » ; voir docs/references.';
+CHAPTERS.frac.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon. La suite du chapitre arrive bientôt.';
 CHAPTERS.frac.course = [
   { id: 'f1', level: '6e', title: 'La fraction comme quotient', goal: 'Compléter 7 × … = 5', pages: [
     { t: 'text', k: 'goal', html: 'Une fraction n’est pas seulement une part de gâteau : c’est aussi le <strong>résultat exact d’une division</strong>.<br>Tu sauras compléter une multiplication à trou avec une fraction.' },
@@ -225,5 +225,70 @@ CHAPTERS.frac.course = [
       { p: 'Combien vaut 1/3 + 5/6 ?', c: ['7/6', '6/9', '6/6', '2/6'], a: 0, e: '1/3 = 2/6, puis 2/6 + 5/6 = 7/6.' },
       { p: 'Combien vaut 2/3 − 1/12 ?', c: ['7/12', '1/9', '1/12', '9/12'], a: 0, e: '2/3 = 8/12, puis 8/12 − 1/12 = 7/12.' },
       { p: 'Combien vaut 1 − 3/7 ?', c: ['4/7', '2/7', '3/6', '4/1'], a: 0, e: '1 = 7/7, puis 7/7 − 3/7 = 4/7.' }] }
+  ] },
+
+  { id: 'f7', level: '5e', title: 'Additionner et soustraire : cas général', goal: '3/8 + 5/6', pages: [
+    { t: 'text', k: 'goal', html: 'Quand aucun des deux dénominateurs n’est dans la table de l’autre, il faut <strong>transformer les deux fractions</strong>.<br>Tu sauras trouver un dénominateur commun, puis additionner ou soustraire.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Quel est le plus petit multiple commun non nul à 6 et 8 ?', c: ['24', '48', '14', '12'], a: 0, e: 'Multiples de 8 : 8, 16, 24 ; multiples de 6 : 6, 12, 18, 24. Le plus petit multiple commun est 24.' },
+      { p: 'Combien vaut 2/5 + 3/10 ?', c: ['7/10', '5/15', '5/10', '6/10'], a: 0, e: 'On remplace 2/5 par 4/10, puis on calcule : 4/10 + 3/10 = 7/10.' }] },
+    { t: 'text', k: 'discover', title: '3/8 + 5/6', html: '① On cherche le plus petit multiple commun à 8 et 6.<br>Multiples de 8 : 8, 16, 24.<br>Multiples de 6 : 6, 12, 18, 24. C’est 24.<br>② On met les deux fractions sur 24 :<br>3/8 = ⟦3 × 3|8 × 3⟧ = 9/24 et 5/6 = ⟦5 × 4|6 × 4⟧ = 20/24.<br>③ On additionne les numérateurs et on conserve 24 :<br>9/24 + 20/24 = 29/24.', bar: [{ m: 'frac', n: 24, lit: 9, lit2: 15, top: '9/24 + 20/24' }, { m: 'frac', n: 24, lit2: 5, top: 'En tout : 29/24' }] },
+    { t: 'steps', title: '5/12 − 2/9', intro: 'Calcule <strong>5/12 − 2/9</strong>.', steps: [
+      'Multiples de 12 : 12, 24, 36. Multiples de 9 : 9, 18, 27, 36. Le plus petit dénominateur commun est 36.',
+      'On transforme la première fraction : 5/12 = ⟦5 × 3|12 × 3⟧ = 15/36.',
+      'On transforme la seconde fraction : 2/9 = ⟦2 × 4|9 × 4⟧ = 8/36.',
+      'On soustrait les numérateurs : <strong>15/36 − 8/36 = 7/36</strong>.'] },
+    { t: 'text', k: 'discover', title: '💡 Astuce', html: 'Pour trouver vite le plus petit multiple commun, récite seulement la table du <strong>plus grand</strong> dénominateur, jusqu’à tomber sur un multiple du plus petit.<br>Pour 12 et 9, on teste 12 (non), 24 (non), 36 (oui, car 36 = 9 × 4).<br>Inutile de multiplier 12 par 9 !' },
+    { t: 'try', spec: { frac: 'addany' }, stepQ: true, label: 'À toi : calcule' },
+    { t: 'text', k: 'proof', title: 'Des parts de même taille', html: '<em>Propriété vérifiée sur un exemple (égalité des fractions avec un multiplicateur non nul).</em><br>On ne peut pas additionner directement des huitièmes et des sixièmes : les parts n’ont pas la même taille.<br>Multiplier le numérateur et le dénominateur par un même nombre non nul ne change pas une fraction : 3/8 = 9/24 et 5/6 = 20/24.<br>Les parts sont alors toutes des vingt-quatrièmes : 9/24 + 20/24 = 29/24.' },
+    { t: 'text', k: 'trap', html: 'N’additionne <strong>jamais</strong> les dénominateurs, même après avoir trouvé le dénominateur commun !<br>Contre-exemple : écrire 1/2 + 1/3 = 2/5 est faux, car 2/5 est plus petit que 1/2.<br>On passe sur 6 : 3/6 + 2/6 = 5/6 (et pas 5/12).' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Pour additionner ou soustraire deux fractions, on cherche d’abord un {{a}} commun à leurs deux dénominateurs.', blanks: { a: 'multiple' }, distract: ['diviseur', 'quotient', 'reste'], ex: 'Ex. : pour 3/8 et 5/6, le plus petit multiple commun à 8 et 6 est 24.' },
+      { text: 'On transforme chaque fraction pour obtenir le même {{a}} en multipliant en haut et en bas par un même nombre non nul.', blanks: { a: 'dénominateur' }, distract: ['numérateur', 'produit', 'entier'], ex: 'Ex. : 3/8 = 9/24 et 5/6 = 20/24.' },
+      { text: 'Ensuite, on calcule avec les {{a}} et on conserve le dénominateur commun.', blanks: { a: 'numérateurs' }, distract: ['dénominateurs', 'multiples', 'diviseurs'], ex: 'Ex. : 9/24 + 20/24 = 29/24.' }] },
+    { t: 'cahier', title: 'Bilan : dénominateurs quelconques', lines: [
+      '<strong>Titre :</strong> Additionner et soustraire (dénominateurs quelconques).',
+      '① On cherche le plus petit [[multiple commun]] aux deux dénominateurs.',
+      '② On réécrit les deux fractions avec ce [[dénominateur commun]].',
+      '③ On additionne ou on soustrait les [[numérateurs]] uniquement.',
+      '④ On [[conserve]] le dénominateur commun.',
+      'Ex. : 5/12 − 2/9 = [[15/36]] − [[8/36]] = [[7/36]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Combien vaut 1/3 + 1/4 ?', c: ['7/12', '2/7', '2/12', '7/24'], a: 0, e: 'On met sur 12 : 1/3 = 4/12 et 1/4 = 3/12, donc 4/12 + 3/12 = 7/12.' },
+      { p: 'Combien vaut 5/6 − 3/8 ?', c: ['11/24', '11/48', '2/24', '29/24'], a: 0, e: 'On met sur 24 : 5/6 = 20/24 et 3/8 = 9/24, donc 20/24 − 9/24 = 11/24.' },
+      { p: 'Combien vaut 3/4 + 2/5 ?', c: ['23/20', '5/9', '5/20', '17/20'], a: 0, e: 'On met sur 20 : 3/4 = 15/20 et 2/5 = 8/20, donc 15/20 + 8/20 = 23/20.' }] }
+  ] },
+
+  { id: 'f8', level: '5e', title: 'Comparer deux fractions quelconques', goal: '5/8 ou 7/12 ?', pages: [
+    { t: 'text', k: 'goal', html: 'Pour comparer deux fractions quelconques ou deux proportions, tu peux parfois conclure très vite grâce à la <strong>moitié</strong> (0,5).<br>Sinon, tu utiliseras un <strong>dénominateur commun</strong>.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Quelle fraction est égale à 0,5 (la moitié) ?', c: ['6/12', '5/12', '7/12', '1/5'], a: 0, e: 'La moitié de 12 est 6, donc 6/12 = 1/2 = 0,5.' },
+      { p: 'Quelle fraction est la plus grande entre 5/8 et 11/9 ?', c: ['11/9', '5/8', 'Elles sont égales', 'On ne peut pas savoir'], a: 0, e: 'On compare à 1 : 5/8 est inférieur à 1 et 11/9 est supérieur à 1, donc 11/9 est plus grand.' }] },
+    { t: 'text', k: 'discover', title: 'Le repère 0,5', html: 'On compare 5/12 et 7/10.<br>① La moitié de 12 est 6. Comme 5 < 6, on a 5/12 < 0,5.<br>② La moitié de 10 est 5. Comme 7 > 5, on a 7/10 > 0,5.<br>③ Sans dénominateur commun, on conclut : 5/12 < 7/10.', bar: { m: 'frac', line: { den: 60, max: 1, half: true, points: [{ i: 25, l: '5/12' }, { i: 42, l: '7/10' }] } } },
+    { t: 'steps', title: 'Qui réussit le mieux ?', intro: 'Au basket, Lina réussit 5 tirs sur 8 et Tom réussit 7 tirs sur 12.', steps: [
+      'On compare 5/8 et 7/12. Les deux dépassent 0,5 (car 5 > 4 et 7 > 6) : le repère 0,5 ne suffit pas.',
+      'On cherche le plus petit dénominateur commun à 8 et 12 : c’est 24.',
+      'On réécrit les deux fractions sur 24 : 5/8 = 15/24 et 7/12 = 14/24.',
+      'Comme 15 > 14, on a <strong>5/8 > 7/12</strong> : Lina a la meilleure proportion.'] },
+    { t: 'text', k: 'discover', title: '💡 Astuce', html: 'Pour tester en 2 secondes si une fraction dépasse 0,5, compare le <strong>double du numérateur</strong> au dénominateur !<br>Pour 4/9 : 2 × 4 = 8 et 8 < 9, donc 4/9 < 0,5.<br>Pour 5/8 : 2 × 5 = 10 et 10 > 8, donc 5/8 > 0,5.' },
+    { t: 'try', spec: { frac: 'half' }, label: 'À toi : plus de la moitié ?' },
+    { t: 'try', spec: { frac: 'prop' }, stepQ: true, label: 'À toi : compare' },
+    { t: 'text', k: 'proof', title: 'Pourquoi 5/8 > 7/12', html: '<em>Propriété vérifiée sur un exemple (égalité des fractions, puis comparaison avec le même dénominateur).</em><br>En multipliant en haut et en bas par un même nombre non nul, on ne change aucun des deux nombres : 5/8 = 15/24 et 7/12 = 14/24.<br>Toutes les parts sont des vingt-quatrièmes et 15 > 14 : on obtient 5/8 > 7/12.' },
+    { t: 'text', k: 'trap', html: 'Ne compare <strong>jamais</strong> les numérateurs seuls quand les dénominateurs sont différents !<br>Contre-exemple : entre 5/8 et 7/12, le nombre 7 dépasse 5.<br>Pourtant 5/8 = 15/24 et 7/12 = 14/24 : c’est 5/8 la plus grande !' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Pour comparer vite une fraction à 0,5, on compare son numérateur à la {{a}} de son dénominateur.', blanks: { a: 'moitié' }, distract: ['somme', 'différence', 'limite'], ex: 'Ex. : la moitié de 12 est 6, et 5 < 6, donc 5/12 < 0,5.' },
+      { text: 'Si les repères 1 et 0,5 ne suffisent pas, on met les deux fractions au même {{a}}.', blanks: { a: 'dénominateur' }, distract: ['numérateur', 'résultat', 'quotient'], ex: 'Ex. : pour comparer 5/8 et 7/12, on les réécrit sur 24 : 15/24 et 14/24.' },
+      { text: 'Avec le même dénominateur, la plus grande fraction est celle qui a le plus grand {{a}}.', blanks: { a: 'numérateur' }, distract: ['dénominateur', 'diviseur', 'reste'], ex: 'Ex. : 15 > 14, donc 15/24 > 14/24, soit 5/8 > 7/12.' }] },
+    { t: 'cahier', title: 'Bilan : comparer (cas général)', lines: [
+      '<strong>Titre :</strong> Comparer deux fractions quelconques.',
+      '① Réflexes rapides : comparer à [[1]] ou à [[0,5]] (la moitié).',
+      '② Méthode générale : mettre au [[même dénominateur]].',
+      '③ Comparer ensuite les [[numérateurs]].',
+      'Ex. : 5/12 < 0,5 et 7/10 > 0,5, donc [[5/12 < 7/10]].',
+      'Ex. : 5/8 = 15/24 et 7/12 = 14/24, donc [[5/8 > 7/12]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Laquelle de ces fractions est supérieure à 0,5 ?', c: ['5/8', '3/7', '4/9', '5/12'], a: 0, e: 'La moitié de 8 est 4 et 5 > 4, donc 5/8 dépasse 0,5. Les trois autres sont inférieures à la moitié.' },
+      { p: 'Quelle comparaison est vraie entre 3/4 et 5/6 ?', c: ['3/4 < 5/6', '3/4 > 5/6', '3/4 = 5/6', '5/6 > 1'], a: 0, e: 'On met sur 12 : 3/4 = 9/12 et 5/6 = 10/12, donc 3/4 < 5/6.' },
+      { p: 'Au tir à l’arc, Noah réussit 2 flèches sur 3 et Jade réussit 7 flèches sur 10. Qui a la meilleure proportion ?', c: ['Jade', 'Noah', 'Ils ont la même proportion', 'On ne peut pas savoir'], a: 0, e: 'On met sur 30 : 2/3 = 20/30 et 7/10 = 21/30, donc Jade a une meilleure proportion.' }] }
   ] }
 ];

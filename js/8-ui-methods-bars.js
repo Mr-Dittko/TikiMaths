@@ -9,6 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.line) {
       const l = bar.line, pts = l.points ? (l.points.length > 1 ? ` Points ${l.points.map(x => `${x.l} à la graduation ${x.i}`).join(', ')} après 0.` : ` Point ${l.points[0].l} à la graduation ${l.points[0].i} après 0.`) : (l.mark ? ` Point placé à ${l.mark}/${l.den}.` : '');
+      if (l.half) return `Demi-droite de 0 à 1 avec le repère 0,5 au milieu. Points placés, de gauche à droite : ${l.points.map(x => x.l).join(', ')}.`;
       return `Demi-droite graduée de 0 à ${l.max}, chaque unité partagée en ${l.den} parts égales.${pts}`;
     }
     if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
@@ -48,14 +49,15 @@ Object.assign(UI, {
   // Demi-droite graduée : de 0 à `max`, chaque unité partagée en `den` parts.
   // `mark` : point à mark/den avec son trait ; `points` : [{ i: graduation, l: nom }] ; `arcs` : bonds depuis 0 (un nombre, ou plusieurs groupes [5, 2])
   methodLineHtml(bar) {
-    const { den, max, mark, points, arcs } = bar.line, total = den * max, pc = i => Math.round(i * 1000 / total) / 10, at = i => `left:${pc(i)}%`;
-    const ticks = Array.from({ length: total + 1 }, (_, i) => `<i class="${i % den ? '' : 'u'}" style="${at(i)}"></i>`).join('');
-    const units = Array.from({ length: max + 1 }, (_, k) => `<b style="${at(k * den)}">${k}</b>`).join('');
+    const { den, max, mark, points, arcs, half } = bar.line, total = den * max, pc = i => Math.round(i * 1000 / total) / 10, at = i => `left:${pc(i)}%`;
+    // `half` : de 0 à 1, seuls les repères 0, 0,5 et 1 sont tracés (comparer à la moitié)
+    const ticks = (half ? [0, total / 2, total] : Array.from({ length: total + 1 }, (_, i) => i)).map(i => `<i class="${half || !(i % den) ? 'u' : ''}" style="${at(i)}"></i>`).join('');
+    const units = Array.from({ length: max + 1 }, (_, k) => `<b style="${at(k * den)}">${k}</b>`).join('') + (half ? `<b style="${at(total / 2)}">0,5</b>` : '');
     const hops = [].concat(arcs || []).flatMap((n, g) => Array(n).fill(g)).map((g, i) => `<s class="${g % 2 ? 'alt' : ''}" style="${at(i)};width:${pc(1)}%"></s>`).join('');
     const dots = (points || []).map(p => `<em style="${at(p.i)}"></em><span class="mp" style="${at(p.i)}">${p.l}</span>`).join('');
     const last = mark ? `<span class="done" style="width:${pc(mark)}%"></span>` : '';
     const pt = mark ? `<span class="pt" style="${at(mark)}">${mark}/${den}<br>▼</span>` : '';
-    return `<div class="mbar">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mline${hops ? ' hops' : ''}${points ? ' named' : ''}" aria-hidden="true"><span class="ax"></span>${last}${ticks}${units}${hops}${dots}${pt}</div></div>`;
+    return `<div class="mbar">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mline${half ? ' half' : ''}${hops ? ' hops' : ''}${points ? ' named' : ''}" aria-hidden="true"><span class="ax"></span>${last}${ticks}${units}${hops}${dots}${pt}</div></div>`;
   },
 
   // Segment [AB] partagé en `parts` parts égales : longueur au-dessus, flèche sur la graduation `arrow`, étiquettes sous les graduations
