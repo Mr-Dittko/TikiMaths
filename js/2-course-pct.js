@@ -3,7 +3,7 @@
    Pages : text {k:'goal|discover|retain|trap', title?, html, bar?} · steps {title, intro?, steps[], bar?} · lesson {k} (manipulation du Carnet)
            try {spec, scaffold, label} (exercice jumeau, réponse tapée) · quiz {title, qs[]} (qs : {p, c[4], a, e} ou spec de question) */
 CHAPTERS.pct.programme = 'Leçons 1 à 5 : 6e (« définition d’un pourcentage », « appliquer un pourcentage », « calculer une proportion et l’exprimer en pourcentage »). Leçon 6 : 5e. Leçons 7 à 10 : « coefficient multiplicateur » (cycle 4, 4e-3e). Leçon 11 : « taux d’évolution » (3e d’après les repères). Leçon 12 : bilan. Sources : BO cycle 3 (2025), cycle 4 (2026 et 2020), voir docs/references.';
-CHAPTERS.pct.courseIntro = 'Un cours en <strong>12 leçons courtes</strong>, à faire dans l’ordre. Tu as manqué le cours ? Commence par la leçon 1. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
+CHAPTERS.pct.courseIntro = 'Un cours en <strong>12 leçons courtes</strong>, à faire dans l’ordre. Dès la 5e, « Mon niveau » vient en premier et les « Rappels » de 6e sont à côté. Tu as manqué le cours ? Commence par les rappels. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
 CHAPTERS.pct.course = [
   { id: 'l1', title: 'Ce qu’est un pourcentage', goal: 'Dire ce que veut dire « 25 % »', pages: [
     { t: 'text', k: 'goal', html: 'À la fin de cette leçon, tu sauras dire ce que veut dire « 25 % » et dessiner la barre qui le représente.<br>Durée : environ 5 minutes.' },

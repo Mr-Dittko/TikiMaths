@@ -41,7 +41,7 @@ UI.screens.settingsLook = function () {
   const { h, st, seg } = settingsHelpers(() => UI.screens.settingsLook());
   UI.show(settingsTop('Ma classe et affichage', true),
     h('h2', { text: 'Ma classe' }),
-    seg(CONFIG.GRADE_LABELS.map((label, i) => ({ id: i + 1, label })), st.grade, v => { st.grade = v; }, 'Niveau de classe'),
+    seg(CONFIG.GRADE_LABELS.map((label, i) => ({ id: i + 1, label })), st.grade, v => { st.grade = v; st.asked = true; }, 'Niveau de classe'),
     h('h2', { text: 'Thème' }), seg(CONFIG.THEMES, st.theme, v => { st.theme = v; }, 'Thème'),
     h('h2', { text: 'Taille du texte' }), seg(CONFIG.TEXT_SIZES, st.textSize, v => { st.textSize = v; }, 'Taille du texte'));
 };
@@ -66,4 +66,13 @@ UI.forceUpdate = async function () {
     if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
   } catch (e) { /* on recharge quand même */ }
   location.reload();
+};
+
+// 1er lancement : dans quelle classe es-tu ? (la 6e voit tout le cours ; les autres classes : « Mon niveau » d'abord, puis les « Rappels »)
+UI.screens.gradePick = function () {
+  const h = UI.h;
+  UI.show(h('div', { class: 'lp' }, h('header', { class: 'top' }, h('h1', { text: 'Ta classe' })), UI.tiki('happy', 'big'),
+    h('p', { class: 'center', text: 'Dans quelle classe es-tu ?' }),
+    h('div', { class: 'list' }, CONFIG.GRADE_LABELS.map((label, i) => h('button', { class: 'btn big', text: label, onclick: () => { state.settings.grade = i + 1; state.settings.asked = true; Storage.save(); if (!state.hero.asked) UI.go('hero'); else UI.go('home'); } }))),
+    h('p', { class: 'muted small center', text: 'Tu pourras changer plus tard dans ⚙️ Réglages. Le cours est le même pour tous : la classe sert à ranger les leçons.' })));
 };
