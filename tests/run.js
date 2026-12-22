@@ -338,7 +338,7 @@ const bk = (async () => {
   const CR = CHAPTERS.pct.course; let nPages = 0;
   check('cours : 9 leçons, ids uniques, deux facultatives (4e-3e et 3e)', CR.length === 9 && new Set(CR.map(l => l.id)).size === 9 && CR.filter(l => l.optional).length === 2);
   for (const L of CR) {
-    check(`leçon ${L.id} : une démonstration`, L.pages.some(p => p.k === 'proof'));
+    check(`leçon ${L.id} : une démonstration (sauf l9 : aucune propriété à démontrer, décision du 22/12)`, L.id === 'l9' || L.pages.some(p => p.k === 'proof'));
     check(`leçon ${L.id} : objectif, à retenir et vérification`, L.pages[0].k === 'goal' || L.id === 'l6');
     L.pages.forEach((pg, i) => {
       nPages++; check(`${L.id} p${i + 1} : type connu`, ['text', 'steps', 'lesson', 'try', 'quiz', 'cahier', 'cloze'].includes(pg.t));

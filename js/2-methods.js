@@ -167,7 +167,7 @@ const MethodKit = {
       return { prompt, val: fin, explain: `${this.meaning(p)} ${first}${tail}`, schema: { k: 'part', p, b, op: o }, wrongs: o === 'of' ? [b - val, val + pv, val - pv, p] : [val, b - val, b + val + pv, b - val - pv], diff: 'medium' };
     }
     if (kind === 'whole') {
-      const p = pick([20, 25, 30, 40, 50, 60, 75]), u = this.gcd(p, 100), n = 100 / u, k = p / u, each = E._randInt(3, 24), part = k * each, total = n * each;
+      const p = pick(CONFIG.WHOLE_PCTS), u = this.gcd(p, 100), n = 100 / u, k = p / u, each = E._randInt(3, 24), part = k * each, total = n * each;
       const prompt = pick([`${p} % d’une somme valent ${part} €. Combien vaut la somme entière ?`, `Léo a mangé ${p} % de ses baies : ${part} baies. Combien en avait-il au départ ?`, `${part} timbres représentent ${p} % de la collection. Combien y en a-t-il en tout ?`]);
       return { prompt, val: total, explain: `${this.meaning(p)} ${k} part${this._s(k)} = ${part}, donc 1 part = ${part} ÷ ${k} = ${each}. Le tout : ${n} parts × ${each} = ${total}.`, schema: { k: 'whole', p, part }, wrongs: [total - each, total + each, part + u, part * 2], diff: 'hard' };
     }

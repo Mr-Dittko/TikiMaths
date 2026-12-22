@@ -91,8 +91,7 @@ CHAPTERS.pct.course = [
     { t: 'text', k: 'discover', title: 'Retrouver le tout', html: 'Exemple : <strong>25 % valent 30 €.</strong> Combien vaut le tout ?<br>① 25 % = 1 part sur 4 : 1 part vaut 30 €.<br>② Le tout, ce sont les 4 parts : 4 × 30 = <strong>120 €</strong>.', bar: { k: 'whole', p: 25, part: 30 } },
     { t: 'lesson', k: 'whole', title: 'Je manipule', html: 'Retrouve le tout en touchant les cases.' },
     { t: 'try', spec: { mk: 'whole' }, stepQ: true, scaffold: 'none', label: 'À toi : retrouve le tout' },
-    { t: 'text', k: 'proof', title: 'Pourquoi la méthode marche', html: '<em>Propriété démontrée sur un exemple, valable pour tout pourcentage « qui tombe juste ».</em><br>Si 1/4 du tout vaut 30, alors tout × 1/4 = 30.<br>Pour « défaire » ×1/4, on fait l’opération inverse : tout = 30 ÷ 1/4 = 30 × 4 = <strong>120</strong>.' },
-    { t: 'text', k: 'trap', html: 'Avant de calculer, demande-toi : <strong>je connais le tout, ou seulement une part ?</strong> Si 20 % d’un prix valent 15 €, le prix entier est <em>plus grand</em> que 15 €.' },
+    { t: 'text', k: 'trap', html: 'Avant de calculer, demande-toi : <strong>je connais le tout, ou seulement une part ?</strong> Si 20 % d’un prix valent 15 €, le prix entier est <em>plus grand</em> que 15 € : 20 % = 1 part sur 5, donc le prix entier est 5 × 15 = <strong>75 €</strong>.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'Étape 1 : je trouve UNE part en calculant {{a}} ÷ {{b}}.', blanks: { a: 'valeur connue', b: 'nombre de parts connues' }, distract: ['tout', '100', 'nombre total de parts'], ex: 'Ex. : 75 % valent 60 € (3/4) → 1 part : 60 ÷ 3 = 20 €.' },
       { text: 'Étape 2 : je multiplie par le nombre {{a}} de parts pour obtenir le {{b}}.', blanks: { a: 'total', b: 'tout' }, distract: ['connu', 'pourcentage', 'reste'], ex: 'Ex. : 4 parts en tout → le tout = 4 × 20 = 80 €.' },
