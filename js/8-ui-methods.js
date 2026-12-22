@@ -60,11 +60,12 @@ UI.screens.method = function (id) {
 };
 
 // ---------- Leçon en 3 touches (page plein écran). onDone(completed) à la fin ou à la sortie ----------
-UI.screens.lesson = function (schema, id, onDone) {
-  const h = UI.h, steps = MethodKit.steps(schema), finish = onDone || (() => UI.go('method', id));
+UI.screens.lesson = function (schema, id, onDone, opts = {}) {
+  const h = UI.h, steps = opts.help ? MethodKit.helpSteps(schema) : MethodKit.steps(schema), finish = onDone || (() => UI.go('method', id));
   let i = 0, picked = [];
   const leave = completed => {
     if (!completed) return finish(false);
+    if (opts.help) return finish(true);   // aide pas à pas : pas d'étoile de méthode
     const fresh = MethodEngine.completeMethodLesson(id); Storage.save();
     if (fresh) UI.show(h('div', { class: 'center' }, UI.tiki('celebrate', 'huge'), h('h1', { text: '★ Bravo !' }), h('p', { text: `Tu as obtenu la ★ Leçon de « ${METHODS[id].name} ».` }),
       h('button', { class: 'btn big', text: 'Continuer', onclick: () => finish(true) })));
@@ -77,7 +78,7 @@ UI.screens.lesson = function (schema, id, onDone) {
     box.innerHTML = cut ? UI.cutHtml(a, st.bars[0]) : UI.methodBarHtml(st.bars[0], { tap });
     const calc = a.calc ? h('div', { class: 'ml-calc', 'aria-live': 'polite' }, h('small', { text: 'Calcul' }), h('span', { html: MethodKit.calcLine(a.calc, [], a.need || 0) })) : null;
     const count = tap ? h('p', { class: 'ml-count', 'aria-live': 'polite', text: `0 / ${a.need} ${a.unit || 'part'}${a.need > 1 ? 's' : ''}` }) : null;
-    const go = h('button', { class: 'btn big', disabled: tap || cut, text: a.type === 'btn' ? a.label : a.type === 'end' ? '✅ J’ai compris !' : 'Suivant ➜',
+    const go = h('button', { class: 'btn big', disabled: tap || cut, text: a.type === 'btn' ? a.label : a.type === 'end' ? (opts.help ? '↩ Retour à l’exercice' : '✅ J’ai compris !') : 'Suivant ➜',
       onclick: () => { if (a.type === 'end') leave(true); else { i++; draw(); } } });
     if (cut) UI.bindCut(box, a, () => { go.disabled = false; });
     if (tap) box.querySelectorAll('.mcell[data-i], .mcol[data-i]').forEach(cell => cell.addEventListener('click', () => {
@@ -94,7 +95,8 @@ UI.screens.lesson = function (schema, id, onDone) {
     UI.show(
       h('header', { class: 'top' }, UI.tiki(i === steps.length - 1 ? 'celebrate' : 'think'), h('div', { class: 'dots', role: 'img', 'aria-label': `Étape ${i + 1} sur ${steps.length}` }, steps.map((_, k) => h('span', { class: k <= i ? 'on' : '' }))),
         h('button', { class: 'icon-btn', 'aria-label': 'Fermer la leçon', text: '✕', onclick: () => leave(false) })),
-      h('div', { class: 'bubble' }, h('p', { class: 'ml-say', html: st.say })), box, calc, count, go);
+      h('div', { class: 'bubble' }, h('p', { class: 'ml-say', html: st.say })), box,
+      st.bars[0].anim ? h('button', { class: 'btn alt small replay', text: '↻ Revoir l’animation', onclick: () => { box.innerHTML = UI.methodBarHtml(st.bars[0], { tap }); } }) : null, calc, count, go);
   };
   draw();
 };

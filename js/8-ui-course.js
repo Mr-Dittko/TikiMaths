@@ -71,7 +71,8 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     body.push(block('discover', pg.title, [h('p', { html: pg.html }), h('button', { class: 'btn', text: '▶ Lancer la manipulation', onclick: () => UI.go('lesson', MethodKit.sample(pg.k), c.method, done => { if (done) Chapters.markLesson(id, pg.k); UI.go('courseLesson', id, lid, done ? i + 1 : i); }) })]));
     unlock();
   } else if (pg.t === 'try') {
-    const q = Chapters.make(pg.spec); let done = false, bar = pg.scaffold !== 'none'; const barBox = h('div');
+    const keep = UI._tryKeep && UI._tryKeep.lid === lid && UI._tryKeep.i === i ? UI._tryKeep : null; UI._tryKeep = null;   // retour de l'aide pas à pas : même question
+    const q = keep ? keep.q : Chapters.make(pg.spec); let done = false, bar = pg.scaffold !== 'none'; const barBox = h('div');
     const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', autocapitalize: 'off', class: 'num', 'aria-label': 'Ta réponse', enterkeyhint: 'done' });
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
@@ -80,6 +81,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const paint = () => barBox.replaceChildren(...(bar && q.schema ? [UI.barBox(q.schema, pg.scaffold === 'full' ? 'full' : 'half')] : []));
     const hint = q.schema ? h('button', { class: 'link', text: '💡 Indice : montre-moi le schéma', hidden: bar, onclick: () => { bar = true; paint(); hint.hidden = true; } }) : null;
     if (hint && bar) hint.hidden = true;
+    const help = q.schema && MethodKit.helpSteps(q.schema) ? h('button', { class: 'link', text: '🎬 Pas à pas', onclick: () => { UI._tryKeep = { lid, i, q }; UI.go('lesson', q.schema, id, () => UI.go('courseLesson', id, lid, i, sub), { help: true }); } }) : null;
     const submit = () => {
       if (done) return;
       if (Answer.parse(input.value) === null) { fb.replaceChildren(h('p', { class: 'msg ko', text: 'Écris seulement un nombre, par exemple 12,5.' })); return; }
@@ -94,7 +96,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
     const promptEl = h('p', { class: 'prompt', html: q.prompt }), setPrompt = () => { if (subs) promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${subs[si].t}</strong>`); };
     setPrompt();
-    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, barBox, row, hint, go, fb]));
+    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, barBox, row, h('div', { class: 'helprow' }, hint, help), go, fb]));
     paint();
   } else if (pg.t === 'cloze') {
     // Texte à trous du bilan : on touche un mot, puis un trou ; l'exemple reste sous la phrase pour associer méthode et exemple

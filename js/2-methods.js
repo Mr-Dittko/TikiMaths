@@ -85,6 +85,27 @@ const MethodKit = {
     return this._bar(c.n, '', 0, `1 part = ${c.u} %`);
   },
 
+  // Aide pas à pas d'une question du cours (avec ses propres nombres) : étapes à lire, sans rien à toucher ; null si le schéma n'est pas géré
+  helpSteps(s) {
+    if (!s || (s.m && s.m !== 'pct') || (s.k !== 'part' && s.k !== 'whole')) return null;
+    const c = this.calc(s), S = x => this._s(x), next = { type: 'next' };
+    if (s.k === 'whole') {
+      const lit = (n, t) => { const b = this._bar(c.n, '?', n, t); for (let i = 0; i < n; i++) b.labels[i] = `${c.each}`; return b; };
+      return [
+        { say: `${s.p} % valent <strong>${s.part}</strong> : on cherche le tout (100 %). ${this.whyText(s)}`, bars: [this._bar(c.n, '?', 0, '100 % = ?')], act: next },
+        { say: `${c.k} part${S(c.k)} = ${s.part}, donc <strong>1 part = ${s.part} ÷ ${c.k} = ${c.each}</strong>.`, bars: [lit(c.k, `1 part = ${c.u} %`)], act: next },
+        { say: `Le tout : ${c.n} parts × ${c.each} = <strong>${c.total}</strong>.`, bars: [lit(c.n, `100 % = ${c.total}`)], act: { type: 'end' } }
+      ];
+    }
+    const out = [
+      { say: `La barre entière vaut <strong>${s.b}</strong> : c’est <strong>100 %</strong>. ${this.whyText(s)}`, bars: [this._bar(c.n, '', 0, `100 % = ${s.b}`)], act: next },
+      { say: `Chaque part vaut ${s.b} ÷ ${c.n} = <strong>${c.pv}</strong>.`, bars: [this._bar(c.n, `${c.pv}`, 0, `1 part = ${c.u} %`)], act: next },
+      { say: `${s.p} % = ${c.k} part${S(c.k)} : ${c.k} × ${c.pv} = <strong>${c.val}</strong>. Donc ${s.p} % de ${s.b} = ${c.val}.`, bars: [this._bar(c.n, `${c.pv}`, c.k, `${s.p} % = ${c.val}`)], act: s.op ? next : { type: 'end' } }
+    ];
+    if (s.op === 'plus' || s.op === 'minus') out.push({ say: `${s.op === 'plus' ? 'On ajoute' : 'On retire'} ${c.k > 1 ? 'ces parts' : 'cette part'} : ${s.b} ${s.op === 'plus' ? '+' : '−'} ${c.val} = <strong>${c.final}</strong>.`, bars: [this.animBar(s)], act: { type: 'end' } });
+    return out;
+  },
+
   // Leçon « augmenter puis diminuer » : la part ajoutée arrive d'elle-même, la part retirée s'en va d'elle-même
   _chainAdd(c, n0, s) { const b = this._bar(c.n + 1, `${n0}`, 0, `base : ${s.b} → ${c.up}`); b.labels[c.n] = `+${n0}`; b.anim = { in: [c.n], out: [], brace: [{ t: `base : ${s.b}`, w: c.n }, { t: `+${s.p} %`, w: 1, k: 'new' }] }; return b; },
   _chainDel(c, top) { const b = this._bar(c.n, `${c.each}`, 0, top); b.anim = { in: [], out: [c.n - 1], brace: [{ t: 'ce qui reste', w: c.n - 1 }, { t: `−${100 / c.n} %`, w: 1, k: 'gone' }] }; return b; },
