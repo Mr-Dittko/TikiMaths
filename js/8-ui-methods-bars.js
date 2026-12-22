@@ -14,6 +14,8 @@ Object.assign(UI, {
     }
     if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
     if (bar.guide) return `Guide-âne : ${bar.guide.parts + 1} droites parallèles numérotées de 0 à ${bar.guide.parts}. Le segment [AB] de ${bar.guide.total} va de la droite 0 à la droite ${bar.guide.parts}.`;
+    if (bar.cross) { const [a, b, c, d] = bar.cross; return `Produits en croix des fractions ${a} sur ${b} et ${c} sur ${d} : ${a} fois ${d} égale ${a * d}, et ${b} fois ${c} égale ${b * c}.`; }
+    if (bar.squares) { const s = bar.squares; return `Carré coupé en ${s.cols} colonnes et ${s.rows} lignes : ${s.col} colonnes colorées, ${s.row} lignes hachurées, ${s.col * s.row} cases sur ${s.cols * s.rows} sont les deux à la fois.`; }
     if (bar.chart) return `Diagramme en barres, ${bar.n} barres : ${L.join(', ')}.${bar.chart.line ? ` Repère : ${bar.chart.line.label}.` : ''}`;
     return `Schéma en barre de ${bar.n} parties${bar.top ? ` (${String(bar.top).replace(/<[^>]*>/g, '')})` : ''} : ${L.join(', ')}. ${bar.lit.length} partie${bar.lit.length > 1 ? 's' : ''} colorée${bar.lit.length > 1 ? 's' : ''}.${bar.lit2 && bar.lit2.length ? ` ${bar.lit2.length} autre${bar.lit2.length > 1 ? 's' : ''} d’une seconde couleur.` : ''}`;
   },
@@ -33,6 +35,8 @@ Object.assign(UI, {
     if (bar.line) return this.methodLineHtml(bar);
     if (bar.seg) return this.methodSegHtml(bar);
     if (bar.guide) return this.methodGuideHtml(bar);
+    if (bar.cross) return this.methodCrossHtml(bar);
+    if (bar.squares) return this.methodSquaresHtml(bar);
     const cells = Array.from({ length: bar.n }, (_, i) => {
       const seg = bar.segs ? bar.segs[i] : null;
       const cls = `mcell${bar.segs ? ' seg' : ''}${bar.lit.includes(i) ? ' lit' : ''}${bar.lit2 && bar.lit2.includes(i) ? ' lit2' : ''}${sel.includes(i) ? ' sel' : ''}${bar.anim && bar.anim.in.includes(i) ? ' new anim-in' : ''}${bar.anim && bar.anim.out.includes(i) ? ' gone anim-out' : ''}`;
@@ -58,6 +62,18 @@ Object.assign(UI, {
     const last = mark ? `<span class="done" style="width:${pc(mark)}%"></span>` : '';
     const pt = mark ? `<span class="pt" style="${at(mark)}">${mark}/${den}<br>▼</span>` : '';
     return `<div class="mbar">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mline${half ? ' half' : ''}${hops ? ' hops' : ''}${points ? ' named' : ''}" aria-hidden="true"><span class="ax"></span>${last}${ticks}${units}${hops}${dots}${pt}</div></div>`;
+  },
+
+  // Produits en croix : deux fractions [a, b, c, d] = a/b et c/d, reliées en X ; les deux calculs dessous
+  methodCrossHtml(bar) {
+    const [a, b, c, d] = bar.cross, f = (n, m) => `<span class="mx-f"><b>${n}</b><i></i><b>${m}</b></span>`;
+    return `<div class="mbar"><div class="mcross" aria-hidden="true">${f(a, b)}<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line class="one" x1="0" y1="22" x2="100" y2="78" vector-effect="non-scaling-stroke"/><line class="two" x1="0" y1="78" x2="100" y2="22" vector-effect="non-scaling-stroke"/></svg>${f(c, d)}</div><div class="mx-eq" aria-hidden="true"><span class="one">${a} × ${d} = ${a * d}</span><span class="two">${b} × ${c} = ${b * c}</span></div></div>`;
+  },
+
+  // Carré unité : `col` colonnes colorées sur `cols`, puis `row` lignes hachurées sur `rows`
+  methodSquaresHtml(bar) {
+    const s = bar.squares, cells = Array.from({ length: s.cols * s.rows }, (_, i) => `<i class="${i % s.cols < s.col ? 'c' : ''}${Math.floor(i / s.cols) < s.row ? ' r' : ''}"></i>`).join('');
+    return `<div class="mbar">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="msq" style="--cols:${s.cols}" aria-hidden="true">${cells}</div></div>`;
   },
 
   // Segment [AB] partagé en `parts` parts égales : longueur au-dessus, flèche sur la graduation `arrow`, étiquettes sous les graduations

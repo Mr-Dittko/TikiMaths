@@ -1,8 +1,9 @@
-/* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f9). Aucun DOM. =====
-   Kinds : quotient (f1) · read, place et segment (f1b, avec un dessin `figure`) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6) · addany (f7) · half et prop (f8) · rest et total (f9).
+/* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f15). Aucun DOM. =====
+   Kinds : quotient (f1) · read, place et segment (f1b, avec un dessin `figure`) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6) · addany (f7) · half et prop (f8) · rest et total (f9) · sign (f10) · cross (f11) · mult (f12) · inverse (f13) · div (f14) · chain (f15).
    Chaque question a 4 choix de valeurs différentes. Si la réponse est une fraction, `answer` la décrit ({ t: 'frac', n, d, simplest } ou
    { t: 'mixed', w, n, d }) : l'élève l'écrit lui-même dans les pages « À toi » et les séries du chapitre.
-   Les sous-questions (`subs`) des pages « À toi » attendent un nombre (`v`) ou une fraction (`answer`). */
+   Les sous-questions (`subs`) des pages « À toi » attendent un nombre (`v`), une fraction (`answer`) ou un choix (`choices` + `right`).
+   Nombres relatifs (f10 à f15) : `answer.signed` = la saisie a une touche « − » ; `answer.n` est négatif si la réponse l'est. */
 const FracKit = {
   _int(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); },
   _pick(a) { return a[Math.floor(Math.random() * a.length)]; },
@@ -10,15 +11,23 @@ const FracKit = {
   _mix(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
   _draw(make, ok) { let v = make(); for (let t = 0; t < 2000 && !ok(v); t++) v = make(); return v; },
   // Choix : { t: texte, v: valeur }. La bonne réponse, puis les pièges, puis des secours ; deux choix n'ont jamais la même valeur
-  _choices(right, wrongs, fill) {
+  _choices(right, wrongs, fill, relative) {
     const out = [right];
-    for (const c of [...wrongs, ...fill]) if (out.length < 4 && c.v > 0 && !out.some(o => o.t === c.t || Math.abs(o.v - c.v) < 1e-9)) out.push(c);
+    for (const c of [...wrongs, ...fill]) if (out.length < 4 && (relative || c.v > 0) && !out.some(o => o.t === c.t || Math.abs(o.v - c.v) < 1e-9)) out.push(c);
     this._mix(out);
     return { choices: out.map(c => c.t), answerIndex: out.indexOf(right) };
   },
   _f(n, d) { return { t: `${n}/${d}`, v: n / d }; },               // fraction
   _n(x, unit) { return { t: unit ? `${x} ${unit}` : `${x}`, v: x }; },  // nombre entier
   _m(q, r, b) { return { t: `${q} + ${r}/${b}`, v: q + r / b }; },   // entier + fraction
+  // Nombre relatif réduit, écrit comme au cahier (« −3/4 », « 2 », « 0 ») : { t, v, n, d }, n négatif si le nombre l'est
+  _r(num, den) {
+    const g = this._gcd(Math.abs(num), Math.abs(den)) || 1, neg = num * den < 0, n = Math.abs(num) / g, d = Math.abs(den) / g;
+    return { t: (neg ? '−' : '') + (d === 1 || !n ? `${n}` : `${n}/${d}`), v: (neg ? -n : n) / d, n: neg ? -n : n, d };
+  },
+  _sg(n, neg) { return neg ? `(−${n})` : `${n}`; },   // facteur d'un calcul : « (−3) » ou « 3 »
+  _signStep(neg, what) { return { t: `${what} est-il positif ou négatif ?`, choices: ['Positif', 'Négatif'], right: neg ? 1 : 0 }; },
+
   // Fraction irréductible non entière placée entre 0 et 2 sur une demi-droite : [numérateur, dénominateur]
   _onLine() { return this._draw(() => { const b = this._pick([3, 4, 5, 6, 8]); return [this._int(2, 2 * b - 1), b]; }, ([a, b]) => this._gcd(a, b) === 1); },
 
@@ -287,6 +296,140 @@ const FracKit = {
           { t: `Étape 2 : quelle est la valeur d’une part ? (${v} ÷ ${r})`, v: k, e: `${v} ÷ ${r} = ${k}.` },
           { t: `Étape 3 : quel est le total (${m} parts) ?`, v: t, e: `${m} × ${k} = ${t} ${ctx.unit}.` }]
       };
+    },
+    // Signe d'une fraction (f10) : « −A/B » ou « A/B » écrit avec un, deux ou trois signes moins
+    sign() {
+      const [a, b] = this._draw(() => [this._pick([2, 3, 4, 5, 7]), this._pick([3, 4, 5, 7, 8, 9])], ([a, b]) => a !== b && this._gcd(a, b) === 1);
+      const neg = Math.random() < 0.5, forms = neg ? [[`${a}/(−${b})`, 1], [`−((−${a})/(−${b}))`, 3]] : [[`(−${a})/(−${b})`, 2], [`−((−${a})/${b})`, 2], [`−(${a}/(−${b}))`, 2]];
+      const [expr, k] = this._pick(forms), s = neg ? -1 : 1, right = this._r(s * a, b), why = `Il y a ${this._s(k, 'signe')} moins (nombre ${k % 2 ? 'impair' : 'pair'}) : le quotient est ${neg ? 'négatif' : 'positif'}`;
+      return {
+        prompt: this._pick([`Quelle écriture simplifiée est égale à ${expr} ?`,
+          `Dans un calcul de variation de température (en °C par heure), on obtient le quotient ${expr}. Quelle écriture simplifiée lui est égale ?`,
+          `Pour calculer un ratio de score, un programme obtient ${expr}. Quelle écriture simplifiée lui est égale ?`]),
+        ...this._choices(right, [this._r(-s * a, b), this._r(s * b, a), this._r(-s * b, a)], [], true),
+        explain: `${why}, sans inverser la fraction. On obtient ${right.t}.`,
+        answer: { t: 'frac', n: right.n, d: right.d, signed: true, simplest: true },
+        subs: [{ t: `Étape 1 : combien y a-t-il de signes moins au total dans ${expr} ?`, v: k, e: `On en compte ${k} : devant, en haut et en bas.` },
+          { ...this._signStep(neg, 'Étape 2 : le résultat'), e: `${why}.` },
+          { t: 'Étape 3 : écris la fraction simplifiée.', answer: { t: 'frac', n: right.n, d: right.d, signed: true, simplest: true }, e: `Le résultat est ${right.t}.` }]
+      };
+    },
+    // Égalité de deux fractions par les produits en croix (f11)
+    cross() {
+      const equal = Math.random() < 0.5; let A, B, C, D, k = 0;
+      if (equal) {
+        const [p, q, m, n] = this._draw(() => [this._pick([2, 3, 4, 5]), this._pick([3, 5, 7]), this._int(2, 5), this._int(2, 5)], ([p, q, m, n]) => p < q && this._gcd(p, q) === 1 && m !== n);
+        [A, B, C, D] = [p * m, q * m, p * n, q * n];
+      } else {
+        const [a, b] = this._draw(() => [this._pick([2, 3, 4, 5, 7]), this._pick([3, 4, 5, 7, 8, 9])], ([a, b]) => a < b && this._gcd(a, b) === 1);
+        k = this._int(2, 5); [A, B, C, D] = [a, b, a + k, b + k];
+      }
+      const x = A * D, y = B * C, F1 = `${A}/${B}`, F2 = `${C}/${D}`;
+      const line = `Non, car ${A} × ${C} = ${A * C} et ${B} × ${D} = ${B * D}`;
+      const right = equal ? `Oui, car ${A} × ${D} = ${x} et ${B} × ${C} = ${y}` : `Non, car ${A} × ${D} = ${x} et ${B} × ${C} = ${y}`;
+      const wrongs = equal ? [`Oui, car ${A} + ${D} = ${B} + ${C}`, line, 'Non, car les deux fractions n’ont pas le même dénominateur']
+        : [`Oui, car on a ajouté ${k} au numérateur et au dénominateur`, `Oui, car ${A} × ${D} et ${B} × ${C} valent tous les deux ${x}`, line];
+      const choices = this._mix([right, ...wrongs]);
+      return {
+        prompt: this._pick([`Les fractions ${F1} et ${F2} sont-elles égales ?`,
+          `Une recette utilise ${A} verres de sucre pour ${B} verres de farine, et une autre ${C} verres de sucre pour ${D} verres de farine. Les proportions ${F1} et ${F2} sont-elles égales ?`,
+          `Lors de deux matchs, Lina réussit ${A} tirs sur ${B} et Tom réussit ${C} tirs sur ${D}. Leurs proportions de réussite ${F1} et ${F2} sont-elles égales ?`]),
+        choices, answerIndex: choices.indexOf(right),
+        explain: `On compare les produits en croix : ${A} × ${D} = ${x} et ${B} × ${C} = ${y}. ${equal ? 'Ils sont égaux, donc les fractions sont égales.' : 'Ils sont différents, donc les fractions ne sont pas égales.'}`,
+        subs: [{ t: `Étape 1 : combien vaut le premier produit en croix, ${A} × ${D} ?`, v: x, e: `${A} × ${D} = ${x}.` },
+          { t: `Étape 2 : combien vaut le second produit en croix, ${B} × ${C} ?`, v: y, e: `${B} × ${C} = ${y}.` },
+          { t: 'Étape 3 : les deux fractions sont-elles égales ?', choices: ['Oui', 'Non'], right: equal ? 0 : 1, e: equal ? `${x} = ${y} : elles sont égales.` : `${x} ≠ ${y} : elles ne sont pas égales.` }]
+      };
+    },
+    // Produit de deux fractions, avec une simplification en diagonale par k (f12)
+    mult() {
+      const kind = this._pick(['calc', 'choco', 'forest']), plain = kind !== 'calc';
+      const make = () => {
+        const u = this._pick([1, 2, 3, 5, 7]), v = this._pick([1, 2, 3, 5, 7]), x = this._pick([2, 3, 5, 7]), y = this._pick([2, 3, 5, 7]), k = this._pick([2, 3, 4, 5, 7]), one = Math.random() < 0.5;
+        const [n1, d1, n2, d2] = one ? [u * k, x, v, y * k] : [u, x * k, v * k, y];
+        const s1 = !plain && Math.random() < 0.5, s2 = !plain && Math.random() < 0.5, s = s1 !== s2 ? -1 : 1;
+        const right = this._r(s * u * v, x * y), wrongs = [this._r(s * u * v * k, x * y), this._r(s * u * v, x * y * k), s1 || s2 ? this._r(-s * u * v, x * y) : this._r(n1 * d2, d1 * n2)];
+        return { u, v, x, y, k, n1, d1, n2, d2, s1, s2, s, right, wrongs };
+      };
+      const q = this._draw(make, q => this._gcd(q.u * q.v, q.x * q.y) === 1 && this._gcd(q.n1, q.d1) === 1 && this._gcd(q.n2, q.d2) === 1 && (!plain || (q.n1 < q.d1 && q.n2 < q.d2))
+        && new Set([q.right, ...q.wrongs].map(c => c.v)).size === 4);
+      const { k, n1, d1, n2, d2, s1, s2, s, right, wrongs } = q, A = `${n1}/${d1}`, B = `${n2}/${d2}`;
+      const calc = `${s1 ? `(−${n1})` : n1}/${d1} × ${s2 ? `(−${n2})` : n2}/${d2}`;
+      const answer = { t: 'frac', n: right.n, d: right.d, signed: true, simplest: !plain };
+      return {
+        prompt: kind === 'calc' ? `Calcule et simplifie : ${calc}.`
+          : kind === 'choco' ? `Il reste ${B} d’une tablette de chocolat. Léa mange ${A} de ce reste. Quelle fraction de la tablette entière a-t-elle mangée ?`
+            : `Dans un parc, la forêt couvre ${B} du terrain, et ${A} de cette forêt est composée de chênes. Quelle fraction du parc représentent les chênes ?`,
+        ...this._choices(right, wrongs, [this._r(right.n + 1, right.d), this._r(right.n + 2, right.d)], true),
+        explain: `Le produit est ${s < 0 ? 'négatif' : 'positif'}. On simplifie par ${k} en haut et en bas avant de multiplier, puis on multiplie les numérateurs entre eux et les dénominateurs entre eux : on obtient ${right.t}.`,
+        answer,
+        subs: [{ ...this._signStep(s < 0, 'Étape 1 : le produit'), e: s < 0 ? 'Un seul facteur est négatif : le produit est négatif.' : s1 ? 'Deux facteurs négatifs : le produit est positif.' : 'Les deux facteurs sont positifs.' },
+          { t: 'Étape 2 : par quel nombre peut-on simplifier en diagonale avant de multiplier ?', v: k, e: `On peut simplifier par ${k}.` },
+          { t: 'Étape 3 : écris le produit simplifié.', answer: { ...answer, simplest: true }, e: `Le résultat est ${right.t}.` }]
+      };
+    },
+    // Inverse d'une fraction ou d'un entier (f13)
+    inverse() {
+      const frac = Math.random() < 0.5, neg = Math.random() < 0.5, s = neg ? -1 : 1, m = neg ? '−' : '';
+      let x, right, wrongs, prompt;
+      if (frac) {
+        const [a, b] = this._draw(() => [this._pick([2, 3, 4, 5, 7, 8, 9]), this._pick([2, 3, 4, 5, 7, 8, 9])], ([a, b]) => a !== b && this._gcd(a, b) === 1);
+        x = `${m}${a}/${b}`; right = this._r(s * b, a); wrongs = [this._r(-s * a, b), this._r(-s * b, a), this._r(s, b)];
+        prompt = `Quel est l’inverse de la fraction ${x} ?`;
+      } else {
+        const n = this._int(2, 9);
+        x = `${m}${n}`; right = this._r(s, n); wrongs = [this._r(-s * n, 1), this._r(-s, n), { t: `${m}0,${n}`, v: s * n / 10 }];
+        prompt = `Quel est l’inverse du nombre ${x} ?`;
+      }
+      if (Math.random() < 0.35) prompt = `Par quel nombre faut-il multiplier ${x} pour obtenir 1 ?`;
+      const answer = { t: 'frac', n: right.n, d: right.d, signed: true };
+      return {
+        prompt, ...this._choices(right, wrongs, [], true),
+        explain: `Deux nombres inverses ont le même signe et leur produit vaut 1. L’inverse de ${x} est donc ${right.t}.`,
+        answer,
+        subs: [{ ...this._signStep(neg, `Étape 1 : l’inverse de ${x}`), e: 'Un nombre et son inverse ont toujours le même signe.' },
+          { t: `Étape 2 : quelle fraction multipliée par ${x} donne 1 ?`, answer, e: `L’inverse de ${x} est ${right.t}.` }]
+      };
+    },
+    // Quotient de deux fractions (f14) : jamais de résultat entier
+    div() {
+      const kind = this._pick(['calc', 'rect', 'tap']), plain = kind !== 'calc';
+      const [a, b, c, d] = this._draw(() => [this._int(2, 10), this._int(2, 10), this._int(2, 10), this._int(2, 10)],
+        ([a, b, c, d]) => this._gcd(a, b) === 1 && this._gcd(c, d) === 1 && a !== b && c !== d && a * d !== b * c && a * c !== b * d && (a * d) % (b * c) !== 0
+          && (kind !== 'tap' || (a < b && c < d && a * d < b * c)));   // robinet : jamais plus d’une cuve
+      const s1 = !plain && Math.random() < 0.5, s2 = !plain && Math.random() < 0.5, s = s1 !== s2 ? -1 : 1;
+      const right = this._r(s * a * d, b * c), A = `${a}/${b}`, C = `${c}/${d}`;
+      const x = `${s1 ? `(−${a})` : a}/${b}`, y = `${s2 ? `(−${c})` : c}/${d}`, inv = this._r(s2 ? -d : d, c), y1 = `${s2 ? `(−${d})` : d}/${c}`;
+      const answer = { t: 'frac', n: right.n, d: right.d, signed: true, simplest: !plain };
+      return {
+        prompt: kind === 'calc' ? `Calcule et simplifie : ${x} ÷ ${y}.`
+          : kind === 'rect' ? `Un rectangle a une aire de ${A} m². Un de ses côtés mesure ${C} m. Combien mesure l’autre côté, en mètres ?`
+            : `Un robinet remplit ${A} d’une cuve en ${C} d’heure. Quelle fraction de la cuve remplit-il en 1 heure ?`,
+        ...this._choices(right, [this._r(s * a * c, b * d), this._r(s * b * c, a * d), s1 || s2 ? this._r(-s * a * d, b * c) : this._r(b * d, a * c)], [this._r(right.n + 1, right.d), this._r(right.n + 2, right.d)], true),
+        explain: `Diviser par ${y} revient à multiplier par son inverse ${y1}. On calcule ensuite ${x} × ${y1} en simplifiant si possible : on obtient ${right.t}.`,
+        answer,
+        subs: [{ t: `Étape 1 : écris l’inverse de ${y}.`, answer: { t: 'frac', n: inv.n, d: inv.d, signed: true }, e: `L’inverse de ${y} est ${y1}.` },
+          { t: `Étape 2 : calcule et simplifie ${x} × ${y1}.`, answer: { ...answer, simplest: true }, e: `Le résultat est ${right.t}.` }]
+      };
+    },
+    // Enchaînement : a/b ± c/b × d/e (f15), la multiplication d'abord ; jamais de résultat entier
+    chain() {
+      const plus = Math.random() < 0.5, op = plus ? '+' : '−', o = plus ? 1 : -1;
+      const [b, e, d, a, c] = this._draw(() => [this._pick([3, 4, 5, 6]), this._pick([2, 3, 4, 5]), this._pick([2, 3, 4, 5]), this._pick([2, 3, 5, 7]), this._pick([1, 2, 3, 5])],
+        ([b, e, d, a, c]) => d !== e && this._gcd(a, b) === 1 && this._gcd(c, b) === 1 && this._gcd(d, e) === 1 && a * Math.abs(e - d) !== 2 * c * d && a * (e - 1) !== 2 * c * d
+          && (plus || (a > c && a * e > c * d)) && (a * e + o * c * d) % (b * e) !== 0);
+      const den = b * e, x = a * e, y = c * d, right = this._r(x + o * y, den);
+      const A = `${a}/${b}`, C = `${c}/${b}`, D = `${d}/${e}`, answer = { t: 'frac', n: right.n, d: right.d, signed: true, simplest: true };
+      return {
+        prompt: this._pick([`Calcule et simplifie : ${A} ${op} ${C} × ${D}.`,
+          plus ? `On ajoute ${A} au produit de ${C} par ${D}. Quel résultat simplifié obtient-on ?` : `On soustrait le produit de ${C} par ${D} à la fraction ${A}. Quel résultat simplifié obtient-on ?`]),
+        ...this._choices(right, [this._r((a + o * c) * d, den), this._r(x - o * y, den), this._r(a + o * y, den)], [this._r(right.n + 1, right.d), this._r(right.n + 2, right.d)], true),
+        explain: `La multiplication est prioritaire : ${C} × ${D} = ${y}/${den}. On met ensuite ${A} sur ${den} : ${x}/${den} ${op} ${y}/${den}, soit ${right.t}.`,
+        answer,
+        subs: [{ t: `Étape 1 : la multiplication d’abord. Écris ${C} × ${D}.`, answer: { t: 'frac', n: y, d: den, signed: true }, e: `${C} × ${D} = ${y}/${den}.` },
+          { t: `Étape 2 : ${A} = ⟦?|${den}⟧. Quel est le numérateur ?`, v: x, e: `${a} × ${e} = ${x}, donc ${A} = ${x}/${den}.` },
+          { t: `Étape 3 : calcule et simplifie ${x}/${den} ${op} ${y}/${den}.`, answer, e: `Le résultat est ${right.t}.` }]
+      };
     }
   },
 
@@ -301,3 +444,5 @@ for (const [diff, kind] of [['easy', 'quotient'], ['easy', 'compare'], ['easy', 
   ExerciseGenerators.KINDS[diff].push({ grade: 1, cat: 'fraction', make() { return FracKit.question(kind); } });
 for (const [diff, kind] of [['medium', 'half'], ['hard', 'addany'], ['hard', 'prop'], ['hard', 'rest'], ['hard', 'total']])   // 5e
   ExerciseGenerators.KINDS[diff].push({ grade: 2, cat: 'fraction', make() { return FracKit.question(kind); } });
+for (const [diff, kind] of [['medium', 'sign'], ['medium', 'cross'], ['medium', 'inverse'], ['hard', 'mult'], ['hard', 'div'], ['hard', 'chain']])   // 4e
+  ExerciseGenerators.KINDS[diff].push({ grade: 3, cat: 'fraction', make() { return FracKit.question(kind); } });

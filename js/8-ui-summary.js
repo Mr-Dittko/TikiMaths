@@ -22,6 +22,6 @@ UI.screens.summaryErrors = function (k = 0) {
       h('p', { text: `Ta réponse : ${e.typed !== undefined ? e.typed : e.choices[e.chosen]} · Bonne réponse : ${e.choices[e.answerIndex]}` }),
       h('p', { class: 'explain', html: e.explain })),
     h('div', { class: 'pagefoot' }, h('div', { class: 'row' },
-      k > 0 ? h('button', { class: 'btn alt', text: '← Précédente', onclick: () => UI.go('summaryErrors', k - 1) }) : h('button', { class: 'btn alt', text: 'Bilan', onclick: () => UI.go('summary') }),
-      k < n - 1 ? h('button', { class: 'btn big', text: 'Suivante ➜', onclick: () => UI.go('summaryErrors', k + 1) }) : h('button', { class: 'btn big', text: 'Terminer', onclick: () => UI.go('summary') })))));
+      k > 0 ? h('button', { class: 'btn alt', text: '← Précédente', onclick: () => UI.go('summaryErrors', k - 1) }) : h('button', { class: 'btn alt', text: 'Bilan', onclick: () => UI.go('summary') })),
+      k < n - 1 ? h('button', { class: 'btn big', text: 'Suivante ➜', onclick: () => UI.go('summaryErrors', k + 1) }) : h('button', { class: 'btn big', text: 'Terminer', onclick: () => UI.go('summary') }))));
 };

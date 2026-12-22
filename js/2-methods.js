@@ -74,7 +74,7 @@ const MethodKit = {
   // Barre « d'aide » de l'atelier : 'full' = parts écrites et allumées ; 'half' = barre coupée, vide
   // Schémas du chapitre Fractions : une barre de n parts (lit / lit2 = parts colorées, deux couleurs) ou une demi-droite graduée
   fracBar(s) {
-    if (s.line || s.seg || s.guide) return { n: 0, labels: [], lit: [], line: s.line, seg: s.seg, guide: s.guide, top: s.top || '' };
+    if (s.line || s.seg || s.guide || s.cross || s.squares) return { n: 0, labels: [], lit: [], line: s.line, seg: s.seg, guide: s.guide, cross: s.cross, squares: s.squares, top: s.top || '' };
     const lit = s.lit || 0, lit2 = s.lit2 || 0, b = this._bar(s.n, '', lit, s.top || '');
     b.lit2 = Array.from({ length: lit2 }, (_, i) => lit + i);
     (s.labels || []).forEach((l, i) => { b.labels[i] = l; });

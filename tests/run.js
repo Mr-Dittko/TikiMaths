@@ -67,7 +67,10 @@ let onlyProba = true; for (let i = 0; i < 100; i++) if (G.generate('medium').cat
 check('cats = proba : uniquement des probabilités', onlyProba);
 G.cats = null;
 // --- Fractions : générateurs (4 choix de valeurs distinctes, bonne réponse recalculée à partir de l'énoncé, étapes numériques) ---
-{ const FK = T.FracKit, val = t => { const m = /^(\d+) \+ (\d+)\/(\d+)$/.exec(t); if (m) return +m[1] + m[2] / m[3]; const f = /^(\d+)\/(\d+)$/.exec(t); return f ? f[1] / f[2] : parseFloat(t); };
+{ const FK = T.FracKit, val = s => { const neg = s.startsWith('−'), t = neg ? s.slice(1) : s, m = /^(\d+) \+ (\d+)\/(\d+)$/.exec(t), f = /^(\d+)\/(\d+)$/.exec(t), x = m ? +m[1] + m[2] / m[3] : f ? f[1] / f[2] : parseFloat(t.replace(',', '.')); return neg ? -x : x; };
+  // Évalue un calcul écrit comme dans l'énoncé : les fractions « a/b » sont calculées avant × et ÷
+  const calc = s => { const T0 = '(?:\\(−\\d+\\)|−?\\d+)', js = s.replace(new RegExp(`(${T0})/(${T0})`, 'g'), '(($1)/($2))').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/'); return Function(`return ${js}`)(); };
+  const after = (q, a) => calc(q.prompt.slice(q.prompt.indexOf(a) + a.length).replace(/[.?]\s*$/, ''));
   const fr = s => [...s.matchAll(/(\d+)\/(\d+)/g)].map(m => [+m[1], +m[2]]), nums = s => (s.match(/\d+/g) || []).map(Number), near = (a, b) => Math.abs(a - b) < 1e-9;
   const expected = {
     quotient: q => { const n = nums(q.prompt); return q.prompt.startsWith('Complète') ? n[1] / n[0] : n[0] / n[1]; },
@@ -80,7 +83,12 @@ G.cats = null;
     addsub: q => { const [[a, b], [c, d]] = fr(q.prompt); return /−|reste/.test(q.prompt) ? a / b - c / d : a / b + c / d; },
     addany: q => { const [[a, b], [c, d]] = fr(q.prompt); return /−|différence/.test(q.prompt) ? a / b - c / d : a / b + c / d; },
     rest: q => { const [[a, b], [c, d]] = fr(q.prompt); return 1 - a / b - c / d; },
-    total: q => { const [[a, b], [c, d]] = fr(q.prompt), v = nums(q.prompt.replace(/\d+\/\d+/g, ''))[0]; return v / (1 - a / b - c / d); }
+    total: q => { const [[a, b], [c, d]] = fr(q.prompt), v = nums(q.prompt.replace(/\d+\/\d+/g, ''))[0]; return v / (1 - a / b - c / d); },
+    sign: q => { const m = /(?:égale à|le quotient|programme obtient) (.*?)(?: \?|\. Quelle)/.exec(q.prompt); return calc(m[1]); },
+    mult: q => q.prompt.startsWith('Calcule') ? after(q, ': ') : fr(q.prompt).reduce((p, [a, b]) => p * a / b, 1),
+    inverse: q => 1 / calc(/(?:fraction|nombre|multiplier) (−?[\d/]+)/.exec(q.prompt)[1]),
+    div: q => { if (q.prompt.startsWith('Calcule')) return after(q, ': '); const [[a, b], [c, d]] = fr(q.prompt); return (a / b) / (c / d); },
+    chain: q => { if (q.prompt.startsWith('Calcule')) return after(q, ': '); const [[a, b], [c, d], [e, f]] = fr(q.prompt); return q.prompt.startsWith('On ajoute') ? a / b + c / d * e / f : e / f - a / b * c / d; }
   };
   { let trap = 0; const N = 4000; for (let i = 0; i < N; i++) { const q = FK.question('prop'), [a, b, c, d] = nums(q.prompt); if (a === c || (a > c) !== (a / b > c / d)) trap++; }
     check('fractions : au moins une comparaison sur deux piège celui qui ne compare que les numérateurs', trap > 0.55 * N, trap / N); }
@@ -94,15 +102,19 @@ G.cats = null;
       else if (kind === 'prop') { const n = nums(q.prompt), [a, b, c, d] = n, x = a / b, y = c / d, good = q.choices[q.answerIndex];
         if (new Set(q.choices).size !== 4 || near(x, y) || (x - 0.5) * (y - 0.5) <= 0 || a >= b || c >= d || !good.includes(`${a}/${b} ${x > y ? '>' : '<'} ${c}/${d}`) || !q.prompt.includes(good.split(' ')[0]) || (x > y) !== q.prompt.indexOf(good.split(' ')[0]) < q.prompt.indexOf(q.choices.find(t => t !== good && /réussit mieux/.test(t)).split(' ')[0])) bad = q;
         const last = q.subs[3].answer; if (!near(last.n / last.d, Math.max(x, y)) || q.subs[1].v / q.subs[0].v - x > 1e-9 || q.subs[2].v / q.subs[0].v - y > 1e-9) bad = q; }
+      else if (kind === 'cross') { const [[a, b], [c, d]] = fr(q.prompt), eq = a * d === b * c;
+        if (new Set(q.choices).size !== 4 || right !== `${eq ? 'Oui' : 'Non'}, car ${a} × ${d} = ${a * d} et ${b} × ${c} = ${b * c}` || q.choices.filter(t => t.startsWith('Oui')).length !== 2 || q.subs[0].v !== a * d || q.subs[1].v !== b * c || q.subs[2].right !== (eq ? 0 : 1)) bad = q; }
       else if (kind === 'compare') { const [[a, b], [c, d]] = fr(q.prompt); if (right !== `${a}/${b} ${a / b > c / d ? '>' : '<'} ${c}/${d}` || near(a / b, c / d)) bad = q; }
       else {
         const vs = q.choices.map(val);
-        if (vs.some((x, j) => !Number.isFinite(x) || x <= 0 || vs.some((y, k) => k !== j && near(x, y))) || !near(val(right), expected[kind](q))) bad = q;
-        if (!q.subs.every(s => (s.answer ? s.answer.n > 0 && s.answer.d > 0 : Number.isInteger(s.v) && s.v > 0) && !/NaN|undefined/.test(s.t + s.e))) bad = q;
-        if (q.answer) { const A = q.answer, typed = { w: String(A.w), n: String(A.n), d: String(A.d) }, last = q.subs[q.subs.length - 1].answer;
+        if (vs.some((x, j) => !Number.isFinite(x) || (!(q.answer && q.answer.signed) && x <= 0) || vs.some((y, k) => k !== j && near(x, y))) || !near(val(right), expected[kind](q))) bad = q;
+        if (!q.subs.every(s => (s.choices ? s.right >= 0 && s.right < s.choices.length : s.answer ? (s.answer.signed ? s.answer.n !== 0 : s.answer.n > 0) && s.answer.d > 0 : Number.isInteger(s.v) && s.v > 0) && !/NaN|undefined/.test(s.t + s.e))) bad = q;
+        if (q.answer) { const A = q.answer, typed = { s: A.n < 0 ? '−' : '', w: String(A.w), n: String(Math.abs(A.n)), d: String(A.d) }, last = q.subs[q.subs.length - 1].answer;
           if (!near((A.w || 0) + A.n / A.d, val(right)) || !T.Answer.frac(typed, A).ok || (T.Answer.frac(typed, A).note && kind !== 'mixed') || !last || last.n !== A.n || last.d !== A.d) bad = q; }   // la fraction attendue = le bon choix = la dernière étape
         else if (!['equal', 'of', 'total'].includes(kind)) bad = q;
       }
+      if ((kind === 'div' || kind === 'chain') && q.answer.d === 1) bad = q;   // jamais de résultat entier
+      if (kind === 'div' && q.prompt.includes('robinet') && calc(right) > 1) bad = q;
       if (kind === 'total' && (!Number.isInteger(q.val) || q.val < 60 || q.val > 300 || q.subs[1].v * q.subs[0].answer.d !== q.val)) bad = q;   // quantités réalistes
       if (kind === 'equal' && q.val >= nums(q.prompt)[2]) bad = q;   // jamais plus de défis réussis que de défis
     }
@@ -542,7 +554,10 @@ const bk = (async () => {
   check('migration : leçons inconnues ignorées', Object.keys(T.Storage.migrate({ chapters: { pct: { course: { l1: true, zz: true } } } }).chapters.pct.course).join() === 'l1,l2,l3,l9,l7,l4,l5,l10,l11,l12,l8,l6');
   // --- Chapitre Fractions : cours (lot 1, 6e) ---
   { const FR = CHAPTERS.frac.course, st = T.getState();
-    check('fractions : 6e f1, f1b, f2 à f6 puis 5e f7 à f9', FR.map(l => l.id).join() === 'f1,f1b,f2,f3,f4,f5,f6,f7,f8,f9' && FR.every(l => l.level === (/f[789]/.test(l.id) ? '5e' : '6e')));
+    check('fractions : 6e f1, f1b, f2 à f6, 5e f7 à f9, 4e f10 à f15', FR.map(l => l.id).join() === 'f1,f1b,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15' && FR.every(l => l.level === (/f1[0-5]/.test(l.id) ? '4e' : /f[789]/.test(l.id) ? '5e' : '6e')));
+    { const num = t => { const neg = t.startsWith('−'), x = neg ? t.slice(1) : t, f = /^(\d+)\/(\d+)$/.exec(x), v = f ? f[1] / f[2] : /^\d+(,\d+)?$/.test(x) ? +x.replace(',', '.') : NaN; return neg ? -v : v; };
+      const dup = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').flatMap(p => p.qs)).filter(q => { const v = q.c.map(num).filter(x => !Number.isNaN(x)); return new Set(v).size !== v.length; });
+      check('quiz des cours : jamais deux choix de même valeur', !dup.length, dup.map(q => q.p)); }
     for (const L of FR) {
       check(`leçon ${L.id} : objectif, démonstration avec statut, piège, texte à trous, bilan, vérification`, L.pages[0].k === 'goal' && L.pages.some(p => p.k === 'proof' && /<em>[^<]*(admise|démontrée|vérifiée)/.test(p.html)) && ['cloze', 'cahier'].every(t => L.pages.some(p => p.t === t)) && L.pages.some(p => p.k === 'trap') && L.pages[L.pages.length - 1].title === 'Je vérifie');
       L.pages.forEach((pg, i) => {
@@ -565,8 +580,9 @@ const bk = (async () => {
     UI.go('home'); check('accueil : dernier chapitre ouvert', fakeRoot.text.includes('Mon chapitre : Les fractions'));
     UI.go('cours', 'frac'); check('cours fractions : liste sans NaN', fakeRoot.text.includes('La fraction comme quotient') && !/NaN|undefined/.test(fakeRoot.text));
     UI.go('manip', 'frac'); check('entraînement fractions : série, pas de jeux', fakeRoot.text.includes('Série d’exercices') && !fakeRoot.text.includes('Coloriage'));
-    UI.go('serie', 'frac'); check('série fractions : menu des 10 leçons', fakeRoot.find(n => n.tagName === 'button' && n.className.includes('serow')).length === 10);
-    UI.go('cahier', 'frac'); check('cahier fractions : 10 bilans, onglets des chapitres', fakeRoot.text.includes('0 / 10 bilans') && fakeRoot.text.includes('Pourcentages'));
+    UI.go('serie', 'frac'); const rows = () => fakeRoot.find(n => n.tagName === 'button' && n.className.includes('serow')).length, tab = x => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice') && n.text.startsWith(x) && !n.className.includes('serow'))[0];
+    const seen = ['6e', '5e', '4e'].map(x => { tab(x).onclick(); return rows(); }); check('série fractions : un onglet par classe (7, 3 et 6 leçons)', seen.join() === '7,3,6', seen);
+    UI.go('cahier', 'frac'); check('cahier fractions : 16 bilans, onglets des chapitres', fakeRoot.text.includes('0 / 16 bilans') && fakeRoot.text.includes('Pourcentages'));
     check('migration : dernier chapitre', T.Storage.migrate({ lastChapter: 'zz' }).lastChapter === 'pct' && T.Storage.migrate({ lastChapter: 'frac' }).lastChapter === 'frac' && T.Storage.migrate({ version: 11 }).chapters.frac.evals.length === 0);
     { T.Review._cache = null; const it = T.Review.inGroup('frac'); check('relecture : pages du cours fractions', it.some(x => x.id === 'chap.cours.f1.p1') && it.every(x => x.title.startsWith('Fractions · ')) && T.Review.inGroup('chap').some(x => x.id === 'chap.cours.l1.p1')); }
     { const R = T.Recovery, old = R.parse('2BBH-BG50-R050-4200-0008-0400');   // code créé avec le build 63 (version 1)

@@ -11,13 +11,16 @@ const Answer = {
   matches(str, val) { const x = this.parse(str); return x !== null && Number.isFinite(val) && Math.abs(x - val) <= 1e-6 * Math.max(1, Math.abs(val)); },
   // Fraction écrite dans des cases : values { w, n, d } (textes) ; spec { t: 'frac' | 'mixed', w, n, d, simplest }.
   // Renvoie { err } (case vide ou mal remplie) ou { ok, note }. Une fraction égale est acceptée, sauf si on demande de simplifier.
+  // spec.signed : la réponse peut être négative (spec.n < 0) ; values.s vaut « − » quand la touche moins est enfoncée.
   frac(values, spec) {
     const int = v => (/^\s*\d{1,4}\s*$/.test(String(v == null ? '' : v)) ? Number(v) : null), mixed = spec.t === 'mixed';
-    const w = mixed ? int(values.w) : 0, n = int(values.n), d = int(values.d);
+    const w = mixed ? int(values.w) : 0, d = int(values.d), sg = spec.signed && values.s === '−' ? -1 : 1;
+    let n = int(values.n);
     if (w === null || n === null || d === null) return { err: 'Écris un nombre entier dans chaque case.' };
     if (d === 0) return { err: 'Le dénominateur ne peut pas être 0.' };
-    const gcd = (a, b) => (b ? gcd(b, a % b) : a), same = n * spec.d === spec.n * d, simpler = n > 0 && gcd(n, d) > 1;
-    const g = gcd(spec.n, spec.d), better = `Tu peux aussi écrire ${mixed ? spec.w + ' + ' : ''}${spec.n / g}/${spec.d / g}.`;   // forme la plus simple
+    n *= sg;
+    const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a)), same = n * spec.d === spec.n * d, simpler = n !== 0 && gcd(n, d) > 1;
+    const g = gcd(spec.n, spec.d), better = `Tu peux aussi écrire ${mixed ? spec.w + ' + ' : ''}${spec.n < 0 ? '−' : ''}${Math.abs(spec.n) / g}/${spec.d / g}.`;   // forme la plus simple
     if (mixed) {
       if (w === spec.w && same) return { ok: true, note: simpler ? better : '' };
       return { ok: false, note: (w * d + n) * spec.d === (spec.w * spec.d + spec.n) * d ? 'La valeur est juste, mais la fraction doit être inférieure à 1.' : '' };

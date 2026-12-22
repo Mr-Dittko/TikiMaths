@@ -1,7 +1,7 @@
-/* ===== 2 · DATA COURS « Les fractions » : 6e (f1, f1b, f2 à f6) et 5e (f7 à f9). Aucune logique, aucun DOM.
-   Contenu rédigé par Gemini (docs/contenu/fractions_lot1.md, fractions_f1b.md, fractions_lot2.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
+/* ===== 2 · DATA COURS « Les fractions » : 6e (f1, f1b, f2 à f6) 5e (f7 à f9) et 4e (f10 à f15). Aucune logique, aucun DOM.
+   Contenu rédigé par Gemini (docs/contenu/fractions_lot1.md, fractions_f1b.md, fractions_lot2.md, fractions_lot3.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
    Même format de pages que 2-course-pct.js ; `bar` : { m: 'frac', n, lit, lit2, top, labels } ou { m: 'frac', line: { den, max, mark } } (ou une liste). ===== */
-CHAPTERS.frac.programme = 'Niveau 6e : sens quotient, demi-droite graduée, fractions égales, entier + fraction, fraction d’un nombre, comparaison, addition et soustraction. Niveau 5e : dénominateurs quelconques, comparaison, problèmes. Sources : BO cycle 3 (2025), « Les fractions » ; BO cycle 4 (2026), « Nombres rationnels » ; voir docs/references.';
+CHAPTERS.frac.programme = 'Niveau 6e : sens quotient, demi-droite graduée, fractions égales, entier + fraction, fraction d’un nombre, comparaison, addition et soustraction. Niveau 5e : dénominateurs quelconques, comparaison, problèmes. Niveau 4e : signe, produits en croix, multiplication, inverse, division, enchaînements. Sources : BO cycle 3 (2025), « Les fractions » ; BO cycle 4 (2026), « Nombres rationnels » (5e) ; BO cycle 4 (2020), « Nombres et calculs » (4e) ; voir docs/references.';
 CHAPTERS.frac.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon. La suite du chapitre arrive bientôt.';
 CHAPTERS.frac.course = [
   { id: 'f1', level: '6e', title: 'La fraction comme quotient', goal: 'Compléter 7 × … = 5', pages: [
@@ -322,5 +322,193 @@ CHAPTERS.frac.course = [
       { p: 'On dépense 1/3 puis 1/4 de ses économies. Quelle fraction reste-t-il ?', c: ['5/12', '7/12', '1/12', '5/7'], a: 0, e: 'On a dépensé 4/12 + 3/12 = 7/12, donc il reste 12/12 − 7/12 = 5/12.' },
       { p: 'Les 3/8 d’un réservoir contiennent 27 L d’eau. Quelle est la contenance totale du réservoir ?', c: ['72 L', '9 L', '45 L', '99 L'], a: 0, e: 'Une part vaut 27 ÷ 3 = 9 L, donc les 8 parts valent 8 × 9 = 72 L.' },
       { p: 'Après avoir parcouru 1/4 puis 2/5 d’un sentier, il reste 14 km. Quelle est la longueur totale du sentier ?', c: ['40 km', '26 km', '2 km', '54 km'], a: 0, e: 'On a parcouru 5/20 + 8/20 = 13/20. Il reste 7/20, soit 14 km : 1 part vaut 2 km, donc le total vaut 20 × 2 = 40 km.' }] }
+  ] },
+
+  { id: 'f10', level: '4e', title: 'Signe d’une fraction', goal: '(−4)/(−3) = 4/3', pages: [
+    { t: 'text', k: 'goal', html: 'Une fraction, positive ou négative, est un <strong>nombre rationnel</strong>. En 4e, tu rencontres des fractions avec des nombres négatifs.<br>Tu sauras trouver leur signe, simplifier les signes moins et écrire leur opposé.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Quel est le signe du produit (−4) × (−3) ?', c: ['Positif', 'Négatif', 'Nul', 'On ne peut pas savoir'], a: 0, e: 'Le produit de deux nombres négatifs est positif : (−4) × (−3) = 12.' },
+      { p: 'Quel est l’opposé du nombre −7 ?', c: ['7', '−7', '1/7', '−1/7'], a: 0, e: 'Deux nombres opposés ont une somme égale à 0 : −7 + 7 = 0.' }] },
+    { t: 'text', k: 'discover', title: 'La règle des signes', html: 'Une fraction est un quotient : elle suit la règle des signes de la division.<br>① Un seul signe moins (quotient négatif) :<br>(−4)/3 = 4/(−3) = −4/3.<br>② Deux signes moins (quotient positif) :<br>(−4)/(−3) = 4/3.<br>③ Le plus simple est de placer le signe moins devant la barre de fraction.' },
+    { t: 'steps', title: 'Simplifier les signes', intro: 'Simplifie l’écriture de <strong>−((−5)/(−7))</strong>.', steps: [
+      'On compte les signes moins : un devant la fraction, un au numérateur et un au dénominateur.',
+      'Il y a 3 signes moins au total.',
+      'Comme 3 est un nombre impair, le résultat est négatif.',
+      'On écrit donc : <strong>−((−5)/(−7)) = −5/7</strong>.'] },
+    { t: 'text', k: 'discover', title: '💡 Astuce', html: 'Compte simplement tous les signes « − » présents (devant, en haut, en bas).<br>• Nombre <strong>pair</strong> de signes moins (0 ou 2) : la fraction est positive.<br>• Nombre <strong>impair</strong> de signes moins (1 ou 3) : la fraction est négative.' },
+    { t: 'try', spec: { frac: 'sign' }, stepQ: true, label: 'À toi : trouve le signe' },
+    { t: 'text', k: 'proof', title: 'Deux nombres opposés', html: '<em>Propriété démontrée (calcul littéral, pour tous entiers relatifs a et b, avec b ≠ 0).</em><br>a/b + (−a)/b = ⟦a + (−a)|b⟧ = 0/b = 0.<br>La somme est nulle : ces deux nombres sont opposés. Ainsi (−a)/b = −(a/b).<br>De même, (−a)/(−b) = a/b d’après la règle des signes d’un quotient.' },
+    { t: 'text', k: 'trap', html: 'Un signe moins devant la barre ne s’applique <strong>pas</strong> à la fois au numérateur et au dénominateur !<br>Contre-exemple : écrire −(4/3) = (−4)/(−3) est faux.<br>−(4/3) est négatif, alors que (−4)/(−3) = 4/3 est positif.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Un nombre {{a}} est le quotient d’un entier relatif par un entier relatif non {{b}}.', blanks: { a: 'rationnel', b: 'nul' }, distract: ['entier', 'négatif', 'pair'], ex: 'Ex. : (−4)/3 et 5/7 sont des nombres rationnels.' },
+      { text: 'Le quotient de deux nombres de même signe est {{a}}, et de signes contraires est {{b}}.', blanks: { a: 'positif', b: 'négatif' }, distract: ['nul', 'entier', 'opposé'], ex: 'Ex. : (−4)/(−3) = 4/3 et 4/(−3) = −4/3.' },
+      { text: 'L’{{a}} de a/b est −a/b, car leur somme vaut 0.', blanks: { a: 'opposé' }, distract: ['inverse', 'quotient', 'double'], ex: 'Ex. : 4/3 + (−4/3) = 0.' }] },
+    { t: 'cahier', title: 'Bilan : signe d’une fraction', lines: [
+      '<strong>Titre :</strong> Signe d’une fraction (nombres rationnels).',
+      'Un [[nombre rationnel]] est le quotient de deux entiers relatifs (dénominateur non nul).',
+      '① Même signe en haut et en bas : la fraction est [[positive]].',
+      '② Signes contraires : la fraction est [[négative]].',
+      '③ On place un seul signe moins [[devant]] la barre de fraction.',
+      'Ex. : (−4)/(−3) = [[4/3]] ; (−4)/3 = 4/(−3) = [[−4/3]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Quelle fraction est égale à (−4)/(−9) ?', c: ['4/9', '−4/9', '9/4', '−9/4'], a: 0, e: 'Deux signes moins donnent un quotient positif : (−4)/(−9) = 4/9.' },
+      { p: 'Quel est l’opposé de 5/8 ?', c: ['−5/8', '8/5', '−8/5', '5/8'], a: 0, e: 'L’opposé de 5/8 est −5/8, car 5/8 + (−5/8) = 0.' },
+      { p: 'Quelle écriture est égale à −((−3)/(−5)) ?', c: ['−3/5', '3/5', '5/3', '−5/3'], a: 0, e: 'Il y a 3 signes moins au total (nombre impair) : le résultat est négatif, −3/5.' }] }
+  ] },
+
+  { id: 'f11', level: '4e', optional: true, title: 'Tester une égalité (produits en croix)', goal: '6/9 = 10/15 ?', pages: [
+    { t: 'text', k: 'goal', html: 'Comment savoir rapidement si 6/9 et 10/15 sont égales, quand aucun dénominateur n’est multiple de l’autre ?<br>Tu sauras le tester grâce aux <strong>produits en croix</strong>.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Les fractions 2/3 et 10/15 sont-elles égales ?', c: ['Oui', 'Non', 'Seulement si on ajoute 8', 'On ne peut pas savoir'], a: 0, e: 'On multiplie 2 et 3 par 5 : 2 × 5 = 10 et 3 × 5 = 15, donc 2/3 = 10/15.' },
+      { p: 'Combien vaut (−4) × (−9) ?', c: ['36', '−36', '−13', '13'], a: 0, e: 'Le produit de deux nombres négatifs est positif : (−4) × (−9) = 36.' }] },
+    { t: 'text', k: 'discover', title: '6/9 et 10/15', html: '① Premier produit en diagonale : 6 × 15 = 90.<br>② Second produit en diagonale : 9 × 10 = 90.<br>③ Les deux produits en croix sont égaux, donc 6/9 = 10/15.', bar: { m: 'frac', cross: [6, 9, 10, 15] } },
+    { t: 'steps', title: '5/7 et 8/10', intro: 'Les fractions <strong>5/7 et 8/10</strong> sont-elles égales ?', steps: [
+      'Premier produit en croix : 5 × 10 = 50.',
+      'Second produit en croix : 7 × 8 = 56.',
+      'On compare les deux résultats : 50 ≠ 56.',
+      'Les produits en croix sont différents, donc <strong>5/7 ≠ 8/10</strong>.'] },
+    { t: 'try', spec: { frac: 'cross' }, stepQ: true, label: 'À toi : teste l’égalité' },
+    { t: 'text', k: 'proof', title: 'Pourquoi ça marche', html: '<em>Propriété démontrée (calcul littéral et définition du quotient, avec b ≠ 0 et d ≠ 0).</em><br>• Si a/b = c/d, on multiplie les deux membres par b × d. Comme (a/b) × b = a et (c/d) × d = c, on obtient a × d = c × b.<br>• Réciproquement, si a × d = b × c, on divise les deux membres par b × d (non nul) : a/b = c/d.' },
+    { t: 'text', k: 'trap', html: 'Multiplie en <strong>diagonale</strong>, jamais en ligne !<br>Contre-exemple : 2/3 et 4/6 sont égales. En diagonale : 2 × 6 = 12 et 3 × 4 = 12.<br>En ligne : 2 × 4 = 8 et 3 × 6 = 18, des résultats différents. Ce calcul ne teste pas l’égalité.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Pour tester si a/b = c/d (avec b ≠ 0 et d ≠ 0), on compare les {{a}} en croix a × d et b × c.', blanks: { a: 'produits' }, distract: ['sommes', 'quotients', 'différences'], ex: 'Ex. : pour 6/9 et 10/15, on calcule 6 × 15 = 90 et 9 × 10 = 90.' },
+      { text: 'Si a × d = b × c, alors les deux fractions sont {{a}}.', blanks: { a: 'égales' }, distract: ['inverses', 'opposées', 'positives'], ex: 'Ex. : 90 = 90, donc 6/9 = 10/15.' },
+      { text: 'Si a × d ≠ b × c, alors les deux fractions sont {{a}}.', blanks: { a: 'différentes' }, distract: ['égales', 'inverses', 'nulles'], ex: 'Ex. : 5 × 10 = 50 et 7 × 8 = 56, donc 5/7 ≠ 8/10.' }] },
+    { t: 'cahier', title: 'Bilan : produits en croix', lines: [
+      '<strong>Titre :</strong> Tester une égalité (produits en croix).',
+      'Pour deux fractions a/b et c/d (avec [[b ≠ 0]] et [[d ≠ 0]]) :',
+      '① On calcule les deux [[produits en croix]] : a × d et b × c.',
+      '② Les fractions sont [[égales]] si et seulement si [[a × d = b × c]].',
+      'Ex. : 6 × 15 = [[90]] et 9 × 10 = [[90]], donc 6/9 = 10/15.',
+      'Ex. : 5 × 10 = [[50]] et 7 × 8 = [[56]], donc 5/7 ≠ 8/10.'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Les fractions 4/6 et 10/15 sont-elles égales ?', c: ['Oui, car 4 × 15 = 60 et 6 × 10 = 60', 'Non, car 4 × 10 = 40 et 6 × 15 = 90', 'Non, car 6 ≠ 15', 'Oui, car 4 + 15 = 6 + 10'], a: 0, e: 'Les deux produits en croix valent 60, donc 4/6 = 10/15.' },
+      { p: 'Les fractions (−4)/6 et 6/(−9) sont-elles égales ?', c: ['Oui, car (−4) × (−9) = 36 et 6 × 6 = 36', 'Non, car les signes moins ne sont pas au même endroit', 'Non, car (−4) × 6 = −24 et 6 × (−9) = −54', 'Oui, car −4 + (−9) = −13'], a: 0, e: 'Les deux produits en croix valent 36, donc les deux fractions sont égales.' },
+      { p: 'Les fractions 3/4 et 5/6 sont-elles égales ?', c: ['Non, car 3 × 6 = 18 et 4 × 5 = 20', 'Oui, car on a ajouté 2 en haut et en bas', 'Oui, car 3 × 6 = 20 et 4 × 5 = 20', 'Non, car 3 × 5 = 15 et 4 × 6 = 24'], a: 0, e: 'Les produits en croix 18 et 20 sont différents, donc 3/4 ≠ 5/6.' }] }
+  ] },
+
+  { id: 'f12', level: '4e', title: 'Multiplier deux fractions', goal: '2/3 × 4/5', pages: [
+    { t: 'text', k: 'goal', html: 'Pour multiplier deux fractions, pas besoin de dénominateur commun !<br>Tu sauras les multiplier, <strong>simplifier avant de calculer</strong> et prendre la fraction d’une fraction.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Combien vaut 3 × 2/5 ?', c: ['6/5', '6/15', '5/5', '2/15'], a: 0, e: 'On multiplie seulement le numérateur par 3 : 3 × 2 = 6, donc 6/5.' },
+      { p: 'Quel est le signe du produit (−5) × (−2) ?', c: ['Positif', 'Négatif', 'Nul', 'On ne peut pas savoir'], a: 0, e: 'Le produit de deux nombres négatifs est positif : (−5) × (−2) = 10.' }] },
+    { t: 'text', k: 'discover', title: '2/3 × 4/5', html: 'C’est aussi « les 2/3 de 4/5 ».<br>① On multiplie les numérateurs : 2 × 4 = 8.<br>② On multiplie les dénominateurs : 3 × 5 = 15.<br>③ On obtient : 2/3 × 4/5 = ⟦2 × 4|3 × 5⟧ = 8/15.', bar: { m: 'frac', squares: { cols: 5, rows: 3, col: 4, row: 2 }, top: '8 cases sur 15' } },
+    { t: 'steps', title: 'Simplifier avant', intro: 'Calcule <strong>(−3)/7 × 14/(−5)</strong>.', steps: [
+      'Le signe d’abord : deux signes moins donnent un produit positif, soit 3/7 × 14/5.',
+      'On écrit sur une seule barre, sans calculer : ⟦3 × 14|7 × 5⟧.',
+      'On décompose 14 = 2 × 7 et on simplifie par 7 : ⟦3 × 2 × 7|7 × 5⟧ = ⟦3 × 2|5⟧.',
+      'On termine le calcul : <strong>⟦3 × 2|5⟧ = 6/5</strong>.'] },
+    { t: 'text', k: 'discover', title: '💡 Astuce', html: 'Simplifie <strong>toujours</strong> avant de multiplier !<br>Pour 8/9 × 3/4, écris ⟦2 × 4 × 3|3 × 3 × 4⟧ et barre 4 et 3 en haut et en bas : tu trouves 2/3 de tête, sans passer par 24/36.' },
+    { t: 'try', spec: { frac: 'mult' }, stepQ: true, label: 'À toi : multiplie' },
+    { t: 'text', k: 'proof', title: 'Pourquoi en haut et en bas', html: '<em>Propriété démontrée (calcul littéral et définition du quotient, avec b ≠ 0 et d ≠ 0).</em><br>Par définition, b × a/b = a et d × c/d = c.<br>On multiplie ces deux égalités : (b × d) × (a/b × c/d) = a × c.<br>Le nombre qui, multiplié par b × d, donne a × c est ⟦a × c|b × d⟧.<br>Donc a/b × c/d = ⟦a × c|b × d⟧.' },
+    { t: 'text', k: 'trap', html: 'Pas de dénominateur commun pour multiplier, et multiplie bien les dénominateurs entre eux !<br>Contre-exemple : écrire 2/3 × 4/3 = 8/3 est faux.<br>2/3 × 4/3 = ⟦2 × 4|3 × 3⟧ = 8/9.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Pour multiplier deux fractions, on multiplie les {{a}} entre eux en haut, et les {{b}} entre eux en bas.', blanks: { a: 'numérateurs', b: 'dénominateurs' }, distract: ['signes', 'opposés', 'multiples'], ex: 'Ex. : 2/3 × 4/5 = ⟦2 × 4|3 × 5⟧ = 8/15.' },
+      { text: 'Avant de calculer le produit, on cherche à {{a}} un facteur commun en haut et en bas.', blanks: { a: 'simplifier' }, distract: ['additionner', 'inverser', 'encadrer'], ex: 'Ex. : 3/7 × 14/5 = ⟦3 × 2 × 7|7 × 5⟧ = 6/5.' },
+      { text: 'Prendre la fraction d’une fraction revient à {{a}} les deux fractions entre elles.', blanks: { a: 'multiplier' }, distract: ['additionner', 'diviser', 'soustraire'], ex: 'Ex. : prendre 2/3 de 4/5, c’est calculer 2/3 × 4/5 = 8/15.' }] },
+    { t: 'cahier', title: 'Bilan : multiplier', lines: [
+      '<strong>Titre :</strong> Multiplier deux fractions.',
+      '① On détermine d’abord le [[signe]] du produit.',
+      '② On [[multiplie]] les numérateurs entre eux et les dénominateurs entre eux.',
+      '③ On [[simplifie]] avant de calculer dès que c’est possible.',
+      '④ Prendre la fraction d’une fraction, c’est [[multiplier]] les deux fractions.',
+      'Ex. : (−3)/7 × 14/(−5) = ⟦3 × 2 × 7|7 × 5⟧ = [[6/5]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Combien vaut (−5)/2 × 7/3 ?', c: ['−35/6', '35/6', '−15/14', '−35/5'], a: 0, e: 'Un seul signe moins donne un résultat négatif, puis 5 × 7 = 35 et 2 × 3 = 6.' },
+      { p: 'Combien vaut 8/9 × 3/4 sous forme simplifiée ?', c: ['2/3', '32/27', '11/13', '2/9'], a: 0, e: 'On simplifie par 4 et par 3 avant de calculer : ⟦2 × 4 × 3|3 × 3 × 4⟧ = 2/3.' },
+      { p: 'Léa boit les 3/4 de la moitié d’une bouteille de jus. Quelle fraction de la bouteille entière a-t-elle bue ?', c: ['3/8', '3/2', '5/4', '1/4'], a: 0, e: 'Prendre 3/4 de 1/2 revient à multiplier : 3/4 × 1/2 = 3/8.' }] }
+  ] },
+
+  { id: 'f13', level: '4e', title: 'L’inverse d’un nombre', goal: 'L’inverse de 3/4', pages: [
+    { t: 'text', k: 'goal', html: 'Pour diviser par une fraction, tu as besoin d’un outil clé : <strong>l’inverse</strong>.<br>Tu sauras trouver l’inverse de tout nombre non nul, sans le confondre avec son opposé.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Combien vaut 5 × 1/5 ?', c: ['1', '0', '5', '25'], a: 0, e: 'Multiplier 1/5 par 5 donne 5/5, qui est égal à 1.' },
+      { p: 'Quel est le signe du produit (−3/4) × (−4/3) ?', c: ['Positif', 'Négatif', 'Nul', 'On ne peut pas savoir'], a: 0, e: 'Le produit de deux nombres négatifs est positif : (−3/4) × (−4/3) = 12/12 = 1.' }] },
+    { t: 'text', k: 'discover', title: 'Produit égal à 1', html: 'Deux nombres sont <strong>inverses</strong> quand leur <strong>produit</strong> est égal à 1.<br>① L’inverse de 5 est 1/5 (soit 0,2), car 5 × 1/5 = 1.<br>② L’inverse de 3/4 est 4/3, car 3/4 × 4/3 = 12/12 = 1.<br>③ L’inverse de −3/4 est −4/3 : un nombre et son inverse ont toujours le même signe.' },
+    { t: 'steps', title: '−7 et 0,25', intro: 'Trouve l’inverse de <strong>−7</strong>, puis l’inverse de <strong>0,25</strong>.', steps: [
+      'Pour −7, on garde le signe moins et on écrit 1 sur 7 : l’inverse est −1/7, car (−7) × (−1/7) = 1.',
+      'Pour 0,25, on l’écrit d’abord en fraction : 0,25 = 1/4.',
+      'On échange le numérateur et le dénominateur : 4/1 = 4.',
+      'On vérifie : 0,25 × 4 = 1. <strong>L’inverse de 0,25 est 4.</strong>'] },
+    { t: 'try', spec: { frac: 'inverse' }, stepQ: true, label: 'À toi : trouve l’inverse' },
+    { t: 'text', k: 'proof', title: 'L’inverse de a/b', html: '<em>Propriété démontrée (calcul littéral, pour a ≠ 0 et b ≠ 0).</em><br>(a/b) × (b/a) = ⟦a × b|b × a⟧ = 1, car a × b ≠ 0.<br>Le produit vaut 1 : l’inverse de a/b est bien b/a.' },
+    { t: 'text', k: 'trap', html: '① Ne confonds pas <strong>opposé</strong> (somme égale à 0) et <strong>inverse</strong> (produit égal à 1) ! L’opposé de 5 est −5, alors que son inverse est 1/5.<br>② Le nombre 0 n’a <strong>pas</strong> d’inverse : aucun nombre multiplié par 0 ne donne 1.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Deux nombres sont inverses l’un de l’autre lorsque leur {{a}} est égal à {{b}}.', blanks: { a: 'produit', b: '1' }, distract: ['somme', '0', 'quotient'], ex: 'Ex. : 5 × 1/5 = 1, donc 5 et 1/5 sont inverses.' },
+      { text: 'Un nombre non nul et son inverse ont toujours le même {{a}}.', blanks: { a: 'signe' }, distract: ['dénominateur', 'chiffre', 'opposé'], ex: 'Ex. : l’inverse de −3/4 est −4/3, tous deux négatifs.' },
+      { text: 'Le nombre {{a}} est le seul nombre qui n’a pas d’inverse.', blanks: { a: '0' }, distract: ['1', '−1', '10'], ex: 'Ex. : un nombre multiplié par 0 donne 0, jamais 1.' }] },
+    { t: 'cahier', title: 'Bilan : l’inverse', lines: [
+      '<strong>Titre :</strong> L’inverse d’un nombre ou d’une fraction.',
+      '① Deux nombres sont [[inverses]] si leur [[produit]] vaut [[1]].',
+      '② L’inverse de a (non nul) est [[1/a]].',
+      '③ L’inverse de a/b (a ≠ 0, b ≠ 0) est [[b/a]].',
+      '④ Un nombre et son inverse ont le [[même signe]]. Le nombre [[0]] n’a pas d’inverse.',
+      'Ex. : l’inverse de −5 est [[−1/5]] ; l’inverse de −3/4 est [[−4/3]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Quel est l’inverse de −3/7 ?', c: ['−7/3', '3/7', '7/3', '−1/7'], a: 0, e: 'On garde le signe moins et on échange numérateur et dénominateur : (−3/7) × (−7/3) = 1.' },
+      { p: 'Quel est l’inverse de 0,5 ?', c: ['2', '−0,5', '1/2', '−2'], a: 0, e: 'Comme 0,5 = 1/2, son inverse est 2, car 0,5 × 2 = 1.' },
+      { p: 'Quelle affirmation est vraie pour le nombre 4 ?', c: ['Son inverse est 1/4 et son opposé est −4', 'Son inverse est −4 et son opposé est 1/4', 'Son inverse est 0,4 et son opposé est −4', 'Son inverse est −1/4 et son opposé est −4'], a: 0, e: 'On a 4 × 1/4 = 1 (inverse) et 4 + (−4) = 0 (opposé).' }] }
+  ] },
+
+  { id: 'f14', level: '4e', title: 'Diviser par une fraction', goal: '7/4 ÷ 2/3', pages: [
+    { t: 'text', k: 'goal', html: 'Diviser par une fraction est simple quand on connaît l’inverse : on transforme la division en <strong>multiplication</strong>.<br>Tu sauras diviser deux fractions, et diviser une fraction par un entier.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Quel est l’inverse de 2/3 ?', c: ['3/2', '−2/3', '−3/2', '1/3'], a: 0, e: 'On échange numérateur et dénominateur en gardant le signe : 2/3 × 3/2 = 1.' },
+      { p: 'Combien vaut 5/6 × 9/10 sous forme simplifiée ?', c: ['3/4', '15/12', '45/16', '14/16'], a: 0, e: 'On simplifie par 5 et par 3 avant de calculer : ⟦5 × 3 × 3|2 × 3 × 2 × 5⟧ = 3/4.' }] },
+    { t: 'text', k: 'discover', title: '7/4 ÷ 2/3', html: 'Diviser par un nombre non nul, c’est <strong>multiplier par son inverse</strong>.<br>① On garde la première fraction : 7/4.<br>② On multiplie par l’inverse de 2/3, qui est 3/2.<br>③ 7/4 ÷ 2/3 = 7/4 × 3/2 = ⟦7 × 3|4 × 2⟧ = 21/8.' },
+    { t: 'steps', title: 'Avec un signe moins', intro: 'Calcule <strong>5/6 ÷ (−10/9)</strong>.', steps: [
+      'On multiplie par l’inverse de −10/9, qui est −9/10.',
+      'Un seul signe moins : le résultat est négatif, −(5/6 × 9/10).',
+      'On simplifie par 5 et par 3 : −⟦5 × 3 × 3|2 × 3 × 2 × 5⟧.',
+      'Le résultat simplifié est <strong>−3/4</strong>.'] },
+    { t: 'text', k: 'discover', title: 'Diviser par un entier', html: 'Pour diviser une fraction par un entier non nul, on écrit l’entier sur 1 : 4 = 4/1, dont l’inverse est 1/4.<br>(−3/5) ÷ 4 = (−3/5) × (1/4) = −3/20.' },
+    { t: 'try', spec: { frac: 'div' }, stepQ: true, label: 'À toi : divise' },
+    { t: 'text', k: 'proof', title: 'Pourquoi l’inverse', html: '<em>Propriété démontrée (calcul littéral et définition du quotient, avec b ≠ 0, c ≠ 0 et d ≠ 0).</em><br>Soit q = (a/b) ÷ (c/d). Par définition du quotient, (c/d) × q = a/b.<br>On multiplie les deux membres par d/c, l’inverse de c/d :<br>1 × q = (a/b) × (d/c), donc q = (a/b) × (d/c).' },
+    { t: 'text', k: 'trap', html: 'On inverse toujours la <strong>deuxième</strong> fraction (le diviseur), jamais la première !<br>Contre-exemple : écrire 1/2 ÷ 3/4 = 2/1 × 3/4 est faux.<br>Le bon calcul : 1/2 ÷ 3/4 = 1/2 × 4/3 = 2/3.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Diviser par un nombre non nul revient à {{a}} par son {{b}}.', blanks: { a: 'multiplier', b: 'inverse' }, distract: ['additionner', 'opposé', 'dénominateur'], ex: 'Ex. : 7/4 ÷ 2/3 = 7/4 × 3/2 = 21/8.' },
+      { text: 'Dans une division de deux fractions, on garde la {{a}} fraction et on inverse la {{b}}.', blanks: { a: 'première', b: 'deuxième' }, distract: ['plus grande', 'négative', 'simplifiée'], ex: 'Ex. : 5/6 ÷ 10/9 = 5/6 × 9/10 = 3/4.' }] },
+    { t: 'cahier', title: 'Bilan : diviser', lines: [
+      '<strong>Titre :</strong> Diviser par une fraction.',
+      '① [[Diviser]] par un nombre non nul, c’est [[multiplier]] par son [[inverse]].',
+      '② On garde la [[première]] fraction et on inverse la [[deuxième]].',
+      '③ On simplifie ensuite avant de multiplier.',
+      'Ex. : 7/4 ÷ 2/3 = 7/4 × [[3/2]] = [[21/8]].',
+      'Ex. : (−3/5) ÷ 4 = (−3/5) × [[1/4]] = [[−3/20]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Combien vaut 5/9 ÷ 1/2 ?', c: ['10/9', '5/18', '9/10', '18/5'], a: 0, e: 'Diviser par 1/2 revient à multiplier par son inverse 2 : 5/9 × 2 = 10/9.' },
+      { p: 'Combien vaut (−3/5) ÷ 4 ?', c: ['−3/20', '−12/5', '3/20', '−20/3'], a: 0, e: 'Diviser par 4 revient à multiplier par 1/4 : (−3/5) × (1/4) = −3/20.' },
+      { p: 'Combien vaut 2/3 ÷ (−4/9) sous forme simplifiée ?', c: ['−3/2', '−8/27', '3/2', '−2/3'], a: 0, e: 'On calcule 2/3 × (−9/4) et on simplifie par 2 et par 3 : −3/2.' }] }
+  ] },
+
+  { id: 'f15', level: '4e', title: 'Enchaîner les opérations', goal: '5/3 − 6 × 1/5', pages: [
+    { t: 'text', k: 'goal', html: 'Avec les fractions, les règles de <strong>priorité</strong> ne changent pas !<br>Tu sauras dans quel ordre effectuer un calcul avec plusieurs opérations et des parenthèses.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Dans le calcul 5/3 − 6 × 1/5, quelle opération effectue-t-on en premier ?', c: ['La multiplication 6 × 1/5', 'La soustraction 5/3 − 6', 'On lit de gauche à droite', 'On met tout sur 15 d’abord'], a: 0, e: 'La multiplication est prioritaire sur la soustraction.' },
+      { p: 'Dans le calcul 7/6 − (−1/2 + 1/3), par quoi commence-t-on ?', c: ['Le calcul entre parenthèses', 'La soustraction avec 7/6', 'Multiplier par 6', 'Supprimer les parenthèses sans changer les signes'], a: 0, e: 'Les calculs entre parenthèses sont toujours prioritaires.' }] },
+    { t: 'text', k: 'discover', title: '5/3 − 6 × 1/5', html: '① La multiplication est prioritaire : 6 × 1/5 = 6/5.<br>② On recopie le reste : 5/3 − 6/5.<br>③ On met sur 15 : 25/15 − 18/15 = 7/15.' },
+    { t: 'steps', title: 'Avec des parenthèses', intro: 'Calcule <strong>7/6 − (−1/2 + 1/3)</strong>.', steps: [
+      'D’abord l’intérieur des parenthèses, sur 6 : −1/2 + 1/3 = −3/6 + 2/6 = −1/6.',
+      'On recopie avec les parenthèses autour du négatif : 7/6 − (−1/6).',
+      'Soustraire un nombre, c’est additionner son opposé : 7/6 + 1/6 = 8/6.',
+      'On simplifie par 2 : <strong>4/3</strong>.'] },
+    { t: 'try', spec: { frac: 'chain' }, stepQ: true, label: 'À toi : calcule' },
+    { t: 'text', k: 'proof', title: 'La multiplication d’abord', html: '<em>Règle admise (priorité des opérations), vérifiée sur un exemple.</em><br>La multiplication passe avant : 1/2 + 1/2 × 2/3 = 1/2 + 1/3 = 5/6.<br>En commençant par l’addition, on trouverait 1 × 2/3 = 2/3, un autre nombre.<br>Tout le monde suit donc le même ordre.' },
+    { t: 'text', k: 'trap', html: 'Même avec le <strong>même</strong> dénominateur, la multiplication reste prioritaire !<br>Contre-exemple : écrire 5/4 − 3/4 × 2/3 = 1/3 est faux (on a soustrait en premier).<br>3/4 × 2/3 = 2/4, puis 5/4 − 2/4 = 3/4.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Dans un enchaînement d’opérations, on effectue en premier les calculs entre {{a}}.', blanks: { a: 'parenthèses' }, distract: ['fractions', 'signes', 'virgules'], ex: 'Ex. : dans 7/6 − (−1/2 + 1/3), on calcule d’abord −1/2 + 1/3 = −1/6.' },
+      { text: 'Ensuite, les {{a}} et les divisions sont prioritaires sur les additions et les {{b}}.', blanks: { a: 'multiplications', b: 'soustractions' }, distract: ['parenthèses', 'simplifications', 'inverses'], ex: 'Ex. : dans 5/3 − 6 × 1/5, on calcule d’abord 6 × 1/5 = 6/5.' },
+      { text: 'On n’a besoin d’un dénominateur commun que pour {{a}} ou soustraire, jamais pour multiplier ou diviser.', blanks: { a: 'additionner' }, distract: ['simplifier', 'inverser', 'encadrer'], ex: 'Ex. : 5/3 − 6/5 = 25/15 − 18/15 = 7/15.' }] },
+    { t: 'cahier', title: 'Bilan : enchaîner les opérations', lines: [
+      '<strong>Titre :</strong> Enchaîner des opérations sur les fractions.',
+      'Ordre des [[priorités]] :',
+      '① Les calculs entre [[parenthèses]].',
+      '② Les [[multiplications]] et les [[divisions]] (on simplifie avant !).',
+      '③ Les [[additions]] et les [[soustractions]] (au même dénominateur).',
+      'Ex. : 5/4 − 3/4 × 2/3 = 5/4 − [[2/4]] = [[3/4]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Combien vaut 1/2 + 1/2 × 2/3 ?', c: ['5/6', '2/3', '1/6', '2/5'], a: 0, e: 'La multiplication est prioritaire : 1/2 × 2/3 = 1/3, puis 1/2 + 1/3 = 3/6 + 2/6 = 5/6.' },
+      { p: 'Combien vaut (1/2 + 1/4) × 2/3 ?', c: ['1/2', '2/3', '5/6', '3/8'], a: 0, e: 'Parenthèses d’abord : 1/2 + 1/4 = 3/4, puis 3/4 × 2/3 = 2/4 = 1/2.' },
+      { p: 'Combien vaut 7/4 − 3/4 × 1/2 ?', c: ['11/8', '1/2', '17/8', '11/4'], a: 0, e: 'Multiplication d’abord : 3/4 × 1/2 = 3/8, puis 7/4 − 3/8 = 14/8 − 3/8 = 11/8.' }] }
   ] }
 ];

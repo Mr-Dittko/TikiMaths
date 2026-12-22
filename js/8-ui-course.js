@@ -97,11 +97,15 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     if (hint && bar) hint.hidden = true;
     const help = q.schema && MethodKit.helpSteps(q.schema) ? h('button', { class: 'link', text: '🎬 Pas à pas', onclick: () => { UI._tryKeep = { lid, i, q }; UI.go('lesson', q.schema, id, () => UI.go('courseLesson', id, lid, i, sub), { help: true }); } }) : null;
     let frin = null;   // étape « écris la fraction » : deux cases à la place du nombre
-    const submit = () => {
+    const submit = pick => {
       if (done) return;
       const cur = subs ? subs[si] : null, more = subs && si < subs.length - 1;
       let right, note = '';
-      if (frin) {
+      const mark = (b, m) => { b.disabled = true; if (m === cur.right) b.className = 'choice correct'; else if (m === pick) b.className = 'choice wrong'; };
+      if (cur && cur.choices) {   // étape à choix (positif ou négatif, oui ou non)
+        right = pick === cur.right;
+        row.children.forEach ? row.children.forEach(mark) : Array.from(row.children).forEach(mark);
+      } else if (frin) {
         const r = Answer.frac(frin.values(), cur.answer);
         if (r.err) { fb.replaceChildren(h('p', { class: 'msg ko', text: r.err })); return; }
         right = r.ok; note = r.note; frin.lock(right);
@@ -117,14 +121,15 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       if (!more) unlock();
     };
     const inRow = !!(q.figure || q.answer);   // « Valider » à côté de la réponse : gagne de la place
-    const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: submit }), row = h('div', { class: 'answer-row' }, input, UI.unitEl(q.unit, input));
+    const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: () => submit() }), row = h('div', { class: 'answer-row' }, input, UI.unitEl(q.unit, input));
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
     const promptEl = h('p', { class: 'prompt', html: q.prompt }), setPrompt = () => {
       if (!subs) return;
       const cur = subs[si]; frin = cur.answer ? UI.fracInput(cur.answer, submit) : null;
       promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${cur.t}</strong>`);
       row.className = 'answer-row' + (frin ? ' has-frin' : inRow ? ' inrow' : '');
-      row.hidden = false;
+      row.hidden = false; go.hidden = !!cur.choices;
+      if (cur.choices) { row.className = 'answer-row two'; row.replaceChildren(...cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => submit(n) }))); return; }
       row.replaceChildren(...[frin ? frin.el : input, frin ? null : UI.unitEl(cur.unit !== undefined ? cur.unit : q.unit, input), inRow ? go : null].filter(Boolean));
     };
     setPrompt();

@@ -9,15 +9,17 @@ const UI = {
   fracs(html) {
     const s = String(html == null ? '' : html);
     if (s.indexOf('/') < 0 && s.indexOf('⟦') < 0) return s;
-    const U = /^(km|m|cm|mm|g|kg|l|L|h|s|min|€|ou|et)$/, tok = '[−-]?\\d+(?:,\\d+)?|[A-Za-zÀ-ÿ]{1,8}';
+    // « (−4)/3 » : le signe moins reste au numérateur ; « −4/3 » : le signe se place devant la barre
+    const U = /^(km|m|cm|mm|g|kg|l|L|h|s|min|€|ou|et)$/, tok = '\\(−(?:\\d+(?:,\\d+)?|[a-z])\\)|[−-]?\\d+(?:,\\d+)?|[A-Za-zÀ-ÿ]{1,8}', bare = t => t.replace(/^\((.*)\)$/, '$1');
     const re = new RegExp(`(?<![\\w/>])(${tok})/(${tok})(?![\\w/])`, 'g');
     return s.replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, n, d) => UI._frac(n, d)).split(/(<\/?[A-Za-z][^<>]*>)/).map((part, i) => i % 2 || part.indexOf('/') < 0 ? part   // i impair = balise (un « < » mathématique n’en est pas une)
-      : part.replace(re, (m, n, d) => (/^[A-Za-zÀ-ÿ]+$/.test(n) && /^[A-Za-zÀ-ÿ]+$/.test(d) && (U.test(n) || U.test(d))) ? m : UI._frac(n, d))).join('');
+      : part.replace(re, (m, n, d) => (/^[A-Za-zÀ-ÿ]+$/.test(n) && /^[A-Za-zÀ-ÿ]+$/.test(d) && (U.test(n) || U.test(d))) ? m
+        : /^[−-]/.test(n) ? '−' + UI._frac(n.slice(1), bare(d)) : UI._frac(bare(n), bare(d)))).join('');
   },
   // Texte d'un élément (fractions comprises) ; _raw garde le texte brut pour pouvoir le préfixer (✓ / ✗)
   setText(el, v) {
     el._raw = String(v);
-    if (/⟦|\d\/\d|[A-Za-zÀ-ÿ]\/\d|\d\/[A-Za-zÀ-ÿ]|[A-Za-zÀ-ÿ]{2,}\/[A-Za-zÀ-ÿ]{2,}/.test(el._raw) && UI.fracs(esc(el._raw)) !== esc(el._raw)) el.innerHTML = UI.fracs(esc(el._raw)); else el.textContent = el._raw;
+    if (/⟦|\)\/|\/\(|\d\/\d|[A-Za-zÀ-ÿ]\/\d|\d\/[A-Za-zÀ-ÿ]|[A-Za-zÀ-ÿ]{2,}\/[A-Za-zÀ-ÿ]{2,}/.test(el._raw) && UI.fracs(esc(el._raw)) !== esc(el._raw)) el.innerHTML = UI.fracs(esc(el._raw)); else el.textContent = el._raw;
   },
 
   // h('button', { class: 'btn', text: 'OK', onclick: fn }, enfants…) — html : contenu HTML généré par l'app (énoncés, explications)
@@ -133,12 +135,14 @@ UI.fracInput = (spec, submit) => {
     return el;
   };
   const d = box('Dénominateur'), n = box('Numérateur', () => d), w = spec.t === 'mixed' ? box('Partie entière', () => n) : null;
-  const kind = 'frin' + (w ? ' mixed' : ''), el = UI.h('div', { class: kind, role: 'group', 'aria-label': 'Ta réponse' }, w, w ? UI.h('span', { class: 'frin-plus', text: '+' }) : null,
+  let neg = false;
+  const sign = spec.signed ? UI.h('button', { class: 'frin-sign', type: 'button', 'aria-label': 'Signe moins', 'aria-pressed': 'false', text: '−', onclick: () => { neg = !neg; sign.className = 'frin-sign' + (neg ? ' on' : ''); sign.setAttribute('aria-pressed', String(neg)); } }) : null;
+  const kind = 'frin' + (w ? ' mixed' : ''), el = UI.h('div', { class: kind, role: 'group', 'aria-label': 'Ta réponse' }, sign, w, w ? UI.h('span', { class: 'frin-plus', text: '+' }) : null,
     UI.h('span', { class: 'frin-stack' }, n, UI.h('span', { class: 'frin-bar', 'aria-hidden': 'true' }), d));
-  const all = [w, n, d].filter(Boolean);
+  const all = [sign, w, n, d].filter(Boolean);
   return { el,
-    values: () => ({ w: w ? w.value : '', n: n.value, d: d.value }),
-    text: () => `${w ? String(w.value).trim() + ' + ' : ''}${String(n.value).trim()}/${String(d.value).trim()}`,
+    values: () => ({ s: neg ? '−' : '', w: w ? w.value : '', n: n.value, d: d.value }),
+    text: () => `${neg ? '−' : ''}${w ? String(w.value).trim() + ' + ' : ''}${String(n.value).trim()}/${String(d.value).trim()}`,
     lock: ok => { all.forEach(x => { x.disabled = true; }); el.className = kind + (ok ? ' ok' : ' ko'); },
     focus: () => { const f = w || n; if (f.focus) f.focus(); } };
 };

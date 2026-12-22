@@ -133,16 +133,24 @@ UI.screens.serie = function (id) {
   let sel = UI._serieSel[id] || ls.filter(L => Chapters.minGrade(L) <= g).map(L => L.id);
   if (!sel.length) sel = ls.map(L => L.id);
   const go = h('button', { class: 'btn big', onclick: () => { UI._serieSel[id] = sel; UI.launch({ serie: { id, lids: sel } }); } });
-  const list = h('div', { class: 'list tight' + (ls.length > 7 ? ' two' : '') });
+  const list = h('div');
+  // Longue liste : un onglet par classe (la classe de l'élève d'abord) ; « Tout » et « Aucune » agissent sur l'onglet affiché
+  const levels = ls.length > 10 ? CONFIG.GRADE_LABELS.filter(x => ls.some(L => L.level === x)) : [];
+  UI._serieTab = UI._serieTab || {};
+  let tab = levels.length ? (levels.includes(UI._serieTab[id]) ? UI._serieTab[id] : levels.includes(CONFIG.GRADE_LABELS[g - 1]) ? CONFIG.GRADE_LABELS[g - 1] : levels[0]) : null;
+  const shown = () => ls.filter(L => !tab || L.level === tab), tabs = levels.length ? h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Classes' }) : null;
   const paint = () => {
     go.textContent = sel.length ? `▶ Lancer la série (${sel.length} leçon${sel.length > 1 ? 's' : ''})` : 'Choisis au moins une leçon'; go.disabled = !sel.length;
-    list.replaceChildren(...ls.map(L => { const on = sel.includes(L.id);
+    if (tabs) tabs.replaceChildren(...levels.map(x => { const n = ls.filter(L => L.level === x && sel.includes(L.id)).length;
+      return h('button', { class: 'choice' + (x === tab ? ' selected' : ''), 'aria-pressed': String(x === tab), text: n ? `${x} (${n})` : x, onclick: () => { tab = UI._serieTab[id] = x; paint(); } }); }));
+    list.className = 'list tight' + (shown().length > 7 ? ' two' : '');
+    list.replaceChildren(...shown().map(L => { const on = sel.includes(L.id);
       return h('button', { class: 'choice serow' + (on ? ' selected' : ''), 'aria-pressed': String(on), onclick: () => { sel = on ? sel.filter(x => x !== L.id) : [...sel, L.id]; paint(); } },
         (on ? '☑ ' : '☐ ') + L.title); }));
   };
   paint();
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: 'Quelles leçons ?' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour', text: '✕', onclick: () => UI.go('manip', id) })),
-    list,
-    h('div', { class: 'serall' }, h('button', { class: 'btn alt', text: 'Tout', onclick: () => { sel = ls.map(L => L.id); paint(); } }), h('button', { class: 'btn alt', text: 'Aucune', onclick: () => { sel = []; paint(); } })), go));
+    tabs, list,
+    h('div', { class: 'serall' }, h('button', { class: 'btn alt', text: 'Tout', onclick: () => { sel = [...new Set([...sel, ...shown().map(L => L.id)])]; paint(); } }), h('button', { class: 'btn alt', text: 'Aucune', onclick: () => { const off = shown().map(L => L.id); sel = sel.filter(x => !off.includes(x)); paint(); } })), go));
 };
