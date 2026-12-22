@@ -7,8 +7,9 @@ Object.assign(UI, {
     const L = (bar.labels || []).map(l => (l === '?' ? 'inconnu' : (l === '' || l == null ? 'vide' : l)));
     const t = bar.table;
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
+    if (bar.line) return `Demi-droite graduée de 0 à ${bar.line.max}, chaque unité partagée en ${bar.line.den} parts égales. Point placé à ${bar.line.mark}/${bar.line.den}.`;
     if (bar.chart) return `Diagramme en barres, ${bar.n} barres : ${L.join(', ')}.${bar.chart.line ? ` Repère : ${bar.chart.line.label}.` : ''}`;
-    return `Schéma en barre de ${bar.n} parties${bar.top ? ` (${String(bar.top).replace(/<[^>]*>/g, '')})` : ''} : ${L.join(', ')}. ${bar.lit.length} partie${bar.lit.length > 1 ? 's' : ''} colorée${bar.lit.length > 1 ? 's' : ''}.`;
+    return `Schéma en barre de ${bar.n} parties${bar.top ? ` (${String(bar.top).replace(/<[^>]*>/g, '')})` : ''} : ${L.join(', ')}. ${bar.lit.length} partie${bar.lit.length > 1 ? 's' : ''} colorée${bar.lit.length > 1 ? 's' : ''}.${bar.lit2 && bar.lit2.length ? ` ${bar.lit2.length} autre${bar.lit2.length > 1 ? 's' : ''} d’une seconde couleur.` : ''}`;
   },
 
   methodBarHtml(bar, opts = {}) {
@@ -20,9 +21,10 @@ Object.assign(UI, {
     const sel = opts.selected || [];
     if (bar.table) return this.methodTableHtml(bar, opts);
     if (bar.chart) return this.methodChartHtml(bar, opts);
+    if (bar.line) return this.methodLineHtml(bar);
     const cells = Array.from({ length: bar.n }, (_, i) => {
       const seg = bar.segs ? bar.segs[i] : null;
-      const cls = `mcell${bar.segs ? ' seg' : ''}${bar.lit.includes(i) ? ' lit' : ''}${sel.includes(i) ? ' sel' : ''}${bar.anim && bar.anim.in.includes(i) ? ' new anim-in' : ''}${bar.anim && bar.anim.out.includes(i) ? ' gone anim-out' : ''}`;
+      const cls = `mcell${bar.segs ? ' seg' : ''}${bar.lit.includes(i) ? ' lit' : ''}${bar.lit2 && bar.lit2.includes(i) ? ' lit2' : ''}${sel.includes(i) ? ' sel' : ''}${bar.anim && bar.anim.in.includes(i) ? ' new anim-in' : ''}${bar.anim && bar.anim.out.includes(i) ? ' gone anim-out' : ''}`;
       let lab = bar.labels[i] == null ? '' : bar.labels[i];
       if (bar.anim && bar.anim.out.includes(i)) lab = `<span class="la">${lab}</span><span class="lb">−${lab}</span>`;   // le nombre devient « −20 » quand la part part
       const style = `--d:${i * 35}ms${seg ? `;flex-grow:${seg.w}` : ''}`;
@@ -31,6 +33,14 @@ Object.assign(UI, {
     const rect = bar.n === 10 && !bar.cols && !bar.segs && opts.tap;   // 10 parts : un rectangle de 2 lignes × 5 colonnes (plus lisible qu'une barre étroite)
     const brace = bar.anim && bar.anim.brace ? `<div class="mbar-brace">${bar.anim.brace.map(x => `<span class="${x.k || ''}" style="flex:${x.w}">${x.t}</span>`).join('')}</div>` : '';   // accolade sous la barre (animations)
     return `<div class="mbar${bar.cols ? ' grid' : ''}${rect ? ' rect' : ''}${bar.anim ? ' anim' : ''}" style="--n:${bar.n};--cols:${bar.cols || (rect ? 5 : bar.n)}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div>${brace}</div>`;
+  },
+
+  // Demi-droite graduée : de 0 à `max`, chaque unité partagée en `den` parts ; point à mark/den
+  methodLineHtml(bar) {
+    const { den, max, mark } = bar.line, total = den * max, at = i => `left:${Math.round(i * 1000 / total) / 10}%`;
+    const ticks = Array.from({ length: total + 1 }, (_, i) => `<i class="${i % den ? '' : 'u'}" style="${at(i)}"></i>`).join('');
+    const units = Array.from({ length: max + 1 }, (_, k) => `<b style="${at(k * den)}">${k}</b>`).join('');
+    return `<div class="mbar">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mline" aria-hidden="true"><span class="ax"></span><span class="done" style="width:${Math.round(mark * 1000 / total) / 10}%"></span>${ticks}${units}<span class="pt" style="${at(mark)}">${mark}/${den}<br>▼</span></div></div>`;
   },
 
   // Diagramme en barres verticales (statistiques) : hauteurs proportionnelles, repère (moyenne), barres inconnues en pointillés

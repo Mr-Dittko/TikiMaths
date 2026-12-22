@@ -19,7 +19,13 @@ const CHAPTERS = {
       { mk: 'whole' }, { mk: 'whole' }, { mk: 'chain' }, { mk: 'rep' },
       { gen: 'pourcentage', d: 'medium' }, { gen: 'pourcentage', d: 'hard' }
     ]
+  },
+
+  // Fractions : lot 1 (6e). Les manipulations et l'évaluation arrivent avec le dernier lot (listes vides = étapes masquées)
+  frac: {
+    id: 'frac', icon: '½', title: 'Les fractions', tagline: 'Quotient, fractions égales, comparer, calculer', grade: 1, skill: 'fraction',
+    lessons: [], manip: [], eval: []
   }
 };
-const CHAPTER_ORDER = ['pct'];
-const CHAPTERS_SOON = ['Fractions', 'Nombres relatifs', 'Calcul littéral', 'Équations', 'Géométrie'];
+const CHAPTER_ORDER = ['pct', 'frac'];
+const CHAPTERS_SOON = ['Nombres relatifs', 'Calcul littéral', 'Équations', 'Géométrie'];

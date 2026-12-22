@@ -72,7 +72,17 @@ const MethodKit = {
   _bar(n, label, lit = 0, top = '') { return { n, labels: Array(n).fill(label), lit: Array.from({ length: lit }, (_, i) => i), top }; },
 
   // Barre « d'aide » de l'atelier : 'full' = parts écrites et allumées ; 'half' = barre coupée, vide
+  // Schémas du chapitre Fractions : une barre de n parts (lit / lit2 = parts colorées, deux couleurs) ou une demi-droite graduée
+  fracBar(s) {
+    if (s.line) return { n: 0, labels: [], lit: [], line: s.line, top: s.top || '' };
+    const lit = s.lit || 0, lit2 = s.lit2 || 0, b = this._bar(s.n, '', lit, s.top || '');
+    b.lit2 = Array.from({ length: lit2 }, (_, i) => lit + i);
+    (s.labels || []).forEach((l, i) => { b.labels[i] = l; });
+    return b;
+  },
+
   scaffoldBar(s, level) {
+    if (s.m === 'frac') return this.fracBar(s);
     if (s.m === 'proba') return this.probaScaffold(s, level);
     if (s.m === 'propor') return this.proporScaffold(s, level);
     if (s.m === 'stats') return this.statsScaffold(s, level);

@@ -1,7 +1,8 @@
 /* ===== 8 · UI CHAPITRES : liste, parcours, cours, manipulations, résumé à trous, exemples guidés ===== */
 // Schéma en barres (lecture seule) à partir d'une description { k, p, … }
 UI.barBox = (schema, level) => {
-  const box = UI.h('div', { class: 'mbox' }), paint = () => { box.innerHTML = UI.methodBarHtml(MethodKit.scaffoldBar(schema, level)); };
+  const list = [].concat(schema);   // plusieurs barres : une liste de schémas, l'une sous l'autre
+  const box = UI.h('div', { class: 'mbox' }), paint = () => { box.innerHTML = list.map(s => UI.methodBarHtml(MethodKit.scaffoldBar(s, level))).join(''); };
   paint();
   if (schema.anim) { box.append(UI.h('button', { class: 'btn alt small replay', text: '↻ Revoir', onclick: () => { paint(); box.append(box._replay); } })); box._replay = box.lastChild; }   // l'animation se joue seule ; « Revoir » la relance
   return box;

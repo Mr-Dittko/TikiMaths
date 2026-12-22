@@ -1,0 +1,191 @@
+/* ===== 2 · DATA COURS « Les fractions » : lot 1 (6e, leçons f1 à f6). Aucune logique, aucun DOM.
+   Contenu rédigé par Gemini (docs/contenu/fractions_lot1.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
+   Même format de pages que 2-course-pct.js ; `bar` : { m: 'frac', n, lit, lit2, top, labels } ou { m: 'frac', line: { den, max, mark } } (ou une liste). ===== */
+CHAPTERS.frac.programme = 'Niveau 6e : sens quotient, fractions égales, entier + fraction, fraction d’un nombre, comparaison, addition et soustraction. Source : BO cycle 3 (2025), rubrique « Les fractions », voir docs/references.';
+CHAPTERS.frac.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon. La suite du chapitre (5e, 4e, 3e) arrive bientôt.';
+CHAPTERS.frac.course = [
+  { id: 'f1', level: '6e', title: 'La fraction comme quotient', goal: 'Compléter 7 × … = 5', pages: [
+    { t: 'text', k: 'goal', html: 'Une fraction n’est pas seulement une part de gâteau : c’est aussi le <strong>résultat exact d’une division</strong>.<br>Tu sauras compléter une multiplication à trou avec une fraction.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Quel nombre complète l’égalité : 4 × … = 28 ?', c: ['7', '6', '24', '32'], a: 0, e: 'On divise 28 par 4 : 28 ÷ 4 = 7, donc 4 × 7 = 28.' },
+      { p: 'Dans la fraction 3/5, quel est le dénominateur ?', c: ['5', '3', '8', '2'], a: 0, e: 'Le dénominateur est le nombre écrit sous la barre de fraction : c’est 5.' }] },
+    { t: 'text', k: 'discover', title: 'Partager 3 m', html: 'On coupe une ficelle de 3 m en 4 morceaux égaux.<br>① La longueur d’un morceau est le résultat de la division : 3 ÷ 4.<br>② En fraction, ce nombre s’écrit 3/4. Ici : 3 ÷ 4 = 0,75.<br>③ Les 4 morceaux refont 3 m :<br>4 × 3/4 = 3.', bar: { m: 'frac', n: 4, lit: 1, top: '3 m', labels: ['3/4'] } },
+    { t: 'steps', title: '7 × … = 5', intro: 'Complète l’égalité : <strong>7 × … = 5</strong>.', steps: [
+      'Le nombre cherché est le <strong>quotient</strong> de 5 par 7.',
+      'La division de 5 par 7 ne s’arrête jamais : il n’y a pas d’écriture décimale exacte.',
+      'On écrit donc la fraction exacte : <strong>5/7</strong>.',
+      'On vérifie avec la définition : 7 × 5/7 = 5.'] },
+    { t: 'try', spec: { frac: 'quotient' }, stepQ: true, label: 'À toi : écris le quotient' },
+    { t: 'text', k: 'proof', title: 'Le quotient', html: '<em>Définition, vérifiée sur un exemple puis admise pour tous les entiers (avec b ≠ 0).</em><br>La division est l’opération inverse de la multiplication.<br>Exemple : 3 ÷ 4 = 0,75 et 4 × 0,75 = 3.<br>Le quotient a/b est le résultat exact de a ÷ b : c’est le nombre tel que b × a/b = a.' },
+    { t: 'text', k: 'trap', html: '<strong>Ne confonds pas le haut et le bas !</strong><br>Pour 7 × … = 3, on cherche 3 ÷ 7 : c’est 3/7, et non 7/3.<br>Contre-exemple : 7 × 7/3 = 49/3, soit plus de 16. Ce n’est pas 3.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'La fraction a/b est le résultat exact de la {{a}} de a par b, avec b différent de {{b}}.', blanks: { a: 'division', b: 'zéro' }, distract: ['multiplication', 'soustraction', 'un'], ex: 'Ex. : 3/4 = 3 ÷ 4 = 0,75.' },
+      { text: 'Le quotient a/b est le nombre qui, multiplié par {{a}}, donne {{b}}.', blanks: { a: 'b', b: 'a' }, distract: ['1', '10', 'a + b'], ex: 'Ex. : 7 × 5/7 = 5.' },
+      { text: 'Quand la division ne s’arrête jamais, le quotient n’a pas d’écriture {{a}} exacte : on garde la {{b}}.', blanks: { a: 'décimale', b: 'fraction' }, distract: ['fractionnaire', 'division', 'somme'], ex: 'Ex. : 5 ÷ 3 = 1,666… donc la valeur exacte est 5/3.' }] },
+    { t: 'cahier', title: 'Bilan : la fraction comme quotient', lines: [
+      '<strong>Titre :</strong> La fraction comme quotient.',
+      'a et b sont deux entiers, avec [[b ≠ 0]].',
+      '① [[a/b]] est le [[quotient]] exact de a par b.',
+      '② C’est le nombre tel que [[b × a/b = a]].',
+      '③ a/b peut être entier, décimal ou [[non décimal]].',
+      'Ex. : 6/2 = 3 ; 3/4 = 0,75 ; 3 × 5/3 = 5.'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Quel nombre complète exactement 9 × … = 4 ?', c: ['4/9', '9/4', '5', '4/13'], a: 0, e: 'Le quotient exact de 4 par 9 s’écrit 4/9, car 9 × 4/9 = 4.' },
+      { p: 'Combien vaut 11 × 7/11 ?', c: ['7', '11', '77', '7/121'], a: 0, e: 'Par définition du quotient, multiplier 7/11 par 11 redonne 7.' },
+      { p: 'Laquelle de ces fractions n’est PAS un nombre décimal ?', c: ['2/3', '3/4', '7/2', '12/3'], a: 0, e: 'La division de 2 par 3 ne s’arrête jamais, alors que 3/4 = 0,75, 7/2 = 3,5 et 12/3 = 4.' }] }
+  ] },
+
+  { id: 'f2', level: '6e', title: 'Fractions égales et simplification', goal: '15/20 = 3/4', pages: [
+    { t: 'text', k: 'goal', html: 'Une même quantité peut s’écrire avec plusieurs fractions différentes.<br>Tu sauras fabriquer des <strong>fractions égales</strong> et <strong>simplifier</strong> une fraction.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Par quel nombre multiplie-t-on 4 pour obtenir 28 ?', c: ['7', '6', '8', '24'], a: 0, e: 'Dans la table de 4 : 4 × 7 = 28.' },
+      { p: 'Quel nombre est divisible à la fois par 2 et par 5 ?', c: ['30', '25', '18', '12'], a: 0, e: 'Un nombre divisible par 2 et par 5 se termine par 0, comme 30.' }] },
+    { t: 'text', k: 'discover', title: 'Compléter 2/3 = …/12', html: '① Pour passer de 3 à 12, on multiplie par 4 : 3 × 4 = 12.<br>② On multiplie aussi le numérateur par 4 : 2 × 4 = 8.<br>③ On obtient une fraction égale : 2/3 = 8/12.', bar: [{ m: 'frac', n: 3, lit: 2, top: '2/3' }, { m: 'frac', n: 12, lit: 8, top: '8/12' }] },
+    { t: 'steps', title: 'Simplifier 15/20', steps: [
+      'On cherche un <strong>diviseur commun</strong> à 15 et 20.',
+      '15 et 20 se terminent par 5 ou 0 : ils sont divisibles par 5.',
+      'On divise en haut et en bas par 5 : 15 ÷ 5 = 3 et 20 ÷ 5 = 4.',
+      'On obtient la fraction simplifiée : <strong>15/20 = 3/4</strong>.'] },
+    { t: 'try', spec: { frac: 'equal' }, stepQ: true, label: 'À toi : complète l’égalité' },
+    { t: 'try', spec: { frac: 'simplify' }, stepQ: true, label: 'À toi : simplifie' },
+    { t: 'text', k: 'proof', title: 'Pourquoi 2/3 = 4/6', html: '<em>Propriété vérifiée sur une représentation (la démonstration générale sera vue au cycle 4).</em><br>On recoupe chaque tiers en 2 : il y a 2 fois plus de parts (3 × 2 = 6) et 2 fois plus de parts colorées (2 × 2 = 4). La longueur colorée ne change pas.', bar: [{ m: 'frac', n: 3, lit: 2, top: '2/3' }, { m: 'frac', n: 6, lit: 4, top: '4/6' }] },
+    { t: 'text', k: 'trap', html: 'On n’a <strong>jamais</strong> le droit d’ajouter ou de soustraire un même nombre en haut et en bas !<br>Contre-exemple : 1/2 = 0,5. En ajoutant 2 en haut et en bas, on obtient 3/4 = 0,75. Or 0,5 ≠ 0,75.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Pour obtenir une fraction égale, on peut {{a}} le numérateur et le dénominateur par un {{b}} nombre non nul.', blanks: { a: 'multiplier', b: 'même' }, distract: ['augmenter', 'diminuer', 'autre'], ex: 'Ex. : 2/3 = ⟦2 × 4|3 × 4⟧ = 8/12.' },
+      { text: 'Simplifier une fraction, c’est {{a}} le numérateur et le dénominateur par un même nombre, pour obtenir des nombres plus {{b}}.', blanks: { a: 'diviser', b: 'petits' }, distract: ['retrancher', 'grands', 'augmenter'], ex: 'Ex. : 15/20 = ⟦15 ÷ 5|20 ÷ 5⟧ = 3/4.' }] },
+    { t: 'cahier', title: 'Bilan : fractions égales', lines: [
+      '<strong>Titre :</strong> Fractions égales et simplification.',
+      'Une fraction ne change pas si on [[multiplie]] ou si on [[divise]]',
+      'le numérateur et le dénominateur par un [[même nombre non nul]].',
+      '⚠️ Jamais d’addition ni de soustraction !',
+      'Ex. : 2/3 = [[8/12]] (en multipliant par 4).',
+      'Ex. : 15/20 = [[3/4]] (en divisant par 5).'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Quelle fraction est égale à 3/5 ?', c: ['12/20', '6/8', '12/15', '5/7'], a: 0, e: 'On multiplie par 4 : 3 × 4 = 12 et 5 × 4 = 20.' },
+      { p: 'Complète l’égalité : 7/4 = ⟦35|…⟧', c: ['20', '32', '28', '16'], a: 0, e: 'On a multiplié 7 par 5 pour obtenir 35, donc on calcule 4 × 5 = 20.' },
+      { p: 'Quelle est la forme simplifiée de 24/30 ?', c: ['4/5', '12/10', '3/4', '2/3'], a: 0, e: 'On divise par 6 : 24 ÷ 6 = 4 et 30 ÷ 6 = 5.' }] }
+  ] },
+
+  { id: 'f3', level: '6e', title: 'Entier + fraction et encadrement', goal: '17/5 = 3 + 2/5', pages: [
+    { t: 'text', k: 'goal', html: 'Quand le numérateur dépasse le dénominateur, la fraction contient des <strong>unités entières</strong>.<br>Tu sauras l’écrire sous la forme entier + fraction, puis l’encadrer entre deux entiers consécutifs.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Division euclidienne de 17 par 5 : quels sont le quotient et le reste ?', c: ['quotient 3, reste 2', 'quotient 2, reste 7', 'quotient 4, reste 3', 'quotient 3, reste 5'], a: 0, e: '17 = 5 × 3 + 2, et le reste 2 est bien inférieur à 5.' },
+      { p: 'Combien vaut la fraction 12/4 ?', c: ['3', '4', '8', '16'], a: 0, e: 'Douze quarts valent 12 ÷ 4 = 3 unités entières.' }] },
+    { t: 'text', k: 'discover', title: 'Décomposer 17/5', html: '① Combien de fois 5 rentre dans 17 ? On a 17 = 5 × 3 + 2.<br>② Il y a 3 unités entières et il reste 2 cinquièmes.<br>③ On écrit 17/5 = 3 + 2/5.<br>Donc 3 < 17/5 < 4.', bar: { m: 'frac', line: { den: 5, max: 4, mark: 17 } } },
+    { t: 'steps', title: 'Décomposer 23/4', intro: 'Écris <strong>23/4</strong> en entier + fraction, puis encadre-le.', steps: [
+      'Division euclidienne de 23 par 4 : 23 = 4 × 5 + 3.',
+      'Le quotient 5 donne le nombre d’unités entières.',
+      'Le reste 3 donne le numérateur restant : 23/4 = 5 + 3/4.',
+      'Comme 3/4 est inférieur à 1, on obtient : <strong>5 < 23/4 < 6</strong>.'] },
+    { t: 'try', spec: { frac: 'mixed' }, stepQ: true, label: 'À toi : décompose' },
+    { t: 'text', k: 'proof', title: 'Pourquoi 23/4 = 5 + 3/4', html: '<em>Propriété vérifiée sur un exemple (division euclidienne).</em><br>Comme 23 = 4 × 5 + 3, on partage 23 quarts en 20 quarts et 3 quarts : 23/4 = 20/4 + 3/4.<br>Or 20/4 = 5, et 3/4 est inférieur à 1 (car 3 < 4).<br>Donc 23/4 = 5 + 3/4.' },
+    { t: 'text', k: 'trap', html: 'La fraction restante doit être <strong>inférieure à 1</strong> !<br>Contre-exemple : écrire 19/5 = 2 + 9/5 est exact, mais 9/5 dépasse encore 1.<br>On prend le plus grand quotient : 19 = 5 × 3 + 4, donc 19/5 = 3 + 4/5.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Pour décomposer une fraction supérieure à 1, on fait la division {{a}} du numérateur par le dénominateur.', blanks: { a: 'euclidienne' }, distract: ['décimale', 'à virgule', 'exacte'], ex: 'Ex. : pour 17/5, on écrit 17 = 5 × 3 + 2.' },
+      { text: 'Le {{a}} donne le nombre entier et le {{b}} donne le numérateur de la fraction restante.', blanks: { a: 'quotient', b: 'reste' }, distract: ['diviseur', 'dénominateur', 'produit'], ex: 'Ex. : 17/5 = 3 + 2/5.' },
+      { text: 'La fraction est alors comprise entre le quotient et l’entier {{a}}.', blanks: { a: 'suivant' }, distract: ['précédent', 'double', 'opposé'], ex: 'Ex. : 3 < 17/5 < 4.' }] },
+    { t: 'cahier', title: 'Bilan : entier + fraction', lines: [
+      '<strong>Titre :</strong> Entier + fraction et encadrement.',
+      '① On fait la [[division euclidienne]] du numérateur par le dénominateur.',
+      '② Le [[quotient]] donne les unités entières ; le [[reste]] devient le numérateur.',
+      '③ La fraction est comprise entre le quotient et l’entier [[suivant]].',
+      'Ex. : 23 = 4 × 5 + 3, donc 23/4 = [[5 + 3/4]].',
+      'Encadrement : [[5 < 23/4 < 6]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Comment s’écrit 19/4 sous la forme entier + fraction inférieure à 1 ?', c: ['4 + 3/4', '3 + 4/4', '4 + 19/4', '5 + 1/4'], a: 0, e: '19 = 4 × 4 + 3, donc 19/4 = 4 + 3/4.' },
+      { p: 'Entre quels entiers consécutifs est comprise 25/6 ?', c: ['4 et 5', '3 et 4', '5 et 6', '6 et 7'], a: 0, e: '25 = 6 × 4 + 1, donc 25/6 = 4 + 1/6.' },
+      { p: 'Quelle fraction est égale à 3 + 2/7 ?', c: ['23/7', '5/7', '32/7', '14/7'], a: 0, e: '3 unités font 21/7, et 21/7 + 2/7 = 23/7.' }] }
+  ] },
+
+  { id: 'f4', level: '6e', title: 'Calculer une fraction d’un nombre', goal: '2/5 de 60 €', pages: [
+    { t: 'text', k: 'goal', html: 'Calculer une fraction d’un nombre, c’est <strong>multiplier</strong> cette fraction par ce nombre.<br>Tu sauras calculer 2/5 de 60 € en choisissant l’ordre de calcul le plus malin.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Combien vaut un quart de 24 billes ?', c: ['6 billes', '4 billes', '12 billes', '20 billes'], a: 0, e: 'Un quart de 24 : 24 ÷ 4 = 6.' },
+      { p: 'Combien vaut 3 × 1/5 ?', c: ['3/5', '3/15', '4/5', '1/15'], a: 0, e: 'Trois fois un cinquième, c’est trois cinquièmes : 3/5.' }] },
+    { t: 'text', k: 'discover', title: '2/5 de 60 €', html: '① « 2/5 de 60 » s’écrit avec une multiplication : 2/5 × 60.<br>② On cherche un cinquième : 60 ÷ 5 = 12.<br>③ On prend 2 parts : 2 × 12 = 24.<br>Donc 2/5 × 60 = 24, soit 24 €.', bar: { m: 'frac', n: 5, lit: 2, top: '60 €', labels: ['12', '12', '12', '12', '12'] } },
+    { t: 'steps', title: '5/4 × 3', intro: 'Calcule <strong>5/4 × 3</strong> (3 n’est pas dans la table de 4).', steps: [
+      '3 n’est pas un multiple de 4 : diviser d’abord donne un nombre à virgule.',
+      'On multiplie d’abord les deux entiers du haut : 5 × 3 = 15.',
+      'On garde le dénominateur 4 : <strong>5/4 × 3 = 15/4</strong>.',
+      'En écriture décimale : 15 ÷ 4 = 3,75.'] },
+    { t: 'text', k: 'discover', title: '💡 Astuce', html: 'Quand le nombre entier est dans la table du dénominateur, <strong>divise en premier</strong> !<br>Pour 3/7 × 42 : 42 ÷ 7 = 6, puis 3 × 6 = 18.<br>C’est bien plus rapide que 3 × 42 = 126, puis 126 ÷ 7.' },
+    { t: 'try', spec: { frac: 'of' }, stepQ: true, label: 'À toi : calcule la fraction' },
+    { t: 'text', k: 'proof', title: 'Deux chemins, un résultat', html: '<em>Propriété vérifiée sur un exemple (dénominateur non nul).</em><br>Prendre 2/5 de 60, c’est prendre 2 fois un cinquième de 60 : 2 × 12 = 24.<br>On trouve le même résultat avec ⟦2 × 60|5⟧ = 120/5 = 24.' },
+    { t: 'text', k: 'trap', html: 'Ne multiplie <strong>jamais</strong> le dénominateur par l’entier !<br>Contre-exemple : 3 × 2/5 = 6/5, et non 6/15.<br>En effet 6/15 = 2/5 : la fraction n’aurait même pas grandi.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Calculer une fraction d’un nombre revient à {{a}} la fraction par ce {{b}}.', blanks: { a: 'multiplier', b: 'nombre' }, distract: ['diviser', 'ajouter', 'dénominateur'], ex: 'Ex. : 3/4 de 28 = 3/4 × 28.' },
+      { text: 'Pour calculer a/b × c, on {{a}} d’abord c par b quand cela tombe juste, puis on multiplie par {{b}}.', blanks: { a: 'divise', b: 'a' }, distract: ['multiplie', 'b', 'c'], ex: 'Ex. : 28 ÷ 4 = 7, puis 3 × 7 = 21.' }] },
+    { t: 'cahier', title: 'Bilan : fraction d’un nombre', lines: [
+      '<strong>Titre :</strong> Calculer une fraction d’un nombre.',
+      'Prendre [[a/b]] d’un nombre c, c’est calculer [[a/b × c]].',
+      '① Si c est multiple de b : on [[divise]] par b, puis on multiplie par a.',
+      '② Sinon : on multiplie a par c, et on [[garde]] le dénominateur b.',
+      'Ex. : 2/5 × 60 = 2 × 12 = [[24]].',
+      'Ex. : 5/4 × 3 = [[15/4]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Combien vaut 3/4 de 32 € ?', c: ['24 €', '8 €', '12 €', '28 €'], a: 0, e: '32 ÷ 4 = 8, puis 3 × 8 = 24.' },
+      { p: 'Combien vaut 7 × 2/3 ?', c: ['14/3', '14/21', '9/3', '2/21'], a: 0, e: 'On multiplie seulement le numérateur : 7 × 2 = 14, donc 14/3.' },
+      { p: 'Quel calcul donne le même résultat que 4/7 × 35 ?', c: ['4 × (35 ÷ 7)', '(35 ÷ 4) × 7', '4 ÷ (35 × 7)', '35 + 4/7'], a: 0, e: 'On divise d’abord : 35 ÷ 7 = 5, puis 4 × 5 = 20.' }] }
+  ] },
+
+  { id: 'f5', level: '6e', title: 'Comparer des fractions', goal: '3 réflexes sans calcul', pages: [
+    { t: 'text', k: 'goal', html: 'Trois réflexes simples permettent de comparer très vite deux fractions.<br>Tu sauras repérer le bon réflexe en un coup d’œil.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Parmi ces fractions, laquelle est égale à 1 ?', c: ['7/7', '7/1', '1/7', '7/10'], a: 0, e: 'Quand le numérateur et le dénominateur sont égaux (non nuls), la fraction vaut 1.' },
+      { p: 'La fraction 9/5 est-elle plus grande ou plus petite que 1 ?', c: ['Plus grande que 1', 'Plus petite que 1', 'Égale à 1', 'On ne peut pas savoir'], a: 0, e: '9 est supérieur à 5 : 9/5 dépasse une unité entière (5/5).' }] },
+    { t: 'text', k: 'discover', title: 'Trois réflexes', html: '① Même dénominateur : les parts ont la même taille. 7/9 > 5/9.<br>② Même numérateur : plus le dénominateur est grand, plus la part est petite. 3/4 > 3/8.<br>③ Comparer à 1 : 7/8 < 1 < 10/9.', bar: [{ m: 'frac', n: 4, lit: 3, top: '3/4' }, { m: 'frac', n: 8, lit: 3, top: '3/8' }] },
+    { t: 'steps', title: 'Ranger trois fractions', intro: 'Range dans l’ordre croissant : <strong>5/8 ; 9/8 ; 5/6</strong>.', steps: [
+      'On compare à 1 : seule 9/8 dépasse 1. C’est la plus grande.',
+      'Il reste 5/8 et 5/6 : elles ont le même numérateur.',
+      'Des huitièmes sont plus petits que des sixièmes, donc 5/8 < 5/6.',
+      'Ordre croissant : <strong>5/8 < 5/6 < 9/8</strong>.'] },
+    { t: 'try', spec: { frac: 'compare' }, label: 'À toi : compare' },
+    { t: 'text', k: 'proof', title: 'Pourquoi 4/5 > 4/9', html: '<em>Propriété vérifiée sur un exemple (partage d’une même unité).</em><br>Un gâteau coupé en 5 parts égales donne des parts plus grandes que coupé en 9. Donc 1/5 > 1/9.<br>En prenant 4 parts de chaque : 4/5 > 4/9.' },
+    { t: 'text', k: 'trap', html: 'Avec le même numérateur, l’ordre <strong>s’inverse</strong> !<br>Contre-exemple : 8 est plus grand que 3, mais 1/8 est plus petit que 1/3.<br>Plus on coupe en beaucoup de parts, plus chaque part est petite.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Si deux fractions ont le même {{a}}, la plus grande a le plus {{b}} numérateur.', blanks: { a: 'dénominateur', b: 'grand' }, distract: ['numérateur', 'petit', 'simple'], ex: 'Ex. : 7/9 > 5/9 car 7 > 5.' },
+      { text: 'Si deux fractions ont le même {{a}}, la plus grande a le plus {{b}} dénominateur.', blanks: { a: 'numérateur', b: 'petit' }, distract: ['dénominateur', 'grand', 'long'], ex: 'Ex. : 3/4 > 3/7 car 4 < 7.' },
+      { text: 'Une fraction est inférieure à {{a}} quand son numérateur est plus {{b}} que son dénominateur.', blanks: { a: '1', b: 'petit' }, distract: ['0', 'grand', 'proche'], ex: 'Ex. : 7/8 < 1 et 10/9 > 1, donc 7/8 < 10/9.' }] },
+    { t: 'cahier', title: 'Bilan : comparer (3 réflexes)', lines: [
+      '<strong>Titre :</strong> Comparer des fractions.',
+      '① Même dénominateur : la plus grande a le plus [[grand]] numérateur.',
+      '② Même numérateur : la plus grande a le plus [[petit]] dénominateur.',
+      '③ Numérateur plus petit que le dénominateur : la fraction est inférieure à [[1]].',
+      'Ex. : [[7/9 > 5/9]] ; [[3/4 > 3/7]] ; [[7/8 < 1 < 10/9]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Quelle est la plus grande fraction entre 5/7 et 5/9 ?', c: ['5/7', '5/9', 'Elles sont égales', 'On ne peut pas savoir'], a: 0, e: 'Même numérateur : des septièmes sont plus grands que des neuvièmes.' },
+      { p: 'Quelle comparaison est vraie ?', c: ['11/12 < 4/3', '11/12 > 4/3', '11/12 = 4/3', '4/3 < 1'], a: 0, e: '11/12 est inférieur à 1 et 4/3 est supérieur à 1.' },
+      { p: 'Quelle liste est rangée dans l’ordre croissant ?', c: ['3/8 < 3/5 < 7/6', '3/5 < 3/8 < 7/6', '7/6 < 3/8 < 3/5', '3/8 < 7/6 < 3/5'], a: 0, e: '3/8 < 3/5 (même numérateur), toutes deux inférieures à 1, puis 7/6 > 1.' }] }
+  ] },
+
+  { id: 'f6', level: '6e', title: 'Additionner et soustraire', goal: '2/5 + 3/10', pages: [
+    { t: 'text', k: 'goal', html: 'Pour additionner ou soustraire des fractions, les parts doivent avoir la <strong>même taille</strong>.<br>Tu sauras le faire quand un dénominateur est un multiple de l’autre.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Combien vaut 3/7 + 2/7 ?', c: ['5/7', '5/14', '6/7', '1/7'], a: 0, e: '3 septièmes plus 2 septièmes font 5 septièmes.' },
+      { p: 'Complète l’égalité : 2/3 = ⟦…|12⟧', c: ['8', '6', '11', '4'], a: 0, e: 'On a multiplié 3 par 4, donc on calcule 2 × 4 = 8.' }] },
+    { t: 'text', k: 'discover', title: '2/5 + 3/10', html: '① 10 est dans la table de 5 : on choisit 10 comme dénominateur commun.<br>② On transforme : 2/5 = ⟦2 × 2|5 × 2⟧ = 4/10.<br>③ On additionne les numérateurs et on garde 10 :<br>4/10 + 3/10 = 7/10.', bar: { m: 'frac', n: 10, lit: 4, lit2: 3, top: '4/10 + 3/10' } },
+    { t: 'steps', title: '5/4 − 3/8', steps: [
+      'On repère le multiple : 8 = 4 × 2, donc on met tout sur 8.',
+      'On multiplie en haut et en bas par 2 : 5/4 = 10/8.',
+      'On soustrait les numérateurs et on garde 8 : 10/8 − 3/8 = 7/8.',
+      'Le résultat est <strong>7/8</strong>.'] },
+    { t: 'text', k: 'discover', title: 'Avec un entier', html: 'On remplace l’entier par une fraction de même dénominateur.<br>Exemple : 1 = 5/5, donc 1 − 2/5 = 5/5 − 2/5 = 3/5.<br>Exemple : 2 = 8/4, donc 2 + 3/4 = 8/4 + 3/4 = 11/4.' },
+    { t: 'try', spec: { frac: 'addsub' }, stepQ: true, label: 'À toi : calcule' },
+    { t: 'text', k: 'proof', title: 'Compter des parts', html: '<em>Propriété vérifiée sur un exemple (parts de même taille).</em><br>Calculer 3/7 + 2/7, c’est compter 3 septièmes et 2 septièmes : 5 septièmes.<br>Si les dénominateurs diffèrent, on passe d’abord par une fraction égale.', bar: { m: 'frac', n: 7, lit: 3, lit2: 2, top: '3/7 + 2/7' } },
+    { t: 'text', k: 'trap', html: 'On n’additionne <strong>jamais</strong> les dénominateurs !<br>Contre-exemple : une moitié plus une moitié font un entier : 1/2 + 1/2 = 1.<br>En additionnant les dénominateurs, on trouverait 2/4, soit une moitié : c’est faux.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Pour additionner ou soustraire deux fractions, elles doivent d’abord avoir le même {{a}}.', blanks: { a: 'dénominateur' }, distract: ['numérateur', 'résultat', 'quotient'], ex: 'Ex. : pour 2/5 + 3/10, on transforme 2/5 en 4/10.' },
+      { text: 'On calcule seulement avec les {{a}} et on {{b}} le dénominateur commun.', blanks: { a: 'numérateurs', b: 'garde' }, distract: ['dénominateurs', 'additionne', 'multiplie'], ex: 'Ex. : 4/10 + 3/10 = 7/10.' }] },
+    { t: 'cahier', title: 'Bilan : additionner et soustraire', lines: [
+      '<strong>Titre :</strong> Additionner et soustraire des fractions.',
+      '① On met les deux fractions au [[même dénominateur]].',
+      '② On calcule avec les [[numérateurs]] uniquement.',
+      '③ On [[garde]] le dénominateur commun.',
+      '⚠️ On n’additionne jamais les dénominateurs !',
+      'Ex. : 5/4 − 3/8 = [[10/8]] − 3/8 = [[7/8]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Combien vaut 1/3 + 5/6 ?', c: ['7/6', '6/9', '6/6', '2/6'], a: 0, e: '1/3 = 2/6, puis 2/6 + 5/6 = 7/6.' },
+      { p: 'Combien vaut 2/3 − 1/12 ?', c: ['7/12', '1/9', '1/12', '9/12'], a: 0, e: '2/3 = 8/12, puis 8/12 − 1/12 = 7/12.' },
+      { p: 'Combien vaut 1 − 3/7 ?', c: ['4/7', '2/7', '3/6', '4/1'], a: 0, e: '1 = 7/7, puis 7/7 − 3/7 = 4/7.' }] }
+  ] }
+];

@@ -81,6 +81,16 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
     const subs = pg.stepQ ? UI.stepSubs(q) : null; let si = 0;
+    if (!subs && q.val === undefined) {   // pas de nombre à taper (comparaison de fractions) : 4 choix
+      const btns = q.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => {
+        if (done) return; done = true; const ok = n === q.answerIndex;
+        btns.forEach((b, m) => { b.disabled = true; if (m === q.answerIndex) b.className = 'choice correct'; else if (m === n) b.className = 'choice wrong'; });
+        fb.replaceChildren(h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? '✅ Bravo !' : '❌ Pas tout à fait' }), h('p', { class: 'explain', html: q.explain }));
+        if (!UI.fits()) btns.forEach((b, m) => { b.hidden = m !== n && m !== q.answerIndex; });
+        UI.squeeze(btns.filter((b, m) => m !== q.answerIndex));
+        unlock(); } }));
+      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), h('div', { class: 'choices', role: 'group' }, btns), fb]));
+    } else {
     if (subs) bar = false;   // le schéma est une aide à la demande (il donnerait déjà la réponse de l'étape 1)
     const paint = () => barBox.replaceChildren(...(bar && q.schema ? [UI.barBox(q.schema, pg.scaffold === 'full' ? 'full' : 'half')] : []));
     const hint = q.schema ? h('button', { class: 'link', text: '💡 Indice : montre-moi le schéma', hidden: bar, onclick: () => { bar = true; paint(); hint.hidden = true; } }) : null;
@@ -102,6 +112,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     setPrompt();
     body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, barBox, row, h('div', { class: 'helprow' }, hint, help), go, fb]));
     paint();
+    }
   } else if (pg.t === 'cloze') {
     // Texte à trous du bilan : on touche un mot, puis un trou ; l'exemple reste sous la phrase pour associer méthode et exemple
     let pi = 0, sel = null, placed = {}, status = {}, tries = 0;

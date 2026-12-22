@@ -503,6 +503,26 @@ const bk = (async () => {
   const rc = T.getState().chapters.pct; rc.course = {}; T.Chapters.markCourse('pct', 'l1'); check('leçon marquée, étape en cours', rc.course.l1 && !T.Chapters.steps('pct')[0].done);
   for (const L of CR) if (!L.optional) T.Chapters.markCourse('pct', L.id); check('étape Cours terminée sans la leçon facultative', T.Chapters.steps('pct')[0].done);
   check('migration : leçons inconnues ignorées', Object.keys(T.Storage.migrate({ chapters: { pct: { course: { l1: true, zz: true } } } }).chapters.pct.course).join() === 'l1,l2,l3,l9,l7,l4,l5,l10,l11,l12,l8,l6');
+  // --- Chapitre Fractions : cours (lot 1, 6e) ---
+  { const FR = CHAPTERS.frac.course, st = T.getState();
+    check('fractions : 6 leçons f1 à f6, niveau 6e', FR.map(l => l.id).join() === 'f1,f2,f3,f4,f5,f6' && FR.every(l => l.level === '6e'));
+    for (const L of FR) {
+      check(`leçon ${L.id} : objectif, démonstration avec statut, piège, texte à trous, bilan, vérification`, L.pages[0].k === 'goal' && L.pages.some(p => p.k === 'proof' && /<em>[^<]*(admise|démontrée|vérifiée)/.test(p.html)) && ['cloze', 'cahier'].every(t => L.pages.some(p => p.t === t)) && L.pages.some(p => p.k === 'trap') && L.pages[L.pages.length - 1].title === 'Je vérifie');
+      L.pages.forEach((pg, i) => {
+        if (pg.t === 'quiz') check(`${L.id} p${i + 1} : quiz à 4 choix distincts`, pg.qs.every(q => q.c.length === 4 && new Set(q.c).size === 4 && q.a === 0 && q.e));
+        if (pg.t === 'cloze') check(`${L.id} p${i + 1} : texte à trous (trous définis, mots pièges différents, exemple)`, pg.parts.every(x => x.ex && Object.keys(x.blanks).every(k => x.text.includes(`{{${k}}}`)) && x.distract.every(d => !Object.values(x.blanks).includes(d))));
+        if (pg.t === 'cahier') check(`${L.id} p${i + 1} : crochets du bilan appariés`, pg.lines.every(x => (x.match(/\[\[/g) || []).length === (x.match(/\]\]/g) || []).length));
+        if (pg.bar) check(`${L.id} p${i + 1} : schéma`, [].concat(pg.bar).every(b => { const h = UI.methodBarHtml(T.MethodKit.scaffoldBar(b, 'full')); return h.length > 40 && !/NaN|undefined/.test(h); }));
+        st.chapters.frac.pos = {}; UI.go('courseLesson', 'frac', L.id, i); check(`${L.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page'), fakeRoot.text.slice(0, 80));
+      });
+    }
+    st.chapters.frac.pos = {}; UI.go('courseLesson', 'frac', 'f5', FR[4].pages.findIndex(p => p.t === 'try'));
+    const next = () => fakeRoot.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0];
+    const blocked = next().disabled; fakeRoot.find(n => n.tagName === 'button' && n.className === 'choice')[0].onclick();
+    check('fractions : comparaison en 4 choix, Suivant débloqué après réponse', blocked && !next().disabled);
+    check('fractions : série par leçons (10 questions distinctes)', FR.every(L => T.Chapters.series('frac', [L.id]).length === 10));
+    st.chapters.frac.pos = {};
+  }
 })();
 bk.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);
