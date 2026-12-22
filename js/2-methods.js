@@ -78,10 +78,24 @@ const MethodKit = {
     if (s.m === 'stats') return this.statsScaffold(s, level);
     if (s.m === 'interet') return this.interetScaffold(s, level);
     const c = this.calc(s);
+    if (s.anim && s.k === 'part') return this.animBar(s);
     if (s.k === 'rep') return level === 'full' ? this._bar(c.n, `${c.u} %`, c.k, `${s.p} % = ${c.k}/${c.n}`) : this._bar(c.n, '', 0, `1 part = ${c.u} %`);
     if (s.k === 'part') return level === 'full' ? this._bar(c.n, `${c.pv}`, c.k, `1 part = ${c.u} %`) : this._bar(c.n, '', 0, `1 part = ${c.u} %`);
     if (s.k === 'whole') return this._bar(c.n, level === 'full' ? `${c.each}` : '?', level === 'full' ? c.k : 0, `1 part = ${c.u} %`);
     return this._bar(c.n, '', 0, `1 part = ${c.u} %`);
+  },
+
+  // Leçon « augmenter puis diminuer » : la part ajoutée arrive d'elle-même, la part retirée s'en va d'elle-même
+  _chainAdd(c, n0, s) { const b = this._bar(c.n + 1, `${n0}`, 0, `base : ${s.b} → ${c.up}`); b.anim = { in: [c.n], out: [] }; return b; },
+  _chainDel(c, top) { const b = this._bar(c.n, `${c.each}`, 0, top); b.anim = { in: [], out: [c.n - 1] }; return b; },
+
+  // Barre animée « ajouter / retirer une part » (pages « Je découvre : Augmenter / Réduire ») : anim.in = parts qui arrivent, anim.out = parts qui partent
+  animBar(s) {
+    const c = this.calc(s), plus = s.op === 'plus';
+    const b = this._bar(plus ? c.n + c.k : c.n, `${c.pv}`, 0, `${plus ? 100 + s.p : 100 - s.p} % du départ`), n = b.n;
+    const idx = Array.from({ length: c.k }, (_, i) => n - c.k + i);
+    b.anim = plus ? { in: idx, out: [] } : { in: [], out: idx };
+    return b;
   },
 
   // Ligne de calcul en direct d'une étape à toucher : calc = { term | terms[i] | slots[{c,t}], join, pre, post, done, static }.
@@ -141,9 +155,9 @@ const MethodKit = {
     }
     const n0 = s.b / c.n;
     return [
-      { say: `Départ : <strong>${s.b}</strong> = 100 %, coupé en ${c.n} parts de ${s.p} % (${n0} chacune). On ajoute ${s.p} %.`, bars: [this._bar(c.n, `${n0}`, 0, `base : ${s.b}`)], act: { type: 'btn', label: `➕ Ajouter ${s.p} %`, calc: { static: `${s.b} + ${n0} = ${c.up}` } } },
+      { say: `Départ : <strong>${s.b}</strong> = 100 %, coupé en ${c.n} parts de ${s.p} % (${n0} chacune). On ajoute ${s.p} %.`, bars: [this._chainAdd(c, n0, s)], act: { type: 'btn', label: 'Suivant ➜', calc: { static: `${s.b} + ${n0} = ${c.up}` } } },
       { say: `On a ${c.up}. Mais attention : la barre a grandi, <strong>${c.up} est la nouvelle base</strong> (100 %). Une part vaut maintenant ${c.up} ÷ ${c.n} = <strong>${c.each}</strong>. Touche la part à retirer.`, bars: [this._bar(c.n, `${c.each}`, 0, `nouvelle base : ${c.up}`)], act: { type: 'tap', need: 1, calc: { pre: `${c.up} − `, term: `${c.each}`, done: ` = ${c.val}` } } },
-      { say: `${c.up} − ${c.each} = <strong>${c.val}</strong>. Ce n’est pas ${s.b} : la part retirée (${c.each}) est plus grosse que celle ajoutée (${n0}).`, bars: [this._bar(c.n, `${c.each}`, 1, `résultat : ${c.val}`)], act: { type: 'end' } }
+      { say: `${c.up} − ${c.each} = <strong>${c.val}</strong>. Ce n’est pas ${s.b} : la part retirée (${c.each}) est plus grosse que celle ajoutée (${n0}).`, bars: [this._chainDel(c, `résultat : ${c.val}`)], act: { type: 'end' } }
     ];
   },
 

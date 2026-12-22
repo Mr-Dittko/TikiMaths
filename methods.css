@@ -227,3 +227,10 @@ body.with-nav .rvbar { bottom:64px; } body.rv-on #app { padding-bottom:84px; } b
 .lp .ex { line-height:1.3; } .lp .cloze { line-height:1.9; } .lp .blk-h { margin:6px 0 2px; }
 .lp .cloze { line-height:1.8; } .lp .ex { line-height:1.25; } .lp .bank { margin:2px 0; }
 .lp .pagefoot { margin-top:4px; } .lp .blk { margin:4px 0; }
+/* Animations des barres : une part arrive (.anim-in) ou s'en va (.anim-out) ; .new / .gone = état final, sans mouvement */
+.mcell.new { background:var(--okbg); border-color:var(--ok); } .mcell.gone { opacity:.4; border-style:dashed; text-decoration:line-through; }
+.mcell.anim-in { animation:mcellIn .8s ease .5s both; } .mcell.anim-out { animation:mcellOut .9s ease .5s both; }
+@keyframes mcellIn { from { opacity:0; transform:translateX(-36px) scale(.5); } 60% { opacity:1; transform:translateX(6px) scale(1.08); } to { opacity:1; transform:none; } }
+@keyframes mcellOut { from { opacity:1; transform:none; } 40% { transform:translateY(-8px) scale(1.05); } to { opacity:.4; transform:translateY(10px) scale(.92); } }
+.replay { min-height:44px; margin-top:6px; }
+@media (prefers-reduced-motion: reduce) { .mcell.anim-in, .mcell.anim-out { animation:none; } }

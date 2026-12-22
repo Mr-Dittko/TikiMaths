@@ -140,8 +140,8 @@ CHAPTERS.pct.course = [
     { t: 'quiz', title: 'Rappel', qs: [
       { p: '20 % de 50 € ?', c: ['10 €', '20 €', '30 €', '25 €'], a: 0, e: '20 % = 1 part sur 5 : 50 ÷ 5 = 10.' },
       { p: '25 % de 40 € ?', c: ['10 €', '25 €', '4 €', '15 €'], a: 0, e: '25 % = 1 part sur 4 : 40 ÷ 4 = 10.' }] },
-    { t: 'text', k: 'discover', title: 'Augmenter', html: 'Un article coûte 80 €. Son prix <strong>augmente de 25 %</strong>.<br>Le prix de départ est le tout : <strong>100 %</strong>. On <strong>ajoute</strong> 25 % : la nouvelle barre vaut 125 % du départ.<br>① 25 % de 80 = 20. ② 80 + 20 = <strong>100 €</strong>.', bar: { k: 'part', p: 25, b: 80, op: 'plus' } },
-    { t: 'text', k: 'discover', title: 'Réduire', html: 'Même article à 80 €, mais en <strong>réduction de 25 %</strong> : on <strong>enlève</strong> 25 % du prix de départ.<br>① 25 % de 80 = 20. ② 80 − 20 = <strong>60 €</strong>.', bar: { k: 'part', p: 25, b: 80, op: 'minus' } },
+    { t: 'text', k: 'discover', title: 'Augmenter', html: 'Un article coûte 80 €. Son prix <strong>augmente de 25 %</strong>.<br>Le prix de départ est le tout : <strong>100 %</strong>. On <strong>ajoute</strong> 25 % : la nouvelle barre vaut 125 % du départ.<br>① 25 % de 80 = 20. ② 80 + 20 = <strong>100 €</strong>.', bar: { k: 'part', p: 25, b: 80, op: 'plus', anim: true } },
+    { t: 'text', k: 'discover', title: 'Réduire', html: 'Même article à 80 €, mais en <strong>réduction de 25 %</strong> : on <strong>enlève</strong> 25 % du prix de départ.<br>① 25 % de 80 = 20. ② 80 − 20 = <strong>60 €</strong>.', bar: { k: 'part', p: 25, b: 80, op: 'minus', anim: true } },
     { t: 'try', spec: { mk: 'part', op: 'plus' }, scaffold: 'half', label: 'À toi : une augmentation' },
     { t: 'try', spec: { mk: 'part', op: 'minus' }, scaffold: 'none', label: 'À toi : une réduction' },
     { t: 'lesson', k: 'chain', title: 'Je manipule', html: 'Que se passe-t-il si on augmente de 20 % puis qu’on diminue de 20 % ? Découvre-le.' },

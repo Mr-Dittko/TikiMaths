@@ -1,6 +1,11 @@
 /* ===== 8 · UI CHAPITRES : liste, parcours, cours, manipulations, résumé à trous, exemples guidés ===== */
 // Schéma en barres (lecture seule) à partir d'une description { k, p, … }
-UI.barBox = (schema, level) => { const box = UI.h('div', { class: 'mbox' }); box.innerHTML = UI.methodBarHtml(MethodKit.scaffoldBar(schema, level)); return box; };
+UI.barBox = (schema, level) => {
+  const box = UI.h('div', { class: 'mbox' }), paint = () => { box.innerHTML = UI.methodBarHtml(MethodKit.scaffoldBar(schema, level)); };
+  paint();
+  if (schema.anim) { box.append(UI.h('button', { class: 'btn alt small replay', text: '↻ Revoir', onclick: () => { paint(); box.append(box._replay); } })); box._replay = box.lastChild; }   // l'animation se joue seule ; « Revoir » la relance
+  return box;
+};
 UI.chip = id => { const st = Chapters.status(id); return UI.h('span', { class: 'chip-status st-' + st, text: Chapters.STATUS_LABEL[st] }); };
 
 // ---------- Liste des chapitres ----------
