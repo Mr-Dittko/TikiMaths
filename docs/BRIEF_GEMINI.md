@@ -113,6 +113,9 @@ Autres leçons de référence du chapitre « Les pourcentages » (même gabarit)
 - [ ] Tous les exemples sont **calculés et justes** (refais chaque calcul) ; résultats entiers ou décimaux simples.
 - [ ] Chaque quiz : 4 choix **distincts**, une seule bonne réponse, explication d'une phrase.
 - [ ] Chaque texte à trous : un exemple chiffré sous chaque phrase.
+- [ ] Texte à trous : deux trous d'une même phrase ne sont jamais échangeables ; avec un distracteur à la place, la phrase est **fausse**.
+- [ ] Générateurs : pour **tous** les tirages permis (A = 1, B − A = 1…), aucune mauvaise réponse n'est égale à la bonne ni à une autre ; les grandeurs restent vraisemblables.
+- [ ] Une citation entre guillemets est recopiée mot pour mot du programme.
 - [ ] Le bilan tient en 4 à 6 lignes courtes.
 - [ ] Aucune notion d'un niveau supérieur dans une leçon d'un niveau inférieur (sinon marquée facultative).
 - [ ] Générateurs : variables, contraintes et 3 mauvaises réponses plausibles précisées.

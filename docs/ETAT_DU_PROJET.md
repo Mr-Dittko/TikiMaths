@@ -1,6 +1,8 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 63 (22/12/2026). Tests : `node tests/run.js` → OK (1735 vérifications).
+Dernière mise à jour : build 64 (22/12/2026). Tests : `node tests/run.js` → OK (1869 vérifications).
+
+**Chapitres** : Les pourcentages (complet) · Les fractions (**lot 1 sur 4** : leçons f1 à f6, niveau 6e ; source : `docs/contenu/fractions_lot1.md`).
 
 ## 1. Ce que c'est
 PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Propriétaire : enseignant de maths, travaille **sur smartphone**, en français, veut des **réponses courtes** + un **« test 20 s sur téléphone »** à la fin de chaque tâche + une **notification** (`PushNotification`) quand un travail est terminé. Règles de code : `CLAUDE.md`. Produit : `docs/BRIEF_CLAUDE_CODE.md`. Jeu : `docs/VISION_JEU.md`. Références officielles : `docs/REFERENCES_OFFICIELLES.md` + `docs/references/` (PDF).
@@ -14,19 +16,19 @@ PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Pro
 
 ## 3. Architecture (modules à bannières numérotées, un module n'utilise jamais un module situé plus bas)
 - `1-config.js` : tous les réglages (BUILD, SAVE_VERSION, séries, jeux, classes…).
-- `2-*` données/générateurs (jamais de DOM) : `2-exercises*.js` (modèles de questions par compétence), `2-methods*.js` (Carnet de méthodes, schémas en barres), `2-coef.js` (CoefKit : questions de coefficient, avec sous-questions `subs`), `2-games.js` (coloriage, puzzle, voyageur), `2-chapters.js` (chapitres : manipulations, évaluation), **`2-course-pct.js` (le cours « pourcentages » : 12 leçons)**.
+- `2-*` données/générateurs (jamais de DOM) : `2-exercises*.js` (modèles de questions par compétence), `2-methods*.js` (Carnet de méthodes, schémas en barres), `2-coef.js` (CoefKit : questions de coefficient, avec sous-questions `subs`), `2-games.js` (coloriage, puzzle, voyageur), `2-chapters.js` (chapitres : manipulations, évaluation), **`2-course-pct.js` (le cours « pourcentages » : 12 leçons)**, `2-course-frac.js` (fractions, f1 à f6), `2-frac.js` (FracKit : questions de fractions à 4 choix, `spec: {frac}` dans les pages `try`, compétence « Fractions »).
 - `3-state.js` : état + `Storage.migrate` (toute nouvelle propriété d'état a sa migration).
 - `5-engine-*` (jamais de DOM) : `chapter` (parcours, séries par leçon, niveaux), `eval`, `session`, `progress`, `hero`, `review` (mode relecture), `backup` (code long TM1 + fichier), **`recovery` (code de reprise court)**.
 - `8-ui-*` : écrans. `UI.h(tag, attrs, ...kids)` crée le DOM ; `UI.go(nom, ...args)` change d'écran ; `UI.fits()/squeeze/splitLines` pour tenir à 360 × 740 ; `9-main.js` démarre.
 - Tests : `tests/run.js` (vm Node + faux DOM). Piège : le faux DOM n'ignore pas `null` dans `replaceChildren` (un vrai navigateur écrit « null ») → toujours `.filter(Boolean)`. Vérifs visuelles Playwright : `outils/verif/README.md`.
 
-## 4. Le cours : modèle de données (`CHAPTERS.pct.course`)
+## 4. Le cours : modèle de données (`CHAPTERS.<id>.course`)
 Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [...] }`. Le bilan final (l6) n'a pas de `level`. Types de pages :
-- `text` (`k`: goal / discover / proof / retain / trap, `html`, option `bar` = schéma en barre, `anim: true` = animation) ; `parts: [{lid, html}]` = bilan qui n'affiche que les leçons terminées.
-- `steps` (titre, `steps[]`, `bar`), `lesson` (manipulation du Carnet), `quiz` (`qs: [{p, c[4], a, e}]`), `try` (exercice généré : `spec: {mk|coef|g}`, `stepQ: true` = en sous-questions, `scaffold`, `label`).
+- `text` (`k`: goal / discover / proof / retain / trap, `html`, option `bar` = schéma en barre (fractions : `{m:'frac', n, lit, lit2, top, labels}`, demi-droite `{m:'frac', line:{den, max, mark}}`, ou une liste), `anim: true` = animation) ; `parts: [{lid, html}]` = bilan qui n'affiche que les leçons terminées.
+- `steps` (titre, `steps[]`, `bar`), `lesson` (manipulation du Carnet), `quiz` (`qs: [{p, c[4], a, e}]`), `try` (exercice généré : `spec: {mk|coef|frac|g}`, `stepQ: true` = en sous-questions, `scaffold`, `label`).
 - `cloze` : texte à trous (`parts: [{text avec {{a}}, blanks, distract, ex}]`), puis `cahier` : lignes à recopier (`[[mot]]` en gras).
 **Ordre actuel** : l1, l2, l3, l9, l7, l4, l5, l10, l11, l12, l8, l6. **Niveaux** : 6e = l1 l2 l3 l9 l7 ; 5e = l4 ; 4e = l5 l10 ; 3e = l11 l12 l8. L'écran Cours range par classe de l'élève (choisie au 1er lancement) : **Rappels | Mon niveau | À venir**.
-**Ajouter un chapitre** : fichier `js/2-course-<id>.js` + entrée dans `2-chapters.js` + générateurs `try` + tests + `<script>`/`FILES`/BUILD.
+**Ajouter un chapitre** : fichier `js/2-course-<id>.js` + entrée dans `2-chapters.js` (`eval: []` et `manip: []` = étapes masquées) + générateurs `try` + compétence dans `2-skills.js` + bloc dans `5-engine-recovery.js` + tests + `<script>`/`FILES`/BUILD.
 
 ## 5. Règles pédagogiques fixées par le propriétaire (à respecter dans tout contenu)
 1. **Une compétence par leçon** ; chaque leçon finit par un **texte à trous** (exemple sous chaque phrase), un **bilan à recopier au cahier** et un **quiz « Je vérifie »**.
@@ -39,10 +41,12 @@ Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [
 8. Contenu **facultatif** pour les niveaux supérieurs (`optional`), jamais caché.
 
 ## 6. Fonctions de l'app (pour mémoire)
-Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (28 caractères, recopiable) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : 16 leçons, 8 manipulations).
+Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (24 caractères ; 36 dès que les fractions sont commencées, version 2) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : pourcentages 16 leçons, fractions 20, 8 manipulations chacun).
 
 ## 7. Reste à faire / idées (non planifiées)
-- Contenu des **chapitres suivants** (proportionnalité, fractions, calcul littéral… à décider) : écrit par Gemini, intégré par Claude.
+- **Fractions** : lots 2 (5e : f7-f9), 3 (4e : f10-f15) et 4 (3e : f16-f17, fiche mémo, évaluation, manipulations) à demander à Gemini ; ajouter les nouveaux modèles de `2-frac.js` et les leçons au cours (les listes du code de reprise prévoient déjà f1 à f17).
+- **Manque au lot 1** : une leçon 6e « placer une fraction sur une demi-droite graduée et graduer un segment » (BO cycle 3 2025), à demander à Gemini.
+- Contenu des **autres chapitres** (proportionnalité, calcul littéral… à décider) : écrit par Gemini, intégré par Claude.
 - Relire les nouveaux bilans de l5, l10, l11, l12 et les 4 lignes de mémo ajoutées.
 - Jeu « Enseigne à Tiki » (remettre les étapes d'une méthode dans l'ordre) ; modèles d'exercices type LearningApps dans « S'entraîner » ; images WebP de la collection (le propriétaire les fournira) ; illustrations finales des personnages.
 - Les documents officiels (`education.gouv.fr`) ne sont **pas accessibles** depuis la session cloud (blocage réseau) : ne pas contourner ; demander les PDF au propriétaire.
