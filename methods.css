@@ -227,10 +227,21 @@ body.with-nav .rvbar { bottom:64px; } body.rv-on #app { padding-bottom:84px; } b
 .lp .ex { line-height:1.3; } .lp .cloze { line-height:1.9; } .lp .blk-h { margin:6px 0 2px; }
 .lp .cloze { line-height:1.8; } .lp .ex { line-height:1.25; } .lp .bank { margin:2px 0; }
 .lp .pagefoot { margin-top:4px; } .lp .blk { margin:4px 0; }
-/* Animations des barres : une part arrive (.anim-in) ou s'en va (.anim-out) ; .new / .gone = état final, sans mouvement */
-.mcell.new { background:var(--okbg); border-color:var(--ok); } .mcell.gone { opacity:.4; border-style:dashed; text-decoration:line-through; }
-.mcell.anim-in { animation:mcellIn .8s ease .5s both; } .mcell.anim-out { animation:mcellOut .9s ease .5s both; }
-@keyframes mcellIn { from { opacity:0; transform:translateX(-36px) scale(.5); } 60% { opacity:1; transform:translateX(6px) scale(1.08); } to { opacity:1; transform:none; } }
-@keyframes mcellOut { from { opacity:1; transform:none; } 40% { transform:translateY(-8px) scale(1.05); } to { opacity:.4; transform:translateY(10px) scale(.92); } }
+/* Animations des barres (≈ 3,6 s) : orange = part ajoutée, rouge = part retirée. Les règles « .new / .gone » donnent l'état final (aussi sans mouvement). */
+:root { --addbg:#ffa94d; --addbd:#c05a00; --addfg:#1b1b1b; --delbg:#c62828; }
+.mbar.anim { padding-bottom:26px; }
+.mbar-brace { display:flex; gap:3px; margin-top:10px; font-size:0.889rem; font-weight:700; text-align:center; }
+.mbar-brace span { border:2px solid var(--muted); border-top:none; border-radius:0 0 8px 8px; padding:2px 0 4px; color:var(--fg); animation:braceIn .5s ease 3.2s both; }
+.mbar-brace span.new { border-color:var(--addbd); color:var(--addbd); } .mbar-brace span.gone { border-color:var(--delbg); color:var(--delbg); }
+.mcell.new { background:var(--addbg); border:3px solid var(--addbd); color:var(--addfg); font-weight:800; position:relative; }
+.mcell.new::before { content:''; position:absolute; left:-5px; top:-4px; bottom:-4px; border-left:2px dashed var(--muted); animation:braceIn .4s ease 3.2s both; }
+.mcell.gone { opacity:.45; border-style:dashed; transform:translateY(8px) scale(.92); } .mcell.gone .la { display:none; } .mcell.gone .lb { display:inline; }
+.mcell .lb { display:none; }
+.mcell.anim-in { animation:cellAdd 3.6s ease both; }
+.mcell.anim-out { animation:cellDel 3.6s ease both; border-style:solid; } .mcell.anim-out .la, .mcell.anim-out .lb { display:inline; grid-area:1/1; } .mcell.anim-out .la { animation:labOut 3.6s linear both; } .mcell.anim-out .lb { animation:labIn 3.6s linear both; font-weight:800; }
+@keyframes cellAdd { 0%,24% { opacity:0; transform:translateY(64px) scale(.8); } 30% { opacity:1; transform:translateY(64px) scale(1); } 38%,54% { transform:translateY(64px) scale(1.18); } 46%,62% { transform:translateY(64px) scale(1); } 100% { opacity:1; transform:none; } }
+@keyframes cellDel { 0%,24% { opacity:1; transform:none; } 28% { background:var(--delbg); border-color:var(--delbg); color:#fff; } 36%,52% { background:var(--delbg); border-color:var(--delbg); color:#fff; transform:scale(1.18); } 44%,60% { background:var(--delbg); border-color:var(--delbg); color:#fff; transform:scale(1); } 100% { background:var(--cellbg); border-color:var(--delbg); color:var(--delbg); opacity:.45; transform:translateY(8px) scale(.92); } }
+@keyframes labOut { 0%,26% { opacity:1; } 28%,100% { opacity:0; } } @keyframes labIn { 0%,26% { opacity:0; } 28%,100% { opacity:1; } }
+@keyframes braceIn { from { opacity:0; } to { opacity:1; } }
 .replay { min-height:44px; margin-top:6px; }
-@media (prefers-reduced-motion: reduce) { .mcell.anim-in, .mcell.anim-out { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .mcell.anim-in, .mcell.anim-out, .mbar-brace span, .mcell.new::before, .mcell.anim-out .la, .mcell.anim-out .lb { animation:none; } .mcell.anim-out { border-style:dashed; } .mcell.anim-out .la { display:none; } .mcell.anim-out .lb { display:inline; } }

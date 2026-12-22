@@ -86,15 +86,17 @@ const MethodKit = {
   },
 
   // Leçon « augmenter puis diminuer » : la part ajoutée arrive d'elle-même, la part retirée s'en va d'elle-même
-  _chainAdd(c, n0, s) { const b = this._bar(c.n + 1, `${n0}`, 0, `base : ${s.b} → ${c.up}`); b.anim = { in: [c.n], out: [] }; return b; },
-  _chainDel(c, top) { const b = this._bar(c.n, `${c.each}`, 0, top); b.anim = { in: [], out: [c.n - 1] }; return b; },
+  _chainAdd(c, n0, s) { const b = this._bar(c.n + 1, `${n0}`, 0, `base : ${s.b} → ${c.up}`); b.labels[c.n] = `+${n0}`; b.anim = { in: [c.n], out: [], brace: [{ t: `base : ${s.b}`, w: c.n }, { t: `+${s.p} %`, w: 1, k: 'new' }] }; return b; },
+  _chainDel(c, top) { const b = this._bar(c.n, `${c.each}`, 0, top); b.anim = { in: [], out: [c.n - 1], brace: [{ t: 'ce qui reste', w: c.n - 1 }, { t: `−${100 / c.n} %`, w: 1, k: 'gone' }] }; return b; },
 
   // Barre animée « ajouter / retirer une part » (pages « Je découvre : Augmenter / Réduire ») : anim.in = parts qui arrivent, anim.out = parts qui partent
   animBar(s) {
     const c = this.calc(s), plus = s.op === 'plus';
-    const b = this._bar(plus ? c.n + c.k : c.n, `${c.pv}`, 0, `${plus ? 100 + s.p : 100 - s.p} % du départ`), n = b.n;
+    const b = this._bar(plus ? c.n + c.k : c.n, `${c.pv}`, 0, `départ : ${s.b} = 100 %`), n = b.n;
     const idx = Array.from({ length: c.k }, (_, i) => n - c.k + i);
-    b.anim = plus ? { in: idx, out: [] } : { in: [], out: idx };
+    if (plus) idx.forEach(i => { b.labels[i] = `+${c.pv}`; });
+    b.anim = plus ? { in: idx, out: [], brace: [{ t: '100 %', w: n - c.k }, { t: `+${s.p} %`, w: c.k, k: 'new' }] }
+      : { in: [], out: idx, brace: [{ t: `${100 - s.p} %`, w: n - c.k }, { t: `−${s.p} %`, w: c.k, k: 'gone' }] };
     return b;
   },
 

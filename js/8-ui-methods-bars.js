@@ -23,12 +23,14 @@ Object.assign(UI, {
     const cells = Array.from({ length: bar.n }, (_, i) => {
       const seg = bar.segs ? bar.segs[i] : null;
       const cls = `mcell${bar.segs ? ' seg' : ''}${bar.lit.includes(i) ? ' lit' : ''}${sel.includes(i) ? ' sel' : ''}${bar.anim && bar.anim.in.includes(i) ? ' new anim-in' : ''}${bar.anim && bar.anim.out.includes(i) ? ' gone anim-out' : ''}`;
-      const lab = bar.labels[i] == null ? '' : bar.labels[i];
+      let lab = bar.labels[i] == null ? '' : bar.labels[i];
+      if (bar.anim && bar.anim.out.includes(i)) lab = `<span class="la">${lab}</span><span class="lb">−${lab}</span>`;   // le nombre devient « −20 » quand la part part
       const style = `--d:${i * 35}ms${seg ? `;flex-grow:${seg.w}` : ''}`;
       return opts.tap ? `<button type="button" class="${cls}" data-i="${i}" style="${style}">${lab}</button>` : `<div class="${cls}" style="${style}">${lab}</div>`;
     }).join('');
     const rect = bar.n === 10 && !bar.cols && !bar.segs && opts.tap;   // 10 parts : un rectangle de 2 lignes × 5 colonnes (plus lisible qu'une barre étroite)
-    return `<div class="mbar${bar.cols ? ' grid' : ''}${rect ? ' rect' : ''}" style="--n:${bar.n};--cols:${bar.cols || (rect ? 5 : bar.n)}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div></div>`;
+    const brace = bar.anim && bar.anim.brace ? `<div class="mbar-brace">${bar.anim.brace.map(x => `<span class="${x.k || ''}" style="flex:${x.w}">${x.t}</span>`).join('')}</div>` : '';   // accolade sous la barre (animations)
+    return `<div class="mbar${bar.cols ? ' grid' : ''}${rect ? ' rect' : ''}${bar.anim ? ' anim' : ''}" style="--n:${bar.n};--cols:${bar.cols || (rect ? 5 : bar.n)}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div>${brace}</div>`;
   },
 
   // Diagramme en barres verticales (statistiques) : hauteurs proportionnelles, repère (moyenne), barres inconnues en pointillés

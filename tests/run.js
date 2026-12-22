@@ -360,8 +360,8 @@ const bk = (async () => {
     check('cahier : migration', T.Storage.migrate({ chapters: { pct: { cahier: { l3: true, zzz: true } } } }).chapters.pct.cahier.l3 === true && !('zzz' in T.Storage.migrate({ chapters: { pct: { cahier: { zzz: true } } } }).chapters.pct.cahier));
     st.chapters.pct.cahier = {}; st.chapters.pct.pos = {}; st.chapters.pct.course = {}; UI._cahierRev = false; }
   { const K = T.MethodKit, ab = K.animBar({ m: 'pct', k: 'part', p: 25, b: 80, op: 'plus', anim: true }), db = K.animBar({ m: 'pct', k: 'part', p: 25, b: 80, op: 'minus', anim: true });
-    check('animation : ajout d’une part (5 cases, la dernière arrive)', ab.n === 5 && ab.anim.in.join() === '4' && !ab.anim.out.length && /125/.test(ab.top));
-    check('animation : retrait d’une part (4 cases, la dernière part)', db.n === 4 && db.anim.out.join() === '3' && !db.anim.in.length && /75/.test(db.top));
+    check('animation : ajout d’une part (5 cases, la dernière arrive)', ab.n === 5 && ab.anim.in.join() === '4' && !ab.anim.out.length && ab.anim.brace[1].t === '+25 %' && ab.labels[4] === '+20');
+    check('animation : retrait d’une part (4 cases, la dernière part)', db.n === 4 && db.anim.out.join() === '3' && !db.anim.in.length && db.anim.brace[0].t === '75 %' && db.anim.brace[1].t === '−25 %');
     const html = T.UI.methodBarHtml(ab); check('animation : classes dans le rendu', /anim-in/.test(html) && !/anim-out/.test(html));
     const ch = K.steps({ m: 'pct', k: 'chain', b: 300, p: 20 }); check('leçon chaîne : l’ajout puis le retrait sont animés', ch[0].bars[0].anim.in.length === 1 && ch[2].bars[0].anim.out.length === 1 && ch[0].bars[0].n === ch[1].bars[0].n + 1);
     const pages = CR.find(l => l.id === 'l4').pages.filter(x => x.k === 'discover' && x.bar && x.bar.anim); check('cours l4 : pages Augmenter et Réduire animées', pages.length === 2); }
