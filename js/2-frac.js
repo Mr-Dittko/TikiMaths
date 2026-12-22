@@ -1,0 +1,143 @@
+/* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f6). Aucun DOM. =====
+   Kinds : quotient (f1) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6).
+   Chaque question a 4 choix de valeurs différentes. Les sous-questions (`subs`) servent aux pages « À toi » et attendent un nombre. */
+const FracKit = {
+  _int(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); },
+  _pick(a) { return a[Math.floor(Math.random() * a.length)]; },
+  _gcd(a, b) { return b ? this._gcd(b, a % b) : a; },
+  _mix(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  _draw(make, ok) { let v = make(); for (let t = 0; t < 2000 && !ok(v); t++) v = make(); return v; },
+  // Choix : { t: texte, v: valeur }. La bonne réponse, puis les pièges, puis des secours ; deux choix n'ont jamais la même valeur
+  _choices(right, wrongs, fill) {
+    const out = [right];
+    for (const c of [...wrongs, ...fill]) if (out.length < 4 && c.v > 0 && !out.some(o => o.t === c.t || Math.abs(o.v - c.v) < 1e-9)) out.push(c);
+    this._mix(out);
+    return { choices: out.map(c => c.t), answerIndex: out.indexOf(right) };
+  },
+  _f(n, d) { return { t: `${n}/${d}`, v: n / d }; },               // fraction
+  _n(x, unit) { return { t: unit ? `${x} ${unit}` : `${x}`, v: x }; },  // nombre entier
+  _m(q, r, b) { return { t: `${q} + ${r}/${b}`, v: q + r / b }; },   // entier + fraction
+
+  _build: {
+    quotient() {
+      const [a, b] = this._draw(() => [this._pick([2, 3, 4, 5, 7, 8, 11]), this._pick([3, 6, 7, 9, 11])], ([a, b]) => a !== b && this._gcd(a, b) === 1);
+      const F = this._f.bind(this);
+      return {
+        prompt: this._pick([`Complète par la fraction exacte : ${b} × … = ${a}.`,
+          `On verse ${a} L de jus de fruit de façon égale dans ${b} carafes. Quelle fraction de litre contient chaque carafe ?`,
+          `Une course de ${a} km est partagée en ${b} relais égaux. Quelle fraction de kilomètre court chaque élève ?`]),
+        ...this._choices(F(a, b), [F(b, a), F(a, a + b), this._n(Math.abs(b - a))], [F(a + 1, b), F(a, b + 1), F(a + b, b)]),
+        explain: `Le quotient exact de ${a} par ${b} est la fraction ${a}/${b}, car ${b} × ${a}/${b} = ${a}.`,
+        subs: [{ t: 'Étape 1 : quel nombre divise-t-on ? Il va au numérateur.', v: a, e: `On divise ${a}.` },
+          { t: 'Étape 2 : par quel nombre divise-t-on ? Il va au dénominateur.', v: b, e: `La fraction exacte est ${a}/${b}, car ${b} × ${a}/${b} = ${a}.` }]
+      };
+    },
+    equal() {
+      const [a, b, k] = this._draw(() => [this._pick([1, 2, 3, 4, 5, 7]), this._int(2, 8), this._int(2, 7)], ([a, b, k]) => a < b && this._gcd(a, b) === 1 && b * k <= 60);
+      const n = a * k, d = b * k, N = x => this._n(x);
+      return {
+        val: n,
+        prompt: this._pick([`Complète l’égalité : ${a}/${b} = ⟦?|${d}⟧.`,
+          `Une recette demande ${a}/${b} d’une plaquette de beurre. La plaquette est marquée en ${d} parts égales. Combien de parts faut-il ?`,
+          `Dans un jeu, tu as réussi ${a}/${b} des défis d’un monde. Le monde suivant a ${d} défis. Combien dois-tu en réussir pour garder la même proportion ?`]),
+        ...this._choices(N(n), [N(a + d - b), N(k), N(a * b)], [N(n + 1), N(n - 1), N(n + a), N(n + 2)]),
+        explain: `${b} × ${k} = ${d} : on multiplie donc aussi le numérateur par ${k}. ${a} × ${k} = ${n}, d’où ${a}/${b} = ${n}/${d}.`,
+        subs: [{ t: `Étape 1 : par quel nombre multiplie-t-on ${b} pour obtenir ${d} ?`, v: k, e: `${b} × ${k} = ${d}.` },
+          { t: `Étape 2 : quel est le nouveau numérateur ? (${a} × ${k})`, v: n, e: `${a} × ${k} = ${n}, donc ${a}/${b} = ${n}/${d}.` }]
+      };
+    },
+    simplify() {
+      const [a, b, k] = this._draw(() => [this._pick([1, 2, 3, 4, 5, 7]), this._int(2, 9), this._pick([2, 3, 4, 5, 6, 7, 10])], ([a, b, k]) => a < b && this._gcd(a, b) === 1 && b * k <= 90);
+      const n = a * k, d = b * k, F = this._f.bind(this);
+      return {
+        prompt: this._pick([`Simplifie au maximum la fraction ${n}/${d}.`,
+          `Au basket, Noa réussit ${n} paniers sur ${d} tirs. Écris la fraction ${n}/${d} sous sa forme la plus simple.`,
+          `Dans un verger, ${n} arbres sur ${d} sont des pommiers. Écris la fraction ${n}/${d} sous sa forme la plus simple.`]),
+        ...this._choices(F(a, b), [F(a, d), F(n, b), F(n - k, d - k)], [F(a + 1, b), F(a, b + 1), F(b, a)]),
+        explain: `On divise le numérateur et le dénominateur par ${k} : ${n} ÷ ${k} = ${a} et ${d} ÷ ${k} = ${b}. Donc ${n}/${d} = ${a}/${b}.`,
+        subs: [{ t: `Étape 1 : quel est le plus grand nombre qui divise à la fois ${n} et ${d} ?`, v: k, e: `${n} = ${k} × ${a} et ${d} = ${k} × ${b}.` },
+          { t: `Étape 2 : quel est le nouveau numérateur ? (${n} ÷ ${k})`, v: a, e: `${n} ÷ ${k} = ${a}.` },
+          { t: `Étape 3 : quel est le nouveau dénominateur ? (${d} ÷ ${k})`, v: b, e: `${d} ÷ ${k} = ${b}, donc ${n}/${d} = ${a}/${b}.` }]
+      };
+    },
+    mixed() {
+      const [b, q, r] = this._draw(() => { const b = this._int(3, 8); return [b, this._int(1, 6), this._int(1, b - 1)]; }, ([b, q, r]) => b * q + r <= 50);
+      const a = b * q + r, M = this._m.bind(this);
+      const swap = r === q ? M(q + 1, r, b) : M(r, q, b);                          // quotient et reste échangés
+      const den = q === b || q === 1 ? M(q, r, b + 1) : M(q, r, q);                // dénominateur remplacé
+      return {
+        prompt: this._pick([`Écris ${a}/${b} sous la forme : entier + fraction inférieure à 1.`,
+          `Un boulanger coupe des pizzas en ${b} parts égales et vend ${a} parts. Cela fait ${a}/${b} de pizza. Combien de pizzas entières et quelle fraction de pizza ?`,
+          `Une nageuse effectue ${a}/${b} d’une longueur de bassin, parcourus en plusieurs fois. Écris cette distance en longueurs entières plus une fraction de longueur.`]),
+        ...this._choices(M(q, r, b), [swap, den, M(q, a, b)], [M(q + 1, r, b), M(q, r + 1, b), M(q + 2, r, b)]),
+        explain: `${a} = ${b} × ${q} + ${r}. Donc ${a}/${b} = ${q} + ${r}/${b}, compris entre ${q} et ${q + 1}.`,
+        subs: [{ t: `Étape 1 : combien de fois ${b} rentre-t-il dans ${a} ?`, v: q, e: `${b} × ${q} = ${b * q}, et ${b} × ${q + 1} dépasse ${a}.` },
+          { t: 'Étape 2 : quel est le reste ?', v: r, e: `${a} − ${b * q} = ${r}. Donc ${a}/${b} = ${q} + ${r}/${b}, compris entre ${q} et ${q + 1}.` }]
+      };
+    },
+    of() {
+      // Contextes avec des grandeurs vraisemblables (effectif d’une classe, masse d’un sac, durée d’un match)
+      const ctx = this._pick([
+        { min: 12, max: 35, unit: 'élèves', p: (a, b, n) => `Dans une classe de ${n} élèves, ${a}/${b} viennent à pied. Combien d’élèves viennent à pied ?` },
+        { min: 6, max: 25, unit: 'kg', p: (a, b, n) => `Un sac de riz pèse ${n} kg. On utilise ${a}/${b} du sac. Quelle masse de riz utilise-t-on ?` },
+        { min: 30, max: 90, unit: 'min', p: (a, b, n) => `Un match dure ${n} minutes. Léo a joué ${a}/${b} du match. Combien de minutes a-t-il jouées ?` }]);
+      const [a, b, k] = this._draw(() => [this._pick([2, 3, 4, 5, 7]), this._int(3, 9), this._pick([3, 4, 5, 6, 7, 8, 9, 10, 12])], ([a, b, k]) => a < b && this._gcd(a, b) === 1 && b * k >= ctx.min && b * k <= ctx.max);
+      const n = b * k, v = a * k, N = x => this._n(x, ctx.unit);
+      return {
+        val: v, unit: ctx.unit,
+        prompt: ctx.p(a, b, n),
+        ...this._choices(N(v), [N(k), N((b - a) * k), N(k + a)], [N(v + k), N(v + a), N(v - 1), N(v + 1)]),
+        explain: `On partage ${n} en ${b} parts égales : ${n} ÷ ${b} = ${k}. On prend ensuite ${a} parts : ${a} × ${k} = ${v}.`,
+        subs: [{ t: `Étape 1 : combien vaut 1/${b} de ${n} ? (${n} ÷ ${b})`, v: k, e: `${n} ÷ ${b} = ${k}.` },
+          { t: `Étape 2 : combien valent ${a}/${b} de ${n} ? (${a} × ${k})`, v, e: `${a} × ${k} = ${v}.` }]
+      };
+    },
+    compare() {
+      const kind = this._pick(['den', 'num', 'one']); let x, y, why;   // x, y : [numérateur, dénominateur]
+      if (kind === 'den') {
+        const d = this._pick([5, 6, 7, 8, 9, 11, 12]), [a, b] = this._draw(() => [this._int(1, 15), this._int(1, 15)], ([a, b]) => a !== b);
+        x = [a, d]; y = [b, d]; why = `Même dénominateur ${d} : la plus grande fraction est celle qui a le plus grand numérateur.`;
+      } else if (kind === 'num') {
+        const n = this._pick([2, 3, 4, 5, 7, 8]), D = [3, 4, 5, 6, 7, 8, 9, 10, 12], [d, e] = this._draw(() => [this._pick(D), this._pick(D)], ([d, e]) => d !== e);
+        x = [n, d]; y = [n, e]; why = `Même numérateur ${n} : la plus grande fraction est celle qui a le plus petit dénominateur.`;
+      } else {   // l’une inférieure à 1 (avec le plus grand numérateur : piège), l’autre supérieure à 1
+        const [a, b, c, d] = this._draw(() => [this._int(3, 12), this._int(3, 12), this._int(3, 12), this._int(3, 12)], ([a, b, c, d]) => a < b && c > d && a > c && b !== d);
+        x = [a, b]; y = [c, d]; if (Math.random() < 0.5) [x, y] = [y, x];
+        why = `${a}/${b} est inférieure à 1 et ${c}/${d} est supérieure à 1.`;
+      }
+      const s = p => `${p[0]}/${p[1]}`, F = s(x), G = s(y), bigger = x[0] / x[1] > y[0] / y[1];
+      const right = `${F} ${bigger ? '>' : '<'} ${G}`;
+      const prompts = [`Compare ${F} et ${G}. Quelle écriture est juste ?`,
+        `Pour une pâte à crêpes, Sam verse ${F} L de lait et Inès verse ${G} L. Quelle comparaison est vraie ?`];
+      if (x[0] < x[1] && y[0] < y[1]) prompts.push(`Maël a parcouru ${F} du circuit et Zoé en a parcouru ${G}. Quelle comparaison est vraie ?`);
+      const choices = this._mix([right, `${F} ${bigger ? '<' : '>'} ${G}`, `${F} = ${G}`, 'On ne peut pas comparer sans calculatrice']);
+      return { prompt: this._pick(prompts), choices, answerIndex: choices.indexOf(right), explain: `${why} Donc ${right}.` };
+    },
+    addsub() {
+      const plus = Math.random() < 0.5, op = plus ? '+' : '−';
+      const [a, b, k, c] = this._draw(() => { const b = this._int(2, 7), k = this._int(2, 5); return [this._int(1, 2 * b), b, k, this._int(1, b * k - 1)]; },
+        ([a, b, k, c]) => { const d = b * k, n = plus ? a * k + c : a * k - c; return d <= 30 && n > 0 && (plus || a !== c) && this._gcd(n, d) === 1; });
+      const d = b * k, m = a * k, n = plus ? m + c : m - c, F = this._f.bind(this), x = plus ? a + c : Math.abs(a - c);
+      const prompts = [`Calcule : ${a}/${b} ${op} ${c}/${d}.`,
+        plus ? `On verse ${a}/${b} L d’eau puis ${c}/${d} L de sirop dans une carafe. Quelle fraction de litre obtient-on ?`
+          : `Un sentier mesure ${a}/${b} km. Après avoir marché ${c}/${d} km, quelle fraction de kilomètre reste-t-il ?`];
+      return {
+        prompt: this._pick(prompts),
+        ...this._choices(F(n, d), [F(x, plus ? b + d : d - b), F(x, d), F(x, b)], [F(n + 1, d), F(n - 1, d), F(n, d + b), F(n + 2, d)]),
+        explain: `${d} = ${b} × ${k}, donc ${a}/${b} = ${m}/${d}. On calcule avec les numérateurs : ${m}/${d} ${op} ${c}/${d} = ${n}/${d}.`,
+        subs: [{ t: `Étape 1 : par quel nombre multiplie-t-on ${b} pour obtenir ${d} ?`, v: k, e: `${b} × ${k} = ${d}.` },
+          { t: `Étape 2 : ${a}/${b} = ⟦?|${d}⟧. Quel est le numérateur ?`, v: m, e: `${a} × ${k} = ${m}, donc ${a}/${b} = ${m}/${d}.` },
+          { t: `Étape 3 : quel est le numérateur du résultat de ${m}/${d} ${op} ${c}/${d} ?`, v: n, e: `${m} ${op} ${c} = ${n}. Le résultat est ${n}/${d}.` }]
+      };
+    }
+  },
+
+  question(kind) {
+    const q = this._build[kind].call(this);
+    return { key: `F:${q.prompt}`, difficulty: 'medium', cat: 'fraction', isReview: false, ...q };
+  }
+};
+
+// Les modèles rejoignent aussi les séries mélangées et la compétence « Fractions » (ajoutés À LA FIN : les numéros des autres modèles ne bougent pas)
+for (const [diff, kind] of [['easy', 'quotient'], ['easy', 'compare'], ['medium', 'equal'], ['medium', 'simplify'], ['medium', 'mixed'], ['medium', 'of'], ['hard', 'addsub']])
+  ExerciseGenerators.KINDS[diff].push({ grade: 1, cat: 'fraction', make() { return FracKit.question(kind); } });

@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, FracKit, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -66,6 +66,36 @@ G.cats = ['proba'];
 let onlyProba = true; for (let i = 0; i < 100; i++) if (G.generate('medium').cat !== 'proba') onlyProba = false;
 check('cats = proba : uniquement des probabilités', onlyProba);
 G.cats = null;
+// --- Fractions : générateurs (4 choix de valeurs distinctes, bonne réponse recalculée à partir de l'énoncé, étapes numériques) ---
+{ const FK = T.FracKit, val = t => { const m = /^(\d+) \+ (\d+)\/(\d+)$/.exec(t); if (m) return +m[1] + m[2] / m[3]; const f = /^(\d+)\/(\d+)$/.exec(t); return f ? f[1] / f[2] : parseFloat(t); };
+  const fr = s => [...s.matchAll(/(\d+)\/(\d+)/g)].map(m => [+m[1], +m[2]]), nums = s => (s.match(/\d+/g) || []).map(Number), near = (a, b) => Math.abs(a - b) < 1e-9;
+  const expected = {
+    quotient: q => { const n = nums(q.prompt); return q.prompt.startsWith('Complète') ? n[1] / n[0] : n[0] / n[1]; },
+    equal: q => { if (q.prompt.startsWith('Complète')) { const [a, b, d] = nums(q.prompt); return a * d / b; } const [a, b, d] = nums(q.prompt); return a * d / b; },
+    simplify: q => { const [a, b] = fr(q.prompt)[0]; return a / b; },
+    mixed: q => { const [a, b] = fr(q.prompt)[0]; return a / b; },
+    of: q => { const [a, b] = fr(q.prompt)[0], n = nums(q.prompt.replace(/\d+\/\d+/, ''))[0]; return a * n / b; },
+    addsub: q => { const [[a, b], [c, d]] = fr(q.prompt); return /−|reste/.test(q.prompt) ? a / b - c / d : a / b + c / d; }
+  };
+  for (const kind of Object.keys(FK._build)) {
+    let bad = null;
+    for (let i = 0; i < 1500 && !bad; i++) {
+      const q = FK.question(kind), right = q.choices[q.answerIndex];
+      if (!valid(q) || q.cat !== 'fraction') bad = q;
+      else if (kind === 'compare') { const [[a, b], [c, d]] = fr(q.prompt); if (right !== `${a}/${b} ${a / b > c / d ? '>' : '<'} ${c}/${d}` || near(a / b, c / d)) bad = q; }
+      else {
+        const vs = q.choices.map(val);
+        if (vs.some((x, j) => !Number.isFinite(x) || x <= 0 || vs.some((y, k) => k !== j && near(x, y))) || !near(val(right), expected[kind](q))) bad = q;
+        if (!q.subs.every(s => Number.isInteger(s.v) && s.v > 0 && !/NaN|undefined/.test(s.t + s.e))) bad = q;
+      }
+      if (kind === 'equal' && q.val >= nums(q.prompt)[2]) bad = q;   // jamais plus de défis réussis que de défis
+    }
+    check('fractions : générateur ' + kind, !bad, JSON.stringify(bad));
+  }
+  G.cats = ['fraction']; let only = true; for (let i = 0; i < 100; i++) { const q = G.generate('medium'); only = only && q.cat === 'fraction' && valid(q); }
+  const f1 = G.forCat('fraction'); G.cats = null;
+  check('compétence Fractions : séries possibles', only && f1.cat === 'fraction' && valid(f1));
+}
 // Textes de méthodes sans mot du jeu
 for (const id of Object.keys(T.METHODS)) check('fiche sans mot du jeu : ' + id, !GAME.test(JSON.stringify(T.METHODS[id], (k, v) => typeof v === 'function' ? '' : v)));
 // Sauvegarde : migration d'une sauvegarde vide / abîmée / ancienne
@@ -151,7 +181,7 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   T.Storage.reset();
   UI.go('home'); sane('accueil');
   check('accueil : bouton S’entraîner + carte progression', !!btn('S’entraîner') && !!btn('Ma progression'));
-  UI.go('train'); check('écran S’entraîner : série mélangée + 5 compétences', buttons().filter(b => b.className.includes('skrow')).length === 5);
+  UI.go('train'); check('écran S’entraîner : série mélangée + 6 compétences', buttons().filter(b => b.className.includes('skrow')).length === 6);
   check('S’entraîner : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled); UI.go('home');
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
   UI.go('train'); btn('Série mélangée').onclick(); sane('question');

@@ -202,7 +202,7 @@ const ExerciseGenerators = {
     for (let i = 0; i < 6; i++) {   // quelques essais pour ne pas retomber sur une question récente
       const kind = this._pick(this._byGrade(diff));
       const q = kind.make(this);
-      const { choices, answerIndex } = this._buildChoices(q.val, q.unit, q.deltas);
+      const { choices, answerIndex } = (q.choices ? q : this._buildChoices(q.val, q.unit, q.deltas));
       out = { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false, val: q.val, unit: q.unit, model: [diff, this.KINDS[diff].indexOf(kind)], ...this._method(q) };
       if (!this._isRecent(out.key)) break;
     }
@@ -216,7 +216,7 @@ const ExerciseGenerators = {
     const letter = { easy: 'E', medium: 'M', hard: 'H' }[diff];
     let out = null;
     for (let t = 0; t < 6; t++) {
-      const q = kind.make(this), { choices, answerIndex } = this._buildChoices(q.val, q.unit, q.deltas);
+      const q = kind.make(this), { choices, answerIndex } = (q.choices ? q : this._buildChoices(q.val, q.unit, q.deltas));
       out = { key: `${letter}:${q.prompt}`, difficulty: diff, cat: kind.cat, prompt: q.prompt, choices, answerIndex, explain: q.explain, isReview: false, val: q.val, unit: q.unit, model: [diff, i], ...this._method(q) };
       if (!this._isRecent(out.key)) break;
     }
@@ -244,7 +244,7 @@ const ExerciseGenerators = {
     for (let i = 0; i < 6; i++) {
       const { k, diff } = this._pick(pool);
       const raw = k.make(this);
-      const { choices, answerIndex } = this._buildChoices(raw.val, raw.unit, raw.deltas);
+      const { choices, answerIndex } = (raw.choices ? raw : this._buildChoices(raw.val, raw.unit, raw.deltas));
       q = { key: `${{ easy: 'E', medium: 'M', hard: 'H' }[diff]}:${raw.prompt}`, difficulty: diff, cat, prompt: raw.prompt, choices, answerIndex, explain: raw.explain, isReview: false, val: raw.val, unit: raw.unit, model: [diff, this.KINDS[diff].indexOf(k)], ...this._method(raw) };
       if ((!avoid || !avoid.includes(q.prompt)) && !this._isRecent(q.key)) break;
     }
