@@ -12,7 +12,7 @@ UI.updateNav = function (name) {
   const tab = NAV_OF[name];
   this._nav.hidden = !tab;
   if (document.body.classList && document.body.classList.toggle) document.body.classList.toggle('with-nav', !!tab);
-  this._nav.replaceChildren(...NAV_TABS.map(([id, ic, label]) => UI.h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'aria-current': tab === id ? 'page' : 'false', onclick: () => { if (tab !== id) id === 'cahier' ? UI.go('cahier', CHAPTER_ORDER[0]) : UI.go(id); } },
+  this._nav.replaceChildren(...NAV_TABS.map(([id, ic, label]) => UI.h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'aria-current': tab === id ? 'page' : 'false', onclick: () => { if (tab !== id) id === 'cahier' ? UI.go('cahier', state.lastChapter) : UI.go(id); } },
     UI.h('span', { 'aria-hidden': 'true', text: ic }), UI.h('small', { text: label }))));
 };
 

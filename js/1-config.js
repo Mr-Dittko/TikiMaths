@@ -3,7 +3,7 @@ const CONFIG = {
   BUILD: 64,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 11,
+  SAVE_VERSION: 13,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)

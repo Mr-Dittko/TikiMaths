@@ -12,6 +12,7 @@ function createDefaultState() {
     sessions: [],          // séries terminées : { t, cat, grade, ok, total, sec }
     days: { streak: 0, best: 0, last: '' },      // série de jours consécutifs ; last = 'AAAA-MM-JJ' (heure locale)
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
+    lastChapter: CHAPTER_ORDER[0],   // dernier chapitre ouvert : affiché sur l’accueil
     hero: { id: '', asked: false },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé
     collection: { got: {} },   // images à collectionner : { got: { idImage: horodatage } }
     reviewOn: false,       // mode relecture enseignant actif (barre ✅ / 🔧 en bas de chaque écran)
@@ -105,6 +106,7 @@ const Storage = {
       .slice(-CONFIG.SESSIONS_MAX);
     const d = merged.days && typeof merged.days === 'object' ? merged.days : {};
     merged.chapters = Storage._migrateChapters(merged.chapters);
+    merged.lastChapter = CHAPTER_ORDER.includes(merged.lastChapter) ? merged.lastChapter : CHAPTER_ORDER[0];   // v13
     merged.review = Storage._migrateReview(merged.review);   // v5
     merged.reviewOn = merged.reviewOn === true;   // v9
     merged.collection = Storage._migrateCollection(merged.collection);   // v8

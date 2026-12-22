@@ -2,7 +2,7 @@
 UI.launch = function (opts) {   // lance une série puis affiche la première question
   UI.lastCats = opts && opts.cats ? opts.cats : null;
   UI.lastSerie = opts && opts.serie ? opts.serie : null;   // { id, lids } : série choisie leçon par leçon
-  const s = opts && opts.errors ? Session.startErrors() : opts && opts.serie ? Session.start({ questions: Chapters.series(opts.serie.id, opts.serie.lids) }) : Session.start(opts || {});
+  const s = opts && opts.errors ? Session.startErrors() : opts && opts.serie ? Session.start({ questions: Chapters.series(opts.serie.id, opts.serie.lids), cats: [CHAPTERS[opts.serie.id].skill] }) : Session.start(opts || {});
   if (s) UI.go('session');
 };
 
@@ -11,7 +11,7 @@ UI.ring = (pct, label) => UI.h('span', { class: 'ring', 'aria-hidden': 'true', s
 
 UI.screens.home = function () {
   const h = UI.h, streak = Progress.currentStreak(), nErr = Progress.dueErrors().length;
-  const chId = CHAPTER_ORDER[0], ch = CHAPTERS[chId], steps = Chapters.steps(chId), done = steps.filter(s => s.done).length;
+  const chId = state.lastChapter, ch = CHAPTERS[chId], steps = Chapters.steps(chId), done = steps.filter(s => s.done).length;
   const banner = h('section', { class: 'herobanner', 'aria-label': 'Mon personnage' },
     Hero.chosen() ? UI.avatar('', state.hero.id, Hero.stage()) : UI.tiki('happy', 'big'),
     h('div', { class: 'banner-txt' },

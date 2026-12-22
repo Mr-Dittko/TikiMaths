@@ -182,6 +182,7 @@ UI.screens.cahier = function (id) {
   const h = UI.h, list = Chapters.cahiers(id), n = list.filter(x => x.done).length;
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: '📓 Mon cahier' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au cours', text: '✕', onclick: () => UI.go('cours', id) })),
+    CHAPTER_ORDER.length > 1 ? h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Chapitres' }, CHAPTER_ORDER.map(x => h('button', { class: 'choice' + (x === id ? ' selected' : ''), 'aria-pressed': String(x === id), text: SKILLS[CHAPTERS[x].skill].skill, onclick: () => { Chapters.open(x); UI.go('cahier', x); } }))) : null,
     h('p', { class: 'count', text: `${n} / ${list.length} bilan${list.length > 1 ? 's' : ''} écrit${n > 1 ? 's' : ''}` }),
     h('p', { class: 'muted', text: 'Après chaque bilan, prends ton cahier et recopie-le. Touche un bilan pour le revoir.' }),
     h('div', { class: 'list' }, list.map(x => h('button', { class: 'card mcard', 'aria-label': `Leçon ${x.num} : ${x.title}, ${x.done ? 'écrit' : 'à écrire'}`, onclick: () => UI.go('courseLesson', id, x.lid, x.page) },

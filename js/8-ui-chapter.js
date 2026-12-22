@@ -30,6 +30,7 @@ UI.screens.chapters = function () {
 // ---------- Parcours d'un chapitre ----------
 UI.screens.chapter = function (id) {
   const h = UI.h, c = CHAPTERS[id], go = { cours: ['cours'], train: ['manip'], eval: ['evalIntro'] };
+  Chapters.open(id);
   const rows = Chapters.steps(id).map((s, i) => h('button', { class: 'step' + (s.done ? ' done' : ''), onclick: () => {
       UI.go(go[s.key][0], id); } },
     h('span', { class: 'step-n', 'aria-hidden': 'true', text: s.done ? '✓' : String(i + 1) }),
@@ -37,7 +38,8 @@ UI.screens.chapter = function (id) {
     h('span', { class: 'sr', text: s.done ? 'terminée' : 'à faire' })));
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: `${c.icon} ${c.title}` }), UI.gear(), h('button', { class: 'icon-btn', 'aria-label': 'Retour aux chapitres', text: '✕', onclick: () => UI.go('chapters') })),
-    UI.chip(id), h('div', { class: 'steps' }, rows));
+    UI.chip(id), h('div', { class: 'steps' }, rows),
+    c.eval.length ? null : h('p', { class: 'muted', text: 'L’évaluation et les jeux arrivent avec la suite du chapitre.' }));
 };
 
 // ---------- Manipulations : menu ----------
@@ -48,7 +50,7 @@ UI.screens.manip = function (id) {
   const serie = h('button', { class: 'btn big left', onclick: () => UI.go('serie', id) }, '🎯 Série d’exercices', h('small', { class: 'block', text: 'Choisis les leçons à travailler.' }));
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: 'S’entraîner' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
-    h('p', { class: 'muted', text: 'Une série, ou des jeux pour manipuler la barre.' }), h('div', { class: 'list' }, serie, cards));
+    h('p', { class: 'muted', text: c.manip.length ? 'Une série, ou des jeux pour manipuler la barre.' : 'Une série de 10 questions sur les leçons de ton choix.' }), h('div', { class: 'list' }, serie, cards));
   if (!UI.fits()) document.querySelectorAll('#app .list small').forEach(e => { e.style.display = 'none'; });   // téléphone petit : titres seuls
 };
 

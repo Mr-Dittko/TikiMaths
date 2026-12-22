@@ -521,6 +521,18 @@ const bk = (async () => {
     const blocked = next().disabled; fakeRoot.find(n => n.tagName === 'button' && n.className === 'choice')[0].onclick();
     check('fractions : comparaison en 4 choix, Suivant débloqué après réponse', blocked && !next().disabled);
     check('fractions : série par leçons (10 questions distinctes)', FR.every(L => T.Chapters.series('frac', [L.id]).length === 10));
+    check('fractions : série enregistrée sous la compétence (étape « S’entraîner »)', (() => { st.sessions = []; UI.launch({ serie: { id: 'frac', lids: ['f1'] } }); for (let k = 0; k < 10; k++) { T.Session.answer(0); T.Session.next(); } return st.sessions.length === 1 && st.sessions[0].cat === 'fraction' && T.Chapters.steps('frac')[1].done; })());
+    check('fractions : 2 étapes tant qu’il n’y a pas d’évaluation', T.Chapters.steps('frac').map(x => x.key).join() === 'cours,train');
+    UI.go('chapters'); check('liste des chapitres : pourcentages et fractions', fakeRoot.text.includes('Les pourcentages') && fakeRoot.text.includes('Les fractions'));
+    UI.go('chapter', 'frac'); check('parcours fractions : évaluation annoncée', fakeRoot.text.includes('arrivent') && st.lastChapter === 'frac');
+    UI.go('home'); check('accueil : dernier chapitre ouvert', fakeRoot.text.includes('Mon chapitre : Les fractions'));
+    UI.go('cours', 'frac'); check('cours fractions : liste sans NaN', fakeRoot.text.includes('La fraction comme quotient') && !/NaN|undefined/.test(fakeRoot.text));
+    UI.go('manip', 'frac'); check('entraînement fractions : série, pas de jeux', fakeRoot.text.includes('Série d’exercices') && !fakeRoot.text.includes('Coloriage'));
+    UI.go('serie', 'frac'); check('série fractions : menu des 6 leçons', fakeRoot.find(n => n.tagName === 'button' && n.className.includes('serow')).length === 6);
+    UI.go('cahier', 'frac'); check('cahier fractions : 6 bilans, onglets des chapitres', fakeRoot.text.includes('0 / 6 bilans') && fakeRoot.text.includes('Pourcentages'));
+    check('migration : dernier chapitre', T.Storage.migrate({ lastChapter: 'zz' }).lastChapter === 'pct' && T.Storage.migrate({ lastChapter: 'frac' }).lastChapter === 'frac' && T.Storage.migrate({ version: 11 }).chapters.frac.evals.length === 0);
+    { T.Review._cache = null; const it = T.Review.inGroup('frac'); check('relecture : pages du cours fractions', it.some(x => x.id === 'chap.cours.f1.p1') && it.every(x => x.title.startsWith('Fractions · ')) && T.Review.inGroup('chap').some(x => x.id === 'chap.cours.l1.p1')); }
+    st.lastChapter = 'pct';
     st.chapters.frac.pos = {};
   }
 })();

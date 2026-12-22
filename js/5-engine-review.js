@@ -5,22 +5,27 @@ const Review = {
 
   // Les groupes, dans l'ordre d'affichage
   groups() {
-    return [{ id: 'chap', title: 'Chapitre Pourcentages', icon: '％' }, { id: 'meth', title: 'Fiches de méthodes', icon: '📊' },
+    return [...CHAPTER_ORDER.map(id => ({ id: id === 'pct' ? 'chap' : id, title: 'Chapitre ' + SKILLS[CHAPTERS[id].skill].skill, icon: CHAPTERS[id].icon })), { id: 'meth', title: 'Fiches de méthodes', icon: '📊' },
       ...Object.keys(SKILLS).map(c => ({ id: 'q:' + c, title: 'Questions : ' + SKILLS[c].skill, icon: SKILLS[c].icon }))];
   },
+  // Pages de cours d'un chapitre (l'identifiant de page vient de la leçon : il est unique d'un chapitre à l'autre)
+  _course(c, group, pre, add) {
+    const BL = { goal: 'Objectif', discover: 'Je découvre', proof: 'Démonstration', retain: 'À retenir', trap: 'Piège' };
+    c.course.forEach((L, li) => L.pages.forEach((pg, pi) => {
+      const id = `chap.cours.${L.id}.p${pi + 1}`, tt = `${pre}Leçon ${li + 1} · p.${pi + 1}`;
+      if (pg.t === 'text') add(group, id, `${tt} · ${BL[pg.k]}${pg.title ? ' : ' + pg.title : ''}`, { text: pg.html });
+      else if (pg.t === 'steps') add(group, id, `${tt} · Exemple : ${pg.title}`, { text: (pg.intro ? pg.intro + '<br>' : '') + pg.steps.map((x, n) => `${n + 1}. ${x}`).join('<br>') });
+      else if (pg.t === 'quiz') pg.qs.forEach((q, n) => { if (q.p) add(group, `${id}.q${n + 1}`, `${tt} · ${pg.title} ${n + 1}`, { text: `${q.p}<br>${q.c.map((x, m) => (m === q.a ? '✓ ' : '• ') + x).join('<br>')}<br><em>${q.e}</em>` }); });
+      else if (pg.t === 'lesson') add(group, id, `${tt} · Manipulation`, { text: pg.html });
+    }));
+  },
+
   _cache: null,
   // Tous les contenus : { id, group, title, text } (texte fixe) ou { id, group, title, q: () => question } (modèle tiré au hasard)
   items() {
     if (this._cache) return this._cache;
     const out = [], c = CHAPTERS.pct, add = (group, id, title, o) => out.push({ id, group, title, ...o });
-    const BL = { goal: 'Objectif', discover: 'Je découvre', proof: 'Démonstration', retain: 'À retenir', trap: 'Piège' };
-    c.course.forEach((L, li) => L.pages.forEach((pg, pi) => {
-      const id = `chap.cours.${L.id}.p${pi + 1}`, tt = `Leçon ${li + 1} · p.${pi + 1}`;
-      if (pg.t === 'text') add('chap', id, `${tt} · ${BL[pg.k]}${pg.title ? ' : ' + pg.title : ''}`, { text: pg.html });
-      else if (pg.t === 'steps') add('chap', id, `${tt} · Exemple : ${pg.title}`, { text: (pg.intro ? pg.intro + '<br>' : '') + pg.steps.map((x, n) => `${n + 1}. ${x}`).join('<br>') });
-      else if (pg.t === 'quiz') pg.qs.forEach((q, n) => { if (q.p) add('chap', `${id}.q${n + 1}`, `${tt} · ${pg.title} ${n + 1}`, { text: `${q.p}<br>${q.c.map((x, m) => (m === q.a ? '✓ ' : '• ') + x).join('<br>')}<br><em>${q.e}</em>` }); });
-      else if (pg.t === 'lesson') add('chap', id, `${tt} · Manipulation`, { text: pg.html });
-    }));
+    for (const id of CHAPTER_ORDER) this._course(CHAPTERS[id], id === 'pct' ? 'chap' : id, id === 'pct' ? '' : SKILLS[CHAPTERS[id].skill].skill + ' · ', add);
     for (const k of ['of', 'up', 'down', 'back', 'chain', 'prop', 'evolup', 'evoldown']) add('chap', `chap.coef.${k}`, `Coefficient : modèle ${k}`, { q: () => Chapters.make({ coef: k }) });
     METHODS.pct.recap.forEach((t, i) => add('meth', `meth.pct.recap.${i + 1}`, `Fiche Schémas en barres — à retenir ${i + 1}/${METHODS.pct.recap.length}`, { text: t }));
     c.manip.forEach((m, i) => add('chap', `chap.manip.${i + 1}`, `Manipulation : ${m.title}`, { text: m.text }));

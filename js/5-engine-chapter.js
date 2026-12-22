@@ -34,13 +34,15 @@ const Cloze = {
 const Chapters = {
   rec(id) { return state.chapters[id]; },
 
+  open(id) { if (state.lastChapter !== id) { state.lastChapter = id; Storage.save(); } },
+
   steps(id) {
     const c = CHAPTERS[id], r = this.rec(id);
     return [
       { key: 'cours', label: 'Cours', sub: `${c.course.filter(l => r.course[l.id]).length} / ${c.course.length} leçons`, done: c.course.every(l => l.optional || r.course[l.id]) },
       { key: 'train', label: 'S’entraîner', sub: 'séries et jeux', done: state.sessions.some(s => s.cat === c.skill) },
       { key: 'eval', label: 'Évaluation', sub: r.passDays.length ? `réussie ${r.passDays.length} jour${r.passDays.length > 1 ? 's' : ''} sur ${CONFIG.EVAL_PASS_DAYS}` : 'à passer', done: r.passDays.length >= CONFIG.EVAL_PASS_DAYS }
-    ];
+    ].filter(s => s.key !== 'eval' || c.eval.length);   // chapitre en cours d’écriture : pas encore d’évaluation
   },
   // 'new' | 'learning' | 'validated' | 'refresh'
   status(id, now = Date.now()) {
