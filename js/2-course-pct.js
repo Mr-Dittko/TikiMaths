@@ -44,13 +44,13 @@ CHAPTERS.pct.course = [
     { t: 'text', k: 'trap', html: '<strong>25 % ne veut pas dire « 25 parts ».</strong> Cela veut dire 1 part sur 4, et chaque part vaut 25 %. Ne confonds pas le <em>nombre de parts</em> (4) et la <em>valeur d’une part</em> (25 %).' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'Si on partage 100 % en 4 parts égales, chaque part vaut {{a}}, soit la fraction {{b}}.', blanks: { a: '25 %', b: '1/4' }, distract: ['4 %', '20 %', '1/25'], ex: 'Ex. : 100 ÷ 4 = 25 ; 50 % = 1/2 ; 25 % = 1/4 ; 20 % = 1/5 ; 10 % = 1/10.' },
-      { text: 'Pour un autre pourcentage, on compte plusieurs parts {{a}} de la {{b}}.', blanks: { a: 'égales', b: 'barre' }, distract: ['différentes', 'moitié', 'dizaine'], ex: 'Ex. : 60 % = 3 parts de 20 % sur 5 parts = 3/5.' }] },
+      { text: 'Pour 60 %, je prends {{a}} parts de 20 % : la barre entière a {{b}} parts de 20 %.', blanks: { a: '3', b: '5' }, distract: ['60', '20', '100'], ex: 'Ex. : 60 % = 20 % + 20 % + 20 % : 3 parts sur 5, donc 3/5.' }] },
     { t: 'cahier', title: 'Bilan : les pourcentages repères', lines: [
       '<strong>Titre :</strong> Les pourcentages repères.',
       'On partage [[100 %]] en parts égales :',
       '50 % = [[1/2]] · 25 % = [[1/4]] · 20 % = [[1/5]] · 10 % = [[1/10]].',
-      'Pour un autre pourcentage, on prend [[plusieurs parts]] égales.',
-      'Ex. : 60 % = [[3]] parts de 20 % sur 5 = [[3/5]] ; 75 % = [[3/4]].',
+      'Pour un autre pourcentage, on compte le nombre de parts de la barre : 60 % = [[3]] parts de 20 % sur [[5]] parts, donc [[3/5]].',
+      'De même, 75 % = [[3]] parts de 25 % sur [[4]] parts, donc [[3/4]].',
       'Piège : 25 % = 1 part sur [[4]] (et non 25 parts).'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: 'On partage 100 % en 5 parts égales. Chaque part vaut :', c: ['20 %', '5 %', '25 %', '50 %'], a: 0, e: '100 ÷ 5 = 20 : chaque part vaut 20 %.' },
