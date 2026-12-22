@@ -173,7 +173,8 @@ CHAPTERS.pct.course = [
     { t: 'steps', title: '15,5 % de 200', steps: [
       '« de » veut dire × : 15,5 % de 200 = <strong>15,5/100 × 200</strong>.',
       '15,5 ÷ 100 = <strong>0,155</strong>.',
-      '0,155 × 200 = <strong>31</strong>.'] },
+      '0,155 × 200 = <strong>31</strong>.',
+      '<strong>À la calculatrice</strong>, on tape tout à la suite : <strong>15,5 × 200 ÷ 100</strong> (la barre de fraction se tape ÷) ou <strong>15,5 ÷ 100 × 200</strong>.'] },
     { t: 'try', spec: { coef: 'of' }, scaffold: 'none', label: 'À toi : p % de N' },
     { t: 'text', k: 'discover', title: 'Le coefficient multiplicateur', html: '<strong>Augmenter de 15,5 %</strong> : on garde 100 % <em>et</em> on ajoute 15,5 %, soit 115,5 % du départ. 115,5/100 = <strong>1,155</strong> : on multiplie par 1,155.<br><strong>Réduire de 15,5 %</strong> : 100 % − 15,5 % = 84,5 %, on multiplie par <strong>0,845</strong>.<table class="tbl"><tr><th>Variation</th><th>On multiplie par</th></tr><tr><td>+ 20 %</td><td>1,2</td></tr><tr><td>− 20 %</td><td>0,8</td></tr><tr><td>+ 15,5 %</td><td>1,155</td></tr><tr><td>− 50 %</td><td>0,5</td></tr></table>' },
     { t: 'steps', title: '40 € augmentés de 15 %', steps: [

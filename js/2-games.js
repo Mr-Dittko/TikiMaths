@@ -151,7 +151,7 @@ const Games = {
       if (Number.isInteger(fin) && wf !== fin) return { kind: k, story: `🎄 Dans une boutique de Noël, ${item} à ${E(b)} subit deux remises : −${p1} %, puis −${p2} % sur le nouveau prix. Voici le calcul de Mako :`,
         steps: [`Deux remises : ${p1} % et ${p2} %. J’additionne : ${sum} %.`, `Remise : ${sum} % de ${b} € = ${f(b * sum / 100)} €.`, `Prix final : ${b} − ${f(b * sum / 100)} = ${f(wf)} €.`], wrong: 0,
         hint: 'La 2e remise s’applique-t-elle au prix de départ, ou au prix déjà réduit ?', fixPrompt: 'Corrige l’étape 1 : laquelle est juste ?', ...this._txt(`Je les applique l’une après l’autre : × ${f((100 - p1) / 100)} puis × ${f((100 - p2) / 100)}.`, [`Je prends la plus grande : ${Math.max(p1, p2)} %.`, `Je les soustrais : ${Math.abs(p1 - p2)} %.`, `Je les multiplie : ${p1} × ${p2} = ${p1 * p2} %.`], [`Deux remises : ${p1} % et ${p2} %. J’additionne : ${sum} %.`], rng),
-        why: `On applique les remises l’une après l’autre : ${b} × ${f((100 - p1) / 100)} = ${f(b * (100 - p1) / 100)}, puis × ${f((100 - p2) / 100)} = ${f(fin)} €. Deux remises ne s’additionnent pas.`, tip: `Coefficients : ${f((100 - p1) / 100)} × ${f((100 - p2) / 100)} = ${f((100 - p1) * (100 - p2) / 10000)}.` };
+        why: `On applique les remises l’une après l’autre : ${b} × ${f((100 - p1) / 100)} = ${f(b * (100 - p1) / 100)}, puis on multiplie par ${f((100 - p2) / 100)} : ${f(b * (100 - p1) / 100)} × ${f((100 - p2) / 100)} = ${f(fin)} €. Deux remises ne s’additionnent pas.`, tip: `Coefficients : ${f((100 - p1) / 100)} × ${f((100 - p2) / 100)} = ${f((100 - p1) * (100 - p2) / 10000)}.` };
       return this.voyageur(rng, 'solde-plus');
     }
     for (let n = 0; n < 60; n++) {   // initial : prix soldé connu, on cherche le prix de départ

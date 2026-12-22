@@ -14,18 +14,19 @@ const CoefKit = {
   // Astuces de calcul mental (affichées dans les corrections)
   tipOf(p, n) {
     const f = x => this.f(Math.round(x * 100) / 100), v = f(n * p / 100), d = k => f(n / k);
+    const mul = (k, base) => `puis on multiplie par ${k} : ${k} × ${base} = ${v}`;
     switch (p) {
       case 50: return `50 % = la moitié : ${n} ÷ 2 = ${v}.`;
-      case 25: return `25 % = un quart : ${n} ÷ 4 = ${v} (deux fois ÷ 2).`;
-      case 75: return `75 % = 3 quarts : ${n} ÷ 4 = ${d(4)}, puis × 3 = ${v}.`;
+      case 25: return `25 % = un quart : ${n} ÷ 4 = ${v} (on divise deux fois par 2).`;
+      case 75: return `75 % = 3 quarts : ${n} ÷ 4 = ${d(4)}, ${mul(3, d(4))}.`;
       case 10: return `10 % : on divise par 10. ${n} ÷ 10 = ${v}.`;
       case 20: return `20 % = un cinquième : ${n} ÷ 5 = ${v}.`;
-      case 30: return `30 % = 3 × 10 % : ${n} ÷ 10 = ${d(10)}, puis × 3 = ${v}.`;
-      case 40: return `40 % = 2 × 20 % : ${n} ÷ 5 = ${d(5)}, puis × 2 = ${v}.`;
-      case 60: return `60 % = 3 × 20 % : ${n} ÷ 5 = ${d(5)}, puis × 3 = ${v}.`;
-      case 80: return `80 % = 4 × 20 % : ${n} ÷ 5 = ${d(5)}, puis × 4 = ${v}.`;
-      case 5: return `5 % = la moitié de 10 % : ${n} ÷ 10 = ${d(10)}, puis ÷ 2 = ${v}.`;
-      default: return `1 % de ${n} = ${n} ÷ 100 = ${this.f(n / 100)}, puis × ${this.f(p)} = ${this.f(Math.round(n * p) / 100)}.`;
+      case 30: return `30 % = 3 × 10 % : ${n} ÷ 10 = ${d(10)}, ${mul(3, d(10))}.`;
+      case 40: return `40 % = 2 × 20 % : ${n} ÷ 5 = ${d(5)}, ${mul(2, d(5))}.`;
+      case 60: return `60 % = 3 × 20 % : ${n} ÷ 5 = ${d(5)}, ${mul(3, d(5))}.`;
+      case 80: return `80 % = 4 × 20 % : ${n} ÷ 5 = ${d(5)}, ${mul(4, d(5))}.`;
+      case 5: return `5 % = la moitié de 10 % : ${n} ÷ 10 = ${d(10)}, puis on divise par 2 : ${d(10)} ÷ 2 = ${v}.`;
+      default: return '';   // pas d'astuce de calcul mental évidente : on n'en invente pas
     }
   },
   tipProp(part, tout, pct) {
@@ -33,7 +34,7 @@ const CoefKit = {
     if (100 % tout === 0) return `Pour aller de ${tout} à 100, on multiplie par ${100 / tout} (${tout} × ${100 / tout} = 100) : ${part} × ${100 / tout} = ${pct}.`;
     if (tout % 100 === 0) return `Pour aller de ${tout} à 100, on divise par ${tout / 100} : ${part} ÷ ${tout / 100} = ${pct}.`;
     const d = g(part, tout), n2 = part / d, t2 = tout / d;
-    return 100 % t2 === 0 ? `Simplifie d’abord par ${d} : ${part}/${tout} = ${n2}/${t2}. Pour aller de ${t2} à 100, on multiplie par ${100 / t2} : ${n2} × ${100 / t2} = ${pct}.` : `${part} ÷ ${tout} = ${this.f(part / tout)}, puis × 100 = ${pct}.`;
+    return 100 % t2 === 0 ? `Simplifie d’abord par ${d} : ${part}/${tout} = ${n2}/${t2}. Pour aller de ${t2} à 100, on multiplie par ${100 / t2} : ${n2} × ${100 / t2} = ${pct}.` : `${part} ÷ ${tout} = ${this.f(part / tout)}, puis on multiplie par 100 : ${this.f(part / tout)} × 100 = ${pct}.`;
   },
   question(kind) {
     const f = this.f.bind(this), P = a => this._pick(a);
@@ -43,7 +44,7 @@ const CoefKit = {
       const [p, n] = find([15, 12, 35, 8, 45, 15.5, 12.5, 2.5, 7.5], [40, 80, 120, 200, 400, 60, 160, 240, 300], (p, b) => p * b / 100);
       val = Math.round(p * n) / 100; const c = p / 100;
       prompt = `Calcule ${f(p)} % de ${n}.`;
-      explain = `« de » veut dire × : ${f(p)} % de ${n} = ${f(p)}/100 × ${n} = ${f(c)} × ${n} = ${f(val)}. 💡 ${this.tipOf(p, n)}`; deltas = [-10, -1, 1, 10, -0.5, 0.5, n / 10];
+      explain = `« de » veut dire × : ${f(p)} % de ${n} = ${f(p)}/100 × ${n} = ${f(c)} × ${n} = ${f(val)}.${this.tipOf(p, n) ? ' 💡 ' + this.tipOf(p, n) : ''}`; deltas = [-10, -1, 1, 10, -0.5, 0.5, n / 10];
     } else if (kind === 'up' || kind === 'down') {
       const up = kind === 'up', sign = up ? 1 : -1;
       const [t, b] = find(up ? [15, 12, 8, 30, 15.5, 7, 4.5, 20] : [15, 12, 8, 30, 35, 45, 7, 20], [40, 50, 60, 80, 120, 200, 250], (t, b) => b * (1 + sign * t / 100));
