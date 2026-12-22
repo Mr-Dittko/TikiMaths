@@ -11,7 +11,7 @@ const UI = {
     if (s.indexOf('/') < 0 && s.indexOf('⟦') < 0) return s;
     const U = /^(km|m|cm|mm|g|kg|l|L|h|s|min|€|ou|et)$/, tok = '[−-]?\\d+(?:,\\d+)?|[A-Za-zÀ-ÿ]{1,8}';
     const re = new RegExp(`(?<![\\w/>])(${tok})/(${tok})(?![\\w/])`, 'g');
-    return s.replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, n, d) => UI._frac(n, d)).split(/(<[^>]*>)/).map(part => part[0] === '<' || part.indexOf('/') < 0 ? part
+    return s.replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, n, d) => UI._frac(n, d)).split(/(<\/?[A-Za-z][^<>]*>)/).map((part, i) => i % 2 || part.indexOf('/') < 0 ? part   // i impair = balise (un « < » mathématique n’en est pas une)
       : part.replace(re, (m, n, d) => (/^[A-Za-zÀ-ÿ]+$/.test(n) && /^[A-Za-zÀ-ÿ]+$/.test(d) && (U.test(n) || U.test(d))) ? m : UI._frac(n, d))).join('');
   },
   // Texte d'un élément (fractions comprises) ; _raw garde le texte brut pour pouvoir le préfixer (✓ / ✗)

@@ -539,6 +539,7 @@ const bk = (async () => {
       check('code court : fractions gardées (version 2, ≤ 36 caractères)', back.ok && back.state.chapters.frac.course.f1 && back.state.chapters.frac.course.f6 && !back.state.chapters.frac.course.f2 && back.state.chapters.frac.cahier.f2 && back.state.chapters.pct.course.l1 && back.state.methods.pct.lesson && v2.replace(/-/g, '').length <= 36 && R.isShort(v2), v2);
       check('code court : sans fractions, il reste aussi court qu’avant', v1.replace(/-/g, '').length === 24, v1);
       check('code court : la liste des fractions couvre le cours', CHAPTERS.frac.course.every(l => R.CH.frac.course.includes(l.id) && R.CH.frac.cahier.includes(l.id))); }
+    { const h = UI.fracs('<strong>5 < 23/4 < 6</strong>.<br>Fin'); check('fractions composées même après un « < » (balises intactes)', h.includes('frac') && !h.includes('23/4 <') && h.startsWith('<strong>5 < ') && h.endsWith('</strong>.<br>Fin'), h); }
     st.lastChapter = 'pct';
     st.chapters.frac.pos = {};
   }

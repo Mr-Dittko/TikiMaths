@@ -93,7 +93,7 @@ CHAPTERS.frac.course = [
       'Encadrement : [[5 < 23/4 < 6]].'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: 'Comment s’écrit 19/4 sous la forme entier + fraction inférieure à 1 ?', c: ['4 + 3/4', '3 + 4/4', '4 + 19/4', '5 + 1/4'], a: 0, e: '19 = 4 × 4 + 3, donc 19/4 = 4 + 3/4.' },
-      { p: 'Entre quels entiers consécutifs est comprise 25/6 ?', c: ['4 et 5', '3 et 4', '5 et 6', '6 et 7'], a: 0, e: '25 = 6 × 4 + 1, donc 25/6 = 4 + 1/6.' },
+      { p: 'Entre quels entiers est comprise 25/6 ?', c: ['4 et 5', '3 et 4', '5 et 6', '6 et 7'], a: 0, e: '25 = 6 × 4 + 1, donc 25/6 = 4 + 1/6.' },
       { p: 'Quelle fraction est égale à 3 + 2/7 ?', c: ['23/7', '5/7', '32/7', '14/7'], a: 0, e: '3 unités font 21/7, et 21/7 + 2/7 = 23/7.' }] }
   ] },
 
