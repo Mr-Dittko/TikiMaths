@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 55,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 56,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
   SAVE_VERSION: 11,

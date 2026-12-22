@@ -180,8 +180,8 @@ CHAPTERS.pct.course = [
     { t: 'steps', title: '40 € augmentés de 15 %', steps: [
       'Augmenter de 15 % : coefficient <strong>1 + 15/100 = 1,15</strong>.',
       'Nouveau prix : 40 × 1,15 = <strong>46 €</strong>.'] },
-    { t: 'try', spec: { coef: 'up' }, scaffold: 'none', label: 'À toi : une augmentation' },
-    { t: 'try', spec: { coef: 'down' }, scaffold: 'none', label: 'À toi : une réduction' },
+    { t: 'try', spec: { coef: 'up' }, stepQ: true, scaffold: 'none', label: 'À toi : une augmentation' },
+    { t: 'try', spec: { coef: 'down' }, stepQ: true, scaffold: 'none', label: 'À toi : une réduction' },
     { t: 'text', k: 'discover', title: 'Retrouver le départ, enchaîner', html: '<strong>Retrouver le prix de départ :</strong> après une hausse de 20 %, un prix vaut 60 €. Départ × 1,2 = 60, donc départ = 60 ÷ 1,2 = <strong>50 €</strong>. <em>On divise par le coefficient.</em><br><strong>Enchaîner deux variations :</strong> on multiplie les coefficients. +20 % puis −20 % : 1,2 × 0,8 = 0,96, soit <strong>−4 %</strong> en tout (et pas 0 %).' },
     { t: 'try', spec: { coef: 'back' }, scaffold: 'none', label: 'À toi : retrouver le départ' },
     { t: 'try', spec: { coef: 'chain' }, scaffold: 'none', label: 'À toi : enchaîner' },

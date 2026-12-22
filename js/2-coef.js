@@ -38,7 +38,7 @@ const CoefKit = {
   },
   question(kind) {
     const f = this.f.bind(this), P = a => this._pick(a);
-    let prompt, val, explain, unit = '', deltas;
+    let prompt, val, explain, unit = '', deltas, subs;
     const find = (ps, bs, fn) => { for (let t = 0; t < 60; t++) { const p = P(ps), b = P(bs), v = fn(p, b); if (this._clean(v)) return [p, b]; } return [ps[0], bs[0]]; };
     if (kind === 'of') {
       const [p, n] = find([15, 12, 35, 8, 45, 15.5, 12.5, 2.5, 7.5], [40, 80, 120, 200, 400, 60, 160, 240, 300], (p, b) => p * b / 100);
@@ -50,6 +50,8 @@ const CoefKit = {
       const [t, b] = find(up ? [15, 12, 8, 30, 15.5, 7, 4.5, 20] : [15, 12, 8, 30, 35, 45, 7, 20], [40, 50, 60, 80, 120, 200, 250], (t, b) => b * (1 + sign * t / 100));
       const c = Math.round((1 + sign * t / 100) * 1000) / 1000; val = Math.round(b * c * 100) / 100; unit = '€';
       prompt = up ? `Un article à ${b} € augmente de ${f(t)} %. Quel est son nouveau prix ?` : `Un article à ${b} € est soldé de ${f(t)} %. Quel est son nouveau prix ?`;
+      subs = [{ t: `Étape 1 : ${up ? 'augmenter' : 'diminuer'} de ${f(t)} %, c’est multiplier par combien ?`, v: c, e: `1 ${up ? '+' : '−'} ${f(t)}/100 = ${f(c)}.`, unit: '' },
+        { t: `Étape 2 : quel est le nouveau prix ? (${b} × ${f(c)})`, v: val, e: `${b} × ${f(c)} = ${f(val)} €.` }];
       explain = `Coefficient : 1 ${up ? '+' : '−'} ${f(t)}/100 = ${f(c)}. Nouveau prix : ${b} × ${f(c)} = ${f(val)} €. 💡 Astuce : calcule d’abord ${f(t)} % de ${b} = ${f(b * t / 100)} €, puis ${up ? 'ajoute' : 'retire'} : ${b} ${up ? '+' : '−'} ${f(b * t / 100)} = ${f(val)} €.`; deltas = [-10, -5, -1, 1, 5, 10, b * t / 100, -b * t / 100];
     } else if (kind === 'back') {
       const [t, b] = find([10, 20, 25, 15, 5, 50], [40, 60, 80, 100, 120, 200], (t, b) => b * (1 + t / 100));
@@ -75,6 +77,6 @@ const CoefKit = {
       explain = `Augmenter de ${a} % : × ${f(c1)}. Diminuer de ${d} % : × ${f(c2)}. En tout : ${f(c1)} × ${f(c2)} = ${f(val)}. 💡 Astuce : les pourcentages ne s’additionnent pas, ce sont les coefficients qu’on multiplie.`; deltas = [-0.2, -0.1, -0.01, 0.01, 0.1, 0.2];
     }
     const { choices, answerIndex } = this._choices(val, deltas, unit);
-    return { key: `K:${prompt}`, difficulty: 'hard', cat: 'pourcentage', prompt, choices, answerIndex, explain, isReview: false, val, unit: unit || undefined };
+    return { key: `K:${prompt}`, difficulty: 'hard', cat: 'pourcentage', prompt, choices, answerIndex, explain, isReview: false, val, unit: unit || undefined, subs };
   }
 };

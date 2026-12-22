@@ -130,6 +130,7 @@ UI.gear = () => UI.h('button', { class: 'icon-btn', 'aria-label': 'Réglages', t
 
 // Un exemple à faire seul, découpé en questions (une par étape de la méthode de la barre) ; null si le modèle n'a pas de découpage
 UI.stepSubs = q => {
+  if (q.subs) return q.subs;   // questions du coefficient : sous-questions fournies par le modèle
   const sc = q.schema, g = a => MethodKit.gcd(a, 100); if (!sc) return null;
   if (sc.k === 'whole') {
     const u = g(sc.p), n = 100 / u, k = sc.p / u, each = sc.part / k;
