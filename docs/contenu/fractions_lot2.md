@@ -240,10 +240,53 @@ Sarah lit 1/6 de son roman le matin, puis 5/8 du roman le soir. Il lui reste 15 
 - Explication : « Sur le dénominateur {M}, la part prise vaut {A×KB}/{M} + {C×KD}/{M} = {S}/{M}. Il reste donc {M}/{M} − {S}/{M} = {R}/{M}. »
 - Exemple chiffré
 
+**P5 bis · À toi (2) — Retrouver le total grâce au schéma en barre** (exercice généré)
+- Énoncé type :
+  - Variante 1 (école) : « Après avoir lu {A}/{B} puis {C}/{D} de son livre, il reste {V} pages à lire à Sam. Combien de pages compte le livre ? »
+  - Variante 2 (courses) : « Pour acheter un casque audio, on paie {A}/{B} du prix en janvier, puis {C}/{D} en février. Il reste {V} € à payer. Quel est le prix total ? »
+  - Variante 3 (nature) : « On utilise {A}/{B} d'un récupérateur d'eau pour le potager, puis {C}/{D} pour les fleurs. Il reste {V} L d'eau. Quelle était la contenance totale ? »
+- Variables :
+  - Quadruplet (A, B, C, D) tiré dans la même liste vérifiée que P5 (M ∈ {12, 15, 18, 20, 21, 24, 30} ; S ≥ 5 ; R ≥ 4)
+  - K ∈ {3, 4, 5, 6, 8, 10} ; V = R × K
+- Contraintes : 60 ≤ M × K ≤ 300 (quantités réalistes pour un livre, un casque audio ou un récupérateur d'eau ; garantit aussi 0 < K < S×K < M×K < (M+R)×K : 0 collision possible)
+- Réponse : M × K      - Unité : pages, € ou L selon variante
+- Sous-questions : 1) « Quelle fraction du total reste-t-il (sur {M}) ? » 2) « Quelle est la valeur d'UNE part (en divisant {V} par {R}) ? » 3) « Quelle est la valeur du total ({M} parts) ? »
+- 3 mauvaises réponses plausibles :
+  - Donner la quantité déjà prise au lieu du total → S × K
+  - S'arrêter à la valeur d'UNE part sans multiplier par M → K
+  - Ajouter encore le reste V au total trouvé → (M + R) × K
+- Explication : « Il reste {R}/{M}, qui correspondent à {V}. Une part vaut {V} ÷ {R} = {K}, donc le total ({M} parts) vaut {M} × {K} = {M×K}. »
+- Exemple chiffré complet : (1, 6, 5, 8) → M = 24, S = 19, R = 5 ; K = 3 → V = 15 pages → Réponse : 72 pages. Mauvaises réponses : 57 ; 3 ; 87.
+
+**P7 · Piège** (texte)
+Ne confonds pas la fraction PRISE et la fraction RESTANTE !
+Contre-exemple : si on a lu 19/24 d'un roman et qu'il reste 15 pages, les 15 pages représentent les 5/24 qui RESTENT, et pas les 19/24 déjà lus !
+
+**P8 · Je prépare mon bilan** (texte à trous)
+- « Dans un problème, la quantité totale correspond toujours à la fraction égale à {{1}}. » | mots à trouver : 1 | distracteurs : 0 ; 10 ; 100
+  exemple dessous : « Ex. : avec des vingt-quatrièmes, le total vaut 24/24 = 1. »
+- « Pour trouver la fraction restante, on {{soustrait}} la somme des parts prises à 1. » | mots à trouver : soustrait | distracteurs : additionne ; multiplie ; divise
+  exemple dessous : « Ex. : après 19/24 lus, il reste 24/24 − 19/24 = 5/24. »
+- « Si plusieurs parts égales valent une quantité connue, on calcule d'abord la valeur d'{{une}} part en divisant, puis on multiplie pour retrouver le {{total}}. » | mots à trouver : une ; total | distracteurs : deux ; reste ; dénominateur
+  exemple dessous : « Ex. : si 5 parts valent 15 pages, 1 part vaut 15 ÷ 5 = 3 pages, puis 24 × 3 = 72 pages. »
+
+**P9 · Bilan** (à recopier)
+« Titre : Problèmes de part prise et part restante. »
+« ① On additionne les fractions [[prises]] sur le même dénominateur. »
+« ② On calcule la fraction [[restante]] en la retranchant à [[1]]. »
+« ③ On trace un [[schéma en barre]] pour trouver la valeur d'[[une part]]. »
+« ④ On multiplie par le nombre total de parts pour trouver le [[total]]. »
+« Ex. : 5/24 valent 15 pages → 15 ÷ 5 = [[3]] pages, puis 24 × 3 = [[72]] pages. »
+
+**P10 · Je vérifie** (quiz)
+1) « On dépense 1/3 puis 1/4 de ses économies. Quelle fraction reste-t-il ? » | ✔ 5/12 ; 7/12 ; 1/12 ; 5/7 | « On a dépensé 4/12 + 3/12 = 7/12, donc il reste 12/12 − 7/12 = 5/12. »
+2) « Les 3/8 d'un réservoir contiennent 27 L d'eau. Quelle est la contenance totale du réservoir ? » | ✔ 72 L ; 9 L ; 45 L ; 99 L | « Une part vaut 27 ÷ 3 = 9 L, donc les 8 parts valent 8 × 9 = 72 L. »
+3) « Après avoir parcouru 1/4 puis 2/5 d'un sentier, il reste 7 km. Quelle est la longueur totale du sentier ? » | ✔ 20 km ; 13 km ; 1 km ; 27 km | « On a parcouru 5/20 + 8/20 = 13/20, il reste 7/20 soit 7 km : 1 part vaut 1 km, donc le total vaut 20 km. »
+
 ---
 
-## Corrections à l’intégration (build 67, validées par le propriétaire)
-Le document reçu s’arrêtait à la leçon f9, « À toi (1) » : f9 sera intégrée à la réception de la suite.
+## Corrections à l’intégration (builds 67 et 68, validées par le propriétaire)
+Le document est arrivé en deux envois (la fin de f9 à partir de « À toi (2) »).
 1. f7, Piège : « Écrire 2/5 = 0,4 est faux » remplacé par « écrire 1/2 + 1/3 = 2/5 est faux, car 2/5 est plus petit que 1/2 ».
 2. f7, exercice : couple (6, 10) retiré (aucun tirage ne respecte la contrainte).
 3. f8, repère 0,5 : les noms des joueuses et des classes sont ajoutés aux choix.
@@ -252,3 +295,6 @@ Le document reçu s’arrêtait à la leçon f9, « À toi (1) » : f9 sera int�
 
 Ajustements de mise en forme : titre de f7 raccourci (« Additionner et soustraire : cas général ») ; f8 « repère 0,5 » en 4 choix sans sous-questions ;
 les sous-questions « Écris les deux fractions avec le dénominateur M » sont posées une fraction à la fois (on demande le numérateur).
+6. f9 : démonstration (P6) absente du document, rédigée à l’intégration (méthode vérifiée sur l’exemple du roman).
+7. f9, « retrouver le total » : « puis C/D du prix » et « puis C/D du récupérateur » ; l’explication commence par l’addition des deux parts.
+8. f9, quiz 3 : 14 km restants, réponse 40 km (l’ancienne réponse, 20, était le dénominateur commun).

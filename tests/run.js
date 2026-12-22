@@ -78,7 +78,9 @@ G.cats = null;
     mixed: q => { const [a, b] = fr(q.prompt)[0]; return a / b; },
     of: q => { const [a, b] = fr(q.prompt)[0], n = nums(q.prompt.replace(/\d+\/\d+/, ''))[0]; return a * n / b; },
     addsub: q => { const [[a, b], [c, d]] = fr(q.prompt); return /−|reste/.test(q.prompt) ? a / b - c / d : a / b + c / d; },
-    addany: q => { const [[a, b], [c, d]] = fr(q.prompt); return /−|différence/.test(q.prompt) ? a / b - c / d : a / b + c / d; }
+    addany: q => { const [[a, b], [c, d]] = fr(q.prompt); return /−|différence/.test(q.prompt) ? a / b - c / d : a / b + c / d; },
+    rest: q => { const [[a, b], [c, d]] = fr(q.prompt); return 1 - a / b - c / d; },
+    total: q => { const [[a, b], [c, d]] = fr(q.prompt), v = nums(q.prompt.replace(/\d+\/\d+/g, ''))[0]; return v / (1 - a / b - c / d); }
   };
   { let trap = 0; const N = 4000; for (let i = 0; i < N; i++) { const q = FK.question('prop'), [a, b, c, d] = nums(q.prompt); if (a === c || (a > c) !== (a / b > c / d)) trap++; }
     check('fractions : au moins une comparaison sur deux piège celui qui ne compare que les numérateurs', trap > 0.55 * N, trap / N); }
@@ -99,8 +101,9 @@ G.cats = null;
         if (!q.subs.every(s => (s.answer ? s.answer.n > 0 && s.answer.d > 0 : Number.isInteger(s.v) && s.v > 0) && !/NaN|undefined/.test(s.t + s.e))) bad = q;
         if (q.answer) { const A = q.answer, typed = { w: String(A.w), n: String(A.n), d: String(A.d) }, last = q.subs[q.subs.length - 1].answer;
           if (!near((A.w || 0) + A.n / A.d, val(right)) || !T.Answer.frac(typed, A).ok || (T.Answer.frac(typed, A).note && kind !== 'mixed') || !last || last.n !== A.n || last.d !== A.d) bad = q; }   // la fraction attendue = le bon choix = la dernière étape
-        else if (!['equal', 'of'].includes(kind)) bad = q;
+        else if (!['equal', 'of', 'total'].includes(kind)) bad = q;
       }
+      if (kind === 'total' && (!Number.isInteger(q.val) || q.val < 60 || q.val > 300 || q.subs[1].v * q.subs[0].answer.d !== q.val)) bad = q;   // quantités réalistes
       if (kind === 'equal' && q.val >= nums(q.prompt)[2]) bad = q;   // jamais plus de défis réussis que de défis
     }
     check('fractions : générateur ' + kind, !bad, JSON.stringify(bad));
@@ -539,7 +542,7 @@ const bk = (async () => {
   check('migration : leçons inconnues ignorées', Object.keys(T.Storage.migrate({ chapters: { pct: { course: { l1: true, zz: true } } } }).chapters.pct.course).join() === 'l1,l2,l3,l9,l7,l4,l5,l10,l11,l12,l8,l6');
   // --- Chapitre Fractions : cours (lot 1, 6e) ---
   { const FR = CHAPTERS.frac.course, st = T.getState();
-    check('fractions : 6e f1, f1b, f2 à f6 puis 5e f7, f8', FR.map(l => l.id).join() === 'f1,f1b,f2,f3,f4,f5,f6,f7,f8' && FR.every(l => l.level === (/f[78]/.test(l.id) ? '5e' : '6e')));
+    check('fractions : 6e f1, f1b, f2 à f6 puis 5e f7 à f9', FR.map(l => l.id).join() === 'f1,f1b,f2,f3,f4,f5,f6,f7,f8,f9' && FR.every(l => l.level === (/f[789]/.test(l.id) ? '5e' : '6e')));
     for (const L of FR) {
       check(`leçon ${L.id} : objectif, démonstration avec statut, piège, texte à trous, bilan, vérification`, L.pages[0].k === 'goal' && L.pages.some(p => p.k === 'proof' && /<em>[^<]*(admise|démontrée|vérifiée)/.test(p.html)) && ['cloze', 'cahier'].every(t => L.pages.some(p => p.t === t)) && L.pages.some(p => p.k === 'trap') && L.pages[L.pages.length - 1].title === 'Je vérifie');
       L.pages.forEach((pg, i) => {
@@ -562,8 +565,8 @@ const bk = (async () => {
     UI.go('home'); check('accueil : dernier chapitre ouvert', fakeRoot.text.includes('Mon chapitre : Les fractions'));
     UI.go('cours', 'frac'); check('cours fractions : liste sans NaN', fakeRoot.text.includes('La fraction comme quotient') && !/NaN|undefined/.test(fakeRoot.text));
     UI.go('manip', 'frac'); check('entraînement fractions : série, pas de jeux', fakeRoot.text.includes('Série d’exercices') && !fakeRoot.text.includes('Coloriage'));
-    UI.go('serie', 'frac'); check('série fractions : menu des 9 leçons', fakeRoot.find(n => n.tagName === 'button' && n.className.includes('serow')).length === 9);
-    UI.go('cahier', 'frac'); check('cahier fractions : 9 bilans, onglets des chapitres', fakeRoot.text.includes('0 / 9 bilans') && fakeRoot.text.includes('Pourcentages'));
+    UI.go('serie', 'frac'); check('série fractions : menu des 10 leçons', fakeRoot.find(n => n.tagName === 'button' && n.className.includes('serow')).length === 10);
+    UI.go('cahier', 'frac'); check('cahier fractions : 10 bilans, onglets des chapitres', fakeRoot.text.includes('0 / 10 bilans') && fakeRoot.text.includes('Pourcentages'));
     check('migration : dernier chapitre', T.Storage.migrate({ lastChapter: 'zz' }).lastChapter === 'pct' && T.Storage.migrate({ lastChapter: 'frac' }).lastChapter === 'frac' && T.Storage.migrate({ version: 11 }).chapters.frac.evals.length === 0);
     { T.Review._cache = null; const it = T.Review.inGroup('frac'); check('relecture : pages du cours fractions', it.some(x => x.id === 'chap.cours.f1.p1') && it.every(x => x.title.startsWith('Fractions · ')) && T.Review.inGroup('chap').some(x => x.id === 'chap.cours.l1.p1')); }
     { const R = T.Recovery, old = R.parse('2BBH-BG50-R050-4200-0008-0400');   // code créé avec le build 63 (version 1)

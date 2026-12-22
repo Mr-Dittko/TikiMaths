@@ -1,5 +1,5 @@
-/* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f8). Aucun DOM. =====
-   Kinds : quotient (f1) · read, place et segment (f1b, avec un dessin `figure`) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6) · addany (f7) · half et prop (f8).
+/* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f9). Aucun DOM. =====
+   Kinds : quotient (f1) · read, place et segment (f1b, avec un dessin `figure`) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6) · addany (f7) · half et prop (f8) · rest et total (f9).
    Chaque question a 4 choix de valeurs différentes. Si la réponse est une fraction, `answer` la décrit ({ t: 'frac', n, d, simplest } ou
    { t: 'mixed', w, n, d }) : l'élève l'écrit lui-même dans les pages « À toi » et les séries du chapitre.
    Les sous-questions (`subs`) des pages « À toi » attendent un nombre (`v`) ou une fraction (`answer`). */
@@ -24,6 +24,13 @@ const FracKit = {
 
   _lcm(a, b) { return a / this._gcd(a, b) * b; },
   _s(n, word) { return `${n} ${word}${n > 1 ? 's' : ''}`; },   // « 1 but », « 5 buts »
+
+  // Deux parts prises dans un même tout [A, B, C, D] (f9) : liste vérifiée, le reste est irréductible et différent de la part prise
+  _PARTS: [[1, 6, 5, 8], [1, 4, 2, 5], [1, 3, 1, 4], [1, 3, 2, 5], [1, 4, 1, 6], [1, 3, 1, 5], [1, 4, 3, 10], [2, 9, 1, 6], [1, 6, 3, 8], [2, 5, 1, 6], [1, 4, 1, 5], [2, 7, 1, 3]],
+  _parts() {
+    const [a, b, c, d] = this._pick(this._PARTS), m = this._lcm(b, d), x = a * m / b, y = c * m / d;
+    return { a, b, c, d, m, x, y, s: x + y, r: m - x - y };
+  },
 
   _build: {
     quotient() {
@@ -246,6 +253,40 @@ const FracKit = {
           { t: `Étape 3 : ${C} = ⟦?|${m}⟧. Quel est le numérateur ?`, v: y, e: `${c} × ${m / d} = ${y}, donc ${C} = ${y}/${m}.` },
           { t: 'Étape 4 : écris la plus grande des deux fractions.', answer: { t: 'frac', n: big, d: m }, e: `${big} est le plus grand numérateur : ${who} réussit mieux.` }]
       };
+    },
+    // Fraction qui reste après deux parts (f9)
+    rest() {
+      const { a, b, c, d, m, x, y, s, r } = this._parts(), F = this._f.bind(this), A = `${a}/${b}`, C = `${c}/${d}`;
+      return {
+        prompt: this._pick([`Un élève lit ${A} d’un roman samedi, puis ${C} du roman dimanche. Quelle fraction du roman lui reste-t-il à lire ?`,
+          `Dans un jardin, ${A} de la surface sert au potager et ${C} aux fleurs. Quelle fraction du jardin reste-t-il pour la pelouse ?`,
+          `On utilise ${A} d’un bidon de lait pour des crêpes, puis ${C} du bidon pour un gâteau. Quelle fraction du bidon reste-t-il ?`]),
+        ...this._choices(F(r, m), [F(s, m), F(b + d - a - c, b + d), F(Math.abs(x - y), m)], [F(r + 1, m), F(r + 2, m), F(r, m + b), F(r + 3, m)]),
+        explain: `Sur le dénominateur ${m}, la part prise vaut ${x}/${m} + ${y}/${m} = ${s}/${m}. Il reste donc ${m}/${m} − ${s}/${m} = ${r}/${m}.`,
+        answer: { t: 'frac', n: r, d: m },
+        subs: [{ t: `Étape 1 : quel est le plus petit dénominateur commun à ${b} et ${d} ?`, v: m, e: `${m} est le plus petit multiple commun à ${b} et ${d}.` },
+          { t: `Étape 2 : quelle fraction a déjà été prise (${A} + ${C}) ?`, answer: { t: 'frac', n: s, d: m }, e: `${x}/${m} + ${y}/${m} = ${s}/${m}.` },
+          { t: 'Étape 3 : quelle fraction reste-t-il ?', answer: { t: 'frac', n: r, d: m }, e: `${m}/${m} − ${s}/${m} = ${r}/${m}.` }]
+      };
+    },
+    // Retrouver le total à partir de la quantité qui reste (f9)
+    total() {
+      const { a, b, c, d, m, s, r } = this._parts(), k = this._pick([3, 4, 5, 6, 8, 10].filter(k => m * k >= 60 && m * k <= 300));
+      const v = r * k, t = m * k, A = `${a}/${b}`, C = `${c}/${d}`;
+      const ctx = this._pick([
+        { unit: 'pages', p: `Après avoir lu ${A} puis ${C} de son livre, il reste ${v} pages à lire à Sam. Combien de pages compte le livre ?` },
+        { unit: '€', p: `Pour acheter un casque audio, on paie ${A} du prix en janvier, puis ${C} du prix en février. Il reste ${v} € à payer. Quel est le prix total ?` },
+        { unit: 'L', p: `On utilise ${A} d’un récupérateur d’eau pour le potager, puis ${C} du récupérateur pour les fleurs. Il reste ${v} L d’eau. Quelle était la contenance totale ?` }]);
+      const N = n => this._n(n, ctx.unit);
+      return {
+        val: t, unit: ctx.unit,
+        prompt: ctx.p,
+        ...this._choices(N(t), [N(s * k), N(k), N((m + r) * k)], [N(t + k), N(t - k), N(t + v)]),
+        explain: `${A} + ${C} = ${s}/${m} : il reste donc ${r}/${m}, soit ${v} ${ctx.unit}. Une part vaut ${v} ÷ ${r} = ${k}, donc le total (${m} parts) vaut ${m} × ${k} = ${t} ${ctx.unit}.`,
+        subs: [{ t: `Étape 1 : quelle fraction du total reste-t-il (sur ${m}) ?`, answer: { t: 'frac', n: r, d: m }, e: `${A} + ${C} = ${s}/${m}, il reste donc ${r}/${m}.` },
+          { t: `Étape 2 : quelle est la valeur d’une part ? (${v} ÷ ${r})`, v: k, e: `${v} ÷ ${r} = ${k}.` },
+          { t: `Étape 3 : quel est le total (${m} parts) ?`, v: t, e: `${m} × ${k} = ${t} ${ctx.unit}.` }]
+      };
     }
   },
 
@@ -258,5 +299,5 @@ const FracKit = {
 // Les modèles rejoignent aussi les séries mélangées et la compétence « Fractions » (ajoutés À LA FIN : les numéros des autres modèles ne bougent pas)
 for (const [diff, kind] of [['easy', 'quotient'], ['easy', 'compare'], ['easy', 'read'], ['medium', 'place'], ['medium', 'segment'], ['medium', 'equal'], ['medium', 'simplify'], ['medium', 'mixed'], ['medium', 'of'], ['hard', 'addsub']])
   ExerciseGenerators.KINDS[diff].push({ grade: 1, cat: 'fraction', make() { return FracKit.question(kind); } });
-for (const [diff, kind] of [['medium', 'half'], ['hard', 'addany'], ['hard', 'prop']])   // 5e
+for (const [diff, kind] of [['medium', 'half'], ['hard', 'addany'], ['hard', 'prop'], ['hard', 'rest'], ['hard', 'total']])   // 5e
   ExerciseGenerators.KINDS[diff].push({ grade: 2, cat: 'fraction', make() { return FracKit.question(kind); } });

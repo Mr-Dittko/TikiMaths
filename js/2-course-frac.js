@@ -1,7 +1,7 @@
-/* ===== 2 · DATA COURS « Les fractions » : 6e (f1, f1b, f2 à f6) et 5e (f7, f8). Aucune logique, aucun DOM.
+/* ===== 2 · DATA COURS « Les fractions » : 6e (f1, f1b, f2 à f6) et 5e (f7 à f9). Aucune logique, aucun DOM.
    Contenu rédigé par Gemini (docs/contenu/fractions_lot1.md, fractions_f1b.md, fractions_lot2.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
    Même format de pages que 2-course-pct.js ; `bar` : { m: 'frac', n, lit, lit2, top, labels } ou { m: 'frac', line: { den, max, mark } } (ou une liste). ===== */
-CHAPTERS.frac.programme = 'Niveau 6e : sens quotient, demi-droite graduée, fractions égales, entier + fraction, fraction d’un nombre, comparaison, addition et soustraction. Niveau 5e : dénominateurs quelconques, comparaison. Sources : BO cycle 3 (2025), « Les fractions » ; BO cycle 4 (2026), « Nombres rationnels » ; voir docs/references.';
+CHAPTERS.frac.programme = 'Niveau 6e : sens quotient, demi-droite graduée, fractions égales, entier + fraction, fraction d’un nombre, comparaison, addition et soustraction. Niveau 5e : dénominateurs quelconques, comparaison, problèmes. Sources : BO cycle 3 (2025), « Les fractions » ; BO cycle 4 (2026), « Nombres rationnels » ; voir docs/references.';
 CHAPTERS.frac.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon. La suite du chapitre arrive bientôt.';
 CHAPTERS.frac.course = [
   { id: 'f1', level: '6e', title: 'La fraction comme quotient', goal: 'Compléter 7 × … = 5', pages: [
@@ -290,5 +290,37 @@ CHAPTERS.frac.course = [
       { p: 'Laquelle de ces fractions est supérieure à 0,5 ?', c: ['5/8', '3/7', '4/9', '5/12'], a: 0, e: 'La moitié de 8 est 4 et 5 > 4, donc 5/8 dépasse 0,5. Les trois autres sont inférieures à la moitié.' },
       { p: 'Quelle comparaison est vraie entre 3/4 et 5/6 ?', c: ['3/4 < 5/6', '3/4 > 5/6', '3/4 = 5/6', '5/6 > 1'], a: 0, e: 'On met sur 12 : 3/4 = 9/12 et 5/6 = 10/12, donc 3/4 < 5/6.' },
       { p: 'Au tir à l’arc, Noah réussit 2 flèches sur 3 et Jade réussit 7 flèches sur 10. Qui a la meilleure proportion ?', c: ['Jade', 'Noah', 'Ils ont la même proportion', 'On ne peut pas savoir'], a: 0, e: 'On met sur 30 : 2/3 = 20/30 et 7/10 = 21/30, donc Jade a une meilleure proportion.' }] }
+  ] },
+
+  { id: 'f9', level: '5e', title: 'Problèmes : part prise et part restante', goal: 'Le roman de Sarah', pages: [
+    { t: 'text', k: 'goal', html: 'Quand plusieurs parts d’un même tout ont déjà été prises, on peut calculer la <strong>fraction qui reste</strong>.<br>Tu sauras ensuite retrouver la quantité de départ grâce à un <strong>schéma en barre</strong>.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'On a mangé 5/12 d’une tarte. Quelle fraction de la tarte reste-t-il ?', c: ['7/12', '5/7', '6/12', '17/12'], a: 0, e: 'La tarte entière vaut 12/12, donc il reste 12/12 − 5/12 = 7/12.' },
+      { p: 'Si 3 parts égales sur 8 pèsent 150 g, combien pèse 1 part ?', c: ['50 g', '450 g', '120 g', '400 g'], a: 0, e: 'On divise 150 par 3 : 150 ÷ 3 = 50 g pour une part.' }] },
+    { t: 'text', k: 'discover', title: 'Le roman de Sarah', html: 'Sarah lit 1/6 de son roman le matin, puis 5/8 du roman le soir. Il lui reste 15 pages. Combien de pages compte son roman ?<br>① Part déjà lue : 1/6 + 5/8 = 4/24 + 15/24 = 19/24.<br>② Part restante : 24/24 − 19/24 = 5/24.<br>③ 5 parts valent 15 pages : 1 part vaut 15 ÷ 5 = 3 pages.<br>Le roman compte 24 × 3 = 72 pages.', bar: { m: 'frac', n: 24, lit: 4, lit2: 15, top: 'Matin 4 parts · Soir 15 · Reste 5' } },
+    { t: 'steps', title: 'Le prix d’un voyage', intro: 'On paie 1/4 du prix à la réservation, puis 2/5 du prix un mois avant. Il reste <strong>210 €</strong> à payer. Quel est le prix total ?', steps: [
+      'On additionne les deux fractions déjà payées, sur 20 : 1/4 + 2/5 = 5/20 + 8/20 = 13/20.',
+      'On calcule la fraction restante : 20/20 − 13/20 = 7/20.',
+      'Les 7 parts restantes valent 210 €, donc 1 part vaut : 210 ÷ 7 = 30 €.',
+      'Le prix total (20 parts) vaut : <strong>20 × 30 = 600 €</strong>.'] },
+    { t: 'try', spec: { frac: 'rest' }, stepQ: true, label: 'À toi : que reste-t-il ?' },
+    { t: 'try', spec: { frac: 'total' }, stepQ: true, label: 'À toi : retrouve le total' },
+    { t: 'text', k: 'proof', title: 'Le compte est bon', html: '<em>Méthode vérifiée sur un exemple.</em><br>Le roman est partagé en 24 parts égales. On en a lu 19 : il en reste 24 − 19 = 5.<br>Ces 5 parts valent 15 pages : 1 part vaut 15 ÷ 5 = 3 pages, et le roman compte 24 × 3 = 72 pages.<br>Vérification : 1/6 de 72 = 12, 5/8 de 72 = 45, et 72 − 12 − 45 = 15.' },
+    { t: 'text', k: 'trap', html: 'Ne confonds pas la fraction <strong>prise</strong> et la fraction <strong>restante</strong> !<br>Contre-exemple : on a lu 19/24 d’un roman et il reste 15 pages. Les 15 pages représentent les 5/24 qui restent, et pas les 19/24 déjà lus !' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Dans un problème, la quantité totale correspond toujours à la fraction égale à {{a}}.', blanks: { a: '1' }, distract: ['0', '10', '100'], ex: 'Ex. : avec des vingt-quatrièmes, le total vaut 24/24 = 1.' },
+      { text: 'Pour trouver la fraction restante, on {{a}} la somme des parts prises à 1.', blanks: { a: 'soustrait' }, distract: ['additionne', 'multiplie', 'divise'], ex: 'Ex. : après 19/24 lus, il reste 24/24 − 19/24 = 5/24.' },
+      { text: 'Si plusieurs parts égales valent une quantité connue, on calcule d’abord la valeur d’{{a}} part en divisant, puis on multiplie pour retrouver le {{b}}.', blanks: { a: 'une', b: 'total' }, distract: ['deux', 'reste', 'dénominateur'], ex: 'Ex. : si 5 parts valent 15 pages, 1 part vaut 15 ÷ 5 = 3 pages, puis 24 × 3 = 72 pages.' }] },
+    { t: 'cahier', title: 'Bilan : part prise et part restante', lines: [
+      '<strong>Titre :</strong> Problèmes de part prise et part restante.',
+      '① On additionne les fractions [[prises]] sur le même dénominateur.',
+      '② On calcule la fraction [[restante]] en la retranchant à [[1]].',
+      '③ On trace un [[schéma en barre]] pour trouver la valeur d’[[une part]].',
+      '④ On multiplie par le nombre total de parts pour trouver le [[total]].',
+      'Ex. : 5/24 valent 15 pages : 15 ÷ 5 = [[3]] pages, puis 24 × 3 = [[72]] pages.'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'On dépense 1/3 puis 1/4 de ses économies. Quelle fraction reste-t-il ?', c: ['5/12', '7/12', '1/12', '5/7'], a: 0, e: 'On a dépensé 4/12 + 3/12 = 7/12, donc il reste 12/12 − 7/12 = 5/12.' },
+      { p: 'Les 3/8 d’un réservoir contiennent 27 L d’eau. Quelle est la contenance totale du réservoir ?', c: ['72 L', '9 L', '45 L', '99 L'], a: 0, e: 'Une part vaut 27 ÷ 3 = 9 L, donc les 8 parts valent 8 × 9 = 72 L.' },
+      { p: 'Après avoir parcouru 1/4 puis 2/5 d’un sentier, il reste 14 km. Quelle est la longueur totale du sentier ?', c: ['40 km', '26 km', '2 km', '54 km'], a: 0, e: 'On a parcouru 5/20 + 8/20 = 13/20. Il reste 7/20, soit 14 km : 1 part vaut 2 km, donc le total vaut 20 × 2 = 40 km.' }] }
   ] }
 ];
