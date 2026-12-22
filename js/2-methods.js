@@ -82,6 +82,7 @@ const MethodKit = {
   },
 
   scaffoldBar(s, level) {
+    if (s.m === 'draw') return s;   // dessin fourni tel quel (flèches, tableau, échelle)
     if (s.m === 'frac') return this.fracBar(s);
     if (s.m === 'proba') return this.probaScaffold(s, level);
     if (s.m === 'propor') return this.proporScaffold(s, level);

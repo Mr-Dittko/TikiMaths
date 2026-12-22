@@ -19,12 +19,11 @@ UI.screens.chapters = function () {
       h('span', { class: 'mc-name' }, h('strong', { text: c.title }), h('small', { text: c.tagline }), UI.chip(id)),
       h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
   });
-  UI.show(
+  UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: 'Chapitres' }), UI.gear()),
     h('p', { class: 'muted', text: 'Cours, entraînement et jeux, puis évaluation.' }),
     h('div', { class: 'list' }, cards),
-    h('h2', { text: 'Bientôt' }),
-    h('ul', { class: 'soon' }, CHAPTERS_SOON.map(t => h('li', { text: t }))));
+    h('p', { class: 'muted small', text: 'Bientôt : ' + CHAPTERS_SOON.join(', ') + '.' })));
 };
 
 // ---------- Parcours d'un chapitre ----------

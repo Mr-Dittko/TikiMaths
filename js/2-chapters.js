@@ -38,7 +38,13 @@ const CHAPTERS = {
       3: ['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'total'].map(frac => ({ frac }))
     },
     eval: ['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'ev10'].map(frac => ({ frac }))   // 3e : les 10 modèles
+  },
+
+  // Proportionnalité : 6e (5e à 3e à venir) ; évaluation et jeux arrivent avec la suite du chapitre
+  prop: {
+    id: 'prop', icon: '⚖️', title: 'La proportionnalité', tagline: 'Reconnaître, résoudre, tableaux et échelles', grade: 1, skill: 'propor',
+    lessons: [], manip: [], eval: []
   }
 };
-const CHAPTER_ORDER = ['pct', 'frac'];
+const CHAPTER_ORDER = ['pct', 'frac', 'prop'];
 const CHAPTERS_SOON = ['Nombres relatifs', 'Calcul littéral', 'Équations', 'Géométrie'];

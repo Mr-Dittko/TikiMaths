@@ -7,6 +7,8 @@ Object.assign(UI, {
     const L = (bar.labels || []).map(l => (l === '?' ? 'inconnu' : (l === '' || l == null ? 'vide' : l)));
     const t = bar.table;
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
+    if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
+    if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
     if (bar.line) {
       const l = bar.line, pts = l.points ? (l.points.length > 1 ? ` Points ${l.points.map(x => `${x.l} à la graduation ${x.i}`).join(', ')} après 0.` : ` Point ${l.points[0].l} à la graduation ${l.points[0].i} après 0.`) : (l.mark ? ` Point placé à ${l.mark}/${l.den}.` : '');
       if (l.half) return `Demi-droite de 0 à 1 avec le repère 0,5 au milieu. Points placés, de gauche à droite : ${l.points.map(x => x.l).join(', ')}.`;
@@ -21,7 +23,7 @@ Object.assign(UI, {
   },
 
   // Dessin qui fait partie d'un énoncé (question de fractions)
-  figure(fig) { return UI.h('div', { class: 'mbox qfig', html: UI.methodBarHtml(MethodKit.fracBar(fig)) }); },
+  figure(fig) { return UI.h('div', { class: 'mbox qfig', html: UI.methodBarHtml(fig.m === 'draw' ? fig : MethodKit.fracBar(fig)) }); },
 
   methodBarHtml(bar, opts = {}) {
     const html = this._methodBarInner(bar, opts), alt = this.methodBarAlt(bar).replace(/"/g, '&quot;');
@@ -32,6 +34,8 @@ Object.assign(UI, {
     const sel = opts.selected || [];
     if (bar.table) return this.methodTableHtml(bar, opts);
     if (bar.chart) return this.methodChartHtml(bar, opts);
+    if (bar.arrows) return this.methodArrowsHtml(bar);
+    if (bar.scale) return this.methodScaleHtml(bar);
     if (bar.line) return this.methodLineHtml(bar);
     if (bar.seg) return this.methodSegHtml(bar);
     if (bar.guide) return this.methodGuideHtml(bar);
@@ -48,6 +52,19 @@ Object.assign(UI, {
     const rect = bar.n === 10 && !bar.cols && !bar.segs && opts.tap;   // 10 parts : un rectangle de 2 lignes × 5 colonnes (plus lisible qu'une barre étroite)
     const brace = bar.anim && bar.anim.brace ? `<div class="mbar-brace">${bar.anim.brace.map(x => `<span class="${x.k || ''}" style="flex:${x.w}">${x.t}</span>`).join('')}</div>` : '';   // accolade sous la barre (animations)
     return `<div class="mbar${bar.cols ? ' grid' : ''}${rect ? ' rect' : ''}${bar.anim ? ' anim' : ''}" style="--n:${bar.n};--cols:${bar.cols || (rect ? 5 : bar.n)}">${bar.top ? `<div class="mbar-top">${bar.top}</div>` : ''}<div class="mbar-cells">${cells}</div>${brace}</div>`;
+  },
+
+  // Notation à flèches : des paires [gauche, droite] ; entre deux paires, l'opération (la même sur les deux grandeurs) ou « = » (total)
+  methodArrowsHtml(bar) {
+    const rows = bar.arrows.map(x => (Array.isArray(x) ? `<b>${x[0]}</b><i>→</i><b>${x[1]}</b>` : x === '=' ? '<hr>' : `<s>${x}</s><i></i><s>${x}</s>`)).join('');
+    return `<div class="mbar marrows" aria-hidden="true">${rows}</div>`;
+  },
+
+  // Échelle graphique : le segment de `cm` cm et son étiquette, puis la longueur mesurée, dessinés à la même unité
+  methodScaleHtml(bar) {
+    const s = bar.scale, unit = 100 / Math.max(s.measure, s.cm, 6), w = n => `width:${Math.round(n * unit * 10) / 10}%`;
+    const seg = n => `<span class="msc-seg" style="${w(n)}">${'<i></i>'.repeat(n)}</span>`;
+    return `<div class="mbar mscale" aria-hidden="true"><div class="msc-top">Échelle (${s.cm} cm) : <b>${s.label}</b></div>${seg(s.cm)}<div class="msc-top">Sur le dessin : <b>${s.measure} cm</b></div>${seg(s.measure)}</div>`;
   },
 
   // Demi-droite graduée : de 0 à `max`, chaque unité partagée en `den` parts.
@@ -107,7 +124,7 @@ Object.assign(UI, {
   // Tableau à 2 lignes (proportionnalité, tableau de gains) : labels = ligne du haut puis ligne du bas
   methodTableHtml(bar, opts) {
     const t = bar.table, c = t.c, sel = opts.selected || [];
-    const cols = `48px ${Array.from({ length: c }, (_, i) => (i ? '22px ' : '') + '1fr').join(' ')}`;
+    const cols = `${t.labw || 48}px ${Array.from({ length: c }, (_, i) => (i ? `${t.labw ? 4 : 22}px ` : '') + '1fr').join(' ')}`;
     const cell = i => {
       const cls = `mcell${bar.lit.includes(i) ? ' lit' : ''}${sel.includes(i) ? ' sel' : ''}${bar.labels[i] === '?' ? ' unk' : ''}`;
       const lab = bar.labels[i] == null ? '' : bar.labels[i];

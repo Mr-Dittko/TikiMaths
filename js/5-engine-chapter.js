@@ -87,7 +87,8 @@ const Chapters = {
   // La question garde sa description (`ref`) : elle permet de la « repasser » avec d'autres nombres.
   make(spec) {
     const G = ExerciseGenerators; let q;
-    if (spec.frac) { q = FracKit.question(spec.frac); q.ref = { frac: spec.frac }; }
+    if (spec.prop) { q = PropKit.question(spec.prop); q.ref = { prop: spec.prop }; }
+    else if (spec.frac) { q = FracKit.question(spec.frac); q.ref = { frac: spec.frac }; }
     else if (spec.coef) { q = CoefKit.question(spec.coef); q.ref = { coef: spec.coef }; }
     else if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }
     else { const m = spec.g || G.pickModel(spec.gen, spec.d); q = G.fromModel(m[0], m[1]); q.ref = { g: m }; }

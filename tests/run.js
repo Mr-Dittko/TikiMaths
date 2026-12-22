@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, FracKit, FracGames, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, FracGames, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -665,6 +665,39 @@ const bk = (async () => {
       T.Session.retryErrors(); check('refaire les erreurs : la question revient sans l’ancienne réponse', T.Session.current().input === true && T.Session.current().typed === undefined && T.Session.current().chosen === undefined);
       T.ExerciseGenerators.cats = null; const mixed = Array.from({ length: 30 }, () => T.ExerciseGenerators.forCat('fraction'));
       check('série hors chapitre : toujours 4 choix', mixed.every(x => !x.input)); }
+    { const PK = T.PropKit, C = T.Chapters, PR = CHAPTERS.prop.course, st = T.getState(), UI = T.UI, num = s => parseFloat(String(s).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'));
+      for (const kind of Object.keys(PK._build)) {
+        let bad = null;
+        for (let i = 0; i < 1500 && !bad; i++) {
+          const q = PK.question(kind);
+          if (!valid(q) || q.cat !== 'propor') bad = q;
+          else if (kind === 'identify') { if (!/^(Croissants|Fruits|Tissu)/.test(q.choices[q.answerIndex])) bad = q; }
+          else {
+            const n = (q.prompt.match(/\d+/g) || []).map(Number);
+            let exp;
+            if (kind === 'mult') { const q1 = q.prompt.startsWith('Une machine') || q.prompt.startsWith('Un robinet'), [P, A, KA] = q1 ? n : [n[1], n[0], n[2]]; exp = P * KA / A; }
+            else if (kind === 'add') exp = q.prompt.startsWith('Chez') ? n[1] + n[3] : n[0] + n[2];
+            else if (kind === 'unit') exp = q.prompt.startsWith('Un cycliste') ? n[0] * n[2] / n[1] : n[1] * n[2] / n[0];
+            else if (kind === 'table') { const L = q.figure.labels, c = q.figure.table.c, top = L.slice(0, c).map(Number), bot = L.slice(c).map(Number); exp = top[c - 1] * bot[0] / top[0]; if (L[2 * c - 1] !== '?' || bot.slice(0, -1).some((v, k) => v / top[k] !== bot[0] / top[0])) bad = q; }
+            else { const s = q.figure.scale; exp = s.measure * num(s.label) / s.cm; if (s.measure !== n[n.length - 1]) bad = q; }
+            if (!Number.isInteger(q.val) || q.val !== exp || num(q.choices[q.answerIndex]) !== q.val || (q.subs && !q.subs.every(x => (x.choices ? x.choices[x.right] === 'Addition' : Number.isInteger(x.v))))) bad = q;
+          }
+        }
+        check('proportionnalité : générateur ' + kind, !bad, JSON.stringify(bad));
+      }
+      check('proportionnalité : 6 leçons de 6e, chacune avec exercices', PR.length === 6 && PR.every(L => L.level === '6e') && C.seriesLessons('prop').length === 6);
+      check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
+      check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
+      check('proportionnalité : textes à trous cohérents', PR.every(L => L.pages.filter(p => p.t === 'cloze').every(p => p.parts.every(x => Object.entries(x.blanks).every(([k, w]) => x.text.includes(`{{${k}}}`) && !x.distract.includes(w))))));
+      for (const L of PR) for (let i = 0; i < L.pages.length; i++) { st.chapters.prop.pos = {}; UI.go('courseLesson', 'prop', L.id, i); check(`${L.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page'), fakeRoot.text.slice(0, 80)); }
+      for (const lid of ['p5', 'p6']) { st.chapters.prop.pos = {}; UI.go('courseLesson', 'prop', lid, 4); check(`${lid} : question avec dessin, bouton « Valider » présent`, fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === 'Valider').length === 1); }
+      st.chapters.prop.pos = {};
+      check('proportionnalité : pas encore d’évaluation', C.steps('prop').map(x => x.key).join() === 'cours,train');
+      for (const v of ['chapters', 'chapter', 'cours', 'manip', 'serie', 'cahier']) { UI.go(v, 'prop'); check('proportionnalité : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
+      const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.prop.course = { p1: true, p6: true }; base.chapters.prop.cahier = { p2: true }; const v3 = R.encode(base), back = R.parse(v3);
+      check('code court : proportionnalité gardée (version 3)', back.ok && back.state.chapters.prop.course.p1 && back.state.chapters.prop.course.p6 && !back.state.chapters.prop.course.p2 && back.state.chapters.prop.cahier.p2 && R.isShort(v3), v3);
+      check('code court : la liste de la proportionnalité couvre le cours', PR.every(l => R.CH.prop.course.includes(l.id) && R.CH.prop.cahier.includes(l.id)));
+      check('migration : chapitre ajouté aux anciennes sauvegardes', T.Storage.migrate({ version: 11 }).chapters.prop.evals.length === 0); }
     st.lastChapter = 'pct';
     st.chapters.frac.pos = {};
   }

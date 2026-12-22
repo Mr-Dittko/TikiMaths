@@ -468,4 +468,7 @@ Le texte ci-dessus est celui livré par Gemini, non corrigé.
 7. **p6 P5** : dessiner la barre d'échelle (segment de 1 ou 2 cm) pour travailler la lecture graphique et le piège.
 8. **Valeurs réalistes** : p1 âge/taille liés (8 ans–130 cm, 10–140, 12–150) ; p2 marcheur remplacé par un robinet ; p3 crêpes 20 à 30 g de farine par crêpe ; p4 coureur remplacé par un cycliste, bouteilles par des bidons ; p6 échelle adaptée au lieu (jardin : quelques mètres ; bâtiments : dizaines de mètres ; randonnée : centaines).
 
+## Intégration (build 76)
+Leçons dans `js/2-course-prop.js`, générateurs dans `js/2-prop.js`. Ajustements faits au code pour tenir à 360 × 740 : choix du générateur p1 et exemples des textes à trous p1 et p3 raccourcis. Phrases des textes à trous p2 et p3 reformulées (point 4).
+
 Contrôlé : calculs et réponses des quiz justes (hors point 3) ; 4 choix distincts sur tous les tirages des générateurs p2 à p6 ; 5 objectifs BO 6e couverts.
