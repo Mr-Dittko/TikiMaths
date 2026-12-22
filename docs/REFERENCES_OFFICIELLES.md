@@ -22,6 +22,24 @@ Décision du propriétaire (19/12/2026) : ces documents sont **la référence in
 
 Règle de priorité : le **texte du BO** fait foi (cycle 3 2025 en 6e ; cycle 4 **2026 en 5e**, **2020 en 4e et 3e**) ; les documents Eduscol de 2019 servent d'exemples de réussite et de progression par année.
 
+## Ressources communes avec Gemini (14 sources du notebook TikiMaths)
+| N° | Fichier dans `docs/references/` | Rôle | Source |
+|---|---|---|---|
+| 01 | `BO-cycle3-programme-maths-2025.pdf` | 6e, programme en vigueur | [lien](https://www.education.gouv.fr/sites/default/files/ensel620_annexe2-v2.pdf) |
+| 02 | `eduscol-6e-exemples-mise-en-oeuvre.pdf` | 6e, accompagnement | [lien](https://eduscol.education.gouv.fr/sites/default/files/document/exemplesmiseenoeuvre6e-mathpdf-111549.pdf) |
+| 03 | `eduscol-6e-livret-accompagnement-2026.pdf` | 6e, accompagnement (séquences de classe) | [lien](https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementmaths6e-pdf-126656.pdf) |
+| 04 | `eduscol-6e-attendus-maths.pdf` | 6e, complément (antérieur au programme 2025) | [lien](https://eduscol.education.gouv.fr/sites/default/files/document/12-maths-6e-attendus-eduscol1114742pdf-74661.pdf) |
+| 05 | `BO-cycle4-programme-maths-annexe2.pdf` | 5e, programme en vigueur (puis 4e, 3e) | [lien](https://www.education.gouv.fr/sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20pour%20le%20cycle%204-480716.pdf) |
+| 06 | `eduscol-cycle4-exemples-mise-en-oeuvre-2026.pdf` | cycle 4, accompagnement du programme 2026 | [lien](https://eduscol.education.gouv.fr/sites/default/files/document/exemple-mise-en-oeuvre-c4-mathematiques0pdf-126080.pdf) |
+| 07 | `eduscol-5e-attendus-maths.pdf` | 5e, complément (antérieur au programme 2026) | [lien](https://eduscol.education.gouv.fr/sites/default/files/document/14-maths-5e-attendus-eduscol1114744pdf-74676.pdf) |
+| 08 | `BO-cycle4-programme-maths-2020.pdf` | 4e et 3e, programme en vigueur (partie maths extraite du document complet) | [lien](https://eduscol.education.gouv.fr/sites/default/files/document/programme-d-enseignement-du-cycle-4-67722.pdf) |
+| 09 | `eduscol-cycle4-reperes-annuels-2019.pdf` | 4e et 3e, répartition annuelle | [lien](https://eduscol.education.gouv.fr/sites/default/files/document/26-maths-c4-reperes-eduscol1114756pdf-74694.pdf) |
+| 10 | `eduscol-4e-attendus-maths.pdf` | 4e, attendus | [lien](https://eduscol.education.gouv.fr/sites/default/files/document/16-maths-4e-attendus-eduscol1114746pdf-74682.pdf) |
+| 11 | `eduscol-3e-attendus-maths.pdf` | 3e, attendus | [lien](https://eduscol.education.gouv.fr/sites/default/files/document/18-maths-3e-attendus-eduscol1114748pdf-74688.pdf) |
+| 12 | `eduscol-college-guide-resolution-problemes.pdf` | collège, résolution de problèmes | [lien](https://eduscol.education.gouv.fr/sites/default/files/document/guide-resolution-de-problemes-mathematiques-au-college-73914.pdf) |
+| 13 | `dnb-2026-sujet-maths-serie-generale.pdf` | 3e, sujet du brevet 2026 | [lien](https://www.education.gouv.fr/sites/default/files/document/diplome-national-du-brevet-2026-mathematiques-serie-generale-516986.pdf) |
+| 14 | (absent : le site refuse le téléchargement automatique) | 3e, modalités du brevet 2026+ | [lien](https://www.education.gouv.fr/bo/2025/Hebdo33/MENE2515977N) |
+
 ## Pourcentages en 4e et 3e (BO cycle 4, BOEN n° 31 du 30 juillet 2020, en vigueur)
 - Rubrique *Résoudre des problèmes de proportionnalité* — connaissances : « Coefficient de proportionnalité. **Taux d'évolution, coefficient multiplicateur.** Notion de ratio. » Compétences : « Résoudre des problèmes utilisant la proportionnalité (**pourcentages**, échelles, agrandissement réduction). »
 - Automatisation attendue en fin de cycle : « les procédures d'application et de calcul d'un pourcentage ou d'une échelle ».
