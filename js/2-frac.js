@@ -1,5 +1,5 @@
-/* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f15). Aucun DOM. =====
-   Kinds : quotient (f1) · read, place et segment (f1b, avec un dessin `figure`) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6) · addany (f7) · half et prop (f8) · rest et total (f9) · sign (f10) · cross (f11) · mult (f12) · inverse (f13) · div (f14) · chain (f15).
+/* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f17 et évaluation). Aucun DOM. =====
+   Kinds : quotient (f1) · read, place et segment (f1b, avec un dessin `figure`) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6) · addany (f7) · half et prop (f8) · rest et total (f9) · sign (f10) · cross (f11) · mult (f12) · inverse (f13) · div (f14) · chain (f15) · irred (f16) · brevet (f17) · ev1 à ev10 : les 10 modèles de l’évaluation (sans étapes).
    Chaque question a 4 choix de valeurs différentes. Si la réponse est une fraction, `answer` la décrit ({ t: 'frac', n, d, simplest } ou
    { t: 'mixed', w, n, d }) : l'élève l'écrit lui-même dans les pages « À toi » et les séries du chapitre.
    Les sous-questions (`subs`) des pages « À toi » attendent un nombre (`v`), une fraction (`answer`) ou un choix (`choices` + `right`).
@@ -39,6 +39,23 @@ const FracKit = {
   _parts() {
     const [a, b, c, d] = this._pick(this._PARTS), m = this._lcm(b, d), x = a * m / b, y = c * m / d;
     return { a, b, c, d, m, x, y, s: x + y, r: m - x - y };
+  },
+
+  // Décomposition en facteurs premiers écrite « 2 × 3 × 7 »
+  _primes(n) { const out = []; for (let p = 2; n > 1; p++) while (n % p === 0) { out.push(p); n /= p; } return out.join(' × '); },
+
+  // Fraction du reste [A, B, C, D, totaux possibles = R/M × K] : quantités toujours entières à chaque étape
+  _REST: [[3, 4, 2, 5], [2, 3, 3, 5], [2, 5, 1, 2], [1, 4, 2, 5], [3, 5, 1, 4], [1, 3, 2, 5, [9, 12, 15, 18]]],
+  _restDraw(list, ks, max) {
+    return this._draw(() => {
+      const [a, b, c, d, own] = this._pick(list), k = this._pick(own || ks), R0 = (b - a) * (d - c), M0 = b * d, g = this._gcd(R0, M0), R = R0 / g, M = M0 / g;
+      return { a, b, c, d, R, M, K: k, V: R * k, T: M * k };
+    }, q => q.T >= 40 && q.T <= max);
+  },
+  // Choix entiers d’un problème de reste : total, quantité utilisée, une seule part, total + reste
+  _restChoices(q, unit) {
+    const N = x => this._n(x, unit);
+    return this._choices(N(q.T), [N((q.M - q.R) * q.K), N(q.K), N((q.M + q.R) * q.K)], [N(q.T + q.V), N(q.T - q.K), N(q.T + q.K)]);
   },
 
   _build: {
@@ -430,6 +447,105 @@ const FracKit = {
           { t: `Étape 2 : ${A} = ⟦?|${den}⟧. Quel est le numérateur ?`, v: x, e: `${a} × ${e} = ${x}, donc ${A} = ${x}/${den}.` },
           { t: `Étape 3 : calcule et simplifie ${x}/${den} ${op} ${y}/${den}.`, answer, e: `Le résultat est ${right.t}.` }]
       };
+    },
+    // Rendre irréductible (f16) : les autres choix sont égaux à la fraction mais encore simplifiables (ou elle est inversée)
+    irred() {
+      const [u, v] = this._pick([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [3, 7], [4, 7], [5, 7], [5, 8], [7, 9]]), [p1, p2] = this._pick([[2, 3], [2, 5], [2, 7], [3, 5], [3, 7], [5, 7]]);
+      const k = p1 * p2, N = u * k, D = v * k, right = `${u}/${v}`, choices = this._mix([right, `${u * p2}/${v * p2}`, `${u * p1}/${v * p1}`, `${v}/${u}`]);
+      // une étape par nombre (numérateur puis dénominateur) ; pièges : facteur non premier, facteur oublié, décomposition de l’autre nombre
+      const fact = (x, w, other, what) => { const good = this._primes(x), c = this._mix([good, `${k} × ${w}`, this._primes(x / p2), this._primes(other)]);
+        return { t: `Étape ${what} : quelle est la décomposition de ${x} en facteurs premiers ?`, choices: c, right: c.indexOf(good), e: `${x} = ${good}.` }; };
+      const answer = { t: 'frac', n: u, d: v, simplest: true };
+      return {
+        prompt: this._pick([`Rends irréductible la fraction ${N}/${D}.`,
+          `Un écran a une hauteur de ${N} cm et une largeur de ${D} cm. Écris le rapport ${N}/${D} sous forme de fraction irréductible.`,
+          `Dans un collège, ${N} élèves sur ${D} pratiquent un sport en club. Écris la fraction ${N}/${D} sous forme irréductible.`]),
+        choices, answerIndex: choices.indexOf(right), answer,
+        explain: `${N} et ${D} sont tous les deux divisibles par ${p1} et par ${p2}, donc par ${k}. En divisant en haut et en bas par ${k}, on obtient ${right}, qui est irréductible.`,
+        subs: [fact(N, u, D, 1), fact(D, v, N, 2),
+          { t: 'Étape 3 : quel est le produit des facteurs premiers communs ?', v: k, e: `Les facteurs communs donnent ${p1} × ${p2} = ${k}.` },
+          { t: 'Étape 4 : écris la fraction irréductible.', answer, e: `${N}/${D} = ${right}.` }]
+      };
+    },
+    // Problème de Brevet (f17) : une fraction, puis une fraction du reste ; on retrouve le total
+    brevet() {
+      const q = this._restDraw(this._REST, [4, 5, 6, 8, 10, 12], 300), { a, b, c, d, R, M, K, V, T } = q;
+      const ctx = this._pick([
+        { unit: 'bouquets', p: `Un fleuriste vend ${a}/${b} de ses bouquets le matin, puis ${c}/${d} du reste l’après-midi. Le soir, il lui reste ${V} bouquets. Combien de bouquets avait-il au début de la vente ?` },
+        { unit: 'km', p: `Lors d’une randonnée de 3 jours, on parcourt ${a}/${b} du trajet le jour 1, puis ${c}/${d} du reste le jour 2. Il reste ${V} km pour le jour 3. Quelle est la longueur totale du trajet ?` },
+        { unit: '€', p: `Pour un voyage scolaire, ${a}/${b} du prix est financé par la mairie, puis ${c}/${d} du reste par une vente de gâteaux. Il reste ${V} € à la charge des familles. Quel est le coût total ?` }]);
+      return {
+        val: T, unit: ctx.unit, prompt: ctx.p, ...this._restChoices(q, ctx.unit),
+        explain: `Après la 1re étape, il reste ${b - a}/${b}. À la fin, il reste ${d - c}/${d} de ce reste, soit ${R}/${M} du total, qui valent ${V}. Une part vaut ${V} ÷ ${R} = ${K}, donc le total vaut ${M} × ${K} = ${T}.`,
+        subs: [{ t: 'Étape 1 : quelle fraction du total reste-t-il après la première étape ?', answer: { t: 'frac', n: b - a, d: b }, e: `1 − ${a}/${b} = ${b - a}/${b}.` },
+          { t: 'Étape 2 : quelle fraction du total reste-t-il à la fin ?', answer: { t: 'frac', n: R, d: M }, e: `${d - c}/${d} × ${b - a}/${b} = ${R}/${M}.` },
+          { t: 'Étape 3 : quelle était la quantité totale de départ ?', v: T, e: `${V} ÷ ${R} = ${K}, puis ${M} × ${K} = ${T}.` }]
+      };
+    },
+
+    // ---- Évaluation : 10 modèles (4 choix, sans étapes) ----
+    ev1() {   // quotient
+      const [a, b] = this._draw(() => [this._pick([2, 3, 4, 5, 7, 8]), this._pick([3, 6, 7, 9, 11])], ([a, b]) => a !== b && this._gcd(a, b) === 1), F = this._f.bind(this);
+      return { prompt: `Complète l’égalité par la fraction exacte : ${b} × … = ${a}.`, ...this._choices(F(a, b), [F(b, a), F(a, a + b), this._n(Math.abs(b - a))], [F(a + 1, b), F(a, b + 1)]),
+        explain: `Le quotient exact de ${a} par ${b} est ${a}/${b}, car ${b} × ${a}/${b} = ${a}.` };
+    },
+    ev2() {   // entier + fraction
+      const [b, q, r] = this._draw(() => { const b = this._int(3, 7); return [b, this._int(2, 5), this._int(1, b - 1)]; }, ([b, q, r]) => r !== q), a = b * q + r, M = this._m.bind(this);
+      return { prompt: `Écris ${a}/${b} sous forme d’un entier plus une fraction inférieure à 1.`, ...this._choices(M(q, r, b), [M(r, q, b), M(q, a, b), M(q + 1, r, b)], [M(q + 2, r, b), M(q, r, b + 1)]),
+        explain: `Comme ${a} = ${b} × ${q} + ${r}, on a ${a}/${b} = ${q} + ${r}/${b}.` };
+    },
+    ev3() {   // fraction d’un nombre
+      const [a, b, k] = this._draw(() => [this._int(2, 5), this._int(4, 8), this._pick([4, 5, 6, 8, 9, 10])], ([a, b]) => a < b && this._gcd(a, b) === 1), n = b * k, N = x => this._n(x, '€');
+      return { prompt: `Calcule ${a}/${b} de ${n} €.`, ...this._choices(N(a * k), [N(k), N((a + 1) * k), N(k + a)], [N(a * k + 1), N(a * k + a)]),
+        explain: `On calcule ${n} ÷ ${b} = ${k}, puis ${a} × ${k} = ${a * k} €.` };
+    },
+    ev4() {   // addition, dénominateurs quelconques
+      const make = () => { const [b, d] = this._pick([[3, 4], [3, 5], [4, 5], [5, 6], [4, 6], [6, 8], [8, 12]]), M = this._lcm(b, d); return { a: this._int(1, b - 1), b, c: this._int(1, d - 1), d, M, x: M / b, y: M / d }; };
+      const { a, b, c, d, M, x, y } = this._draw(make, q => { const n = q.a * q.x + q.c * q.y; return this._gcd(q.a, q.b) === 1 && this._gcd(q.c, q.d) === 1 && this._gcd(n, q.M) === 1 && (q.a + q.c) * q.M !== (q.a * q.x + q.c) * (q.b + q.d); });
+      const F = this._f.bind(this), s = a * x + c * y;
+      return { prompt: `Calcule : ${a}/${b} + ${c}/${d}.`, ...this._choices(F(s, M), [F(a + c, b + d), F(a + c, M), F(a * x + c, M)], [F(s + 1, M), F(s - 1, M)]),
+        explain: `Sur le dénominateur commun ${M}, on obtient ${a * x}/${M} + ${c * y}/${M} = ${s}/${M}.` };
+    },
+    ev5() {   // comparer
+      const make = () => { const [b, d] = this._pick([[4, 6], [5, 6], [6, 8], [8, 12], [9, 12]]), M = this._lcm(b, d); return { a: this._int(1, b - 1), b, c: this._int(1, d - 1), d, M, x: M / b, y: M / d }; };
+      const { a, b, c, d, M, x, y } = this._draw(make, q => this._gcd(q.a, q.b) === 1 && this._gcd(q.c, q.d) === 1 && q.a * q.x !== q.c * q.y);
+      const A = `${a}/${b}`, C = `${c}/${d}`, more = a * x > c * y, right = `${A} ${more ? '>' : '<'} ${C}`;
+      const choices = this._mix([right, `${A} ${more ? '<' : '>'} ${C}`, `${A} = ${C}`, 'Les deux fractions dépassent 1']);
+      return { prompt: `Quelle comparaison est vraie entre ${A} et ${C} ?`, choices, answerIndex: choices.indexOf(right),
+        explain: `Sur ${M}, on a ${A} = ${a * x}/${M} et ${C} = ${c * y}/${M}, ce qui permet de comparer les numérateurs.` };
+    },
+    ev6() {   // signe
+      const [a, b] = this._draw(() => [this._pick([2, 3, 5, 7]), this._pick([3, 4, 5, 7, 8])], ([a, b]) => a !== b && this._gcd(a, b) === 1);
+      const [expr, s] = this._pick([[`(−${a})/(−${b})`, 1], [`${a}/(−${b})`, -1], [`−((−${a})/(−${b}))`, -1], [`−(${a}/(−${b}))`, 1]]), right = this._r(s * a, b);
+      return { prompt: `Quelle écriture simplifiée est égale à ${expr} ?`, ...this._choices(right, [this._r(-s * a, b), this._r(b, a), this._r(-b, a)], [], true),
+        explain: 'On compte le nombre total de signes moins : pair donne un quotient positif, impair donne un quotient négatif.' };
+    },
+    ev7() {   // multiplier en simplifiant
+      const make = () => { const u = this._pick([1, 2, 3, 5]), v = this._pick([1, 2, 3, 5]), x = this._pick([2, 3, 5, 7]), y = this._pick([2, 3, 5, 7]), k = this._pick([2, 3, 5, 7]), s1 = Math.random() < 0.5, s2 = Math.random() < 0.5; return { u, v, x, y, k, s1, s2 }; };
+      const { u, v, x, y, k, s1, s2 } = this._draw(make, q => this._gcd(q.u * q.v, q.x * q.y) === 1 && this._gcd(q.u * q.k, q.x) === 1 && this._gcd(q.v, q.y * q.k) === 1 && (q.s1 || q.s2));
+      const s = s1 !== s2 ? -1 : 1, right = this._r(s * u * v, x * y);
+      return { prompt: `Calcule et simplifie : ${s1 ? `(−${u * k})` : u * k}/${x} × ${s2 ? `(−${v})` : v}/${y * k}.`,
+        ...this._choices(right, [this._r(-s * u * v, x * y), this._r(s * u * v * k, x * y), this._r(s * u * v, x * y * k)], [], true),
+        explain: `On règle le signe, on simplifie par ${k} avant de calculer, puis on multiplie en haut et en bas : ${right.t}.` };
+    },
+    ev8() {   // diviser par un nombre négatif
+      const [a, b, c, d] = this._draw(() => [this._int(2, 9), this._int(2, 9), this._int(2, 9), this._int(2, 9)], ([a, b, c, d]) => this._gcd(a, b) === 1 && this._gcd(c, d) === 1 && a !== b && c !== d && a * d !== b * c && a * c !== b * d);
+      const right = this._r(-a * d, b * c);
+      return { prompt: `Calcule et simplifie : ${a}/${b} ÷ (−${c}/${d}).`, ...this._choices(right, [this._r(a * d, b * c), this._r(-a * c, b * d), this._r(-b * c, a * d)], [], true),
+        explain: `Diviser par −${c}/${d} revient à multiplier par son inverse −${d}/${c} : on obtient ${right.t}.` };
+    },
+    ev9() {   // enchaînement, résultat irréductible
+      const [b, e, d, a, c] = this._draw(() => [this._pick([3, 4, 5]), this._pick([2, 3, 5]), this._pick([2, 3, 4]), this._pick([3, 5, 7]), this._pick([1, 2, 3])],
+        ([b, e, d, a, c]) => d !== e && this._gcd(a, b) === 1 && this._gcd(c, b) === 1 && this._gcd(d, e) === 1 && a > c && a * e > c * d && a * Math.abs(e - d) !== 2 * c * d && a * (e - 1) !== 2 * c * d);
+      const den = b * e, right = this._r(a * e - c * d, den);
+      return { prompt: `Calcule et écris sous forme irréductible : ${a}/${b} − ${c}/${b} × ${d}/${e}.`, ...this._choices(right, [this._r((a - c) * d, den), this._r(a * e + c * d, den), this._r(a - c * d, den)], [], true),
+        explain: `La multiplication est prioritaire : on calcule d’abord ${c}/${b} × ${d}/${e} = ${c * d}/${den}, puis on met au même dénominateur et on simplifie : ${right.t}.` };
+    },
+    ev10() {   // fraction du reste
+      const q = this._restDraw(this._REST.slice(0, 5), [4, 5, 6, 8, 10], 240), { a, b, c, d, R, M, K, V, T } = q;
+      return { prompt: `Un commerçant vend ${a}/${b} de son stock le matin, puis ${c}/${d} du reste l’après-midi. Il lui reste ${V} articles le soir. Combien d’articles avait-il au départ ?`,
+        ...this._restChoices(q, 'articles'),
+        explain: `Il reste ${R}/${M} du stock, soit ${V} articles. Une part vaut ${V} ÷ ${R} = ${K}, donc le stock initial vaut ${M} × ${K} = ${T} articles.` };
     }
   },
 
@@ -446,3 +562,5 @@ for (const [diff, kind] of [['medium', 'half'], ['hard', 'addany'], ['hard', 'pr
   ExerciseGenerators.KINDS[diff].push({ grade: 2, cat: 'fraction', make() { return FracKit.question(kind); } });
 for (const [diff, kind] of [['medium', 'sign'], ['medium', 'cross'], ['medium', 'inverse'], ['hard', 'mult'], ['hard', 'div'], ['hard', 'chain']])   // 4e
   ExerciseGenerators.KINDS[diff].push({ grade: 3, cat: 'fraction', make() { return FracKit.question(kind); } });
+for (const [diff, kind] of [['medium', 'irred'], ['hard', 'brevet']])   // 3e
+  ExerciseGenerators.KINDS[diff].push({ grade: 4, cat: 'fraction', make() { return FracKit.question(kind); } });

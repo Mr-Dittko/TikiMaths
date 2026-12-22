@@ -23,7 +23,8 @@ UI.screens.evalIntro = function (id) {
   const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), last = r.evals[r.evals.length - 1];
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: 'Évaluation' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
-    h('p', { class: 'prompt', text: `${c.title} : ${c.eval.length} questions.` }),
+    h('p', { class: 'prompt', text: `${c.title} : ${Chapters.evalSpecs(id).length} questions.` }),
+    c.evalByGrade ? h('p', { text: `Les questions suivent ta classe : ${CONFIG.GRADE_LABELS[state.settings.grade - 1]}.` }) : null,
     h('p', { text: `Pas de correction pendant le test : tu la verras à la fin. Pour valider le chapitre, il faut ${CONFIG.EVAL_PASS_PCT} % de réussite, sur ${CONFIG.EVAL_PASS_DAYS} jours différents.` }),
     last ? h('p', { class: 'muted', text: `Dernier essai : ${last.ok} / ${last.total} (${fmtDate(last.t)}).` }) : null,
     h('button', { class: 'btn big', text: 'Commencer', onclick: () => { Evaluation.start(id); UI.go('eval'); } }));

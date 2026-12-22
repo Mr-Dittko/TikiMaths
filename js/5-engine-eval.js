@@ -4,8 +4,10 @@ const Evaluation = {
 
   // refs : liste de descriptions (`ref` d'une ancienne évaluation) → mêmes modèles, nouveaux nombres
   start(chId, refs, kind = 'full') {
-    const specs = refs && refs.length ? refs : CHAPTERS[chId].eval;
-    this.cur = { ch: chId, kind, qs: specs.map(sp => Chapters.make(sp)), i: 0, picks: [], t0: Date.now() };
+    const specs = refs && refs.length ? refs : Chapters.evalSpecs(chId), seen = new Set();
+    // un même modèle peut revenir : on retire jusqu’à ce que l’énoncé soit nouveau
+    const qs = specs.map(sp => { let q = Chapters.make(sp); for (let t = 0; t < 20 && seen.has(ExerciseGenerators._sig(q)); t++) q = Chapters.make(sp); seen.add(ExerciseGenerators._sig(q)); return q; });
+    this.cur = { ch: chId, kind, qs, i: 0, picks: [], t0: Date.now() };
     return this.cur;
   },
   question() { return this.cur.qs[this.cur.i]; },

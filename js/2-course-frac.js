@@ -1,5 +1,5 @@
-/* ===== 2 · DATA COURS « Les fractions » : 6e (f1, f1b, f2 à f6) 5e (f7 à f9) et 4e (f10 à f15). Aucune logique, aucun DOM.
-   Contenu rédigé par Gemini (docs/contenu/fractions_lot1.md, fractions_f1b.md, fractions_lot2.md, fractions_lot3.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
+/* ===== 2 · DATA COURS « Les fractions » : 6e (f1, f1b, f2 à f6) 5e (f7 à f9) et 4e (f10 à f15), 3e (f16, f17) et la fiche mémo. Aucune logique, aucun DOM.
+   Contenu rédigé par Gemini (docs/contenu/fractions_lot1.md, fractions_f1b.md, fractions_lot2.md, fractions_lot3.md, fractions_lot4.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
    Même format de pages que 2-course-pct.js ; `bar` : { m: 'frac', n, lit, lit2, top, labels } ou { m: 'frac', line: { den, max, mark } } (ou une liste). ===== */
 CHAPTERS.frac.programme = 'Niveau 6e : sens quotient, demi-droite graduée, fractions égales, entier + fraction, fraction d’un nombre, comparaison, addition et soustraction. Niveau 5e : dénominateurs quelconques, comparaison, problèmes. Niveau 4e : signe, produits en croix, multiplication, inverse, division, enchaînements. Sources : BO cycle 3 (2025), « Les fractions » ; BO cycle 4 (2026), « Nombres rationnels » (5e) ; BO cycle 4 (2020), « Nombres et calculs » (4e) ; voir docs/references.';
 CHAPTERS.frac.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon. La suite du chapitre arrive bientôt.';
@@ -510,5 +510,91 @@ CHAPTERS.frac.course = [
       { p: 'Combien vaut 1/2 + 1/2 × 2/3 ?', c: ['5/6', '2/3', '1/6', '2/5'], a: 0, e: 'La multiplication est prioritaire : 1/2 × 2/3 = 1/3, puis 1/2 + 1/3 = 3/6 + 2/6 = 5/6.' },
       { p: 'Combien vaut (1/2 + 1/4) × 2/3 ?', c: ['1/2', '2/3', '5/6', '3/8'], a: 0, e: 'Parenthèses d’abord : 1/2 + 1/4 = 3/4, puis 3/4 × 2/3 = 2/4 = 1/2.' },
       { p: 'Combien vaut 7/4 − 3/4 × 1/2 ?', c: ['11/8', '1/2', '17/8', '11/4'], a: 0, e: 'Multiplication d’abord : 3/4 × 1/2 = 3/8, puis 7/4 − 3/8 = 14/8 − 3/8 = 11/8.' }] }
+  ] },
+
+  { id: 'f16', level: '3e', title: 'Rendre une fraction irréductible', goal: '84/126 = 2/3', pages: [
+    { t: 'text', k: 'goal', html: 'Une fraction est <strong>irréductible</strong> quand on ne peut plus la simplifier.<br>Tu sauras rendre n’importe quelle fraction irréductible, même avec de grands nombres, grâce aux facteurs premiers.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Parmi ces nombres, lequel est un nombre premier ?', c: ['17', '15', '21', '27'], a: 0, e: '17 n’a que deux diviseurs positifs (1 et 17), alors que 15, 21 et 27 sont divisibles par 3.' },
+      { p: 'Quelle est la décomposition de 30 en produit de facteurs premiers ?', c: ['2 × 3 × 5', '5 × 6', '2 × 15', '3 × 10'], a: 0, e: '2, 3 et 5 sont tous premiers, et 2 × 3 × 5 = 30.' }] },
+    { t: 'text', k: 'discover', title: 'Simplifier 66/30', html: '① On décompose le numérateur en facteurs premiers : 66 = 2 × 3 × 11.<br>② On décompose le dénominateur : 30 = 2 × 3 × 5.<br>③ On simplifie par tous les facteurs communs (2 et 3) :<br>66/30 = ⟦2 × 3 × 11|2 × 3 × 5⟧ = 11/5.<br>Comme 11 et 5 n’ont aucun diviseur premier commun, 11/5 est irréductible.' },
+    { t: 'steps', title: 'Avec 84/126', intro: 'Rends irréductible la fraction <strong>84/126</strong>.', steps: [
+      'On décompose 84 : 84 = 2 × 42 = 2 × 2 × 21 = 2 × 2 × 3 × 7.',
+      'On décompose 126 : 126 = 2 × 63 = 2 × 3 × 21 = 2 × 3 × 3 × 7.',
+      'On barre les facteurs communs (un 2, un 3 et un 7) : il reste 2 en haut et 3 en bas.',
+      'On obtient <strong>84/126 = 2/3</strong>, irréductible car 2 et 3 n’ont aucun diviseur commun autre que 1.'] },
+    { t: 'text', k: 'discover', title: '💡 Astuce', html: 'Si tu repères tout de suite des diviseurs évidents (comme 10, 2, 3 ou 5), simplifie par étapes successives !<br>Ex. : 140/350 → on divise par 10 → 14/35 → on divise par 7 → 2/5 (irréductible).' },
+    { t: 'try', spec: { frac: 'irred' }, stepQ: true, label: 'À toi : rends irréductible' },
+    { t: 'text', k: 'proof', title: 'Quand est-ce fini ?', html: '<em>Définition et propriété admise (unicité de la décomposition en facteurs premiers).</em><br>Une fraction a/b (a et b entiers, b ≠ 0) est irréductible si le seul diviseur positif commun à a et b est 1.<br>En supprimant tous les facteurs premiers communs à a et b, il ne reste aucun diviseur premier commun : la fraction obtenue est donc irréductible.' },
+    { t: 'text', k: 'trap', html: 'Ne t’arrête pas après une seule simplification !<br>Contre-exemple : écrire que 18/24 = 9/12 est irréductible est faux.<br>En effet, 9 et 12 sont encore tous les deux divisibles par 3 : il faut continuer jusqu’à 3/4.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Une fraction est {{a}} lorsque son numérateur et son dénominateur n’ont que {{b}} comme diviseur commun positif.', blanks: { a: 'irréductible', b: '1' }, distract: ['décimale', '0', '2'], ex: 'Ex. : 11/5 est irréductible car 11 et 5 n’ont aucun diviseur commun autre que 1.' },
+      { text: 'Pour rendre une fraction irréductible, on peut décomposer le numérateur et le dénominateur en produit de facteurs {{a}}.', blanks: { a: 'premiers' }, distract: ['pairs', 'négatifs', 'décimaux'], ex: 'Ex. : 66/30 = ⟦2 × 3 × 11|2 × 3 × 5⟧ = 11/5.' }] },
+    { t: 'cahier', title: 'Bilan : fraction irréductible', lines: [
+      '<strong>Titre :</strong> Rendre une fraction irréductible.',
+      '① Une fraction est [[irréductible]] si le seul diviseur commun positif au numérateur et au dénominateur est [[1]].',
+      '② Méthode 1 : simplifications [[successives]] avec les critères de divisibilité (2, 3, 5, 9).',
+      '③ Méthode 2 : décomposition en [[facteurs premiers]], puis on simplifie par les facteurs communs.',
+      'Ex. : 66/30 = ⟦2 × 3 × 11|2 × 3 × 5⟧ = [[11/5]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Parmi ces fractions, laquelle est irréductible ?', c: ['14/15', '14/21', '15/25', '18/24'], a: 0, e: '14 = 2 × 7 et 15 = 3 × 5 n’ont aucun facteur premier commun : 14/15 est irréductible.' },
+      { p: 'Quelle est la forme irréductible de 45/60 ?', c: ['3/4', '9/12', '15/20', '4/3'], a: 0, e: 'On divise par 15 (soit par 3 puis par 5) : 45/60 = 3/4.' },
+      { p: 'Quelle est la forme irréductible de 72/108 ?', c: ['2/3', '6/9', '12/18', '3/2'], a: 0, e: '72 = 2 × 2 × 2 × 3 × 3 et 108 = 2 × 2 × 3 × 3 × 3 : après simplification, il reste 2/3.' }] }
+  ] },
+
+  { id: 'f17', level: '3e', title: 'Problèmes de Brevet : fraction du reste', goal: '2/5 du reste', pages: [
+    { t: 'text', k: 'goal', html: 'Au Brevet, un grand classique demande de prendre une fraction « <strong>du reste</strong> ».<br>Tu sauras enchaîner les étapes avec un schéma en barre et des multiplications de fractions pour retrouver la quantité de départ.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Un marchand vend 3/4 de ses bouquets le matin. Quelle fraction de ses bouquets lui reste-t-il à midi ?', c: ['1/4', '3/4', '2/4', '4/3'], a: 0, e: 'Il reste 1 − 3/4 = 4/4 − 3/4 = 1/4 des bouquets.' },
+      { p: 'Combien vaut 2/5 de 1/4 (sous forme irréductible) ?', c: ['1/10', '2/9', '3/20', '8/5'], a: 0, e: 'Prendre 2/5 de 1/4 revient à multiplier : 2/5 × 1/4 = 2/20 = 1/10.' }] },
+    { t: 'text', k: 'discover', title: 'Le muguet', html: 'Le 1er mai, un marchand vend 3/4 de ses bouquets le matin, puis 2/5 <strong>du reste</strong> l’après-midi. Il lui en reste 12. Combien au départ ?<br>① Après le matin : 1 − 3/4 = 1/4 du total.<br>② Il reste ensuite 3/5 de ce reste : 3/5 × 1/4 = 3/20.<br>③ 3/20 valent 12 : 1/20 vaut 12 ÷ 3 = 4, donc au départ 20 × 4 = <strong>80 bouquets</strong>.', bar: [{ m: 'frac', n: 4, lit: 3, top: 'Matin : 3/4' }, { m: 'frac', n: 20, lit: 15, lit2: 2, top: 'Reste : 3/20 = 12 bouquets' }] },
+    { t: 'steps', title: 'Le budget de Léo', intro: 'Léo dépense 2/3 de son budget pour un vélo, puis 3/5 <strong>du reste</strong> pour un casque. Il lui reste 36 €. Quel était son budget ?', steps: [
+      'Fraction restante après le vélo : 1 − 2/3 = 1/3.',
+      'Après avoir dépensé 3/5 du reste, il garde 2/5 de ce reste : 2/5 × 1/3 = 2/15 du budget initial.',
+      'Les 2 parts restantes sur 15 valent 36 €, donc 1 part vaut : 36 ÷ 2 = 18 €.',
+      'Le budget initial (15 parts) vaut : 15 × 18 = <strong>270 €</strong>.'] },
+    { t: 'try', spec: { frac: 'brevet' }, stepQ: true, label: 'À toi : retrouve le total' },
+    { t: 'text', k: 'proof', title: 'Pourquoi on multiplie', html: '<em>Propriété démontrée (calcul littéral).</em><br>Soit T le total. On prend a/b du total, puis c/d du reste.<br>Après la 1re étape, il reste T − a/b × T = (1 − a/b) × T.<br>Après la 2e, il reste (1 − c/d) × (1 − a/b) × T : on multiplie les deux fractions restantes.' },
+    { t: 'text', k: 'trap', html: 'Ne confonds jamais « 2/5 <strong>du reste</strong> » et « 2/5 <strong>du total</strong> » !<br>Contre-exemple : on vend 3/4 le matin, puis 2/5 du reste. Répondre qu’on a vendu 3/4 + 2/5 = 23/20 du stock est faux : c’est plus que le total.<br>L’après-midi, on vend 2/5 × 1/4 = 1/10 du total.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Prendre une fraction du {{a}} revient à {{b}} cette fraction par la fraction restante.', blanks: { a: 'reste', b: 'multiplier' }, distract: ['total', 'additionner', 'diviser'], ex: 'Ex. : 2/5 du reste (1/4), c’est 2/5 × 1/4 = 2/20 = 1/10 du total.' },
+      { text: 'Pour retrouver la quantité de départ, on peut diviser la valeur restante par le {{a}} de sa fraction, puis multiplier par son {{b}}.', blanks: { a: 'numérateur', b: 'dénominateur' }, distract: ['reste', 'produit', 'inverse'], ex: 'Ex. : si 3/20 valent 12 bouquets, on fait 12 ÷ 3 = 4, puis 4 × 20 = 80 bouquets.' }] },
+    { t: 'cahier', title: 'Bilan : fraction du reste', lines: [
+      '<strong>Titre :</strong> Problèmes de Brevet : fraction du reste.',
+      '① On calcule le [[1er reste]] : 1 moins la première fraction.',
+      '② « Fraction [[du reste]] » = [[multiplier]] la fraction par le 1er reste.',
+      '③ On trouve la fraction du [[reste final]] (ou on multiplie les parts restantes).',
+      '④ On divise la quantité restante par le numérateur, puis on multiplie par le dénominateur.',
+      'Ex. : 3/20 valent 12 → 12 ÷ 3 = [[4]], puis 4 × 20 = [[80]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'On lit 1/3 d’un livre lundi, puis 3/4 du reste mardi. Quelle fraction du livre a-t-on lue mardi ?', c: ['1/2', '3/4', '1/4', '13/12'], a: 0, e: 'Après lundi, il restait 2/3, donc mardi on lit 3/4 × 2/3 = 6/12 = 1/2 du livre.' },
+      { p: 'Dans le même problème, quelle fraction du livre reste-t-il à lire mercredi ?', c: ['1/6', '1/4', '1/3', '5/6'], a: 0, e: 'Il reste 1/4 des 2/3, soit 1/4 × 2/3 = 2/12 = 1/6 du livre.' },
+      { p: 'Si les 2/15 d’un trajet représentent 14 km, quelle est la longueur totale du trajet ?', c: ['105 km', '28 km', '7 km', '91 km'], a: 0, e: 'Une part vaut 14 ÷ 2 = 7 km, donc les 15 parts valent 15 × 7 = 105 km.' }] }
+  ] },
+
+  // Fiche mémo : une ligne par leçon, affichée seulement quand la leçon est terminée (une page par classe)
+  { id: 'fm', title: 'Fiche mémo', goal: 'Une ligne par leçon', pages: [
+    { t: 'text', k: 'retain', title: 'Fiche mémo — 6e', parts: [
+      { lid: 'f1', html: '• La fraction a/b (b ≠ 0) est le quotient exact de a ÷ b, donc b × (a/b) = a.' },
+      { lid: 'f1b', html: '• Sur une demi-droite graduée, le dénominateur donne le nombre d’intervalles par unité et le numérateur le nombre de pas depuis 0.' },
+      { lid: 'f2', html: '• On obtient une fraction égale en multipliant ou en divisant en haut et en bas par un même nombre non nul.' },
+      { lid: 'f3', html: '• La division euclidienne de a par b donne le nombre mixte (quotient + reste/b) et l’encadrement entre deux entiers consécutifs.' },
+      { lid: 'f4', html: '• Calculer une fraction d’un nombre, c’est multiplier la fraction par ce nombre (en divisant d’abord par le dénominateur quand ça tombe juste).' },
+      { lid: 'f5', html: '• Trois réflexes pour comparer : même dénominateur, même numérateur (ordre inversé), ou comparaison à 1.' },
+      { lid: 'f6', html: '• Quand un dénominateur est multiple de l’autre, on met au même dénominateur, puis on additionne ou soustrait les numérateurs.' }] },
+    { t: 'text', k: 'retain', title: 'Fiche mémo — 5e', parts: [
+      { lid: 'f7', html: '• Pour additionner ou soustraire deux fractions quelconques, on cherche le plus petit multiple commun aux deux dénominateurs.' },
+      { lid: 'f8', html: '• Pour comparer deux fractions quelconques, on teste le repère 0,5 (la moitié) ou on les met au même dénominateur.' },
+      { lid: 'f9', html: '• Dans un problème de parts, la fraction restante vaut 1 moins la somme des parts prises ; un schéma en barre aide à retrouver le total.' }] },
+    { t: 'text', k: 'retain', title: 'Fiche mémo — 4e', parts: [
+      { lid: 'f10', html: '• Signe d’un quotient : nombre pair de signes moins → positif, nombre impair → négatif.' },
+      { lid: 'f11', html: '• a/b et c/d (b ≠ 0, d ≠ 0) sont égales si et seulement si a × d = b × c (produits en croix).' },
+      { lid: 'f12', html: '• Multiplier : on règle le signe, on simplifie avant de calculer, puis on multiplie en haut et en bas.' },
+      { lid: 'f13', html: '• Deux nombres sont inverses si leur produit vaut 1 : ils ont le même signe, et 0 n’a pas d’inverse.' },
+      { lid: 'f14', html: '• Diviser par une fraction non nulle, c’est multiplier par son inverse (on inverse toujours la deuxième).' },
+      { lid: 'f15', html: '• Enchaînement : parenthèses d’abord, puis multiplications et divisions, puis additions et soustractions.' }] },
+    { t: 'text', k: 'retain', title: 'Fiche mémo — 3e', parts: [
+      { lid: 'f16', html: '• Une fraction est irréductible quand son numérateur et son dénominateur n’ont que 1 comme diviseur commun positif (simplifications ou facteurs premiers).' },
+      { lid: 'f17', html: '• « Fraction du reste » : on multiplie la fraction par ce qui reste après la première étape, puis on remonte au total.' }] }
   ] }
 ];

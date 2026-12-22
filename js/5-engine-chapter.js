@@ -93,6 +93,8 @@ const Chapters = {
     else { const m = spec.g || G.pickModel(spec.gen, spec.d); q = G.fromModel(m[0], m[1]); q.ref = { g: m }; }
     return q;
   },
+  // Modèles de l’évaluation pour la classe de l’élève (un chapitre sans `evalByGrade` a la même pour tous)
+  evalSpecs(id, grade = state.settings.grade) { const c = CHAPTERS[id]; return (c.evalByGrade && c.evalByGrade[grade]) || c.eval; },
   // Niveau minimal d'une leçon (1 = 6e … 4 = 3e) d'après son étiquette « 4e-3e » ; sans étiquette : 6e
   minGrade(L) { const i = CONFIG.GRADE_LABELS.indexOf(L.level); return i < 0 ? 1 : i + 1; },
   // Place d'une leçon pour un élève de classe g : -1 rappel (niveau inférieur), 0 son niveau (ou bilan sans niveau), 1 à venir

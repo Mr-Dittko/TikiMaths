@@ -21,10 +21,17 @@ const CHAPTERS = {
     ]
   },
 
-  // Fractions : lot 1 (6e). Les manipulations et l'évaluation arrivent avec le dernier lot (listes vides = étapes masquées)
+  // Fractions : 6e à 3e. Les manipulations arrivent (liste vide = jeux masqués)
   frac: {
     id: 'frac', icon: '½', title: 'Les fractions', tagline: 'Quotient, fractions égales, comparer, calculer', grade: 1, skill: 'fraction',
-    lessons: [], manip: [], eval: []
+    lessons: [], manip: [],
+    // Évaluation : chaque élève n'a que des questions de sa classe et des classes inférieures (1 = 6e … 4 = 3e)
+    evalByGrade: {
+      1: ['ev1', 'ev1', 'ev2', 'ev2', 'ev3', 'ev3', 'compare', 'compare', 'addsub', 'addsub'].map(frac => ({ frac })),
+      2: ['ev1', 'ev2', 'ev3', 'ev4', 'ev4', 'ev5', 'ev5', 'half', 'rest', 'total'].map(frac => ({ frac })),
+      3: ['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'total'].map(frac => ({ frac }))
+    },
+    eval: ['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'ev10'].map(frac => ({ frac }))   // 3e : les 10 modèles
   }
 };
 const CHAPTER_ORDER = ['pct', 'frac'];

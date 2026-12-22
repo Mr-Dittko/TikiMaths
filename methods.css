@@ -333,3 +333,6 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .msq i.c { background:var(--litbg); border-color:var(--litbd); }
 .msq i.r { background-image:repeating-linear-gradient(45deg, transparent 0 4px, var(--ok) 4px 6px); }
 .lp .seg-row + .list { margin-top:8px; }
+.lp .answer-row.two.one { grid-template-columns:1fr; gap:6px; } .lp .answer-row.one .choice { min-height:44px; padding:6px 8px; }
+.lp .choices.short { grid-template-columns:1fr 1fr; }
+.lp .seg-row .choice { flex:1 1 20%; padding:8px 4px; }   /* quatre classes sur une ligne */

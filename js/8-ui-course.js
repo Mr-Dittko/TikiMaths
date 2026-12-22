@@ -116,11 +116,12 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       done = true; go.hidden = true;
       fb.replaceChildren(...(cur ? [h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), html: `${right ? '✅ Bravo !' : '❌ Pas tout à fait.'} ${note ? note + ' ' : ''}${cur.e}` })] : [h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: q.explain })]).concat([
         more ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { si++; done = false; input.value = ''; input.disabled = false; go.hidden = false; fb.replaceChildren(); setPrompt(); (frin || input).focus && (frin || input).focus(); } }) : null]).filter(Boolean));
+      if (cur && cur.choices && !UI.fits()) Array.from(row.children).forEach((b, m) => { b.hidden = m !== pick && m !== cur.right; });
       UI.squeeze(subs ? [barBox, hint, row] : [barBox, hint, row, promptEl]);   // étapes : l'énoncé reste toujours visible
       if (cur && !UI.fits()) promptEl.innerHTML = UI.fracs(`<strong>${cur.t}</strong>`);   // trop long une fois corrigé : on replie l’histoire, on garde la question de l’étape
       if (!more) unlock();
     };
-    const inRow = !!(q.figure || q.answer);   // « Valider » à côté de la réponse : gagne de la place
+    const inRow = !!(q.figure || q.answer || (subs && subs.some(x => x.answer)));   // « Valider » à côté de la réponse : gagne de la place
     const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: () => submit() }), row = h('div', { class: 'answer-row' }, input, UI.unitEl(q.unit, input));
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
     const promptEl = h('p', { class: 'prompt', html: q.prompt }), setPrompt = () => {
@@ -129,7 +130,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${cur.t}</strong>`);
       row.className = 'answer-row' + (frin ? ' has-frin' : inRow ? ' inrow' : '');
       row.hidden = false; go.hidden = !!cur.choices;
-      if (cur.choices) { row.className = 'answer-row two'; row.replaceChildren(...cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => submit(n) }))); return; }
+      if (cur.choices) { row.className = 'answer-row two' + (cur.choices.some(t => t.length > 14) ? ' one' : ''); row.replaceChildren(...cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => submit(n) }))); return; }
       row.replaceChildren(...[frin ? frin.el : input, frin ? null : UI.unitEl(cur.unit !== undefined ? cur.unit : q.unit, input), inRow ? go : null].filter(Boolean));
     };
     setPrompt();
@@ -178,7 +179,8 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
         UI.squeeze([...btns.filter(b => !b.classList.contains('correct')), countEl]);
         if (k + 1 >= qs.length) unlock(); } }));
       countEl = h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` });
-      box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), h('div', { class: 'choices', role: 'group' }, btns), fb);
+      const short = q.prompt.length > 80 && q.choices.every(t => t.length <= 6);   // longue question, réponses courtes : 2 colonnes
+      box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), fb);
     };
     body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();
   }
