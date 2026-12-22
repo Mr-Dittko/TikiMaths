@@ -315,3 +315,4 @@ Contre-exemple : si on vend 3/4 le matin et 2/5 du reste l'après-midi, écrire 
 
 Adaptations : f16, la décomposition devient deux étapes à 4 choix (numérateur, puis dénominateur) ; fiche mémo en une page par classe ; jeux à toucher (pas de glisser) ; viseur : toute graduation qui permet de placer exactement est acceptée ; chrono en option, désactivé par défaut.
 Jeux (build 72) : viseur = 2 essais par fraction puis la bonne place est montrée ; découpeur = le résultat s'écrit après avoir rassemblé les cases, bonus en moins de 3 touches ; miroir = 10 transformations d'affilée (une erreur remet à 0).
+Build 73 (demande de l'enseignant) : f17, la variante « randonnée » (jusqu'à 180 km le premier jour) est remplacée par des livres à ranger.

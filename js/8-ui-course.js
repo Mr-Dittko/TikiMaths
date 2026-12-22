@@ -34,7 +34,7 @@ UI.quizItem = it => {
 
 UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const h = UI.h, c = CHAPTERS[id], L = c.course.find(l => l.id === lid), pages = L.pages, pg = pages[i], last = i === pages.length - 1;
-  UI.rv && UI.rv(`chap.cours.${lid}.p${i + 1}`, `Leçon ${lid} · page ${i + 1}/${pages.length}`);
+  UI.rv && UI.rv(`chap.cours.${lid}.p${i + 1}`, `Leçon ${lid} · page ${i + 1} sur ${pages.length}`);
   Chapters.visit(id, lid, i);
   const seen = Chapters.passed(id, lid, i);   // page déjà validée : on peut naviguer sans répondre de nouveau
   let nChunks = 1, textPage = null, cahBtns = null;

@@ -472,7 +472,7 @@ const FracKit = {
       const q = this._restDraw(this._REST, [4, 5, 6, 8, 10, 12], 300), { a, b, c, d, R, M, K, V, T } = q;
       const ctx = this._pick([
         { unit: 'bouquets', p: `Un fleuriste vend ${a}/${b} de ses bouquets le matin, puis ${c}/${d} du reste l’après-midi. Le soir, il lui reste ${V} bouquets. Combien de bouquets avait-il au début de la vente ?` },
-        { unit: 'km', p: `Lors d’une randonnée de 3 jours, on parcourt ${a}/${b} du trajet le jour 1, puis ${c}/${d} du reste le jour 2. Il reste ${V} km pour le jour 3. Quelle est la longueur totale du trajet ?` },
+        { unit: 'livres', p: `Une bibliothécaire reçoit des livres. Elle en range ${a}/${b} le lundi, puis ${c}/${d} du reste le mardi. Il lui reste ${V} livres à ranger. Combien de livres a-t-elle reçus ?` },
         { unit: '€', p: `Pour un voyage scolaire, ${a}/${b} du prix est financé par la mairie, puis ${c}/${d} du reste par une vente de gâteaux. Il reste ${V} € à la charge des familles. Quel est le coût total ?` }]);
       return {
         val: T, unit: ctx.unit, prompt: ctx.p, ...this._restChoices(q, ctx.unit),
