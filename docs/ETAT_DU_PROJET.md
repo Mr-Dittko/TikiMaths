@@ -1,11 +1,11 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 74 (22/12/2026). Tests : `node tests/run.js` → OK (2134 vérifications).
+Dernière mise à jour : build 75 (22/12/2026). Tests : `node tests/run.js` → OK (2134 vérifications).
 
 **Chapitres** : Les pourcentages (complet) · Les fractions (**lots 1 à 4** : 6e = f1, f1b, f2 à f6 ; 5e = f7 à f9 ; 4e = f10 à f15, f11 facultative ; 3e = f16, f17 ; fiche mémo `fm` ; évaluation par classe `evalByGrade` ; sources : `docs/contenu/fractions_lot1.md`, `fractions_f1b.md`, `fractions_lot2.md`, `fractions_lot3.md`, `fractions_lot4.md`).
 
 ## 0. REPRISE : prochain chantier = chapitre Proportionnalité (nouvelle discussion)
-**Rien n'est codé pour ce chapitre.** Ordre à suivre :
+**Lot 6e (p1 à p6) vérifié, corrections validées : `docs/contenu/proportionnalite_lot1.md`. Rien n’est codé : présenter le mini-plan puis intégrer.** Analyse et découpage 5e à 3e à demander à Gemini. Ordre à suivre :
 1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (v2) : **d'abord** analyse + découpage en leçons (à valider), **puis** les leçons par lots de niveau, la fiche mémo, l'évaluation et les jeux.
 2. À chaque livraison : **lire, vérifier** (calculs, programme, règles du § 5, tirages des générateurs), **signaler les problèmes et attendre l'accord** avant de coder.
 3. Intégrer lot par lot ; garder le texte livré dans `docs/contenu/proportionnalite_*.md` avec la liste des corrections ; relire la source avant d'écrire les leçons (ne pas réécrire de mémoire).
