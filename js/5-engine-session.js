@@ -41,11 +41,12 @@ const Session = {
   current() { return this.cur; },
 
   // Réponse de l'élève (index du choix) : enregistre, renvoie la correction. Une seule réponse par question.
-  answer(i) {
+  answer(i) { return this.cur ? this._record({ chosen: i }, i === this.cur.answerIndex) : null; },
+  // Réponse écrite par l'élève (fraction) : `text` est ce qu'il a écrit, `ok` vient de Answer.frac
+  answerTyped(text, ok) { return this.cur ? this._record({ chosen: -1, typed: text }, ok) : null; },
+  _record(given, ok) {
     const question = this.cur;
-    if (!question) return null;
-    const ok = i === question.answerIndex;
-    this.q.push({ question, chosen: i, ok });
+    this.q.push({ question, ok, ...given });
     this.cur = null;
     Progress.recordQuestionResult(question, ok);
     Storage.save();
@@ -74,11 +75,11 @@ const Session = {
 
   summary() {
     const ok = this.q.filter(x => x.ok).length;
-    return { ok, total: this.q.length, sec: Math.round((Date.now() - this.t0) / 1000), errors: this.q.filter(x => !x.ok).map(x => ({ ...x.question, chosen: x.chosen })), mode: this.mode };
+    return { ok, total: this.q.length, sec: Math.round((Date.now() - this.t0) / 1000), errors: this.q.filter(x => !x.ok).map(x => ({ ...x.question, chosen: x.chosen, ...(x.typed === undefined ? {} : { typed: x.typed }) })), mode: this.mode };
   },
   // « Refaire les erreurs » de la série qui vient de finir ; null s'il n'y en a pas
   retryErrors() {
     const errs = this.summary().errors;
-    return errs.length ? this.start({ questions: errs.map(e => { const { chosen, ...question } = e; return { ...question, isReview: true }; }), mode: 'errors' }) : null;
+    return errs.length ? this.start({ questions: errs.map(e => { const { chosen, typed, ...question } = e; return { ...question, isReview: true }; }), mode: 'errors' }) : null;
   }
 };

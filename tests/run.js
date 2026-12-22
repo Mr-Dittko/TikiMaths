@@ -89,7 +89,10 @@ G.cats = null;
       else {
         const vs = q.choices.map(val);
         if (vs.some((x, j) => !Number.isFinite(x) || x <= 0 || vs.some((y, k) => k !== j && near(x, y))) || !near(val(right), expected[kind](q))) bad = q;
-        if (!q.subs.every(s => Number.isInteger(s.v) && s.v > 0 && !/NaN|undefined/.test(s.t + s.e))) bad = q;
+        if (!q.subs.every(s => (s.answer ? s.answer.n > 0 && s.answer.d > 0 : Number.isInteger(s.v) && s.v > 0) && !/NaN|undefined/.test(s.t + s.e))) bad = q;
+        if (q.answer) { const A = q.answer, typed = { w: String(A.w), n: String(A.n), d: String(A.d) }, last = q.subs[q.subs.length - 1].answer;
+          if (!near((A.w || 0) + A.n / A.d, val(right)) || !T.Answer.frac(typed, A).ok || (T.Answer.frac(typed, A).note && kind !== 'mixed') || !last || last.n !== A.n || last.d !== A.d) bad = q; }   // la fraction attendue = le bon choix = la dernière étape
+        else if (!['equal', 'of'].includes(kind)) bad = q;
       }
       if (kind === 'equal' && q.val >= nums(q.prompt)[2]) bad = q;   // jamais plus de défis réussis que de défis
     }
@@ -99,6 +102,16 @@ G.cats = null;
   G.cats = ['fraction']; let only = true; for (let i = 0; i < 100; i++) { const q = G.generate('medium'); only = only && q.cat === 'fraction' && valid(q); }
   const f1 = G.forCat('fraction'); G.cats = null;
   check('compétence Fractions : séries possibles', only && f1.cat === 'fraction' && valid(f1));
+}
+// --- Fraction écrite par l'élève ---
+{ const F = (v, s) => T.Answer.frac(v, s), five = { t: 'frac', n: 5, d: 6 }, simp = { t: 'frac', n: 3, d: 4, simplest: true }, mix = { t: 'mixed', w: 3, n: 2, d: 5 };
+  check('saisie : fraction exacte acceptée sans remarque', F({ n: ' 5 ', d: '6' }, five).ok && !F({ n: '5', d: '6' }, five).note);
+  check('saisie : fraction égale acceptée avec la forme simple', F({ n: '10', d: '12' }, five).ok && F({ n: '10', d: '12' }, five).note.includes('5/6'));
+  check('saisie : fraction fausse ou inversée refusée', !F({ n: '6', d: '5' }, five).ok && !F({ n: '5', d: '7' }, five).ok);
+  check('saisie : la remarque propose la forme la plus simple', F({ w: '3', n: '2', d: '8' }, { t: 'mixed', w: 3, n: 2, d: 8 }).note.includes('3 + 1/4'));
+  check('saisie : quand on demande de simplifier, la forme la plus simple est exigée', F({ n: '3', d: '4' }, simp).ok && !F({ n: '6', d: '8' }, simp).ok && F({ n: '6', d: '8' }, simp).note.includes('simplifier') && !F({ n: '1', d: '4' }, simp).note);
+  check('saisie : entier + fraction inférieure à 1', F({ w: '3', n: '2', d: '5' }, mix).ok && F({ w: '3', n: '4', d: '10' }, mix).ok && !F({ w: '2', n: '7', d: '5' }, mix).ok && F({ w: '2', n: '7', d: '5' }, mix).note.includes('inférieure à 1') && !F({ w: '2', n: '3', d: '5' }, mix).ok);
+  check('saisie : case vide, texte ou dénominateur nul signalés', [{ n: '', d: '6' }, { n: '5', d: 'x' }, { n: '2,5', d: '3' }, { n: '-1', d: '3' }].every(v => F(v, five).err) && F({ n: '5', d: '0' }, five).err.includes('0') && !!F({ w: '', n: '2', d: '5' }, mix).err);
 }
 // Textes de méthodes sans mot du jeu
 for (const id of Object.keys(T.METHODS)) check('fiche sans mot du jeu : ' + id, !GAME.test(JSON.stringify(T.METHODS[id], (k, v) => typeof v === 'function' ? '' : v)));
@@ -544,6 +557,15 @@ const bk = (async () => {
       check('code court : sans fractions, il reste aussi court qu’avant', v1.replace(/-/g, '').length === 24, v1);
       check('code court : la liste des fractions couvre le cours', CHAPTERS.frac.course.every(l => R.CH.frac.course.includes(l.id) && R.CH.frac.cahier.includes(l.id))); }
     { const h = UI.fracs('<strong>5 < 23/4 < 6</strong>.<br>Fin'); check('fractions composées même après un « < » (balises intactes)', h.includes('frac') && !h.includes('23/4 <') && h.startsWith('<strong>5 < ') && h.endsWith('</strong>.<br>Fin'), h); }
+    { const box = n => fakeRoot.find(x => x.tagName === 'input' && x.attrs && x.attrs['aria-label'] === n)[0];
+      const get = n => box(n) || fakeRoot.find(x => x.tagName === 'input').find(x => String(x['aria-label'] || '') === n);
+      const series = T.Chapters.series('frac', ['f2', 'f6']);
+      check('série du chapitre : les réponses en fraction s’écrivent', series.some(q => q.input) && series.every(q => !!q.input === !!q.answer));
+      const q = series.find(x => x.input); T.Session.start({ questions: [q], cats: ['fraction'] }); T.Session.answerTyped('9/99', false); T.Session.next();
+      const e = T.Session.summary().errors[0]; check('série : l’erreur garde ce que l’élève a écrit', e.typed === '9/99' && e.input === true);
+      T.Session.retryErrors(); check('refaire les erreurs : la question revient sans l’ancienne réponse', T.Session.current().input === true && T.Session.current().typed === undefined && T.Session.current().chosen === undefined);
+      T.ExerciseGenerators.cats = null; const mixed = Array.from({ length: 30 }, () => T.ExerciseGenerators.forCat('fraction'));
+      check('série hors chapitre : toujours 4 choix', mixed.every(x => !x.input)); }
     st.lastChapter = 'pct';
     st.chapters.frac.pos = {};
   }

@@ -125,6 +125,24 @@ UI.unitEl = function (unit, input) {
   return UI.h('button', { class: 'unit unitbtn', type: 'button', 'aria-label': 'Ajouter le symbole pourcent', text: '%', onclick: () => { const v = String(input.value || '').trim(); input.value = v.endsWith('%') ? v.slice(0, -1).trim() : v + ' %'; if (input.focus) input.focus(); } });
 };
 
+// Cases pour écrire une fraction (numérateur sur dénominateur), précédées de la partie entière si spec.t = 'mixed'
+UI.fracInput = (spec, submit) => {
+  const box = (label, next) => {
+    const el = UI.h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', class: 'num frin-box', maxlength: '4', 'aria-label': label, enterkeyhint: next ? 'next' : 'done' });
+    el.onkeydown = e => { if (e.key !== 'Enter') return; if (next && next().focus) next().focus(); else submit(); };
+    return el;
+  };
+  const d = box('Dénominateur'), n = box('Numérateur', () => d), w = spec.t === 'mixed' ? box('Partie entière', () => n) : null;
+  const kind = 'frin' + (w ? ' mixed' : ''), el = UI.h('div', { class: kind, role: 'group', 'aria-label': 'Ta réponse' }, w, w ? UI.h('span', { class: 'frin-plus', text: '+' }) : null,
+    UI.h('span', { class: 'frin-stack' }, n, UI.h('span', { class: 'frin-bar', 'aria-hidden': 'true' }), d));
+  const all = [w, n, d].filter(Boolean);
+  return { el,
+    values: () => ({ w: w ? w.value : '', n: n.value, d: d.value }),
+    text: () => `${w ? String(w.value).trim() + ' + ' : ''}${String(n.value).trim()}/${String(d.value).trim()}`,
+    lock: ok => { all.forEach(x => { x.disabled = true; }); el.className = kind + (ok ? ' ok' : ' ko'); },
+    focus: () => { const f = w || n; if (f.focus) f.focus(); } };
+};
+
 // Bouton Réglages commun aux écrans « hub » (même place partout : en haut à droite)
 UI.gear = () => UI.h('button', { class: 'icon-btn', 'aria-label': 'Réglages', text: '⚙️', onclick: () => UI.go('settings') });
 

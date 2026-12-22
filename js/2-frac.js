@@ -1,6 +1,8 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « FRACTIONS » (leçons f1 à f6). Aucun DOM. =====
    Kinds : quotient (f1) · read, place et segment (f1b, avec un dessin `figure`) · equal et simplify (f2) · mixed (f3) · of (f4) · compare (f5) · addsub (f6).
-   Chaque question a 4 choix de valeurs différentes. Les sous-questions (`subs`) servent aux pages « À toi » et attendent un nombre. */
+   Chaque question a 4 choix de valeurs différentes. Si la réponse est une fraction, `answer` la décrit ({ t: 'frac', n, d, simplest } ou
+   { t: 'mixed', w, n, d }) : l'élève l'écrit lui-même dans les pages « À toi » et les séries du chapitre.
+   Les sous-questions (`subs`) des pages « À toi » attendent un nombre (`v`) ou une fraction (`answer`). */
 const FracKit = {
   _int(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); },
   _pick(a) { return a[Math.floor(Math.random() * a.length)]; },
@@ -30,8 +32,8 @@ const FracKit = {
           `Une course de ${a} km est partagée en ${b} relais égaux. Quelle fraction de kilomètre court chaque élève ?`]),
         ...this._choices(F(a, b), [F(b, a), F(a, a + b), this._n(Math.abs(b - a))], [F(a + 1, b), F(a, b + 1), F(a + b, b)]),
         explain: `Le quotient exact de ${a} par ${b} est la fraction ${a}/${b}, car ${b} × ${a}/${b} = ${a}.`,
-        subs: [{ t: 'Étape 1 : quel nombre divise-t-on ? Il va au numérateur.', v: a, e: `On divise ${a}.` },
-          { t: 'Étape 2 : par quel nombre divise-t-on ? Il va au dénominateur.', v: b, e: `La fraction exacte est ${a}/${b}, car ${b} × ${a}/${b} = ${a}.` }]
+        answer: { t: 'frac', n: a, d: b },
+        subs: [{ t: 'Écris la fraction exacte.', answer: { t: 'frac', n: a, d: b }, e: `La fraction exacte est ${a}/${b}, car ${b} × ${a}/${b} = ${a}.` }]
       };
     },
     read() {
@@ -42,9 +44,10 @@ const FracKit = {
           'Sur cette règle graduée en m, une plante atteint le point M. Quelle fraction de mètre mesure-t-elle ?']),
         figure: { m: 'frac', line: { den: b, max: 2, points: [{ i: a, l: 'M' }] } },
         ...this._choices(F(a, b), [F(a, b + 1), F(a + 1, b), F(b, a)], [F(a - 1, b), F(a, b - 1)]),
+        answer: { t: 'frac', n: a, d: b },
         explain: `L’unité est partagée en ${b} intervalles égaux : le dénominateur est ${b}. On avance de ${a} intervalles depuis 0 : l’abscisse est ${a}/${b}.`,
         subs: [{ t: 'Dénominateur : combien d’intervalles égaux de 0 à 1 ?', v: b, e: `L’unité est partagée en ${b} intervalles égaux.` },
-          { t: 'Numérateur : combien d’intervalles de 0 jusqu’à M ?', v: a, e: `L’abscisse de M est ${a}/${b}.` }]
+          { t: 'Écris l’abscisse du point M.', answer: { t: 'frac', n: a, d: b }, e: `On avance de ${a} intervalles depuis 0 : l’abscisse de M est ${a}/${b}.` }]
       };
     },
     place() {
@@ -75,8 +78,9 @@ const FracKit = {
         figure: { m: 'frac', seg: { parts: n, total: `${l} ${c.u}`, arrow: k } },
         ...this._choices(F(v, n), [F(k, n), F(l, n), F(k + l, n)], [F(v + 1, n), F(v - 1, n)]),
         explain: `Une part mesure ${l}/${n} ${c.u}, car on partage ${l} ${c.u} en ${n} parts égales. À la ${k}e graduation, on a ${k} parts : ${k} × ${l}/${n} = ${v}/${n}.`,
-        subs: [{ t: `Une part mesure ⟦?|${n}⟧ ${c.u}. Numérateur ?`, v: l, e: `On partage ${l} ${c.u} en ${n} parts : une part mesure ${l}/${n} ${c.u}.` },
-          { t: `Et ${k} parts : ⟦?|${n}⟧ ${c.u}. Numérateur ?`, v, e: `${k} × ${l} = ${v}, donc ${v}/${n} ${c.u}.` }]
+        answer: { t: 'frac', n: v, d: n },
+        subs: [{ t: `Écris la longueur d’une part, en ${c.u}.`, answer: { t: 'frac', n: l, d: n }, e: `On partage ${l} ${c.u} en ${n} parts : une part mesure ${l}/${n} ${c.u}.` },
+          { t: `Écris la longueur à la ${k}e graduation, en ${c.u}.`, answer: { t: 'frac', n: v, d: n }, e: `${k} parts : ${k} × ${l}/${n} = ${v}/${n}.` }]
       };
     },
     equal() {
@@ -102,9 +106,9 @@ const FracKit = {
           `Dans un verger, ${n} arbres sur ${d} sont des pommiers. Écris la fraction ${n}/${d} sous sa forme la plus simple.`]),
         ...this._choices(F(a, b), [F(a, d), F(n, b), F(n - k, d - k)], [F(a + 1, b), F(a, b + 1), F(b, a)]),
         explain: `On divise le numérateur et le dénominateur par ${k} : ${n} ÷ ${k} = ${a} et ${d} ÷ ${k} = ${b}. Donc ${n}/${d} = ${a}/${b}.`,
-        subs: [{ t: `Étape 1 : quel est le plus grand nombre qui divise à la fois ${n} et ${d} ?`, v: k, e: `${n} = ${k} × ${a} et ${d} = ${k} × ${b}.` },
-          { t: `Étape 2 : quel est le nouveau numérateur ? (${n} ÷ ${k})`, v: a, e: `${n} ÷ ${k} = ${a}.` },
-          { t: `Étape 3 : quel est le nouveau dénominateur ? (${d} ÷ ${k})`, v: b, e: `${d} ÷ ${k} = ${b}, donc ${n}/${d} = ${a}/${b}.` }]
+        answer: { t: 'frac', n: a, d: b, simplest: true },
+        subs: [{ t: `Étape 1 : quel est le plus grand nombre qui divise à la fois ${n} et ${d} ?`, v: k, e: `Le plus grand diviseur commun est ${k}.` },
+          { t: 'Étape 2 : écris la fraction simplifiée.', answer: { t: 'frac', n: a, d: b, simplest: true }, e: `${n} ÷ ${k} = ${a} et ${d} ÷ ${k} = ${b}, donc ${n}/${d} = ${a}/${b}.` }]
       };
     },
     mixed() {
@@ -119,7 +123,9 @@ const FracKit = {
         ...this._choices(M(q, r, b), [swap, den, M(q, a, b)], [M(q + 1, r, b), M(q, r + 1, b), M(q + 2, r, b)]),
         explain: `${a} = ${b} × ${q} + ${r}. Donc ${a}/${b} = ${q} + ${r}/${b}, compris entre ${q} et ${q + 1}.`,
         subs: [{ t: `Étape 1 : combien de fois ${b} rentre-t-il dans ${a} ?`, v: q, e: `${b} × ${q} = ${b * q}, et ${b} × ${q + 1} dépasse ${a}.` },
-          { t: 'Étape 2 : quel est le reste ?', v: r, e: `${a} − ${b * q} = ${r}. Donc ${a}/${b} = ${q} + ${r}/${b}, compris entre ${q} et ${q + 1}.` }]
+          { t: 'Étape 2 : quel est le reste ?', v: r, e: `${a} − ${b * q} = ${r}.` },
+          { t: 'Étape 3 : écris le résultat, entier + fraction.', answer: { t: 'mixed', w: q, n: r, d: b }, e: `${a}/${b} = ${q} + ${r}/${b}, compris entre ${q} et ${q + 1}.` }],
+        answer: { t: 'mixed', w: q, n: r, d: b }
       };
     },
     of() {
@@ -174,7 +180,8 @@ const FracKit = {
         explain: `${d} = ${b} × ${k}, donc ${a}/${b} = ${m}/${d}. On calcule avec les numérateurs : ${m}/${d} ${op} ${c}/${d} = ${n}/${d}.`,
         subs: [{ t: `Étape 1 : par quel nombre multiplie-t-on ${b} pour obtenir ${d} ?`, v: k, e: `${b} × ${k} = ${d}.` },
           { t: `Étape 2 : ${a}/${b} = ⟦?|${d}⟧. Quel est le numérateur ?`, v: m, e: `${a} × ${k} = ${m}, donc ${a}/${b} = ${m}/${d}.` },
-          { t: `Étape 3 : quel est le numérateur du résultat de ${m}/${d} ${op} ${c}/${d} ?`, v: n, e: `${m} ${op} ${c} = ${n}. Le résultat est ${n}/${d}.` }]
+          { t: `Étape 3 : écris le résultat de ${m}/${d} ${op} ${c}/${d}.`, answer: { t: 'frac', n, d }, e: `${m} ${op} ${c} = ${n}. Le résultat est ${n}/${d}.` }],
+        answer: { t: 'frac', n, d }
       };
     }
   },

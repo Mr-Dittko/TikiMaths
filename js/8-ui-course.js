@@ -64,7 +64,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   } else if (pg.t === 'steps') {
     let shown = seen ? pg.steps.length : 1, from = 0, all = false; const box = h('div');
     const paint = () => {
-      box.replaceChildren(...[from > 0 ? h('button', { class: 'link', text: all ? '▲ Réduire les étapes' : `▼ Revoir les ${from} étape${from > 1 ? 's' : ''} précédente${from > 1 ? 's' : ''}`, onclick: () => { all = !all; paint(); } }) : null,
+      box.replaceChildren(...[from > 0 ? h('button', { class: 'link', text: all ? '▲ Réduire les étapes' : `▼ Revoir ${from > 1 ? `les ${from} étapes précédentes` : 'l’étape précédente'}`, onclick: () => { all = !all; paint(); } }) : null,
         h('ol', { class: 'ex-steps', 'aria-live': 'polite', start: String((all ? 0 : from) + 1) }, pg.steps.slice(all ? 0 : from, shown).map((t, k) => h('li', { html: t, class: (all ? 0 : from) + k === shown - 1 ? 'new' : '' }))),
         shown < pg.steps.length ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { shown++; draw(); } }) : null].filter(Boolean));
     };
@@ -96,23 +96,40 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const hint = q.schema ? h('button', { class: 'link', text: '💡 Indice : montre-moi le schéma', hidden: bar, onclick: () => { bar = true; paint(); hint.hidden = true; } }) : null;
     if (hint && bar) hint.hidden = true;
     const help = q.schema && MethodKit.helpSteps(q.schema) ? h('button', { class: 'link', text: '🎬 Pas à pas', onclick: () => { UI._tryKeep = { lid, i, q }; UI.go('lesson', q.schema, id, () => UI.go('courseLesson', id, lid, i, sub), { help: true }); } }) : null;
+    let frin = null;   // étape « écris la fraction » : deux cases à la place du nombre
     const submit = () => {
       if (done) return;
-      if (Answer.parse(input.value) === null) { fb.replaceChildren(h('p', { class: 'msg ko', text: 'Écris seulement un nombre, par exemple 12,5.' })); return; }
-      done = true; input.disabled = true; go.hidden = true;
-      const cur = subs ? subs[si] : null, right = Answer.matches(input.value, cur ? cur.v : q.val), more = subs && si < subs.length - 1;
-      fb.replaceChildren(...(cur ? [h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), html: `${right ? '✅ Bravo !' : '❌ Pas tout à fait.'} ${cur.e}` })] : [h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: q.explain })]).concat([
-        more ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { si++; done = false; input.value = ''; input.disabled = false; go.hidden = false; fb.replaceChildren(); setPrompt(); input.focus && input.focus(); } }) : null]).filter(Boolean));
+      const cur = subs ? subs[si] : null, more = subs && si < subs.length - 1;
+      let right, note = '';
+      if (frin) {
+        const r = Answer.frac(frin.values(), cur.answer);
+        if (r.err) { fb.replaceChildren(h('p', { class: 'msg ko', text: r.err })); return; }
+        right = r.ok; note = r.note; frin.lock(right);
+      } else {
+        if (Answer.parse(input.value) === null) { fb.replaceChildren(h('p', { class: 'msg ko', text: 'Écris seulement un nombre, par exemple 12,5.' })); return; }
+        right = Answer.matches(input.value, cur ? cur.v : q.val); input.disabled = true;
+      }
+      done = true; go.hidden = true;
+      fb.replaceChildren(...(cur ? [h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), html: `${right ? '✅ Bravo !' : '❌ Pas tout à fait.'} ${note ? note + ' ' : ''}${cur.e}` })] : [h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }), right ? null : h('p', { text: `Bonne réponse : ${q.choices[q.answerIndex]}` }), h('p', { class: 'explain', html: q.explain })]).concat([
+        more ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { si++; done = false; input.value = ''; input.disabled = false; go.hidden = false; fb.replaceChildren(); setPrompt(); (frin || input).focus && (frin || input).focus(); } }) : null]).filter(Boolean));
       UI.squeeze(subs ? [barBox, hint, row] : [barBox, hint, row, promptEl]);   // étapes : l'énoncé reste toujours visible
       if (cur && q.figure && !UI.fits()) promptEl.innerHTML = UI.fracs(`<strong>${cur.t}</strong>`);   // avec un dessin : on replie l’histoire, on garde la question de l’étape
       if (!more) unlock();
     };
+    const inRow = !!(q.figure || q.answer);   // « Valider » à côté de la réponse : gagne de la place
     const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: submit }), row = h('div', { class: 'answer-row' }, input, UI.unitEl(q.unit, input));
     input.onkeydown = e => { if (e.key === 'Enter') submit(); };
-    const promptEl = h('p', { class: 'prompt', html: q.prompt }), setPrompt = () => { if (subs) { promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${subs[si].t}</strong>`); row.replaceChildren(...[input, UI.unitEl(subs[si].unit !== undefined ? subs[si].unit : q.unit, input), q.figure ? go : null].filter(Boolean)); } };
+    const promptEl = h('p', { class: 'prompt', html: q.prompt }), setPrompt = () => {
+      if (!subs) return;
+      const cur = subs[si]; frin = cur.answer ? UI.fracInput(cur.answer, submit) : null;
+      promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${cur.t}</strong>`);
+      row.className = 'answer-row' + (frin ? ' has-frin' : '');
+      row.hidden = false;
+      row.replaceChildren(...[frin ? frin.el : input, frin ? null : UI.unitEl(cur.unit !== undefined ? cur.unit : q.unit, input), inRow ? go : null].filter(Boolean));
+    };
     setPrompt();
     const figEl = q.figure ? UI.figure(q.figure) : null;   // le dessin fait partie de l’énoncé : toujours visible
-    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, figEl, barBox, row, h('div', { class: 'helprow' }, hint, help), q.figure ? null : go, fb].filter(Boolean), q.figure ? 'hasfig' : ''));
+    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, figEl, barBox, row, h('div', { class: 'helprow' }, hint, help), inRow ? null : go, fb].filter(Boolean), q.figure ? 'hasfig' : ''));
     paint();
     }
   } else if (pg.t === 'cloze') {

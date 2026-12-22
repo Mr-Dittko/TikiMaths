@@ -8,7 +8,23 @@ const Answer = {
     const m = /^([-+]?\d+(?:\.\d+)?)(%|€|[a-zA-Z°²³\/]*)$/.exec(t);
     return m ? parseFloat(m[1]) : null;
   },
-  matches(str, val) { const x = this.parse(str); return x !== null && Number.isFinite(val) && Math.abs(x - val) <= 1e-6 * Math.max(1, Math.abs(val)); }
+  matches(str, val) { const x = this.parse(str); return x !== null && Number.isFinite(val) && Math.abs(x - val) <= 1e-6 * Math.max(1, Math.abs(val)); },
+  // Fraction écrite dans des cases : values { w, n, d } (textes) ; spec { t: 'frac' | 'mixed', w, n, d, simplest }.
+  // Renvoie { err } (case vide ou mal remplie) ou { ok, note }. Une fraction égale est acceptée, sauf si on demande de simplifier.
+  frac(values, spec) {
+    const int = v => (/^\s*\d{1,4}\s*$/.test(String(v == null ? '' : v)) ? Number(v) : null), mixed = spec.t === 'mixed';
+    const w = mixed ? int(values.w) : 0, n = int(values.n), d = int(values.d);
+    if (w === null || n === null || d === null) return { err: 'Écris un nombre entier dans chaque case.' };
+    if (d === 0) return { err: 'Le dénominateur ne peut pas être 0.' };
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a), same = n * spec.d === spec.n * d, simpler = n > 0 && gcd(n, d) > 1;
+    const g = gcd(spec.n, spec.d), better = `Tu peux aussi écrire ${mixed ? spec.w + ' + ' : ''}${spec.n / g}/${spec.d / g}.`;   // forme la plus simple
+    if (mixed) {
+      if (w === spec.w && same) return { ok: true, note: simpler ? better : '' };
+      return { ok: false, note: (w * d + n) * spec.d === (spec.w * spec.d + spec.n) * d ? 'La valeur est juste, mais la fraction doit être inférieure à 1.' : '' };
+    }
+    if (spec.simplest) { const ok = n === spec.n && d === spec.d; return { ok, note: !ok && same ? 'La fraction est égale, mais on peut encore la simplifier.' : '' }; }
+    return { ok: same, note: same && simpler ? better : '' };
+  }
 };
 
 // Texte à trous : template = paragraphes avec {{id}} ; blanks = { id: { answer } } ; distract = mots en trop
@@ -89,7 +105,7 @@ const Chapters = {
     const out = [], seen = new Set();
     for (let k = 0, guard = 0; out.length < n && guard < n * 12; k++, guard++) {
       const q = this.make(specs[k % specs.length]);
-      const sig = ExerciseGenerators._sig(q); if (!seen.has(sig)) { seen.add(sig); out.push(q); }
+      const sig = ExerciseGenerators._sig(q); if (!seen.has(sig)) { seen.add(sig); if (q.answer) q.input = true; out.push(q); }   // série du chapitre : la fraction s’écrit
     }
     return out;
   },
