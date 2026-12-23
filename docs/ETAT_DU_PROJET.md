@@ -7,6 +7,8 @@ Dernière mise à jour : build 84 (23/12/2026). Tests : `node tests/run.js` → 
 ## 0. REPRISE : chapitre Nombres relatifs, lot 1 (5e) intégré ; attente du lot 2 (4e)
 Intégré au build 84 : leçons `r1`-`r10` (`2-course-rel.js`), générateurs `RelKit` (`2-rel.js`), droite graduée et repère (`methodAxisHtml`, `methodPlaneHtml`), évaluation de 5e proposée à toutes les classes (6e comprise), code de reprise version 4. Corrections appliquées : `docs/contenu/relatifs_lot1_corrections.md`.
 
+**Lot 2 reçu** (`relatifs_lot2_4e.md`), vérifié : `relatifs_lot2_corrections.md`, en attente de l'accord.
+
 **Reste à faire** : lot 2 (4e, `r11`-`r15`), puis lot 3 (3e, `r16`-`r17`, fiche mémo `rm`, manipulations). Découpage validé : `docs/contenu/relatifs_decoupage.md`. Ajouter alors les évaluations 4e et 3e dans `CHAPTERS.rel.evalByGrade` (la 6e garde celle de 5e). `r8` : pas d'opposé d'une somme entre parenthèses en 5e.
 
 Ordre à suivre :
