@@ -140,7 +140,7 @@ G.cats = null;
     }
     check('fractions : générateur ' + kind, !bad, JSON.stringify(bad));
   }
-  { const seen = new Set(); G.cats = ['fraction']; let kept = true; for (let i = 0; i < 200; i++) { const q = G.forCat('fraction'); if (/demi-droite|point M|Quel point|piste graduée|règle/.test(q.prompt)) { kept = kept && !!q.figure; seen.add(q.key); } } G.cats = null; check('fractions : le dessin suit la question (et la clé distingue les dessins)', kept && seen.size > 10, seen.size); }
+  { const seen = new Set(); G.cats = ['fraction']; let kept = true; for (let i = 0; i < 1500; i++) { const q = G.forCat('fraction'); if (/demi-droite|point M|Quel point|piste graduée|règle/.test(q.prompt)) { kept = kept && !!q.figure; seen.add(q.key); } } G.cats = null; check('fractions : le dessin suit la question (et la clé distingue les dessins)', kept && seen.size > 10, seen.size); }
   G.cats = ['fraction']; let only = true; for (let i = 0; i < 100; i++) { const q = G.generate('medium'); only = only && q.cat === 'fraction' && valid(q); }
   const f1 = G.forCat('fraction'); G.cats = null;
   check('compétence Fractions : séries possibles', only && f1.cat === 'fraction' && valid(f1));
