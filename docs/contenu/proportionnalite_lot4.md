@@ -374,3 +374,8 @@ Leçons et fiche mémo dans `js/2-course-prop3.js`, générateurs dans `js/2-pro
 - p18 : le point est montré sans écrire ses coordonnées ; le piège x/y est dans les réponses (à la place de y ± x).
 - p19 : page et exercice m³/s → L/min ; question à plusieurs bonnes réponses dans « Je vérifie ».
 - Fiche mémo : « en proportionnalité » ajouté en p2 à p4 ; lignes raccourcies.
+
+### Jeux (build 81, `js/2-prop-games.js`)
+- Détecteur : « un montant de départ » (écarts réguliers, 0 ne donne pas 0) ou « le rythme change » (0 donne 0, écarts inégaux) : une seule réponse par carte.
+- Recette : boutons + et − pour les parts et pour le volume d'une part (pas de 25 mL).
+- Aligne la droite : « coefficient » avant la 3e, f(x) = ax en 3e seulement (avec les coefficients négatifs).

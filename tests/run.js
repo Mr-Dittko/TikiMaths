@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, FracGames, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, FracGames, PropGames, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -751,6 +751,33 @@ const bk = (async () => {
         const back = T.Storage.migrate(JSON.parse(JSON.stringify(st))).chapters.prop.evals;
         check('évaluation proportionnalité : réussie, dessins gardés dans la sauvegarde', ok && back.some(a => a.items.some(x => x.fig)), detail);
         st.chapters.prop.evals = []; st.chapters.prop.passDays = []; st.chapters.prop.lastPassT = 0; st.settings.grade = keep; T.Evaluation.cur = null; }
+      { const G = T.PropGames; let bad = null;
+        for (let k = 0; k < 500 && !bad; k++) {
+          const d = G.deck(); if (d.length !== 8 || new Set(d.map(c => c.key)).size !== 8 || G.KINDS.some(([x]) => d.filter(c => c.kind === x).length < 2)) bad = d.map(c => c.kind + c.key);
+          for (const c of d) {
+            if (c.format === 'table') { const [a, b, e] = c.y, regular = b - a === e - b, zero = a - (b - a) === 0; const kind = regular ? (zero ? 'prop' : 'fixed') : 'irregular'; if (kind !== c.kind || (c.kind === 'irregular' && a * 2 === b && a * 3 === e)) bad = c; }
+            if (c.format === 'graph') { const p = c.pts, sl = p.slice(1).map((q, i) => (q[1] - p[i][1]) / (q[0] - p[i][0])), line = sl.every(v => v === sl[0]); if ((line ? (p[0][1] === 0 ? 'prop' : 'fixed') : 'irregular') !== c.kind || (c.kind === 'irregular' && p[0][1] !== 0)) bad = c; }
+            if (!c.why) bad = c;
+          }
+        }
+        check('détecteur : une seule raison par carte, les 3 réponses dans chaque série', !bad, JSON.stringify(bad));
+        check('recette : chaque cible est faisable avec les boutons', G.RECIPES.every(([a, b, v]) => { const ml = v / (a + b); return ml % 25 === 0 && ml <= 200 && G.recipeCheck([a, b, v], a, b, ml).ok; }));
+        check('recette : écritures équivalentes acceptées, erreurs distinguées', G.recipeCheck([2, 5, 350], 4, 10, 25).ok && G.recipeCheck([2, 5, 350], 5, 2, 50).why === 'ratio' && G.recipeCheck([2, 5, 350], 2, 5, 25).why === 'total' && G.recipeCheck([2, 5, 350], 0, 0, 25).why === 'empty');
+        let ok = true; for (let k = 0; k < 2000; k++) { const neg = k % 2 === 0, x = G.target(neg); if (!Number.isInteger(x.y) || Math.abs(x.y) > 20 || (!neg && x.a < 0) || Math.abs(x.a) > 5 || x.a * 2 % 1 || Math.abs(G.end(x.a)[1]) > 20) ok = false; }
+        check('aligne la droite : points entiers dans le repère, négatifs seulement en 3e', ok);
+        const byText = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], by = l => fakeRoot.find(n => n.tagName === 'button' && n.attrs['aria-label'] === l)[0];
+        st.chapters.prop.manip = {}; const keepG = st.settings.grade; st.settings.grade = 4;
+        UI.go('manip', 'prop'); check('menu proportionnalité : 3 jeux', CHAPTERS.prop.manip.length === 3 && CHAPTERS.prop.manip.every(m => fakeRoot.text.includes(m.title)));
+        const keepD = G.deck; G.deck = () => Array.from({ length: 8 }, () => ({ kind: 'prop', format: 'text', text: 'Essai', why: 'ok', key: 'e' }));
+        UI.go('manipDetector', 'prop', 0); for (let i = 0; i < 8; i++) { byText('Proportionnel').onclick(); byText(i < 7 ? 'Carte suivante' : 'Terminer').onclick(); }
+        check('détecteur : 8 cartes justes valident le jeu', st.chapters.prop.manip.m0 === true); G.deck = keepD;
+        const keepR = G.recipe; G.recipe = () => [2, 5, 350]; UI.go('manipRecipe', 'prop', 1);
+        for (let r = 0; r < 4; r++) { for (let i = 0; i < 2; i++) by('Sirop : plus').onclick(); for (let i = 0; i < 5; i++) by('Eau : plus').onclick(); by('Volume d’une part : plus').onclick(); byText('Valider').onclick(); byText(r < 3 ? 'Recette suivante' : 'Terminer').onclick(); }
+        check('recette : 4 réussites valident le jeu', st.chapters.prop.manip.m1 === true); G.recipe = keepR;
+        const keepT = G.target; G.target = () => ({ a: -1.5, x: 4, y: -6 }); UI.go('manipAim', 'prop', 2);
+        for (let r = 0; r < 6; r++) { by('Coefficient moins 1').onclick(); by('Coefficient moins 0,5').onclick(); byText(r < 5 ? 'Point suivant' : 'Terminer').onclick(); }
+        check('aligne la droite : 6 points valident le jeu', st.chapters.prop.manip.m2 === true); G.target = keepT;
+        st.chapters.prop.manip = {}; st.settings.grade = keepG; }
       check('proportionnalité : étapes cours, entraînement, évaluation', C.steps('prop').map(x => x.key).join() === 'cours,train,eval');
       for (const v of ['chapters', 'chapter', 'cours', 'manip', 'serie', 'cahier']) { UI.go(v, 'prop'); check('proportionnalité : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
       const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.prop.course = { p1: true, p6: true }; base.chapters.prop.cahier = { p2: true }; const v3 = R.encode(base), back = R.parse(v3);

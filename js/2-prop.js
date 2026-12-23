@@ -9,6 +9,7 @@ const PropKit = {
 
   _p(a) { return ExerciseGenerators._pick(a); },
   _n(v) { return Number(v).toLocaleString('fr-FR'); },
+  _mix(a) { return a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]); },
   // 1 bonne réponse + 3 mauvaises, mélangées
   _choices(right, wrongs) {
     const list = [right, ...wrongs].map(c => ({ c, k: Math.random() })).sort((a, b) => a.k - b.k).map(x => x.c);

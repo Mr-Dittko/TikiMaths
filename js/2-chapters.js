@@ -40,10 +40,16 @@ const CHAPTERS = {
     eval: ['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'ev10'].map(frac => ({ frac }))   // 3e : les 10 modèles
   },
 
-  // Proportionnalité : 6e (5e à 3e à venir) ; évaluation et jeux arrivent avec la suite du chapitre
+  // Proportionnalité : 6e (5e à 3e à venir) ; leçons, jeux et évaluation
   prop: {
     id: 'prop', icon: '⚖️', title: 'La proportionnalité', tagline: 'Reconnaître, résoudre, tableaux et échelles', grade: 1, skill: 'propor',
-    lessons: [], manip: [], eval: [],
+    lessons: [],
+    manip: [
+      { type: 'detector', title: 'Le détecteur', text: '6e-5e · Proportionnel ou pas ?' },
+      { type: 'recipe', title: 'La recette au ratio', text: '4e · Dose le sirop et l’eau.' },
+      { type: 'aim', title: 'Aligne la droite', text: '5e-3e · Trouve le bon coefficient.' }
+    ],
+    eval: [],
     // Évaluation : 10 questions ; une liste = un des modèles tiré au hasard. Jamais au-dessus de la classe de l'élève.
     evalByGrade: {}
   }
