@@ -5,12 +5,9 @@ Dernière mise à jour : build 83 (23/12/2026). Tests : `node tests/run.js` → 
 **Chapitres en ligne** : Les pourcentages · Les fractions · La proportionnalité (tous complets). `CHAPTERS_SOON` (`2-chapters.js`) : Nombres relatifs, Calcul littéral, Équations, Géométrie.
 
 ## 0. REPRISE : prochain chantier = chapitre Nombres relatifs (nouvelle discussion)
-Rien n'est encore codé. **Découpage de Gemini vérifié le 23/12/2026, en attente de sa version corrigée.** Corrections demandées et validées par le propriétaire :
-- en 5e, après la droite graduée, une leçon « Opposé et distance à zéro (valeur absolue) », retirées de `r1`, puis renuméroter (5e : 10 leçons, total 17) ;
-- `r7` : exercices aussi sur les parenthèses indispensables, avec justification ;
-- compléments non retrouvés dans les textes (`r10`, `r12`, `r15`, `r16` de l'ancienne numérotation) : phrase exacte et document, sinon retirer ;
-- `r15` et `r16` (ancienne numérotation) : une seule compétence dans l'objectif ;
-- 10 modèles d'évaluation par classe (5e, 4e, 3e) avec tableau « leçon → modèle », ceux de 5e livrés avec le lot 1.
+Rien n'est encore codé. **Découpage validé** (17 leçons : `r1`-`r10` en 5e, `r11`-`r15` en 4e, `r16`-`r17` en 3e ; 10 modèles d'évaluation par classe) : texte dans `docs/contenu/relatifs_decoupage.md`. **En attente du lot 1 (5e)** de Gemini. À contrôler à la livraison :
+- `0` est à la fois positif et négatif : aucune question de signe sur `0` avec deux réponses justes ;
+- `r8` (5e) : pas d'opposé d'une somme entre parenthèses (« – (a + b) »), rester sur des sommes et différences de relatifs.
 
 **Décidé pour la 6e** : toutes les leçons dans « À venir », et l'évaluation de 5e (ne pas laisser `evalSpecs` retomber sur celle de 3e).
 
