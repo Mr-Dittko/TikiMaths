@@ -666,7 +666,7 @@ const bk = (async () => {
       T.ExerciseGenerators.cats = null; const mixed = Array.from({ length: 30 }, () => T.ExerciseGenerators.forCat('fraction'));
       check('série hors chapitre : toujours 4 choix', mixed.every(x => !x.input)); }
     { const PK = T.PropKit, C = T.Chapters, PR = CHAPTERS.prop.course, st = T.getState(), UI = T.UI, num = s => parseFloat(String(s).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'));
-      for (const kind of Object.keys(PK._build)) {
+      for (const kind of ['identify', 'mult', 'add', 'unit', 'table', 'scale']) {   // 6e (la 5e est vérifiée plus bas)
         let bad = null;
         for (let i = 0; i < 1500 && !bad; i++) {
           const q = PK.question(kind);
@@ -685,12 +685,25 @@ const bk = (async () => {
         }
         check('proportionnalité : générateur ' + kind, !bad, JSON.stringify(bad));
       }
-      check('proportionnalité : 6 leçons de 6e, chacune avec exercices', PR.length === 6 && PR.every(L => L.level === '6e') && C.seriesLessons('prop').length === 6);
+      { const bad = [], seen = {}, num = s => Number(String(s).replace(/[^\d,.-]/g, '').replace(',', '.'));
+        for (const kind of ['coef', 'quotient', 'numscale', 'speed', 'graph']) for (let k = 0; k < 1500; k++) {
+          const q = T.PropKit.question(kind), right = q.choices[q.answerIndex], n = (q.prompt.replace(/(\d)\s(?=\d{3})/g, '$1').match(/\d+(,\d+)?/g) || []).map(num); let ok = new Set(q.choices).size === 4 && !!q.explain && !/NaN|undefined/.test(JSON.stringify(q));
+          if (kind === 'coef') ok = ok && (q.prompt.startsWith('Un tuyau') ? n[0] / n[1] * n[2] : n[1] / n[0] * n[2]) === q.val;
+          else if (kind === 'numscale') ok = ok && q.val === (q.prompt.includes('carte') ? n[2] * n[1] / 100000 : q.prompt.includes('on dessine') ? n[2] * 100 / n[1] : n[2] * n[1] / 100);
+          else if (kind === 'speed') ok = ok && q.val === (q.prompt.includes('parcourt ') && q.prompt.includes('vitesse moyenne') ? n[0] / n[1] : n[0] * (q.prompt.includes('1 h 30') ? 1.5 : n[1]));
+          else if (kind === 'quotient') { const c = q.figure.table.c, v = q.figure.labels.slice(0, 2 * c).map(num), r = v.slice(c).map((b, j) => b / v[j]); ok = ok && right.startsWith(r.every(x => x === r[0]) ? 'Oui : tous' : 'Non : les quotients'); }
+          else { const g = q.figure.graph, P = g.pts.concat(...g.lines), a = P.find(p => p[0] > 0), straight = P.every(p => Math.abs((p[1] - P[0][1]) * (a[0] - P[0][0]) - (a[1] - P[0][1]) * (p[0] - P[0][0])) < 1e-9), O = P.every(p => Math.abs(p[1] * a[0] - a[1] * p[0]) < 1e-9);
+            ok = ok && P.every(p => p[0] <= g.xmax && p[1] <= g.ymax) && right.startsWith(O ? 'Oui : points' : straight ? 'Non : la droite' : 'Non : points'); seen[right] = 1; }
+          if (!ok && !bad.length) bad.push(q);
+        }
+        check('proportionnalité 5e : générateurs recalculés, 4 choix distincts, graphiques dans le cadre', !bad.length && Object.keys(seen).length === 3, JSON.stringify(bad)); }
+      check('proportionnalité : 6 leçons de 6e et 5 de 5e, chacune avec exercices', PR.length === 11 && PR.every((L, k) => L.level === (k < 6 ? '6e' : '5e')) && C.seriesLessons('prop').length === 11);
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 7 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 7 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 12 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 12 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
+        check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
         const open = () => { st.chapters.prop.pos = {}; UI.go('courseLesson', 'prop', 'p1', i); };
         open(); check('plusieurs réponses : « Valider » bloqué tant que rien n’est coché', boxes().length === 4 && btn('Valider').disabled);

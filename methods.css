@@ -75,6 +75,21 @@ button.mcol { min-width:44px; }
 .lp .choices:has(.multi) { gap:6px; } .lp .choices:has(.multi) + .btn { margin:6px 0 0; min-height:44px; padding:6px; }
 .lp .blk:has(.multi) .prompt { font-size:1rem; line-height:1.35; margin:2px 0 4px; }
 
+/* Graphiques (proportionnalité) */
+.mgraph svg { display:block; width:100%; max-width:340px; height:auto; margin:0 auto; }
+.mgraph.two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.mgraph text { font-size:11px; fill:var(--muted); }
+.mgraph .nm { font-weight:600; fill:var(--ink, currentColor); }
+.mgraph .gr { stroke:var(--line); stroke-width:1; }
+.mgraph .ax { fill:none; stroke:var(--muted); stroke-width:2; }
+.mgraph polyline { fill:none; stroke:var(--accent); stroke-width:2.5; }
+.mgraph circle { fill:var(--accent); }
+.mgraph .gd { fill:none; stroke:var(--ko); stroke-width:2; stroke-dasharray:5 4; }
+.mgraph .no { stroke:var(--ko); stroke-width:4; stroke-linecap:round; }
+.lp .hasfig .mgraph svg { max-width:280px; }
+.lp .hasfig:has(.mgraph) .choice { min-height:44px; padding:4px 10px; font-size:1rem; line-height:1.3; }
+.lp .hasfig:has(.mgraph) .choices { gap:6px; }
+
 /* Flèches (deux grandeurs) et échelle graphique */
 .marrows { display:grid; grid-template-columns:1fr 28px 1fr; justify-items:center; align-items:center; gap:2px 0; }
 .marrows b { width:100%; text-align:center; padding:4px 2px; border-radius:8px; border:2px solid var(--cellbd); background:var(--cellbg); color:var(--cellfg); }

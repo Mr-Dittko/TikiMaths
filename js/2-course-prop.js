@@ -57,7 +57,7 @@ CHAPTERS.prop.course = [
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: '5 cahiers coûtent 12 €. Combien coûtent 15 cahiers identiques ?', c: ['36 €', '22 €', '15 €', '48 €'], a: 0, e: '15 cahiers, c’est 3 fois 5 cahiers, donc on calcule 12 × 3 = 36 €.' },
       { p: 'Une voiture consomme 24 L de carburant pour 400 km. Combien consomme-t-elle pour 100 km ?', c: ['6 L', '12 L', '20 L', '96 L'], a: 0, e: '100 km, c’est 4 fois moins que 400 km, donc on calcule 24 ÷ 4 = 6 L.' },
-      { p: '3 kg coûtent 8 €, et le prix est proportionnel à la masse. Qu’est-ce qui est juste ?', c: ['6 kg coûtent 16 €', '12 kg coûtent 32 €', '4 kg coûtent 9 €', '9 kg coûtent 14 €'], a: [0, 1], e: '6 kg, c’est 2 fois plus : 16 €. 12 kg, c’est 4 fois plus : 32 €. Ajouter 1 ou 6 ne convient pas.' }] }
+      { p: '3 kg coûtent 8 €, et le prix est proportionnel à la masse. Qu’est-ce qui est juste ?', c: ['6 kg coûtent 16 €', '12 kg coûtent 32 €', '4 kg coûtent 9 €', '9 kg coûtent 24 €'], a: [0, 1, 3], e: '6, 12 et 9 kg, c’est 2, 4 et 3 fois plus : 16, 32 et 24 €. Ajouter 1 ne convient pas.' }] }
   ] },
 
   { id: 'p3', level: '6e', title: 'La linéarité additive', goal: '2 kg + 3 kg = 5 kg', pages: [

@@ -21,8 +21,8 @@ const Recovery = {
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
     prop: { since: 3,   // bloc ajouté par la version 3 (24 cases : 19 leçons prévues, la fiche mémo et un peu de marge)
-      course: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
-      cahier: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+      course: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+      cahier: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', '', '', '', '', '', '', '', '', '', '', '', '', ''],
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
   // Champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.
