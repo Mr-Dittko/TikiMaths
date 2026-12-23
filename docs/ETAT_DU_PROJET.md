@@ -1,20 +1,18 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 83 (23/12/2026). Tests : `node tests/run.js` → OK (2400 vérifications).
+Dernière mise à jour : build 84 (23/12/2026). Tests : `node tests/run.js` → OK (2608 vérifications).
 
 **Chapitres en ligne** : Les pourcentages · Les fractions · La proportionnalité (tous complets). `CHAPTERS_SOON` (`2-chapters.js`) : Nombres relatifs, Calcul littéral, Équations, Géométrie.
 
-## 0. REPRISE : prochain chantier = chapitre Nombres relatifs (nouvelle discussion)
-Rien n'est encore codé. **Découpage validé** (17 leçons : `r1`-`r10` en 5e, `r11`-`r15` en 4e, `r16`-`r17` en 3e ; 10 modèles d'évaluation par classe) : texte dans `docs/contenu/relatifs_decoupage.md`. **En attente du lot 1 (5e)** de Gemini. À contrôler à la livraison :
-- `0` est à la fois positif et négatif : aucune question de signe sur `0` avec deux réponses justes ;
-- `r8` (5e) : pas d'opposé d'une somme entre parenthèses (« – (a + b) »), rester sur des sommes et différences de relatifs.
+## 0. REPRISE : chapitre Nombres relatifs, lot 1 (5e) intégré ; attente du lot 2 (4e)
+Intégré au build 84 : leçons `r1`-`r10` (`2-course-rel.js`), générateurs `RelKit` (`2-rel.js`), droite graduée et repère (`methodAxisHtml`, `methodPlaneHtml`), évaluation de 5e proposée à toutes les classes (6e comprise), code de reprise version 4. Corrections appliquées : `docs/contenu/relatifs_lot1_corrections.md`.
 
-**Décidé pour la 6e** : toutes les leçons dans « À venir », et l'évaluation de 5e (ne pas laisser `evalSpecs` retomber sur celle de 3e).
+**Reste à faire** : lot 2 (4e, `r11`-`r15`), puis lot 3 (3e, `r16`-`r17`, fiche mémo `rm`, manipulations). Découpage validé : `docs/contenu/relatifs_decoupage.md`. Ajouter alors les évaluations 4e et 3e dans `CHAPTERS.rel.evalByGrade` (la 6e garde celle de 5e). `r8` : pas d'opposé d'une somme entre parenthèses en 5e.
 
 Ordre à suivre :
-1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (**§ 9 compris**) : **d'abord** analyse + découpage en leçons, **puis** les leçons par lots de niveau, la fiche mémo, l'évaluation et les jeux.
+1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (**§ 9 compris**), par lots de niveau.
 2. À chaque livraison : **lire, vérifier** (calculs, programme, règles du § 5, tirages), **signaler les problèmes et attendre l'accord** avant de coder.
-3. Intégrer lot par lot ; garder le texte livré dans `docs/contenu/relatifs_*.md` avec la liste des corrections ; relire la source avant d'écrire les leçons (ne pas réécrire de mémoire) ; un lot = une publication.
+3. Intégrer lot par lot ; garder le texte livré dans `docs/contenu/relatifs_*.md` avec la liste des corrections ; relire la source avant d'écrire les leçons ; un lot = une publication.
 
 **Repères programme (à revérifier dans les PDF avant de valider le découpage)** :
 - BO 2026 (annexe 2, en vigueur en 5e cette année) : en 5e, définition, opposé, valeur absolue, droite graduée, comparaison, addition et soustraction, parenthèses ; en 4e, multiplication et division (le programme 2026 ne s'appliquera en 4e qu'en 2027).

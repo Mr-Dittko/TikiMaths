@@ -4,5 +4,6 @@ const SKILLS = {
   proba: { icon: '🎲', skill: 'Probabilités' },
   stats: { icon: '📊', skill: 'Statistiques' },
   propor: { icon: '⚖️', skill: 'Proportionnalité' },
-  fraction: { icon: '½', skill: 'Fractions' }
+  fraction: { icon: '½', skill: 'Fractions' },
+  relatif: { icon: '±', skill: 'Nombres relatifs' }
 };

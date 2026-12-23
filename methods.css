@@ -414,3 +414,27 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .gtime { text-align:center; font-weight:800; margin:2px 0; }
 @media (prefers-reduced-motion: reduce) { .smark { transition:none; } }
 .list.manips { gap:8px; } .list.manips .btn { margin:0; padding:8px 12px; }
+
+/* Nombres relatifs : droite graduée et repère */
+.maxis svg, .mplane svg { display:block; width:100%; height:auto; margin:0 auto; }
+.maxis svg { max-width:420px; }
+.mplane svg { max-width:250px; }
+.maxis text, .mplane text { font-size:11px; fill:var(--muted); }
+.maxis .nm, .mplane .nm { font-size:14px; font-weight:800; fill:var(--accent); }
+.maxis .ax, .mplane .ax { fill:none; stroke:var(--fg); stroke-width:1.5; }
+.maxis .tk { stroke:var(--fg); stroke-width:1.5; }
+.maxis .tk.o { stroke-width:3; }
+.mplane .gr { fill:none; stroke:var(--line); stroke-width:1; }
+.mplane .gd { fill:none; stroke:var(--ko); stroke-width:2; stroke-dasharray:5 4; }
+.maxis circle, .mplane circle { fill:var(--accent); }
+.maxis .jp { fill:none; stroke:var(--ok); stroke-width:2; }
+.maxis .jp.alt { stroke:var(--ko); }
+.lp .hasfig .mplane svg { max-width:230px; }
+.lp.evfig .mplane svg { max-width:230px; }
+.lp.evfig .ev-item .mplane svg { max-width:180px; }
+.lp .hasfig:has(.mplane, .maxis) .choice { min-height:44px; padding:4px 10px; font-size:1rem; line-height:1.3; }
+.lp .hasfig:has(.mplane, .maxis) .choices { gap:6px; }
+.lp .blk .mplane svg { max-width:210px; }
+.lp .chaps { gap:8px; } .lp .chaps .mcard { margin:0; min-height:64px; padding:6px 12px; }
+.lp.cl .list .mcard { margin:0; }
+.lp .list.sk { gap:6px; } .lp .list.sk .card.skrow { margin:0; min-height:48px; padding:3px 14px; }

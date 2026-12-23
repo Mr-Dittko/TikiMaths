@@ -11,6 +11,11 @@ Object.assign(UI, {
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
     if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => g.marks ? `Droite passant par l’origine et par un point : abscisse ${g.guide[0]}, ordonnée ${g.guide[1]}.` : `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
     if (bar.sim) { const s = bar.sim, name = s.shape === 'tri' ? 'triangle' : 'rectangle'; return `Deux ${name}s : au départ ${s.from.join(' et ')}, à l’arrivée ${s.to.map(x => (x === '?' ? 'une longueur à trouver' : x)).join(' et ')}. Opération : ${s.op}.${s.no ? ' Barré : la forme est déformée.' : ''}`; }
+    if (bar.axis) {
+      const a = bar.axis, side = p => (p.x === 0 ? 'sur l’origine' : `à ${Math.round(Math.abs(p.x) / a.step * 10) / 10} intervalles à ${p.x < 0 ? 'gauche' : 'droite'} de 0`);
+      return `Droite graduée, un intervalle vaut ${String(a.step).replace('.', ',')}. ${a.pts.map(p => `Point ${p.l} ${side(p)}.`).join(' ')}`;
+    }
+    if (bar.plane) return `Repère orthogonal. ${bar.plane.pts.map(p => `Point ${p.l} : ${Math.abs(p.x)} unités à ${p.x < 0 ? 'gauche' : 'droite'}, ${Math.abs(p.y)} unités ${p.y < 0 ? 'en dessous' : 'au-dessus'} de O.`).join(' ')}`;
     if (bar.line) {
       const l = bar.line, pts = l.points ? (l.points.length > 1 ? ` Points ${l.points.map(x => `${x.l} à la graduation ${x.i}`).join(', ')} après 0.` : ` Point ${l.points[0].l} à la graduation ${l.points[0].i} après 0.`) : (l.mark ? ` Point placé à ${l.mark}/${l.den}.` : '');
       if (l.half) return `Demi-droite de 0 à 1 avec le repère 0,5 au milieu. Points placés, de gauche à droite : ${l.points.map(x => x.l).join(', ')}.`;
@@ -40,6 +45,8 @@ Object.assign(UI, {
     if (bar.scale) return this.methodScaleHtml(bar);
     if (bar.graph || bar.graphs) return this.methodGraphHtml(bar);
     if (bar.sim) return this.methodSimHtml(bar);
+    if (bar.axis) return this.methodAxisHtml(bar);
+    if (bar.plane) return this.methodPlaneHtml(bar);
     if (bar.line) return this.methodLineHtml(bar);
     if (bar.seg) return this.methodSegHtml(bar);
     if (bar.guide) return this.methodGuideHtml(bar);
@@ -69,6 +76,37 @@ Object.assign(UI, {
     const s = bar.scale, unit = 100 / Math.max(s.measure, s.cm, 6), w = n => `width:${Math.round(n * unit * 10) / 10}%`;
     const seg = n => `<span class="msc-seg" style="${w(n)}">${'<i></i>'.repeat(n)}</span>`;
     return `<div class="mbar mscale" aria-hidden="true"><div class="msc-top">Échelle (${s.cm} cm) : <b>${s.label}</b></div>${seg(s.cm)}<div class="msc-top">Sur le dessin : <b>${s.measure} cm</b></div>${seg(s.measure)}</div>`;
+  },
+
+  // Droite graduée avec des nombres relatifs : graduations, entiers écrits (`only01` : seulement 0 et 1), points nommés, bonds (`jumps`)
+  methodAxisHtml(bar) {
+    const a = bar.axis, W = 320, L = 14, y = a.jumps ? 62 : 34, H = y + 30;
+    const x = v => Math.round((L + (v - a.min) / (a.max - a.min) * (W - 2 * L)) * 10) / 10, sg = v => String(v).replace('-', '−').replace('.', ',');
+    const n = Math.round((a.max - a.min) / a.step);
+    const ticks = Array.from({ length: n + 1 }, (_, i) => {
+      const v = Math.round((a.min + i * a.step) * 100) / 100, whole = Number.isInteger(v), h = v === 0 ? 11 : whole ? 8 : 4;
+      return `<path class="tk${v === 0 ? ' o' : ''}" d="M${x(v)} ${y - h}V${y + h}"/>${whole && (!a.only01 || v === 0 || v === 1) ? `<text x="${x(v)}" y="${y + 24}" text-anchor="middle">${sg(v)}</text>` : ''}`;
+    }).join('');
+    const jumps = (a.jumps || []).map(([from, to], i) => {
+      const top = y - 22 - i * 16;
+      return `<path class="jp${i ? ' alt' : ''}" d="M${x(from)} ${y - 6}Q${(x(from) + x(to)) / 2} ${top - 18} ${x(to)} ${y - 6}"/>`;
+    }).join('');
+    const pts = a.pts.map(p => `<circle cx="${x(p.x)}" cy="${y}" r="5"/><text class="nm" x="${x(p.x)}" y="${y - 12}" text-anchor="middle">${p.l}</text>`).join('');
+    return `<div class="mbar maxis" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}"><path class="ax" d="M2 ${y}H${W - 2}m-7 -5l7 5l-7 5"/>${jumps}${ticks}${pts}</svg></div>`;
+  },
+
+  // Repère orthogonal à 4 quadrants de −r à r ; `guide` = pointillés vers les axes
+  methodPlaneHtml(bar) {
+    const P = bar.plane, r = P.r, W = 240, m = 14, u = (W - 2 * m) / (2 * r);
+    const x = v => Math.round((W / 2 + v * u) * 10) / 10, y = v => Math.round((W / 2 - v * u) * 10) / 10, sg = v => String(v).replace('-', '−');
+    const vals = Array.from({ length: 2 * r + 1 }, (_, i) => i - r);
+    const grid = vals.map(v => `<path class="gr" d="M${x(v)} ${y(r)}V${y(-r)}M${x(-r)} ${y(v)}H${x(r)}"/>`).join('');
+    const nums = vals.filter(v => v).map(v => `<text x="${x(v)}" y="${y(0) + 13}" text-anchor="middle">${sg(v)}</text><text x="${x(0) - 4}" y="${y(v) + 4}" text-anchor="end">${sg(v)}</text>`).join('');
+    const axes = `<path class="ax" d="M${x(-r)} ${y(0)}H${x(r) + 8}m-6 -4l6 4l-6 4M${x(0)} ${y(-r)}V${y(r) - 8}m-4 6l4 -6l4 6"/><text x="${x(0) - 4}" y="${y(0) + 13}" text-anchor="end">O</text>`;
+    const guides = P.guide ? P.pts.map(p => `<path class="gd" d="M${x(p.x)} ${y(0)}V${y(p.y)}H${x(0)}"/>`).join('') : '';
+    const left = p => p.x < 0 || p.x >= r;   // étiquette du côté qui ne gêne pas les nombres des axes
+    const pts = P.pts.map(p => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="5"/><text class="nm" x="${x(p.x) + (left(p) ? -7 : 7)}" y="${y(p.y) - 6}" text-anchor="${left(p) ? 'end' : 'start'}">${p.l}</text>`).join('');
+    return `<div class="mbar mplane" aria-hidden="true"><svg viewBox="0 0 ${W} ${W}">${grid}${axes}${guides}${nums}${pts}</svg></div>`;
   },
 
   // Graphique(s) : grille, axes nommés, tracés (`lines`), points (`pts`), lecture en pointillés (`guide`), croix « faux » (`cross`)

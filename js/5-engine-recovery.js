@@ -3,10 +3,10 @@
    jours de réussite, meilleure note d'évaluation, étoiles des méthodes. PERDU (le fichier .tikimaths garde tout) : questions à revoir, historique des séries,
    position exacte dans une leçon, détail des évaluations, pseudo-notes de relecture.
    Format (bits) : version 4 · clé de contrôle 15 · champs fixes (voir fields). Alphabet « Crockford » (sans I, L, O, U ; O→0, I/L→1 acceptés).
-   Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité. La plus petite version suffisante est utilisée (le code reste court).
+   Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs. La plus petite version suffisante est utilisée (le code reste court).
    ÉVOLUTION : les listes ci-dessous ne font que GROSSIR (ajouter À LA FIN, sans dépasser la largeur réservée) ; un test le vérifie. Changer un champ = nouvelle VERSION. */
 const Recovery = {
-  VERSION: 3,
+  VERSION: 4,
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
@@ -23,6 +23,11 @@ const Recovery = {
     prop: { since: 3,   // bloc ajouté par la version 3 (24 cases : 19 leçons prévues, la fiche mémo et un peu de marge)
       course: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'pm', '', '', '', ''],
       cahier: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'pm', '', '', '', ''],
+      lessons: [],
+      manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
+    rel: { since: 4,   // bloc ajouté par la version 4 (20 cases : 17 leçons prévues, la fiche mémo et un peu de marge)
+      course: ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'rm', '', ''],
+      cahier: ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'rm', '', ''],
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
   // Champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.
@@ -73,7 +78,7 @@ const Recovery = {
   // Saisie tolérante : majuscules, tirets et espaces ignorés, O→0, I/L→1, U→V. null si ce n'est pas un code court.
   normalize(text) {
     const t = String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
-    return /^[0-9A-Z]{16,52}$/.test(t) && [...t].every(c => this.ALPHA.includes(c)) ? t : null;
+    return /^[0-9A-Z]{16,72}$/.test(t) && [...t].every(c => this.ALPHA.includes(c)) ? t : null;
   },
   isShort(text) { return !/^\s*TM1\./.test(String(text || '')) && !!this.normalize(text); },
   decode(text) {

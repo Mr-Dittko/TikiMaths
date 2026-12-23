@@ -52,6 +52,16 @@ const CHAPTERS = {
     eval: [],
     // Évaluation : 10 questions ; une liste = un des modèles tiré au hasard. Jamais au-dessus de la classe de l'élève.
     evalByGrade: {}
+  },
+
+  // Nombres relatifs : 5e (4e et 3e à venir). Une seule évaluation (celle de 5e) pour toutes les classes, 6e comprise.
+  rel: {
+    id: 'rel', icon: '±', title: 'Les nombres relatifs', tagline: 'Repérer, comparer, additionner, soustraire', grade: 2, skill: 'relatif',
+    lessons: [],
+    manip: [],
+    // Évaluation : 10 modèles (E5-1 à E5-10) ; une liste = un des modèles tiré au hasard
+    eval: [{ rel: ['translate', 'sign'] }, { rel: ['read', 'place'], o: { fine: true } }, { rel: 'opposite', o: { noDouble: true } }, { rel: 'compare' }, { rel: ['coords', 'point'] },
+      { rel: 'add' }, { rel: 'sub' }, { rel: ['paren', 'simplify'] }, { rel: 'chain' }, { rel: 'problem', o: { temp: true } }]
   }
 };
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
@@ -61,5 +71,5 @@ const CHAPTERS = {
   E[3] = P(['cross', 'ratio', 'share', 'formula', 'enlarge', 'coef quotient', 'numscale speed', 'graph', 'identify mult add', 'unit table scale']);
   CHAPTERS.prop.eval = P(['linear', 'coefa', 'convert', 'cross ratio', 'share formula', 'enlarge', 'coef quotient numscale', 'speed graph', 'identify mult add', 'unit table scale']);   // 3e
 }
-const CHAPTER_ORDER = ['pct', 'frac', 'prop'];
-const CHAPTERS_SOON = ['Nombres relatifs', 'Calcul littéral', 'Équations', 'Géométrie'];
+const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel'];
+const CHAPTERS_SOON = ['Calcul littéral', 'Équations', 'Géométrie'];

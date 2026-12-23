@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, FracGames, PropGames, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, FracGames, PropGames, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -264,7 +264,7 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   T.Storage.reset();
   UI.go('home'); sane('accueil');
   check('accueil : bouton S’entraîner + carte progression', !!btn('S’entraîner') && !!btn('Ma progression'));
-  UI.go('train'); check('écran S’entraîner : série mélangée + 6 compétences', buttons().filter(b => b.className.includes('skrow')).length === 6);
+  UI.go('train'); check('écran S’entraîner : série mélangée + 7 compétences', buttons().filter(b => b.className.includes('skrow')).length === 7);
   check('S’entraîner : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled); UI.go('home');
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
   UI.go('train'); btn('Série mélangée').onclick(); sane('question');
@@ -725,7 +725,7 @@ const bk = (async () => {
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 19 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 19 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 23 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 23 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
@@ -788,7 +788,51 @@ const bk = (async () => {
     st.chapters.frac.pos = {};
   }
 })();
-bk.then(() => {
+const relDone = bk.then(() => {
+// --- Nombres relatifs (5e) : générateurs, cours, évaluation, code de reprise ---
+{ const RK = T.RelKit, C = T.Chapters, CH = T.CHAPTERS.rel, RL = CH.course, st = T.getState(), UI = T.UI;
+  const num = s => parseFloat(String(s).replace(/−/g, '-').replace(/\+/g, '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'));
+  for (const k of Object.keys(RK._build)) {
+    let bad = null;
+    for (let i = 0; i < 2000 && !bad; i++) {
+      const q = RK.question(k);
+      if (q.choices.length !== 4 || new Set(q.choices).size !== 4 || !(q.answerIndex >= 0 && q.answerIndex < 4) || !q.explain || /NaN|undefined|Infinity/.test(JSON.stringify(q))) bad = q;
+      else if (q.subs && q.subs.some(s => new Set(s.choices).size !== s.choices.length || s.choices.length < 2 || !(s.right >= 0))) bad = q;
+    }
+    check('relatifs ' + k + ' : choix distincts, sans NaN', !bad, JSON.stringify(bad));
+  }
+  // bonnes réponses recalculées à partir de l'énoncé ou du dessin
+  let wrong = null;
+  for (let i = 0; i < 1500 && !wrong; i++) {
+    const s = RK.question('sub'), m = /\(([+−][\d,]+)\) − \(([+−][\d,]+)\)/.exec(s.prompt);
+    if (Math.abs(num(s.choices[s.answerIndex]) - (num(m[1]) - num(m[2]))) > 1e-9) wrong = s;
+    const r = RK.question('read'); if (num(r.choices[r.answerIndex]) !== r.figure.axis.pts[0].x) wrong = r;
+    const p = RK.question('place'), x = num(p.prompt.split('abscisse ')[1]); if (p.figure.axis.pts[p.answerIndex].x !== x) wrong = p;
+    const c = RK.question('coords'), M = c.figure.plane.pts[0], xy = c.choices[c.answerIndex].slice(1, -1).split(' ; ').map(num); if (xy[0] !== M.x || xy[1] !== M.y) wrong = c;
+    const ch = RK.question('chain');
+    if (ch.prompt.startsWith('Calcule')) { const v = ch.prompt.slice(10, -1).replace(/([−+]) /g, '$1').split(' ').reduce((a, t) => a + num(t), 0); if (Math.abs(v - num(ch.choices[ch.answerIndex])) > 1e-9) wrong = ch; }
+  }
+  check('relatifs : bonnes réponses recalculées', !wrong, JSON.stringify(wrong));
+  check('relatifs : 10 leçons de 5e, chacune avec exercices', RL.length === 10 && RL.every((L, i) => L.id === 'r' + (i + 1) && L.level === '5e') && C.seriesLessons('rel').length === 10);
+  check('relatifs : séries de 10 questions', RL.every(L => C.series('rel', [L.id]).length === 10));
+  for (const L of RL) {
+    check(`${L.id} : objectif, piège, texte à trous, bilan, vérification`, L.pages[0].k === 'goal' && ['cloze', 'cahier'].every(t => L.pages.some(p => p.t === t)) && L.pages.some(p => p.k === 'trap') && L.pages[L.pages.length - 1].title === 'Je vérifie');
+    L.pages.forEach((pg, i) => {
+      if (pg.t === 'cloze') check(`${L.id} p${i + 1} : texte à trous cohérent`, pg.parts.every(x => x.ex && Object.entries(x.blanks).every(([k, w]) => x.text.includes(`{{${k}}}`) && !x.distract.includes(w))));
+      if (pg.t === 'quiz') for (const q of pg.qs) check(`${L.id} quiz « ${q.p.slice(0, 30)} »`, q.c.length === 4 && new Set(q.c).size === 4 && [].concat(q.a).every(a => a >= 0 && a < 4) && !!q.e);
+      st.chapters.rel.pos = {}; UI.go('courseLesson', 'rel', L.id, i); check(`${L.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page'), fakeRoot.text.slice(0, 80));
+    });
+  }
+  for (let g = 1; g <= 4; g++) { st.settings.grade = g; const e = T.Evaluation.start('rel'); check('relatifs : évaluation de 5e, 10 questions (classe ' + g + ')', e.qs.length === 10 && e.qs.every(q => q.ref.rel)); }
+  T.Evaluation.cur = null; st.settings.grade = 4; st.chapters.rel.pos = {};
+  for (const v of ['chapter', 'cours', 'manip', 'serie', 'cahier']) { UI.go(v, 'rel'); check('relatifs : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
+  const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.rel.course = { r1: true, r10: true }; base.chapters.rel.cahier = { r2: true };
+  const v4 = R.encode(base), back = R.parse(v4);
+  check('code court : relatifs gardés (version 4)', back.ok && back.state.chapters.rel.course.r1 && back.state.chapters.rel.course.r10 && !back.state.chapters.rel.course.r2 && back.state.chapters.rel.cahier.r2 && R.isShort(v4), v4);
+  check('code court : la liste des relatifs couvre le cours', RL.every(l => R.CH.rel.course.includes(l.id) && R.CH.rel.cahier.includes(l.id)));
+}
+});
+relDone.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);
 process.exit(fails ? 1 : 0);
 });

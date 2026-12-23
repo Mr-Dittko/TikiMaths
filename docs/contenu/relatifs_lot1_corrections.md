@@ -1,6 +1,6 @@
-# Nombres relatifs, lot 1 (5e) : corrections proposées (vérification du 23/12/2026)
+# Nombres relatifs, lot 1 (5e) : corrections appliquées (vérification du 23/12/2026)
 
-Statut : **en attente de l'accord du propriétaire**. Texte livré : `relatifs_lot1_5e.md`.
+Statut : **appliquées** (accord du propriétaire, build 84). Texte livré : `relatifs_lot1_5e.md`.
 
 ## Réponses en double (calculées sur tous les tirages)
 - `r5`, `E5-5` : point sur un axe → deux choix identiques (8 tirages sur 44). Autre mauvaise réponse : `(−Y ; 0)` ou `(0 ; −X)`.
@@ -25,3 +25,9 @@ Statut : **en attente de l'accord du propriétaire**. Texte livré : `relatifs_l
 - `r7` : « dénivelé » → « différence d'altitude ».
 - `r9` P3 : « 8 − (3 + 10) » (opposé d'une somme, exclu) → « 8 − 13 » avec les positifs et négatifs regroupés.
 - `E5-10` : sous-marin à une altitude positive → garder les seules températures.
+
+## Choix faits à l'intégration
+- Réponses en QCM à 4 choix (le clavier numérique d'iPhone n'a pas de signe moins).
+- `r1` : droite graduée horizontale à la place du thermomètre vertical.
+- `r6` : démonstration en deux pages (même signe, signes contraires).
+- `r10` : ajout des valeurs finales (température, étage, solde).

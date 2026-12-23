@@ -22,8 +22,9 @@ UI.screens.chapters = function () {
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: 'Chapitres' }), UI.gear()),
     h('p', { class: 'muted', text: 'Cours, entraînement et jeux, puis évaluation.' }),
-    h('div', { class: 'list' }, cards),
+    h('div', { class: 'list chaps' }, cards),
     h('p', { class: 'muted small', text: 'Bientôt : ' + CHAPTERS_SOON.join(', ') + '.' })));
+  if (!UI.fits()) document.querySelectorAll('#app .chaps small').forEach(e => { e.style.display = 'none'; });   // téléphone petit : titres seuls
 };
 
 // ---------- Parcours d'un chapitre ----------
