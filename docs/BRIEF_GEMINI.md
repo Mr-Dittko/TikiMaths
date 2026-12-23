@@ -46,6 +46,8 @@
 10. **Bilan à recopier (`P9`)** : 4 à 6 lignes **courtes**, mots importants entre `[[double crochets]]`, un exemple chiffré ; zéro mélange mots/symboles ; jamais plus que ce qui tient en un écran.
 11. **Quiz (`P2`, `P10`)** : questions à **4 choix strictement distincts en valeur (après simplification)** (ex. jamais `4/6` et `2/3` dans le même quiz), une seule bonne réponse, **explication d'une phrase**. Si la question demande « qui / quelle joueuse / quelle classe », **inclure le nom dans chaque choix** (ex. « Lina : 4/7 »).
 
+12. **Questions à plusieurs bonnes réponses : à petites doses, seulement quand c'est pertinent** (plusieurs situations, plusieurs méthodes ou plusieurs écritures justes ; jamais pour un calcul à résultat unique). Uniquement dans le quiz « Je vérifie » (`P10`), **une au plus par leçon**, et pas forcément dans chaque leçon. 4 choix, **1 à 3 bonnes réponses** (chacune marquée ✔), sans annoncer leur nombre ; la question est juste seulement si tout est coché sans erreur. Explication d'une phrase qui couvre le piège. Ici, des écritures de même valeur sont permises (ex. `6/8` et `15/20`). Jamais dans le rappel (`P2`), les exercices `P5` ni l'évaluation.
+
 ## 5. Format de livraison d'une leçon (à respecter à la lettre)
 
 ```
@@ -64,7 +66,7 @@
 **P7 · Piège** (texte)            → l'erreur + contre-exemple chiffré [si pertinent]
 **P8 · Je prépare mon bilan** (texte à trous) → phrase avec {{mot}} | mots à trouver | 2-3 distracteurs | exemple dessous
 **P9 · Bilan** (à recopier)       → 4 à 6 lignes courtes, mots-clés en [[ ]]
-**P10 · Je vérifie** (quiz, 2 à 3 questions) → comme P2
+**P10 · Je vérifie** (quiz, 2 à 3 questions) → comme P2 ; si pertinent, une question « plusieurs réponses » (règle 12) : énoncé au pluriel, plusieurs choix marqués ✔
 ```
 
 ## 6. Exercices « À toi » : décris un GÉNÉRATEUR fiable, pas une question
@@ -83,7 +85,8 @@
 
 ## 8. Auto-contrôle obligatoire avant de livrer (incluant les règles issues des audits Claude Code)
 - [ ] **Programme & complétude** : 100 % des objectifs du BO couverts ; citations BO strictement mot pour mot entre guillemets (Éduscol séparé hors guillemets) ; aucune notion d'un niveau supérieur sans mention « facultative » ; définition non restrictive dans l'objectif ; démonstration ou statut (`démontrée` / `règle admise + exemple`) présent pour chaque propriété/règle.
-- [ ] **Zéro doublon en valeur** : dans chaque quiz (`P2`, `P10`) et chaque générateur (`P5`, Évaluation), les 4 choix sont strictement distincts *après simplification* (jamais `4/6` et `2/3` ensemble) et sur tous les cas limites (`A = 1`, `A = B − 1`, `A = C`, `K = 2`).
+- [ ] **Plusieurs réponses** (règle 12) : une au plus par leçon, pertinente, dans `P10` seulement, chaque ✔ recalculé.
+- [ ] **Zéro doublon en valeur** (hors question à plusieurs réponses) : dans chaque quiz (`P2`, `P10`) et chaque générateur (`P5`, Évaluation), les 4 choix sont strictement distincts *après simplification* (jamais `4/6` et `2/3` ensemble) et sur tous les cas limites (`A = 1`, `A = B − 1`, `A = C`, `K = 2`).
 - [ ] **Faisabilité, variété et efficacité des tirages** : chaque couple de variables autorisé produit des tirages valides ; chaque modèle génère au moins 15 à 20 questions différentes (ne pas sur-contraindre au point de tomber à 2 tirages) ; dans les leçons ciblant un piège précis, veiller à ce que la stratégie naïve échoue régulièrement.
 - [ ] **Exactitude des calculs et des pièges** : tous les calculs recalculés et justes (y compris les quantités intermédiaires pour des objets indivisibles : pas de 13,33 bouquets) ; aucun choix faux reposant sur une absurdité arithmétique (`5 + 10 ≠ 7 + 8`) ; aucune égalité arithmétiquement vraie déclarée fausse dans un piège (distinguer calcul juste et interprétation fausse).
 - [ ] **Réalisme et cohérence des énoncés** : quantités bornées (classe ≤ 35, part ≤ 1 tout, cuve ≤ 1) ; « l'autre côté » au lieu de « longueur » si le côté peut être plus court que la largeur ; accord du contexte (« deux quiz » si les totaux diffèrent) ; noms inclus dans les choix si la question demande « qui ».

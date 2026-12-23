@@ -63,6 +63,18 @@ button.mcol { min-width:44px; }
 .mt-head { text-align:center; font-size:0.778rem; color:var(--muted); font-weight:700; }
 .mt-link { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; align-self:stretch; color:var(--accent); font-weight:700; } .mt-ar { font-size:1rem; line-height:1; }
 
+/* Question à plusieurs bonnes réponses : case à cocher, puis correction (juste, erreur, oubli) */
+.choice.multi::before { content:'☐ '; }
+.choice.multi[aria-pressed="true"]::before { content:'☑ '; }
+.choice.multi.correct::after { content:' ✓'; }
+.choice.multi.wrong::after { content:' ✗'; }
+.choice.multi.missed { border:2px dashed var(--ok); color:var(--ok); }
+.choice.multi.missed::after { content:' (oubliée)'; }
+.lp .multi-hint { margin:0 0 4px; }
+.lp .choice.multi { min-height:44px; padding:4px 10px; font-size:1rem; line-height:1.3; }
+.lp .choices:has(.multi) { gap:6px; } .lp .choices:has(.multi) + .btn { margin:6px 0 0; min-height:44px; padding:6px; }
+.lp .blk:has(.multi) .prompt { font-size:1rem; line-height:1.35; margin:2px 0 4px; }
+
 /* Flèches (deux grandeurs) et échelle graphique */
 .marrows { display:grid; grid-template-columns:1fr 28px 1fr; justify-items:center; align-items:center; gap:2px 0; }
 .marrows b { width:100%; text-align:center; padding:4px 2px; border-radius:8px; border:2px solid var(--cellbd); background:var(--cellbg); color:var(--cellfg); }

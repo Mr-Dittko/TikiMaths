@@ -28,7 +28,7 @@ UI.screens.cours = function (id) {
 
 // Question de quiz : statique { p, c[4], a, e } (choix mélangés) ou description générée
 UI.quizItem = it => {
-  if (it.p) { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: order.indexOf(it.a), explain: it.e }; }
+  if (it.p) { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); const many = Array.isArray(it.a); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: many ? -1 : order.indexOf(it.a), answers: many ? it.a.map(x => order.indexOf(x)) : null, explain: it.e }; }
   return Chapters.make(it);
 };
 
@@ -171,17 +171,26 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const draw = () => {
       const q = qs[k]; let answered = false;
       const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
-      const btns = q.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => {
-        if (answered) return; answered = true; const ok = n === q.answerIndex; if (ok) good++;
-        btns.forEach((b, m) => { b.disabled = true; if (m === q.answerIndex) b.className = 'choice correct'; else if (m === n) b.className = 'choice wrong'; });
+      // Plusieurs bonnes réponses : on coche puis on valide ; juste seulement si tout est bon. Leur nombre n'est jamais annoncé.
+      const many = q.answers, picked = new Set(), isRight = m => (many ? many.includes(m) : m === q.answerIndex);
+      const valider = many ? h('button', { class: 'btn alt', disabled: true, text: 'Valider', onclick: () => finish(many.length === picked.size && many.every(m => picked.has(m))) }) : null;
+      const btns = q.choices.map((t, n) => h('button', { class: 'choice' + (many ? ' multi' : ''), 'aria-pressed': many ? 'false' : null, text: t, onclick: () => {
+        if (answered) return;
+        if (!many) { picked.add(n); finish(n === q.answerIndex); return; }
+        if (picked.has(n)) picked.delete(n); else picked.add(n);
+        btns[n].className = 'choice multi' + (picked.has(n) ? ' selected' : ''); btns[n].setAttribute('aria-pressed', String(picked.has(n))); valider.disabled = !picked.size; } }));
+      const finish = ok => {
+        answered = true; if (ok) good++; if (valider) valider.hidden = true;
+        const base = many ? 'choice multi' : 'choice';
+        btns.forEach((b, m) => { b.disabled = true; const mine = picked.has(m); if (isRight(m)) b.className = base + (many && !mine ? ' missed' : ' correct'); else if (mine) b.className = base + ' wrong'; });
         fb.replaceChildren(h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? '✅ Exact !' : '❌ Pas tout à fait' }), h('p', { class: 'explain', html: q.explain }),
           k + 1 < qs.length ? h('button', { class: 'btn alt', text: 'Question suivante', onclick: () => { k++; draw(); } }) : h('p', { class: 'muted', text: `${good} / ${qs.length} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''}.` }));
-        if (!UI.fits()) btns.forEach((b, m) => { b.hidden = m !== n && m !== q.answerIndex; });
-        UI.squeeze([...btns.filter(b => !b.classList.contains('correct')), countEl]);
-        if (k + 1 >= qs.length) unlock(); } }));
+        if (!UI.fits()) btns.forEach((b, m) => { b.hidden = !picked.has(m) && !isRight(m); });
+        UI.squeeze([...btns.filter((b, m) => !isRight(m)), countEl]);
+        if (k + 1 >= qs.length) unlock(); };
       countEl = h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` });
-      const short = q.prompt.length > 80 && q.choices.every(t => t.length <= 6);   // longue question, réponses courtes : 2 colonnes
-      box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), fb);
+      const short = (q.answers || q.prompt.length > 80) && q.choices.every(t => t.length <= (q.answers ? 12 : 6));   // longue question, réponses courtes : 2 colonnes
+      box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), ...[many ? h('p', { class: 'muted small multi-hint', text: 'Coche toutes les bonnes réponses.' }) : null, h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), valider, fb].filter(Boolean));
     };
     body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();
   }

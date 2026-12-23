@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 76 (22/12/2026). Tests : `node tests/run.js` → OK (2134 vérifications).
+Dernière mise à jour : build 77 (22/12/2026). Tests : `node tests/run.js` → OK (2134 vérifications).
 
 **Chapitres** : Les pourcentages (complet) · Les fractions (**lots 1 à 4** : 6e = f1, f1b, f2 à f6 ; 5e = f7 à f9 ; 4e = f10 à f15, f11 facultative ; 3e = f16, f17 ; fiche mémo `fm` ; évaluation par classe `evalByGrade` ; sources : `docs/contenu/fractions_lot1.md`, `fractions_f1b.md`, `fractions_lot2.md`, `fractions_lot3.md`, `fractions_lot4.md`).
 
@@ -42,7 +42,7 @@ PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Pro
 ## 4. Le cours : modèle de données (`CHAPTERS.<id>.course`)
 Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [...] }`. Le bilan final (l6) n'a pas de `level`. Types de pages :
 - `text` (`k`: goal / discover / proof / retain / trap, `html`, option `bar` = schéma en barre (fractions : `{m:'frac', n, lit, lit2, top, labels}`, demi-droite `{m:'frac', line:{den, max, mark, points, arcs}}`, segment `seg`, guide-âne `guide`, produits en croix `cross: [a,b,c,d]`, carré quadrillé `squares: {cols, rows, col, row}`, ou une liste), `anim: true` = animation) ; `parts: [{lid, html}]` = bilan qui n'affiche que les leçons terminées.
-- `steps` (titre, `steps[]`, `bar`), `lesson` (manipulation du Carnet), `quiz` (`qs: [{p, c[4], a, e}]`), `try` (exercice généré : `spec: {mk|coef|frac|g}`, `stepQ: true` = en sous-questions, `scaffold`, `label`).
+- `steps` (titre, `steps[]`, `bar`), `lesson` (manipulation du Carnet), `quiz` (`qs: [{p, c[4], a, e}]` ; `a: [0, 1]` = plusieurs bonnes réponses, cases à cocher puis « Valider »), `try` (exercice généré : `spec: {mk|coef|frac|g}`, `stepQ: true` = en sous-questions, `scaffold`, `label`).
 - `cloze` : texte à trous (`parts: [{text avec {{a}}, blanks, distract, ex}]`), puis `cahier` : lignes à recopier (`[[mot]]` en gras).
 **Ordre actuel** : l1, l2, l3, l9, l7, l4, l5, l10, l11, l12, l8, l6. **Niveaux** : 6e = l1 l2 l3 l9 l7 ; 5e = l4 ; 4e = l5 l10 ; 3e = l11 l12 l8. L'écran Cours range par classe de l'élève (choisie au 1er lancement) : **Rappels | Mon niveau | À venir**.
 **Ajouter un chapitre** : fichier `js/2-course-<id>.js` + entrée dans `2-chapters.js` (`eval: []` et `manip: []` = étapes masquées) + générateurs `try` + compétence dans `2-skills.js` + bloc dans `5-engine-recovery.js` + tests + `<script>`/`FILES`/BUILD.
@@ -57,6 +57,7 @@ Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [
 7. Questions : résultats entiers ou décimaux simples, 4 choix distincts, explication courte, vocabulaire de 14-15 ans, contextes variés (pas toujours des soldes).
 8. Contenu **facultatif** pour les niveaux supérieurs (`optional`), jamais caché.
 9. Une fraction s'écrit toujours numérateur au-dessus du dénominateur, même avec « … » ou une expression : `⟦numérateur|dénominateur⟧` (un test le vérifie).
+10. **Questions à plusieurs réponses à petites doses, seulement si pertinent** (décision du 23/12/2026) : quiz « Je vérifie » uniquement, une au plus par leçon, 1 à 3 bonnes réponses non annoncées, tout ou rien. Rien dans les séries ni l'évaluation. Présentes dans p1 à p6 et f2 (un test compte les 7 : l'ajuster à chaque ajout).
 
 ## 6. Fonctions de l'app (pour mémoire)
 Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes ; fractions : viseur gradué, découpeur de barres, sabre à facteurs, miroir signe et inverse), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (24 caractères ; 36 dès que les fractions sont commencées, version 2) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : pourcentages 16 leçons, fractions 20, 8 manipulations chacun).

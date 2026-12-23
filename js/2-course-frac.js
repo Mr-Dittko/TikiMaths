@@ -99,7 +99,7 @@ CHAPTERS.frac.course = [
       'Ex. : 2/3 = [[8/12]] (en multipliant par 4).',
       'Ex. : 15/20 = [[3/4]] (en divisant par 5).'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
-      { p: 'Quelle fraction est égale à 3/5 ?', c: ['12/20', '6/8', '12/15', '5/7'], a: 0, e: 'On multiplie par 4 : 3 × 4 = 12 et 5 × 4 = 20.' },
+      { p: 'Quelles fractions sont égales à 3/4 ?', c: ['6/8', '15/20', '5/6', '4/3'], a: [0, 1], e: 'On a 6/8 = 3/4 (on divise par 2) et 15/20 = 3/4 (on divise par 5).' },
       { p: 'Complète l’égalité : 7/4 = ⟦35|…⟧', c: ['20', '32', '28', '16'], a: 0, e: 'On a multiplié 7 par 5 pour obtenir 35, donc on calcule 4 × 5 = 20.' },
       { p: 'Quelle est la forme simplifiée de 24/30 ?', c: ['4/5', '12/10', '3/4', '2/3'], a: 0, e: 'On divise par 6 : 24 ÷ 6 = 4 et 30 ÷ 6 = 5.' }] }
   ] },

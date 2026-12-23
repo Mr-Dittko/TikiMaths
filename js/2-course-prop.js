@@ -27,7 +27,7 @@ CHAPTERS.prop.course = [
       'Ex. : 1 kg coûte 3 €, donc 4 kg coûtent 4 × 3 = [[12]] €.',
       'Piège : un [[contre-exemple]] suffit pour montrer qu’une situation n’est pas proportionnelle.'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
-      { p: 'Laquelle de ces situations est proportionnelle ?', c: ['Le prix de tomates vendues 4 € le kilogramme', 'L’âge d’un arbre et sa hauteur', 'Le prix d’une commande avec 6 € de livraison fixe', 'Un lot de 2 cahiers à 5 € et 1 cahier à 3 €'], a: 0, e: 'À 4 € le kilogramme sans frais fixes, le prix est proportionnel à la masse.' },
+      { p: 'Quelles situations sont proportionnelles ?', c: ['Prix de tomates à 4 € le kg, selon la masse', 'Eau versée à débit constant, selon la durée', 'Prix d’une commande avec 6 € de livraison', 'Hauteur d’un arbre, selon son âge'], a: [0, 1], e: 'Les frais de livraison et la croissance d’un arbre empêchent la proportionnalité.' },
       { p: '1 baguette coûte 1,20 € et 3 baguettes coûtent 3 €. Le prix est-il proportionnel au nombre de baguettes ?', c: ['Non, car 3 × 1,20 = 3,60 € et non 3 €', 'Oui, car le prix augmente avec le nombre', 'Oui, car 3 est un multiple de 1', 'Non, car 1,20 est un nombre décimal'], a: 0, e: 'Pour 3 fois plus de baguettes, il faudrait payer 3,60 € et non 3 €.' },
       { p: 'Un robinet remplit un seau à débit constant : 6 L en 2 minutes. En 4 minutes, il verse :', c: ['12 L', '8 L', '10 L', '24 L'], a: 0, e: 'En 2 fois plus de temps, il verse 2 fois plus d’eau : 2 × 6 = 12 L.' }] }
   ] },
@@ -57,7 +57,7 @@ CHAPTERS.prop.course = [
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: '5 cahiers coûtent 12 €. Combien coûtent 15 cahiers identiques ?', c: ['36 €', '22 €', '15 €', '48 €'], a: 0, e: '15 cahiers, c’est 3 fois 5 cahiers, donc on calcule 12 × 3 = 36 €.' },
       { p: 'Une voiture consomme 24 L de carburant pour 400 km. Combien consomme-t-elle pour 100 km ?', c: ['6 L', '12 L', '20 L', '96 L'], a: 0, e: '100 km, c’est 4 fois moins que 400 km, donc on calcule 24 ÷ 4 = 6 L.' },
-      { p: '3 m de ruban coûtent 8 €. Quel est le prix de 12 m de ce ruban ?', c: ['32 €', '17 €', '12 €', '24 €'], a: 0, e: '12 m, c’est 4 fois 3 m, donc on calcule 8 × 4 = 32 €.' }] }
+      { p: '3 kg coûtent 8 €, et le prix est proportionnel à la masse. Qu’est-ce qui est juste ?', c: ['6 kg coûtent 16 €', '12 kg coûtent 32 €', '4 kg coûtent 9 €', '9 kg coûtent 14 €'], a: [0, 1], e: '6 kg, c’est 2 fois plus : 16 €. 12 kg, c’est 4 fois plus : 32 €. Ajouter 1 ou 6 ne convient pas.' }] }
   ] },
 
   { id: 'p3', level: '6e', title: 'La linéarité additive', goal: '2 kg + 3 kg = 5 kg', pages: [
@@ -84,7 +84,7 @@ CHAPTERS.prop.course = [
       'Piège : on n’ajoute jamais un même nombre aux deux grandeurs.'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: '3 cahiers coûtent 7,50 € et 4 cahiers coûtent 10 €. Pour 7 cahiers, quelle opération faut-il faire ?', c: ['7,50 + 10', '7,50 × 10', '10 − 7,50', '3 + 4'], a: 0, e: 'Comme 3 + 4 = 7 cahiers, on additionne les deux prix correspondants.' },
-      { p: 'Une pompe verse 18 L en 3 min et 30 L en 5 min. Combien verse-t-elle en 8 min ?', c: ['48 L', '12 L', '33 L', '60 L'], a: 0, e: 'Comme 3 + 5 = 8 min, on additionne : 18 + 30 = 48 L.' },
+      { p: 'Une pompe verse 18 L en 3 min et 30 L en 5 min. Quels calculs donnent le volume versé en 8 min ?', c: ['18 + 30', '8 × 6', '30 + 3', '30 − 18'], a: [0, 1], e: 'On additionne les volumes de 3 min et 5 min, ou on passe par 1 min : 6 L.' },
       { p: 'La même pompe verse 18 L en 3 min et 30 L en 5 min. Combien verse-t-elle en 2 min ?', c: ['12 L', '48 L', '15 L', '6 L'], a: 0, e: 'Comme 5 − 3 = 2 min, on soustrait : 30 − 18 = 12 L.' }] }
   ] },
 
@@ -112,7 +112,7 @@ CHAPTERS.prop.course = [
       'Piège : ne pas s’arrêter à la valeur pour 1 unité.'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: '3 kg de pêches coûtent 12 €. Combien coûtent 5 kg de pêches ?', c: ['20 €', '4 €', '14 €', '24 €'], a: 0, e: '1 kg coûte 12 ÷ 3 = 4 €, donc 5 kg coûtent 5 × 4 = 20 €.' },
-      { p: '6 cahiers coûtent 15 €. Quel est le prix d’1 cahier ?', c: ['2,50 €', '9 €', '3 €', '90 €'], a: 0, e: 'On divise le prix par le nombre de cahiers : 15 ÷ 6 = 2,50 €.' },
+      { p: '5 places coûtent 35 €. Quels calculs donnent le prix de 10 places ?', c: ['35 × 2', '35 ÷ 5 × 10', '35 + 5', '35 ÷ 10 × 5'], a: [0, 1], e: '10 places, c’est 2 fois 5 places. On peut aussi passer par 1 place : 7 €.' },
       { p: 'Une machine remplit 28 bouteilles en 4 minutes. Combien en remplit-elle en 7 minutes ?', c: ['49 bouteilles', '7 bouteilles', '31 bouteilles', '56 bouteilles'], a: 0, e: 'En 1 min : 28 ÷ 4 = 7 bouteilles. En 7 min : 7 × 7 = 49 bouteilles.' }] }
   ] },
 
@@ -139,7 +139,7 @@ CHAPTERS.prop.course = [
       'Ex. : 20 min pour 6 km et 30 min pour 9 km.',
       'Donc 50 min pour [[15]] km et 60 min pour [[18]] km.'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
-      { p: 'Dans un tableau de proportionnalité, 3 kg coûtent 10 €. Combien coûtent 6 kg ?', c: ['20 €', '13 €', '16 €', '30 €'], a: 0, e: 'On multiplie la colonne par 2 : 10 × 2 = 20 €.' },
+      { p: 'Un cycliste parcourt 6 km en 20 min, à vitesse constante. Quels calculs donnent la distance en 60 min ?', c: ['6 × 3', '6 + 6 + 6', '6 + 40', '6 × 60'], a: [0, 1], e: '60 min, c’est 3 fois 20 min : la distance est 3 fois plus grande.' },
       { p: '4 L coûtent 12 € et 5 L coûtent 15 €. Combien coûtent 9 L ?', c: ['27 €', '3 €', '19 €', '30 €'], a: 0, e: 'Comme 4 + 5 = 9, on additionne les deux colonnes : 12 + 15 = 27 €.' },
       { p: '4 objets coûtent 10 €. Combien coûtent 7 objets ?', c: ['17,50 €', '13 €', '14 €', '20 €'], a: 0, e: 'Pour 1 objet : 10 ÷ 4 = 2,50 €. Pour 7 objets : 7 × 2,50 = 17,50 €.' }] }
   ] },
@@ -167,7 +167,7 @@ CHAPTERS.prop.course = [
       'Ex. : 1 cm représente 50 m, donc 6 cm représentent 6 × 50 = [[300]] m.',
       'Piège : vérifier si le segment de l’échelle mesure 1 cm ou [[2 cm]] (ou plus).'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
-      { p: 'Sur un plan, 1 cm représente 25 m. Quelle est la longueur réelle d’un terrain qui mesure 4 cm sur le plan ?', c: ['100 m', '29 m', '75 m', '125 m'], a: 0, e: 'On calcule 4 × 25 = 100 m.' },
+      { p: 'Sur un plan, 2 cm représentent 100 m. Quelles échelles disent la même chose ?', c: ['1 cm représente 50 m', '4 cm représentent 200 m', '1 cm représente 100 m', '4 cm représentent 102 m'], a: [0, 1], e: 'On divise ou on multiplie les deux longueurs par 2.' },
       { p: 'Sur une carte, un segment d’échelle de 2 cm indique 20 km. Quelle distance réelle représentent 5 cm ?', c: ['50 km', '100 km', '25 km', '10 km'], a: 0, e: '2 cm représentent 20 km, donc 1 cm représente 10 km, et 5 cm représentent 5 × 10 = 50 km.' },
       { p: 'Sur une photo agrandie, 1 cm représente 2 mm en réalité. Un insecte mesure 6 cm sur la photo. Quelle est sa taille réelle ?', c: ['12 mm', '3 mm', '8 mm', '14 mm'], a: 0, e: 'On calcule 6 × 2 = 12 mm.' }] }
   ] }
