@@ -95,3 +95,13 @@
 
 ## Vocabulaire (décision du 23/12/2026)
 Vocabulaire mathématique exact, mais accessible : « au numérateur et au dénominateur », « quand le quotient est entier », « cette méthode est valable », « les points sont alignés avec l’origine », « situation de proportionnalité ». Jamais « en haut et en bas », « ça tombe juste », « ça marche ».
+
+## 9. Retours d'intégration (chapitres Fractions et Proportionnalité)
+- **Évaluation :** 10 questions pour **chaque classe** concernée (sa classe et les classes inférieures). Fournis un tableau « leçon → modèle » et vérifie qu'aucune leçon n'est oubliée. Un modèle ne « couvre » une leçon que s'il la fait vraiment travailler.
+- **Lecture graphique :** n'écris pas dans l'énoncé les coordonnées (ou l'abscisse) que l'élève doit lire.
+- **Pièges :** chaque erreur annoncée doit figurer dans les 4 réponses. Réponses fausses courtes, plausibles et formulées mathématiquement.
+- **Objectifs :** tout ce qu'annonce l'objectif apparaît dans une page ou un exercice.
+- **Fiche mémo :** chaque ligne reste vraie lue seule, avec ses conditions (75 caractères environ).
+- **Jeux :** une seule bonne réponse par carte, un bouton pour chaque réglage demandé, une vraie possibilité de se tromper si la réussite exige une série.
+- **Notations :** seulement celles de la classe visée.
+- **Nombres de tirages :** compte-les exactement, ou ne les annonce pas.

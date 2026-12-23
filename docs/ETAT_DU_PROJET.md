@@ -2,23 +2,30 @@
 
 Dernière mise à jour : build 83 (23/12/2026). Tests : `node tests/run.js` → OK (2400 vérifications).
 
-**Chapitres** : Les pourcentages (complet) · Les fractions (**lots 1 à 4** : 6e = f1, f1b, f2 à f6 ; 5e = f7 à f9 ; 4e = f10 à f15, f11 facultative ; 3e = f16, f17 ; fiche mémo `fm` ; évaluation par classe `evalByGrade` ; sources : `docs/contenu/fractions_lot1.md`, `fractions_f1b.md`, `fractions_lot2.md`, `fractions_lot3.md`, `fractions_lot4.md`).
+**Chapitres en ligne** : Les pourcentages · Les fractions · La proportionnalité (tous complets). `CHAPTERS_SOON` (`2-chapters.js`) : Nombres relatifs, Calcul littéral, Équations, Géométrie.
 
-## 0. REPRISE : prochain chantier = chapitre Proportionnalité (nouvelle discussion)
-**Lot 6e (p1 à p6) intégré au build 76** (chapitre `prop` : `2-course-prop.js`, `2-prop.js` ; pas encore d’évaluation, de jeux ni de fiche mémo). Découpage 5e à 3e reçu et vérifié : `docs/contenu/proportionnalite_decoupage.md`. **Lot 5e (p7 à p11) intégré au build 78** (`2-course-prop5.js`, `2-prop5.js`, graphiques `m: 'draw', graph`). **Lot 4e (p12 à p16) intégré au build 79** (`2-course-prop4.js`, `2-prop4.js`, figures semblables `m: 'draw', sim`). **Lot 3e (p17 à p19), fiche mémo `pm` et évaluation intégrés au build 80** (`2-course-prop3.js`, `2-prop3.js` ; évaluation par classe `evalByGrade` dans `2-chapters.js`, une liste = un modèle au hasard ; les dessins suivent la question dans l'évaluation). **Les 3 jeux sont au build 81** (`2-prop-games.js`, `8-ui-prop-games.js`, réglages `CONFIG.PROP_GAMES`) : le chapitre Proportionnalité est complet, à relire par le propriétaire. Ordre à suivre :
-1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (v2) : **d'abord** analyse + découpage en leçons (à valider), **puis** les leçons par lots de niveau, la fiche mémo, l'évaluation et les jeux.
-2. À chaque livraison : **lire, vérifier** (calculs, programme, règles du § 5, tirages des générateurs), **signaler les problèmes et attendre l'accord** avant de coder.
-3. Intégrer lot par lot ; garder le texte livré dans `docs/contenu/proportionnalite_*.md` avec la liste des corrections ; relire la source avant d'écrire les leçons (ne pas réécrire de mémoire).
+## 0. REPRISE : prochain chantier = chapitre Nombres relatifs (nouvelle discussion)
+Rien n'est encore écrit ni codé. Ordre à suivre :
+1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (**§ 9 compris**) : **d'abord** analyse + découpage en leçons, **puis** les leçons par lots de niveau, la fiche mémo, l'évaluation et les jeux.
+2. À chaque livraison : **lire, vérifier** (calculs, programme, règles du § 5, tirages), **signaler les problèmes et attendre l'accord** avant de coder.
+3. Intégrer lot par lot ; garder le texte livré dans `docs/contenu/relatifs_*.md` avec la liste des corrections ; relire la source avant d'écrire les leçons (ne pas réécrire de mémoire) ; un lot = une publication.
 
-**Déjà réutilisable** : fiche « Proportionnalité en tableaux » du Carnet (`2-methods-propor.js` : tableau, coefficient, passage par un nombre commun, intrus). Les pourcentages sont déjà un chapitre à part.
+**Repères programme (à revérifier dans les PDF avant de valider le découpage)** :
+- BO 2026 (annexe 2, en vigueur en 5e cette année) : en 5e, définition, opposé, valeur absolue, droite graduée, comparaison, addition et soustraction, parenthèses ; en 4e, multiplication et division (le programme 2026 ne s'appliquera en 4e qu'en 2027).
+- BO 2020 (4e et 3e cette année) : « Calculer avec des nombres relatifs… » ; répartition annuelle dans les repères Éduscol 2019.
+- 6e (BO cycle 3 2025) : aucun objectif sur les nombres relatifs repéré à la recherche de texte. **À décider avec le propriétaire** : que voit un élève de 6e (chapitre « À venir », évaluation, découverte facultative) ? Aujourd'hui, `evalSpecs` retombe sur `c.eval` (niveau 3e) si la classe n'a pas de liste.
 
-**Modèle à suivre : les fractions** (`2-course-frac.js`, `2-frac.js`, `2-frac-games.js`, `8-ui-frac-games.js`, `evalByGrade` dans `2-chapters.js`). Choisir un identifiant (ex. `prop`), puis, en plus de la liste du § 4 :
-- `CHAPTER_ORDER` et `evalByGrade` (évaluation filtrée selon la classe) ;
-- `5-engine-recovery.js` : nouveau bloc `since: 3`, sans toucher aux listes existantes ;
-- `5-engine-review.js` : les jeux sont ajoutés à la relecture chapitre par chapitre (ligne à écrire) ;
-- `8-ui-chapter.js` : table `SCREEN` (type de jeu → écran).
+**Préfixe et code** : identifiant proposé `rel` (leçons `r1…`, fiche mémo `rm`). Modèle à suivre : la proportionnalité (`2-course-prop*.js`, `2-prop*.js`, `2-prop-games.js`, `8-ui-prop-games.js`, `evalByGrade`). En plus de la liste du § 4 :
+- `CHAPTER_ORDER`, `CHAPTERS`, retirer « Nombres relatifs » de `CHAPTERS_SOON`, compétence dans `2-skills.js` ;
+- `5-engine-recovery.js` : nouveau bloc `since: 4`, sans toucher aux listes existantes ; vérifier la longueur du code de reprise ;
+- `5-engine-review.js` : leçons, jeux et modèles d'évaluation dans la relecture ;
+- `8-ui-chapter.js` : table `SCREEN` (type de jeu → écran) ;
+- clé `spec` des exercices : à ajouter dans `Chapters.make` (comme `prop` et `frac`).
+Déjà là : saisie d'une réponse négative (`answer.signed`, touche « − »), graphiques avec valeurs négatives (`ymin`), demi-droite graduée des fractions (à étendre à la droite avec négatifs).
 
-**En attente côté propriétaire** : relecture des fractions sur téléphone ; § 7 (exemple de leçon) absent du brief v2, à remettre ou non ; document n° 14 (modalités du brevet) à fournir en PDF.
+**Vérification des écrans** : parcourir chaque page de leçon, l'évaluation et les jeux avec Playwright à 360 × 740 (les textes un peu longs débordent facilement, surtout les quiz et les corrections avec dessin).
+
+**En attente côté propriétaire** : relecture sur téléphone des fractions et de la proportionnalité ; § 7 (exemple de leçon) absent du brief v2, à remettre ou non ; document n° 14 (modalités du brevet) à fournir en PDF.
 
 ## 1. Ce que c'est
 PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Propriétaire : enseignant de maths, travaille **sur smartphone**, en français, veut des **réponses courtes** + un **« test 20 s sur téléphone »** à la fin de chaque tâche + une **notification** (`PushNotification`) quand un travail est terminé. Règles de code : `CLAUDE.md`. Produit : `docs/BRIEF_CLAUDE_CODE.md`. Jeu : `docs/VISION_JEU.md`. Références officielles : `docs/REFERENCES_OFFICIELLES.md` + `docs/references/` (PDF).
@@ -64,8 +71,8 @@ Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [
 Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes ; fractions : viseur gradué, découpeur de barres, sabre à facteurs, miroir signe et inverse), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (24 caractères ; 36 dès que les fractions sont commencées, version 2) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : pourcentages 16 leçons, fractions 20, 8 manipulations chacun).
 
 ## 7. Reste à faire / idées (non planifiées)
-- **Fractions** : chapitre complet (lots 1 à 4) ; à faire relire sur téléphone par l'enseignant (leçons, évaluation, jeux).
-- Contenu des **autres chapitres** (proportionnalité, calcul littéral… à décider) : écrit par Gemini, intégré par Claude.
+- **Fractions et proportionnalité** : complets ; à faire relire sur téléphone par l'enseignant (leçons, évaluation, jeux).
+- Contenu des **autres chapitres** (nombres relatifs, calcul littéral…) : écrit par Gemini, intégré par Claude.
 - Relire les nouveaux bilans de l5, l10, l11, l12 et les 4 lignes de mémo ajoutées.
 - Jeu « Enseigne à Tiki » (remettre les étapes d'une méthode dans l'ordre) ; modèles d'exercices type LearningApps dans « S'entraîner » ; images WebP de la collection (le propriétaire les fournira) ; illustrations finales des personnages.
 - Documents officiels : 13 des 14 sources de Gemini sont dans `docs/references/` (index : `docs/REFERENCES_OFFICIELLES.md`). La page BO des modalités du brevet refuse le téléchargement automatique : demander le PDF au propriétaire.
