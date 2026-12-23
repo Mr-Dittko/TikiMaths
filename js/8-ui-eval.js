@@ -40,12 +40,13 @@ UI.screens.eval = function () {
       h('p', { class: 'count', text: `Question ${E.i + 1} / ${E.qs.length}` }),
       h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(100 * E.i / E.qs.length) }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * E.i / E.qs.length) + '%' } })),
       h('p', { class: 'prompt', html: q.prompt }),
-      h('div', { class: 'choices', role: 'group' }, q.choices.map((t, i) => h('button', { class: 'choice' + (p === i ? ' selected' : ''), 'aria-pressed': String(p === i), text: t, onclick: () => { Evaluation.pick(i); UI.refresh(h('div', { class: 'lp' }, ...build())); } }))),
+      q.figure ? UI.figure(q.figure) : null,
+      h('div', { class: 'choices', role: 'group' }, q.choices.map((t, i) => h('button', { class: 'choice' + (p === i ? ' selected' : ''), 'aria-pressed': String(p === i), text: t, onclick: () => { Evaluation.pick(i); UI.refresh(h('div', { class: 'lp' + (q.figure ? ' evfig' : '') }, ...build())); } }))),
       h('button', { class: 'btn big', disabled: p === undefined, text: last ? 'Terminer' : 'Suivant', onclick: () => {
         if (last) { Evaluation.finish(); UI.go('evalDetail', E.ch, Chapters.rec(E.ch).evals.length - 1, true); }
         else { Evaluation.next(); UI.screens.eval(); } } })];
   };
-  UI.show(h('div', { class: 'lp' }, ...build()));
+  UI.show(h('div', { class: 'lp' + (q.figure ? ' evfig' : '') }, ...build()));
 };
 
 // Résultat d'un essai (juste après, ou depuis l'historique)
@@ -71,11 +72,12 @@ UI.screens.evalReview = function (id, i, k = 0, fresh) {
   const h = UI.h, a = Chapters.rec(id).evals[i];
   if (!a) return UI.go('evals');
   const n = a.items.length; k = Math.max(0, Math.min(n - 1, k)); const it = a.items[k];
-  UI.show(h('div', { class: 'lp' },
+  UI.show(h('div', { class: 'lp' + (it.fig ? ' evfig' : '') },
     h('header', { class: 'top' }, h('h1', { text: `Correction ${k + 1} / ${n}` }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au résultat', text: '✕', onclick: () => UI.go('evalDetail', id, i, fresh) })),
     h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': n, 'aria-valuenow': k + 1 }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * (k + 1) / n) + '%' } })),
     h('div', { class: 'ev-item ' + (it.ok ? 'ok' : 'ko') },
       h('strong', { text: `${it.ok ? '✅ Réussie' : '❌ Ratée'}` }), h('p', { class: 'prompt', html: it.p }),
+      it.fig ? UI.figure(it.fig) : null,
       h('p', { text: it.ok ? `Ta réponse : ${it.g}` : `Ta réponse : ${it.g} — Bonne réponse : ${it.c}` }),
       it.e ? h('p', { class: 'explain', html: it.e }) : null),
     h('div', { class: 'pagefoot' }, h('div', { class: 'row' },

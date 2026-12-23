@@ -21,7 +21,7 @@ const Evaluation = {
     const items = e.qs.map((q, k) => {
       const p = e.picks[k], ok = p === q.answerIndex;
       Progress.recordQuestionResult(q, ok);
-      return { p: q.prompt, g: p === undefined ? '—' : q.choices[p], c: q.choices[q.answerIndex], e: q.explain, ok, ref: q.ref || null };
+      return { p: q.prompt, g: p === undefined ? '—' : q.choices[p], c: q.choices[q.answerIndex], e: q.explain, ok, ref: q.ref || null, fig: q.figure || null };
     });
     const ok = items.filter(x => x.ok).length, total = items.length;
     const att = { t: now, kind: e.kind, ok, total, sec: Math.round((now - e.t0) / 1000), items };

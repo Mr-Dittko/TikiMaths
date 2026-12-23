@@ -55,7 +55,7 @@ const Storage = {
       c.lastPassT = num(o.lastPassT);
       c.evals = (Array.isArray(o.evals) ? o.evals : []).filter(e => e && Number.isFinite(e.t) && Array.isArray(e.items) && e.items.length).slice(-CONFIG.EVAL_KEEP).map(e => ({
         t: e.t, kind: e.kind === 'redo' ? 'redo' : 'full', ok: num(e.ok), total: Math.max(num(e.total), 1), sec: num(e.sec),
-        items: e.items.slice(0, 30).filter(it => it && typeof it === 'object').map(it => ({ p: str(it.p, 600), g: str(it.g, 120), c: str(it.c, 120), e: str(it.e, 600), ok: !!it.ok, ref: it.ref && typeof it.ref === 'object' ? it.ref : null })) }));
+        items: e.items.slice(0, 30).filter(it => it && typeof it === 'object').map(it => ({ p: str(it.p, 600), g: str(it.g, 120), c: str(it.c, 120), e: str(it.e, 600), ok: !!it.ok, ref: it.ref && typeof it.ref === 'object' ? it.ref : null, fig: it.fig && typeof it.fig === 'object' ? it.fig : null })) }));
       out[id] = c;
     }
     return out;

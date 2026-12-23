@@ -665,7 +665,7 @@ const bk = (async () => {
       T.Session.retryErrors(); check('refaire les erreurs : la question revient sans l’ancienne réponse', T.Session.current().input === true && T.Session.current().typed === undefined && T.Session.current().chosen === undefined);
       T.ExerciseGenerators.cats = null; const mixed = Array.from({ length: 30 }, () => T.ExerciseGenerators.forCat('fraction'));
       check('série hors chapitre : toujours 4 choix', mixed.every(x => !x.input)); }
-    { const PK = T.PropKit, C = T.Chapters, PR = CHAPTERS.prop.course, st = T.getState(), UI = T.UI, num = s => parseFloat(String(s).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'));
+    { const PK = T.PropKit, C = T.Chapters, FM = CHAPTERS.prop.course[CHAPTERS.prop.course.length - 1], PR = CHAPTERS.prop.course.filter(l => l.level), st = T.getState(), UI = T.UI, num = s => parseFloat(String(s).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'));
       for (const kind of ['identify', 'mult', 'add', 'unit', 'table', 'scale']) {   // 6e (la 5e est vérifiée plus bas)
         let bad = null;
         for (let i = 0; i < 1500 && !bad; i++) {
@@ -712,11 +712,20 @@ const bk = (async () => {
           if (new Set(q.choices).size !== 4 || !q.explain || Math.abs(q.val - exp) > 1e-9 || Math.abs(num(q.choices[q.answerIndex]) - exp) > 1e-9 || /NaN|undefined|\d{6}/.test(JSON.stringify([q.choices, q.explain]))) bad = q;
         }
         check('proportionnalité 4e : générateurs recalculés, 4 choix distincts', !bad, JSON.stringify(bad)); }
-      check('proportionnalité : 6 leçons de 6e, 5 de 5e et 5 de 4e, chacune avec exercices', PR.length === 16 && PR.every((L, k) => L.level === (k < 6 ? '6e' : k < 11 ? '5e' : '4e')) && C.seriesLessons('prop').length === 16);
+      { let bad = null; const num = s => Number(String(s).replace(/(\d)\s(?=\d{3})/g, '$1').replace('−', '-').replace(/[^\d,.-]/g, '').replace(',', '.'));
+        for (let k = 0; k < 4000 && !bad; k++) {
+          const kind = ['linear', 'coefa', 'convert'][k % 3], q = T.PropKit.question(kind), p = q.prompt.replace(/(\d)\s(?=\d{3})/g, '$1'), n = (p.match(/\d+(,\d+)?/g) || []).map(num), right = q.choices[q.answerIndex]; let exp;
+          if (kind === 'linear') exp = p.includes('baisse') ? n[n.length - 1] / 0.8 : p.includes('image') ? n[0] * n[1] : n[2] / n[1];
+          else if (kind === 'convert') exp = p.includes('en m/s') ? n[0] / 3.6 : p.includes('en km/h') ? n[0] * 3.6 : p.includes('en L/min') ? n[0] * 60000 : n[0] * n[2] / 1000;
+          else { const g = q.figure.graph, [x, y] = g.guide; exp = y / x; if (g.ymin > y || g.ymax < y || /\d/.test(q.prompt)) bad = q; }
+          if (new Set(q.choices).size !== 4 || !q.explain || Math.abs(num(right) - exp) > 1e-9 || /NaN|undefined|\d{6}/.test(JSON.stringify([q.choices, q.explain]))) bad = q;
+        }
+        check('proportionnalité 3e : générateurs recalculés, 4 choix distincts, point non écrit dans l’énoncé', !bad, JSON.stringify(bad)); }
+      check('proportionnalité : 19 leçons (6e à 3e), chacune avec exercices', PR.length === 19 && PR.every((L, k) => L.level === (k < 6 ? '6e' : k < 11 ? '5e' : k < 16 ? '4e' : '3e')) && C.seriesLessons('prop').length === 19);
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 16 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 16 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 19 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 19 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
@@ -729,7 +738,20 @@ const bk = (async () => {
       for (const L of PR) for (let i = 0; i < L.pages.length; i++) { st.chapters.prop.pos = {}; UI.go('courseLesson', 'prop', L.id, i); check(`${L.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page'), fakeRoot.text.slice(0, 80)); }
       for (const lid of ['p5', 'p6']) { st.chapters.prop.pos = {}; UI.go('courseLesson', 'prop', lid, 4); check(`${lid} : question avec dessin, bouton « Valider » présent`, fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === 'Valider').length === 1); }
       st.chapters.prop.pos = {};
-      check('proportionnalité : pas encore d’évaluation', C.steps('prop').map(x => x.key).join() === 'cours,train');
+      check('proportionnalité : fiche mémo, une ligne par leçon dans l’ordre', FM.id === 'pm' && !FM.level && FM.pages.flatMap(p => p.parts.map(x => x.lid)).join() === PR.map(l => l.id).join());
+      { const lvl = {}; PR.forEach((L, k) => L.pages.filter(p => p.t === 'try').forEach(p => { lvl[p.spec.prop] = k < 6 ? 1 : k < 11 ? 2 : k < 16 ? 3 : 4; }));
+        const keep = st.settings.grade; let ok = true, detail = '';
+        for (let g = 1; g <= 4; g++) { st.settings.grade = g; const seen = new Set();
+          for (let n = 0; n < 200; n++) { const e = T.Evaluation.start('prop'); if (e.qs.length !== 10 || new Set(e.qs.map(q => q.key)).size !== 10 || e.qs.some(q => !(lvl[q.ref.prop] <= g) || new Set(q.choices).size !== 4)) { ok = false; detail = g + ' ' + e.qs.map(q => q.ref.prop); } e.qs.forEach(q => seen.add(q.ref.prop)); }
+          const all = Object.keys(lvl).filter(k => lvl[k] <= g); if (all.some(k => !seen.has(k))) { ok = false; detail = g + ' jamais tiré : ' + all.filter(k => !seen.has(k)); } }
+        check('évaluation proportionnalité : 10 questions, toutes les leçons de la classe et dessous, jamais au-dessus', ok, detail);
+        for (let g = 1; g <= 4; g++) { st.settings.grade = g; T.Evaluation.start('prop'); let figs = 0;
+          for (let i = 0; i < 10; i++) { UI.go('eval'); const q = T.Evaluation.question(); if (q.figure) figs++; T.Evaluation.pick(q.answerIndex); T.Evaluation.next(); }
+          const att = T.Evaluation.finish(); if (att.ok !== 10 || !att.passed || att.items.filter(x => x.fig).length !== figs) { ok = false; detail = JSON.stringify(att.items.map(x => x.ok)); } }
+        const back = T.Storage.migrate(JSON.parse(JSON.stringify(st))).chapters.prop.evals;
+        check('évaluation proportionnalité : réussie, dessins gardés dans la sauvegarde', ok && back.some(a => a.items.some(x => x.fig)), detail);
+        st.chapters.prop.evals = []; st.chapters.prop.passDays = []; st.chapters.prop.lastPassT = 0; st.settings.grade = keep; T.Evaluation.cur = null; }
+      check('proportionnalité : étapes cours, entraînement, évaluation', C.steps('prop').map(x => x.key).join() === 'cours,train,eval');
       for (const v of ['chapters', 'chapter', 'cours', 'manip', 'serie', 'cahier']) { UI.go(v, 'prop'); check('proportionnalité : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
       const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.prop.course = { p1: true, p6: true }; base.chapters.prop.cahier = { p2: true }; const v3 = R.encode(base), back = R.parse(v3);
       check('code court : proportionnalité gardée (version 3)', back.ok && back.state.chapters.prop.course.p1 && back.state.chapters.prop.course.p6 && !back.state.chapters.prop.course.p2 && back.state.chapters.prop.cahier.p2 && R.isShort(v3), v3);

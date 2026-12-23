@@ -90,6 +90,13 @@ button.mcol { min-width:44px; }
 .lp .hasfig:has(.mgraph) .choice { min-height:44px; padding:4px 10px; font-size:1rem; line-height:1.3; }
 .lp .hasfig:has(.mgraph) .choices { gap:6px; }
 
+/* Évaluation avec dessin : choix serrés pour tenir à l'écran */
+.lp.evfig .choice { min-height:44px; padding:4px 10px; font-size:1rem; line-height:1.3; }
+.lp.evfig .choices { gap:6px; }
+.lp.evfig .mgraph svg { max-width:250px; }
+.lp.evfig .ev-item .mgraph svg { max-width:210px; }
+.lp.evfig .ev-item p { margin-block:4px; }
+
 /* Figures semblables (agrandissement, réduction) */
 .msim svg { display:block; width:100%; max-width:320px; height:auto; margin:0 auto; }
 .msim .fg { fill:none; stroke:var(--accent); stroke-width:2.5; }

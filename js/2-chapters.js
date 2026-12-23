@@ -43,8 +43,17 @@ const CHAPTERS = {
   // Proportionnalité : 6e (5e à 3e à venir) ; évaluation et jeux arrivent avec la suite du chapitre
   prop: {
     id: 'prop', icon: '⚖️', title: 'La proportionnalité', tagline: 'Reconnaître, résoudre, tableaux et échelles', grade: 1, skill: 'propor',
-    lessons: [], manip: [], eval: []
+    lessons: [], manip: [], eval: [],
+    // Évaluation : 10 questions ; une liste = un des modèles tiré au hasard. Jamais au-dessus de la classe de l'élève.
+    evalByGrade: {}
   }
 };
+{ const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
+  const E = CHAPTERS.prop.evalByGrade;
+  E[1] = P(['identify', 'mult', 'add', 'unit', 'table', 'scale', 'mult unit', 'add table', 'identify scale', 'table mult']);
+  E[2] = P(['coef', 'quotient', 'numscale', 'speed', 'graph', 'identify mult', 'add unit', 'table scale', 'coef numscale', 'speed quotient']);
+  E[3] = P(['cross', 'ratio', 'share', 'formula', 'enlarge', 'coef quotient', 'numscale speed', 'graph', 'identify mult add', 'unit table scale']);
+  CHAPTERS.prop.eval = P(['linear', 'coefa', 'convert', 'cross ratio', 'share formula', 'enlarge', 'coef quotient numscale', 'speed graph', 'identify mult add', 'unit table scale']);   // 3e
+}
 const CHAPTER_ORDER = ['pct', 'frac', 'prop'];
 const CHAPTERS_SOON = ['Nombres relatifs', 'Calcul littéral', 'Équations', 'Géométrie'];

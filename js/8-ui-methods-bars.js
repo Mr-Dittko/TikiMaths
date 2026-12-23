@@ -9,7 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
-    if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
+    if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => g.marks ? `Droite passant par l’origine et par un point : abscisse ${g.guide[0]}, ordonnée ${g.guide[1]}.` : `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
     if (bar.sim) { const s = bar.sim, name = s.shape === 'tri' ? 'triangle' : 'rectangle'; return `Deux ${name}s : au départ ${s.from.join(' et ')}, à l’arrivée ${s.to.map(x => (x === '?' ? 'une longueur à trouver' : x)).join(' et ')}. Opération : ${s.op}.${s.no ? ' Barré : la forme est déformée.' : ''}`; }
     if (bar.line) {
       const l = bar.line, pts = l.points ? (l.points.length > 1 ? ` Points ${l.points.map(x => `${x.l} à la graduation ${x.i}`).join(', ')} après 0.` : ` Point ${l.points[0].l} à la graduation ${l.points[0].i} après 0.`) : (l.mark ? ` Point placé à ${l.mark}/${l.den}.` : '');
@@ -75,17 +75,20 @@ Object.assign(UI, {
   methodGraphHtml(bar) {
     const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = 26, B = two ? 20 : 32, T = two ? 6 : 24, R = 8;
     const one = g => {
-      const x = v => Math.round((L + v / g.xmax * (W - L - R)) * 10) / 10, y = v => Math.round((H - B - v / g.ymax * (H - B - T)) * 10) / 10;
-      const seq = (max, step) => Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
-      const grid = seq(g.xmax, g.xs).map(v => `<line class="gr" x1="${x(v)}" y1="${y(0)}" x2="${x(v)}" y2="${y(g.ymax)}"/><text x="${x(v)}" y="${H - B + 12}" text-anchor="middle">${v}</text>`).join('')
-        + seq(g.ymax, g.ys).map(v => `<line class="gr" x1="${x(0)}" y1="${y(v)}" x2="${x(g.xmax)}" y2="${y(v)}"/>${v ? `<text x="${L - 4}" y="${y(v) + 4}" text-anchor="end">${v}</text>` : ''}`).join('');
-      const axes = `<path class="ax" d="M${x(0)} ${y(g.ymax)}V${y(0)}H${x(g.xmax)}"/>`;
+      const lo = g.ymin || 0, x = v => Math.round((L + v / g.xmax * (W - L - R)) * 10) / 10, y = v => Math.round((H - B - (v - lo) / (g.ymax - lo) * (H - B - T)) * 10) / 10;
+      const sg = v => String(Math.round(v * 100) / 100).replace('-', '−').replace('.', ',');
+      const seq = (max, step, min = 0) => Array.from({ length: Math.floor(max / step) - Math.ceil(min / step) + 1 }, (_, i) => (Math.ceil(min / step) + i) * step);
+      const grid = seq(g.xmax, g.xs).map(v => `<line class="gr" x1="${x(v)}" y1="${y(lo)}" x2="${x(v)}" y2="${y(g.ymax)}"/>${g.marks ? '' : `<text x="${x(v)}" y="${H - B + 12}" text-anchor="middle">${v}</text>`}`).join('')
+        + seq(g.ymax, g.ys, lo).map(v => `<line class="gr" x1="${x(0)}" y1="${y(v)}" x2="${x(g.xmax)}" y2="${y(v)}"/>${v && !g.marks ? `<text x="${L - 4}" y="${y(v) + 4}" text-anchor="end">${sg(v)}</text>` : ''}`).join('');
+      // « marks » : seules les deux valeurs du point sont écrites, au bout des pointillés
+      const marks = g.marks ? `<text class="nm" x="${L - 4}" y="${y(g.guide[1]) + 4}" text-anchor="end">${sg(g.guide[1])}</text><text class="nm" x="${x(g.guide[0])}" y="${y(0) + (g.guide[1] < 0 ? -5 : 13)}" text-anchor="middle">${sg(g.guide[0])}</text><text x="${L - 4}" y="${y(0) + 4}" text-anchor="end">0</text>` : '';
+      const axes = `<path class="ax" d="M${x(0)} ${y(g.ymax)}V${y(lo)}M${x(0)} ${y(0)}H${x(g.xmax)}"/>`;
       const lines = g.lines.map(l => `<polyline points="${l.map(p => `${x(p[0])},${y(p[1])}`).join(' ')}"/>`).join('');
       const guide = g.guide ? `<path class="gd" d="M${x(g.guide[0])} ${y(0)}V${y(g.guide[1])}H${x(0)}"/>` : '';
       const dots = g.pts.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4"/>`).join('');
       const names = `${g.yl ? `<text class="nm" x="2" y="10">${g.yl}</text>` : ''}${g.xl ? `<text class="nm" x="${W - R}" y="${H - 2}" text-anchor="end">${g.xl}</text>` : ''}`;
       const cross = g.cross ? `<path class="no" d="M${W - 30} 8l18 18m0-18l-18 18"/>` : '';
-      return `<svg viewBox="0 0 ${W} ${H}">${grid}${axes}${guide}${lines}${dots}${names}${cross}</svg>`;
+      return `<svg viewBox="0 0 ${W} ${H}">${grid}${axes}${guide}${lines}${dots}${marks}${names}${cross}</svg>`;
     };
     return `<div class="mbar mgraph${two ? ' two' : ''}" aria-hidden="true">${[].concat(bar.graph || bar.graphs).map(one).join('')}</div>`;
   },
