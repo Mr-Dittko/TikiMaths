@@ -10,6 +10,7 @@ Object.assign(UI, {
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
     if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
+    if (bar.sim) { const s = bar.sim, name = s.shape === 'tri' ? 'triangle' : 'rectangle'; return `Deux ${name}s : au départ ${s.from.join(' et ')}, à l’arrivée ${s.to.map(x => (x === '?' ? 'une longueur à trouver' : x)).join(' et ')}. Opération : ${s.op}.${s.no ? ' Barré : la forme est déformée.' : ''}`; }
     if (bar.line) {
       const l = bar.line, pts = l.points ? (l.points.length > 1 ? ` Points ${l.points.map(x => `${x.l} à la graduation ${x.i}`).join(', ')} après 0.` : ` Point ${l.points[0].l} à la graduation ${l.points[0].i} après 0.`) : (l.mark ? ` Point placé à ${l.mark}/${l.den}.` : '');
       if (l.half) return `Demi-droite de 0 à 1 avec le repère 0,5 au milieu. Points placés, de gauche à droite : ${l.points.map(x => x.l).join(', ')}.`;
@@ -38,6 +39,7 @@ Object.assign(UI, {
     if (bar.arrows) return this.methodArrowsHtml(bar);
     if (bar.scale) return this.methodScaleHtml(bar);
     if (bar.graph || bar.graphs) return this.methodGraphHtml(bar);
+    if (bar.sim) return this.methodSimHtml(bar);
     if (bar.line) return this.methodLineHtml(bar);
     if (bar.seg) return this.methodSegHtml(bar);
     if (bar.guide) return this.methodGuideHtml(bar);
@@ -86,6 +88,18 @@ Object.assign(UI, {
       return `<svg viewBox="0 0 ${W} ${H}">${grid}${axes}${guide}${lines}${dots}${names}${cross}</svg>`;
     };
     return `<div class="mbar mgraph${two ? ' two' : ''}" aria-hidden="true">${[].concat(bar.graph || bar.graphs).map(one).join('')}</div>`;
+  },
+
+  // Deux figures de même forme (schéma, pas à l'échelle) : longueurs au-dessous et à côté, opération au-dessus de la flèche
+  methodSimHtml(bar) {
+    const s = bar.sim, small = [56, 40], big = [100, 72], [w1, h1] = s.up ? small : big, [w2, h2] = s.up ? big : small, base = 84;
+    const shape = (x, w, h, l) => {
+      const y = base - h, body = s.shape === 'tri' ? `<path class="fg" d="M${x} ${base}H${x + w}L${x + w * 0.3} ${y}Z"/>` : `<rect class="fg" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+      // 2 longueurs : largeur (à gauche, écrite au-dessus de la figure) et longueur (dessous) ; 1 longueur : la base
+      return body + `<text x="${x + w / 2}" y="${base + 14}" text-anchor="middle">${l[l.length - 1]}</text>${l.length > 1 ? `<text x="${x + 4}" y="${y + h / 2 + 4}">${l[0]}</text>` : ''}`;
+    };
+    const no = s.no ? `<path class="no" d="M262 6l18 18m0-18l-18 18"/>` : '';
+    return `<div class="mbar msim" aria-hidden="true"><svg viewBox="0 0 290 102">${shape(10, w1, h1, s.from)}<path class="ar" d="M126 56h44m-8 -6l8 6l-8 6"/><text class="op" x="148" y="44" text-anchor="middle">${s.op}</text>${shape(180, w2, h2, s.to)}${no}</svg></div>`;
   },
 
   // Demi-droite graduée : de 0 à `max`, chaque unité partagée en `den` parts.

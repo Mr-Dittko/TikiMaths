@@ -697,11 +697,26 @@ const bk = (async () => {
           if (!ok && !bad.length) bad.push(q);
         }
         check('proportionnalité 5e : générateurs recalculés, 4 choix distincts, graphiques dans le cadre', !bad.length && Object.keys(seen).length === 3, JSON.stringify(bad)); }
-      check('proportionnalité : 6 leçons de 6e et 5 de 5e, chacune avec exercices', PR.length === 11 && PR.every((L, k) => L.level === (k < 6 ? '6e' : '5e')) && C.seriesLessons('prop').length === 11);
+      { let bad = null; const num = s => Number(String(s).replace(/(\d)\s(?=\d{3})/g, '$1').replace(/[^\d,.-]/g, '').replace(',', '.'));
+        for (const kind of ['cross', 'ratio', 'share', 'formula', 'enlarge']) for (let k = 0; k < 2000 && !bad; k++) {
+          const q = T.PropKit.question(kind), p = q.prompt.replace(/(\d)\s(?=\d{3})/g, '$1'), n = (p.match(/\d+(,\d+)?/g) || []).map(num); let exp;
+          if (kind === 'cross') exp = p.startsWith('Une pompe') ? n[0] * n[2] / n[1] : n[1] * n[2] / n[0];
+          else if (kind === 'ratio') exp = n[2] / n[0] * n[1];
+          else if (kind === 'share') exp = n[0] / (n[1] + n[2]) * n[2];
+          else if (kind === 'enlarge') exp = p.startsWith('Pour une maquette') ? n[0] * n[1] : n[0] * n[1];
+          else if (p.includes('longueur exacte')) exp = 2 * n[1];
+          else if (p.includes('tension U')) exp = n[0] * n[1];
+          else if (p.includes('intensité I')) exp = n[0] / n[1];
+          else if (p.includes('distance d')) exp = n[0] * n[1];
+          else exp = p.includes('en combien') ? n[1] / n[0] : n[0] * n[1];
+          if (new Set(q.choices).size !== 4 || !q.explain || Math.abs(q.val - exp) > 1e-9 || Math.abs(num(q.choices[q.answerIndex]) - exp) > 1e-9 || /NaN|undefined|\d{6}/.test(JSON.stringify([q.choices, q.explain]))) bad = q;
+        }
+        check('proportionnalité 4e : générateurs recalculés, 4 choix distincts', !bad, JSON.stringify(bad)); }
+      check('proportionnalité : 6 leçons de 6e, 5 de 5e et 5 de 4e, chacune avec exercices', PR.length === 16 && PR.every((L, k) => L.level === (k < 6 ? '6e' : k < 11 ? '5e' : '4e')) && C.seriesLessons('prop').length === 16);
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 12 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 12 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 16 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 16 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
