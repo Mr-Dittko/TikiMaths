@@ -98,8 +98,8 @@ Object.assign(PropKit._build, {
   },
 
   graph() {
-    const ALIGNED = 'Oui : points alignés avec l’origine', NOT_O = 'Non : la droite évite l’origine',
-      CURVE = 'Non : points non alignés', UP = 'Oui : la courbe monte régulièrement';
+    const ALIGNED = 'Oui : points alignés avec l’origine', NOT_O = 'Non : points alignés, mais pas avec l’origine',
+      CURVE = 'Non : points non alignés', UP = 'Oui : les deux grandeurs augmentent';
     const kase = this._p([1, 2, 3, 4]), a = this._p([2, 3, 4]), b = this._p([2, 4, 6]);
     // le nuage de points sert aux données discrètes (cahiers) ; les tracés continus aux grandeurs continues
     const [xl, yl] = kase === 2 ? ['Nombre de cahiers', 'Prix (en €)'] : this._p([['Masse (en kg)', 'Prix (en €)'], ['Durée (en h)', 'Distance (en km)']]);
@@ -117,7 +117,8 @@ Object.assign(PropKit._build, {
       prompt: 'Ce graphique représente-t-il une situation de proportionnalité ?',
       figure: { m: 'draw', graph: this._graph(xl, yl, lines, pts) },
       ...this._choices(right, [ALIGNED, NOT_O, CURVE, UP].filter(x => x !== right)),
-      explain: 'Il faut deux choses : des points alignés (une droite) ET passant par l’origine (0 ; 0).'
+      explain: right === ALIGNED ? 'Les points sont alignés avec l’origine : c’est proportionnel.'
+        : right === NOT_O ? 'Les points sont alignés, mais pas avec l’origine.' : 'Les points ne sont pas alignés avec l’origine.'
     };
   }
 });

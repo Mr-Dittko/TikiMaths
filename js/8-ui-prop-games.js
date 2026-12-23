@@ -15,7 +15,7 @@ UI.screens.manipDetector = function (id, idx) {
     const c = deck[i], ok = answer === c.kind, label = G.KINDS.find(k => k[0] === c.kind)[1];
     UI.refresh(h('div', { class: 'lp' }, game.head(),
       h('p', { class: 'count', text: `Carte ${i + 1} / ${C.CARDS} · justes : ${good}` }),
-      h('p', { class: 'prompt', text: c.format === 'text' ? c.text : c.format === 'table' ? 'Ce tableau est-il proportionnel ?' : 'Ce graphique est-il une proportionnalité ?' }),
+      h('p', { class: 'prompt', text: c.format === 'text' ? c.text : c.format === 'table' ? 'Ce tableau représente-t-il une situation de proportionnalité ?' : 'Ce graphique représente-t-il une situation de proportionnalité ?' }),
       c.figure ? UI.figure(c.figure) : null,
       answer === null ? h('div', { class: 'choices', role: 'group' }, G.KINDS.map(([k, text]) => h('button', { class: 'choice', text, onclick: () => { answer = k; if (k === c.kind) good++; draw(); } })))
         : [h('p', { class: 'msg ' + (ok ? 'ok' : 'ko'), role: 'status', text: `${ok ? '✅' : '❌'} ${label}. ${c.why}` }),

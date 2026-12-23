@@ -693,7 +693,7 @@ const bk = (async () => {
           else if (kind === 'speed') ok = ok && q.val === (q.prompt.includes('parcourt ') && q.prompt.includes('vitesse moyenne') ? n[0] / n[1] : n[0] * (q.prompt.includes('1 h 30') ? 1.5 : n[1]));
           else if (kind === 'quotient') { const c = q.figure.table.c, v = q.figure.labels.slice(0, 2 * c).map(num), r = v.slice(c).map((b, j) => b / v[j]); ok = ok && right.startsWith(r.every(x => x === r[0]) ? 'Oui : tous' : 'Non : les quotients'); }
           else { const g = q.figure.graph, P = g.pts.concat(...g.lines), a = P.find(p => p[0] > 0), straight = P.every(p => Math.abs((p[1] - P[0][1]) * (a[0] - P[0][0]) - (a[1] - P[0][1]) * (p[0] - P[0][0])) < 1e-9), O = P.every(p => Math.abs(p[1] * a[0] - a[1] * p[0]) < 1e-9);
-            ok = ok && P.every(p => p[0] <= g.xmax && p[1] <= g.ymax) && right.startsWith(O ? 'Oui : points' : straight ? 'Non : la droite' : 'Non : points'); seen[right] = 1; }
+            ok = ok && P.every(p => p[0] <= g.xmax && p[1] <= g.ymax) && right.startsWith(O ? 'Oui : points' : straight ? 'Non : points alignés' : 'Non : points non'); seen[right] = 1; }
           if (!ok && !bad.length) bad.push(q);
         }
         check('proportionnalité 5e : générateurs recalculés, 4 choix distincts, graphiques dans le cadre', !bad.length && Object.keys(seen).length === 3, JSON.stringify(bad)); }

@@ -138,7 +138,7 @@ CHAPTERS.prop.course.push(
       '<strong>Titre :</strong> Graphique et proportionnalité.',
       'Une proportionnalité se représente par une [[droite]] passant par l’[[origine]] O(0 ; 0).',
       'Pour des objets comptés, les points sont [[alignés]] avec l’origine.',
-      'Réciproquement, une droite qui monte depuis l’origine représente une [[proportionnalité]].',
+      'Réciproquement, une droite qui passe par l’origine représente une [[proportionnalité]].',
       'Piège : il faut les [[deux]] conditions.'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: 'Qu’est-ce qui représente une proportionnalité ?', c: ['Droite par (0 ; 0) et (2 ; 7)', 'Points (0 ; 0), (1 ; 3), (2 ; 6)', 'Droite par (0 ; 5) et (2 ; 9)', 'Courbe par (0 ; 0), (1 ; 1), (2 ; 4)'], a: [0, 1], e: 'Il faut des points alignés avec l’origine.' },

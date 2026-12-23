@@ -120,15 +120,15 @@ CHAPTERS.prop.course.push(
     { t: 'text', k: 'goal', html: 'Tu sauras calculer les longueurs d’une figure agrandie ou réduite avec son <strong>rapport k</strong>.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Si on multiplie un nombre positif par 0,5, le résultat est :', c: ['Plus petit qu’au départ', 'Plus grand qu’au départ', 'Égal au départ', 'Négatif'], a: 0, e: 'Multiplier par un nombre inférieur à 1 rend plus petit.' },
-      { p: 'Que vaut 12 × 1,5 ?', c: ['18', '13,5', '8', '15'], a: 0, e: '12 + 6 = 18.' }] },
-    { t: 'text', k: 'discover', title: 'Un rectangle agrandi', html: 'Toutes les longueurs sont multipliées par k.<br>k &gt; 1 : <strong>agrandissement</strong>. 0 &lt; k &lt; 1 : <strong>réduction</strong>.<br>4 cm × 6 cm avec k = 1,5 :<br>4 × 1,5 = 6 cm et 6 × 1,5 = 9 cm.', bar: { m: 'draw', sim: { shape: 'rect', from: ['4 cm', '6 cm'], to: ['6 cm', '9 cm'], op: '× 1,5', up: true } } },
+      { p: 'Que vaut 12 × 1,5 ?', c: ['18', '13,5', '8', '15'], a: 0, e: 'Calcul mental : 1,5 = 1 + 0,5. Donc 12 × 1 = 12, puis on ajoute la moitié de 12 : 12 + 6 = 18.' }] },
+    { t: 'text', k: 'discover', title: 'Un rectangle agrandi', html: 'Toutes les longueurs sont multipliées par un même nombre positif <strong>k</strong>, le rapport.<br>k &gt; 1 : <strong>agrandissement</strong>.<br>0 &lt; k &lt; 1 : <strong>réduction</strong>.<br>Exemple : un rectangle de 4 cm sur 6 cm, avec k = 1,5.<br>4 × 1,5 = 6 cm<br>6 × 1,5 = 9 cm', bar: { m: 'draw', sim: { shape: 'rect', from: ['4 cm', '6 cm'], to: ['6 cm', '9 cm'], op: '× 1,5', up: true } } },
     { t: 'steps', title: 'Un triangle réduit', intro: 'Un côté de 12 cm, réduit dans le rapport k = 0,25.', bar: { m: 'draw', sim: { shape: 'tri', from: ['12 cm'], to: ['?'], op: '× 0,25', up: false } }, steps: [
       'k = 0,25 est inférieur à 1 : la longueur doit diminuer.',
       '12 × 0,25 = 3.',
       'Le côté réduit mesure <strong>3 cm</strong>.'] },
     { t: 'try', spec: { prop: 'enlarge' }, label: 'À toi : agrandis ou réduis' },
     { t: 'text', k: 'proof', title: 'Trouver le rapport', html: '<em>Propriété vérifiée sur un exemple.</em><br>longueur d’arrivée = k × longueur de départ, donc k = arrivée ÷ départ.<br>Ex. : un côté de 8 cm devient 20 cm : k = 20 ÷ 8 = 2,5.' },
-    { t: 'text', k: 'trap', html: 'Agrandir n’est JAMAIS ajouter une même longueur !<br>4 × 6 cm devient 6 × 8 cm en ajoutant 2 cm : 6 ÷ 4 = 1,5 mais 8 ÷ 6 n’est pas 1,5. La forme est déformée.', bar: { m: 'draw', sim: { shape: 'rect', from: ['4 cm', '6 cm'], to: ['6 cm', '8 cm'], op: '+ 2 cm', up: true, no: true } } },
+    { t: 'text', k: 'trap', html: 'Agrandir n’est JAMAIS ajouter une même longueur !<br>Avec 2 cm de plus, un rectangle de 4 cm sur 6 cm passe à 6 cm sur 8 cm. Or 6 ÷ 4 = 1,5, mais 8 ÷ 6 n’est pas égal à 1,5 : la forme est déformée.', bar: { m: 'draw', sim: { shape: 'rect', from: ['4 cm', '6 cm'], to: ['6 cm', '8 cm'], op: '+ 2 cm', up: true, no: true } } },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'Dans un agrandissement ou une réduction, on {{a}} toutes les longueurs par {{b}}.', blanks: { a: 'multiplie', b: 'k' }, distract: ['ajoute', '2', '0'], ex: 'Ex. : 12 × 0,25 = 3 cm.' },
       { text: 'Si k > 1, c’est un {{a}} ; si 0 < k < 1, c’est une {{b}}.', blanks: { a: 'agrandissement', b: 'réduction' }, distract: ['décalage', 'division', 'symétrie'], ex: 'Ex. : k = 1,5 agrandit ; k = 0,25 réduit.' }] },
