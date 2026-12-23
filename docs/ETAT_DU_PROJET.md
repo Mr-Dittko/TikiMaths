@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 82 (23/12/2026). Tests : `node tests/run.js` → OK (2400 vérifications).
+Dernière mise à jour : build 83 (23/12/2026). Tests : `node tests/run.js` → OK (2400 vérifications).
 
 **Chapitres** : Les pourcentages (complet) · Les fractions (**lots 1 à 4** : 6e = f1, f1b, f2 à f6 ; 5e = f7 à f9 ; 4e = f10 à f15, f11 facultative ; 3e = f16, f17 ; fiche mémo `fm` ; évaluation par classe `evalByGrade` ; sources : `docs/contenu/fractions_lot1.md`, `fractions_f1b.md`, `fractions_lot2.md`, `fractions_lot3.md`, `fractions_lot4.md`).
 
@@ -58,6 +58,7 @@ Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [
 8. Contenu **facultatif** pour les niveaux supérieurs (`optional`), jamais caché.
 9. Une fraction s'écrit toujours numérateur au-dessus du dénominateur, même avec « … » ou une expression : `⟦numérateur|dénominateur⟧` (un test le vérifie).
 10. **Questions à plusieurs réponses à petites doses, seulement si pertinent** (décision du 23/12/2026) : quiz « Je vérifie » uniquement, une au plus par leçon, 1 à 3 bonnes réponses non annoncées, tout ou rien. Rien dans les séries ni l'évaluation. Présentes dans p1 à p19 (pas p16) et f2 (un test compte les 19 : l’ajuster à chaque ajout). Varier le nombre de bonnes réponses (2 le plus souvent, parfois 3).
+11. **Vocabulaire mathématique exact, mais accessible** (décision du 23/12/2026) : « au numérateur et au dénominateur » (pas « en haut et en bas »), « quand le quotient est entier » (pas « ça tombe juste »), « cette méthode est valable » (pas « ça marche »), « les points (ne) sont (pas) alignés avec l’origine », « situation de proportionnalité ».
 
 ## 6. Fonctions de l'app (pour mémoire)
 Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes ; fractions : viseur gradué, découpeur de barres, sabre à facteurs, miroir signe et inverse), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (24 caractères ; 36 dès que les fractions sont commencées, version 2) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : pourcentages 16 leçons, fractions 20, 8 manipulations chacun).

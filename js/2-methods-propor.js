@@ -59,14 +59,14 @@ Object.assign(MethodKit, {
     if (s.k === 'coef') {
       const cmp = (x, y) => (x > y ? '>' : x < y ? '<' : '=');
       return [
-        { say: `On veut passer de <strong>${s.a}</strong> à <strong>${s.b}</strong> ${this._q(s.b, s.qa)} : en haut, c’est <strong>${c.op}</strong>. En bas, on fait <strong>la même opération</strong> : touche la case à remplir.`, bars: [T([s.a, s.b], [s.A, '?'], [c.op])], act: { type: 'tap', need: 1, ok: [3], unit: 'case', calc: { pre: `${s.A} `, term: c.op, done: ` = ${c.val}` } } },
+        { say: `On veut passer de <strong>${s.a}</strong> à <strong>${s.b}</strong> ${this._q(s.b, s.qa)} : sur la première ligne, c’est <strong>${c.op}</strong>. Sur la seconde, on fait <strong>la même opération</strong> : touche la case à remplir.`, bars: [T([s.a, s.b], [s.A, '?'], [c.op])], act: { type: 'tap', need: 1, ok: [3], unit: 'case', calc: { pre: `${s.A} `, term: c.op, done: ` = ${c.val}` } } },
         { say: `${s.A} ${c.op} = <strong>${c.val}</strong> ${s.qb}.`, bars: [T([s.a, s.b], [s.A, c.val], [c.op], [3])], act: { type: 'btn', label: '🔎 Vérifier avec le bon sens', calc: { static: `${s.b} ${cmp(s.b, s.a)} ${s.a}  →  ${c.val} ${cmp(c.val, s.A)} ${s.A} ?` } } },
         { say: `Vérification : ${s.b} ${this._q(s.b, s.qa)} ${cmp(s.b, s.a)} ${s.a} ${this._q(s.a, s.qa)}, donc ${c.val} ${this._q(c.val, s.qb)} ${cmp(c.val, s.A)} ${s.A} ${this._q(s.A, s.qb)}. Les deux lignes évoluent dans le même sens.`, bars: [T([s.a, s.b], [s.A, c.val], [c.op], [3])], act: { type: 'end' } }
       ];
     }
     const ops = [`÷ ${c.d}`, `× ${c.m}`], top = [s.a, c.g, s.b];
     return [
-      { say: `On ne passe pas directement de ${s.a} à ${s.b}. Passons par <strong>${c.g}</strong>${c.g === 1 ? ' (l’unité)' : ''} : en haut ${s.a} ÷ ${c.d} = ${c.g}. En bas, <strong>même opération</strong> : touche la case.`, bars: [T(top, [s.A, '?', '?'], ops)], act: { type: 'tap', need: 1, ok: [4], unit: 'case', calc: { pre: `${s.A} `, term: `÷ ${c.d}`, done: ` = ${c.mid}` } } },
+      { say: `On ne passe pas directement de ${s.a} à ${s.b}. Passons par <strong>${c.g}</strong>${c.g === 1 ? ' (l’unité)' : ''} : sur la première ligne, ${s.a} ÷ ${c.d} = ${c.g}. Sur la seconde, <strong>même opération</strong> : touche la case.`, bars: [T(top, [s.A, '?', '?'], ops)], act: { type: 'tap', need: 1, ok: [4], unit: 'case', calc: { pre: `${s.A} `, term: `÷ ${c.d}`, done: ` = ${c.mid}` } } },
       { say: `${s.A} ÷ ${c.d} = <strong>${c.mid}</strong>. Puis de ${c.g} à ${s.b}, on fait × ${c.m}. Touche la case d’arrivée.`, bars: [T(top, [s.A, c.mid, '?'], ops, [4])], act: { type: 'tap', need: 1, ok: [5], unit: 'case', calc: { pre: `${c.mid} `, term: `× ${c.m}`, done: ` = ${c.val}` } } },
       { say: `${c.mid} × ${c.m} = <strong>${c.val}</strong> ${s.qb} pour ${s.b} ${this._q(s.b, s.qa)}.`, bars: [T(top, [s.A, c.mid, c.val], ops, [4, 5])], act: { type: 'end' } }
     ];

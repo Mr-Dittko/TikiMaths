@@ -19,9 +19,9 @@ UI.screens.manipSight = function (id, idx) {
   const check = () => {
     if (!cut) { msg = 'Choisis d’abord en combien couper l’unité.'; return draw(); }
     const r = G.sightCheck(t, cut, pos); tries++; ok = r.ok;
-    if (r.ok) { solved++; over = true; msg = `✅ Pile sur ${t.n}/${t.d} : ${pos} pas de ⟦1|${cut}⟧ depuis 0.`; }
+    if (r.ok) { solved++; over = true; msg = `✅ Exactement sur ${t.n}/${t.d} : ${pos} pas de ⟦1|${cut}⟧ depuis 0.`; }
     else if (tries >= C.SIGHT_TRIES) { over = true; cut = t.d; pos = t.n; msg = `La bonne place : on coupe en ${t.d}, puis on avance de ${t.n} pas depuis 0.`; }
-    else msg = r.why === 'cut' ? `En coupant en ${cut}, on ne peut pas tomber pile sur ${t.n}/${t.d}. Choisis une autre graduation.` : `Pas encore : compte les pas depuis 0. Chaque pas vaut ⟦1|${cut}⟧.`;
+    else msg = r.why === 'cut' ? `En coupant en ${cut}, on ne peut pas tomber exactement sur ${t.n}/${t.d}. Choisis une autre graduation.` : `Pas encore : compte les pas depuis 0. Chaque pas vaut ⟦1|${cut}⟧.`;
     draw();
   };
   const move = k => { if (over || !cut) return; pos = Math.max(0, Math.min(C.SIGHT_MAX * cut, pos + k)); msg = ''; draw(); };
@@ -98,8 +98,8 @@ UI.screens.manipBlade = function (id, idx) {
     const list = row === 'top' ? top : bottom, x = list[i]; msg = ''; ok = false;
     if (!isPrime(x.v)) { list.splice(i, 1, ...G.primes(x.v).map(v => ({ v }))); sel = null; }   // un nombre se coupe en facteurs premiers
     else if (!sel || sel.row === row) sel = sel && sel.row === row && sel.x === x ? null : { row, x };
-    else if (sel.x.v === x.v) { const a = sel.row === 'top' ? top : bottom; a.splice(a.indexOf(sel.x), 1); list.splice(list.indexOf(x), 1); sel = null; ok = true; msg = `✂️ ${x.v} en haut et ${x.v} en bas : éliminés.`; }
-    else { msg = `${sel.x.v} et ${x.v} sont différents : on élimine un même facteur en haut et en bas. La série repart à 0.`; streak = 0; sel = null; }
+    else if (sel.x.v === x.v) { const a = sel.row === 'top' ? top : bottom; a.splice(a.indexOf(sel.x), 1); list.splice(list.indexOf(x), 1); sel = null; ok = true; msg = `✂️ ${x.v} au numérateur et ${x.v} au dénominateur : éliminés.`; }
+    else { msg = `${sel.x.v} et ${x.v} sont différents : on élimine un même facteur au numérateur et au dénominateur. La série repart à 0.`; streak = 0; sel = null; }
     draw();
   };
   const declare = () => {
@@ -109,12 +109,12 @@ UI.screens.manipBlade = function (id, idx) {
     streak++; over = true; ok = true; msg = `✅ Fraction irréductible : ${d === 1 ? n : `${n}/${d}`}.`; draw();
   };
   const bubbles = (row, list) => h('div', { class: 'grow' }, list.length ? list.flatMap((x, i) => [i ? h('span', { class: 'gtimes', 'aria-hidden': 'true', text: '×' }) : null,
-    h('button', { class: 'bubble-f' + (isPrime(x.v) ? '' : ' whole') + (sel && sel.x === x ? ' selected' : ''), 'aria-label': `${x.v} ${row === 'top' ? 'en haut' : 'en bas'}${isPrime(x.v) ? '' : ', à découper'}`, 'aria-pressed': String(!!(sel && sel.x === x)), disabled: over, text: String(x.v), onclick: () => touch(row, i) })]) : h('span', { class: 'gone', text: '1' }));
+    h('button', { class: 'bubble-f' + (isPrime(x.v) ? '' : ' whole') + (sel && sel.x === x ? ' selected' : ''), 'aria-label': `${x.v} ${row === 'top' ? 'au numérateur' : 'au dénominateur'}${isPrime(x.v) ? '' : ', à découper'}`, 'aria-pressed': String(!!(sel && sel.x === x)), disabled: over, text: String(x.v), onclick: () => touch(row, i) })]) : h('span', { class: 'gone', text: '1' }));
   const draw = () => {
     UI.refresh(h('div', { class: 'lp' }, game.head(),
       h('p', { class: 'count', text: `Réussies d’affilée : ${streak} / ${C.BLADE_STREAK}` }),
       h('p', { class: 'prompt', text: t.kind === 'product' ? 'Simplifie ce produit jusqu’au bout.' : 'Rends cette fraction irréductible.' }),
-      h('p', { class: 'muted small', text: 'Touche un nombre pour le découper, puis le même facteur en haut et en bas.' }),
+      h('p', { class: 'muted small', text: 'Touche un nombre pour le découper, puis le même facteur au numérateur et au dénominateur.' }),
       h('p', { class: 'gname', html: t.kind === 'product' ? `${t.top[0]}/${t.bottom[0]} × ${t.top[1]}/${t.bottom[1]}` : `${t.top[0]}/${t.bottom[0]}` }),
       h('div', { class: 'gfrac' }, bubbles('top', top), h('div', { class: 'gline' }), bubbles('bottom', bottom)),
       h('p', { class: 'msg ' + (ok ? 'ok' : 'ko'), role: 'status', text: msg }),

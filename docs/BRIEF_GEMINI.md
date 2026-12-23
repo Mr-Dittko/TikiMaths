@@ -92,3 +92,6 @@
 - [ ] **Réalisme et cohérence des énoncés** : quantités bornées (classe ≤ 35, part ≤ 1 tout, cuve ≤ 1) ; « l'autre côté » au lieu de « longueur » si le côté peut être plus court que la largeur ; accord du contexte (« deux quiz » si les totaux diffèrent) ; noms inclus dans les choix si la question demande « qui ».
 - [ ] **Trous, sous-questions et bilans** : sous-questions à réponse unique ; aucun trou permutable ; aucun distracteur rendant la phrase vraie ; exemple chiffré sous chaque phrase à trous ; bilan de 4 à 6 lignes courtes sans aucun mélange mots/symboles.
 - [ ] **Ergonomie smartphone & évaluation** : fiche mémo paginée par classe (6e/5e/4e/3e) ; évaluation filtrable par niveau (cumulatif) ; saisie complexe basculée en QCM 4 choix ; jeux au tap (boutons), sans chrono imposé par défaut, avec vraie réflexion mathématique et acceptation des représentations équivalentes.
+
+## Vocabulaire (décision du 23/12/2026)
+Vocabulaire mathématique exact, mais accessible : « au numérateur et au dénominateur », « quand le quotient est entier », « cette méthode est valable », « les points sont alignés avec l’origine », « situation de proportionnalité ». Jamais « en haut et en bas », « ça tombe juste », « ça marche ».

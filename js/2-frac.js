@@ -326,7 +326,7 @@ const FracKit = {
         ...this._choices(right, [this._r(-s * a, b), this._r(s * b, a), this._r(-s * b, a)], [], true),
         explain: `${why}, sans inverser la fraction. On obtient ${right.t}.`,
         answer: { t: 'frac', n: right.n, d: right.d, signed: true, simplest: true },
-        subs: [{ t: `Étape 1 : combien y a-t-il de signes moins au total dans ${expr} ?`, v: k, e: `On en compte ${k} : devant, en haut et en bas.` },
+        subs: [{ t: `Étape 1 : combien y a-t-il de signes moins au total dans ${expr} ?`, v: k, e: `On en compte ${k} : devant la fraction, au numérateur et au dénominateur.` },
           { ...this._signStep(neg, 'Étape 2 : le résultat'), e: `${why}.` },
           { t: 'Étape 3 : écris la fraction simplifiée.', answer: { t: 'frac', n: right.n, d: right.d, signed: true, simplest: true }, e: `Le résultat est ${right.t}.` }]
       };
@@ -378,7 +378,7 @@ const FracKit = {
           : kind === 'choco' ? `Il reste ${B} d’une tablette de chocolat. Léa mange les ${A} de ce reste. Quelle fraction de la tablette entière a-t-elle mangée ?`
             : `Dans un parc, la forêt couvre ${B} du terrain, et ${A} de cette forêt est composée de chênes. Quelle fraction du parc représentent les chênes ?`,
         ...this._choices(right, wrongs, [this._r(right.n + 1, right.d), this._r(right.n + 2, right.d)], true),
-        explain: `Le produit est ${s < 0 ? 'négatif' : 'positif'}. On simplifie par ${k} en haut et en bas avant de multiplier, puis on multiplie les numérateurs entre eux et les dénominateurs entre eux : on obtient ${right.t}.`,
+        explain: `Le produit est ${s < 0 ? 'négatif' : 'positif'}. On simplifie par ${k} au numérateur et au dénominateur avant de multiplier, puis on multiplie les numérateurs entre eux et les dénominateurs entre eux : on obtient ${right.t}.`,
         answer,
         subs: [{ ...this._signStep(s < 0, 'Étape 1 : le produit'), e: s < 0 ? 'Un seul facteur est négatif : le produit est négatif.' : s1 ? 'Deux facteurs négatifs : le produit est positif.' : 'Les deux facteurs sont positifs.' },
           { t: 'Étape 2 : par quel nombre peut-on simplifier en diagonale avant de multiplier ?', v: k, e: `On peut simplifier par ${k}.` },
@@ -461,7 +461,7 @@ const FracKit = {
           `Un écran a une hauteur de ${N} cm et une largeur de ${D} cm. Écris le rapport ${N}/${D} sous forme de fraction irréductible.`,
           `Dans un collège, ${N} élèves sur ${D} pratiquent un sport en club. Écris la fraction ${N}/${D} sous forme irréductible.`]),
         choices, answerIndex: choices.indexOf(right), answer,
-        explain: `${N} et ${D} sont tous les deux divisibles par ${p1} et par ${p2}, donc par ${k}. En divisant en haut et en bas par ${k}, on obtient ${right}, qui est irréductible.`,
+        explain: `${N} et ${D} sont tous les deux divisibles par ${p1} et par ${p2}, donc par ${k}. En divisant le numérateur et le dénominateur par ${k}, on obtient ${right}, qui est irréductible.`,
         subs: [fact(N, u, D, 1), fact(D, v, N, 2),
           { t: 'Étape 3 : quel est le produit des facteurs premiers communs ?', v: k, e: `Les facteurs communs donnent ${p1} × ${p2} = ${k}.` },
           { t: 'Étape 4 : écris la fraction irréductible.', answer, e: `${N}/${D} = ${right}.` }]
@@ -526,7 +526,7 @@ const FracKit = {
       const s = s1 !== s2 ? -1 : 1, right = this._r(s * u * v, x * y);
       return { prompt: `Calcule et simplifie : ${s1 ? `(−${u * k})` : u * k}/${x} × ${s2 ? `(−${v})` : v}/${y * k}.`,
         ...this._choices(right, [this._r(-s * u * v, x * y), this._r(s * u * v * k, x * y), this._r(s * u * v, x * y * k)], [], true),
-        explain: `On règle le signe, on simplifie par ${k} avant de calculer, puis on multiplie en haut et en bas : ${right.t}.` };
+        explain: `On règle le signe, on simplifie par ${k} avant de calculer, puis on multiplie numérateurs entre eux et dénominateurs entre eux : ${right.t}.` };
     },
     ev8() {   // diviser par un nombre négatif
       const [a, b, c, d] = this._draw(() => [this._int(2, 9), this._int(2, 9), this._int(2, 9), this._int(2, 9)], ([a, b, c, d]) => this._gcd(a, b) === 1 && this._gcd(c, d) === 1 && a !== b && c !== d && a * d !== b * c && a * c !== b * d);

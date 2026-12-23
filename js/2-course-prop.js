@@ -28,7 +28,7 @@ CHAPTERS.prop.course = [
       'Piège : un [[contre-exemple]] suffit pour montrer qu’une situation n’est pas proportionnelle.'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: 'Quelles situations sont proportionnelles ?', c: ['Prix de tomates à 4 € le kg, selon la masse', 'Eau versée à débit constant, selon la durée', 'Prix d’une commande avec 6 € de livraison', 'Hauteur d’un arbre, selon son âge'], a: [0, 1], e: 'Les frais de livraison et la croissance d’un arbre empêchent la proportionnalité.' },
-      { p: '1 baguette coûte 1,20 € et 3 baguettes coûtent 3 €. Le prix est-il proportionnel au nombre de baguettes ?', c: ['Non, car 3 × 1,20 = 3,60 € et non 3 €', 'Oui, car le prix augmente avec le nombre', 'Oui, car 3 est un multiple de 1', 'Non, car 1,20 est un nombre décimal'], a: 0, e: 'Pour 3 fois plus de baguettes, il faudrait payer 3,60 € et non 3 €.' },
+      { p: '1 baguette : 1,20 €. 3 baguettes : 3 €. Est-ce proportionnel ?', c: ['Non : 3 × 1,20 = 3,60 €, pas 3 €', 'Oui : le prix augmente aussi', 'Oui : 3 est un multiple de 1', 'Non : 1,20 est un décimal'], a: 0, e: 'Pour 3 fois plus de baguettes, il faudrait payer 3,60 € et non 3 €.' },
       { p: 'Un robinet remplit un seau à débit constant : 6 L en 2 minutes. En 4 minutes, il verse :', c: ['12 L', '8 L', '10 L', '24 L'], a: 0, e: 'En 2 fois plus de temps, il verse 2 fois plus d’eau : 2 × 6 = 12 L.' }] }
   ] },
 
@@ -53,7 +53,7 @@ CHAPTERS.prop.course = [
       'Si on [[multiplie]] une grandeur par un nombre non nul, on [[multiplie]] l’autre par le même nombre.',
       'Si on [[divise]] une grandeur par un nombre non nul, on [[divise]] l’autre par le même nombre.',
       'Ex. : 4 kg coûtent 9 €, donc 12 kg (3 fois plus) coûtent 9 × 3 = [[27]] €.',
-      'Piège : on ne rajoute pas la différence entre les quantités.'] },
+      'Piège : on n’ajoute pas la différence entre les quantités.'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: '5 cahiers coûtent 12 €. Combien coûtent 15 cahiers identiques ?', c: ['36 €', '22 €', '15 €', '48 €'], a: 0, e: '15 cahiers, c’est 3 fois 5 cahiers, donc on calcule 12 × 3 = 36 €.' },
       { p: 'Une voiture consomme 24 L de carburant pour 400 km. Combien consomme-t-elle pour 100 km ?', c: ['6 L', '12 L', '20 L', '96 L'], a: 0, e: '100 km, c’est 4 fois moins que 400 km, donc on calcule 24 ÷ 4 = 6 L.' },

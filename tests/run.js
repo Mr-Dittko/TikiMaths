@@ -634,7 +634,7 @@ const bk = (async () => {
       // sabre : on découpe, on élimine deux à deux, puis on déclare
       const keepB = F.blade; F.blade = () => ({ kind: 'frac', top: [18], bottom: [24] }); UI.go('manipBlade', 'frac', 2);
       const bub = (v, where) => fakeRoot.find(n => n.tagName === 'button' && String(n.attrs['aria-label'] || '').startsWith(`${v} ${where}`))[0];
-      const play = () => { bub(18, 'en haut').onclick(); bub(24, 'en bas').onclick(); bub(2, 'en haut').onclick(); bub(2, 'en bas').onclick(); bub(3, 'en haut').onclick(); bub(3, 'en bas').onclick(); byText('C’est irréductible').onclick(); };
+      const play = () => { bub(18, 'au numérateur').onclick(); bub(24, 'au dénominateur').onclick(); bub(2, 'au numérateur').onclick(); bub(2, 'au dénominateur').onclick(); bub(3, 'au numérateur').onclick(); bub(3, 'au dénominateur').onclick(); byText('C’est irréductible').onclick(); };
       byText('C’est irréductible').onclick(); const early = fakeRoot.text.includes('il reste un facteur commun');
       play(); const first = fakeRoot.text.includes('✅ Fraction irréductible : 3/4') || fakeRoot.find(n => /msg ok/.test(n.className)).length === 1;
       for (let i = 1; i < 5; i++) { byText('Suivante').onclick(); play(); } byText('Terminer').onclick(); F.blade = keepB;

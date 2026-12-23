@@ -14,7 +14,7 @@ CHAPTERS.prop.course.push(
       '18 × 12 = 216, puis x = 216 ÷ 8 = 27.',
       'Les 12 m coûtent <strong>27 €</strong>.'] },
     { t: 'try', spec: { prop: 'cross' }, stepQ: true, label: 'À toi : produits en croix' },
-    { t: 'text', k: 'proof', title: 'Pourquoi ça marche', html: '<em>Propriété démontrée à partir de l’égalité des quotients.</em><br>Les quotients des colonnes sont égaux : b/a = x/c (a et c non nuls).<br>On multiplie par a × c : b × c = a × x, donc x = b × c ÷ a.<br>Ex. : 4 kg → 10 €, 6 kg → x : 4 × x = 60, x = 15 €.' },
+    { t: 'text', k: 'proof', title: 'Pourquoi c’est vrai', html: '<em>Propriété démontrée à partir de l’égalité des quotients.</em><br>Les quotients des colonnes sont égaux : b/a = x/c (a et c non nuls).<br>On multiplie par a × c : b × c = a × x, donc x = b × c ÷ a.<br>Ex. : 4 kg → 10 €, 6 kg → x : 4 × x = 60, x = 15 €.' },
     { t: 'text', k: 'trap', html: 'Ne multiplie pas les mauvais nombres !<br>On multiplie les deux nombres d’une <strong>même diagonale</strong>, puis on divise par le nombre <strong>en diagonale de x</strong>.<br>6 → 15 et 10 → x : calculer 6 × 15 ÷ 10 = 9 € est FAUX, 10 kg coûtent plus que 6 kg.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'Dans un tableau de proportionnalité à 4 cases, les produits en {{a}} sont {{b}}.', blanks: { a: 'croix', b: 'égaux' }, distract: ['ligne', 'inverses', 'différents'], ex: 'Ex. : 6 × x = 15 × 10.' },
