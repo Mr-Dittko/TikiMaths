@@ -5,7 +5,16 @@ Dernière mise à jour : build 83 (23/12/2026). Tests : `node tests/run.js` → 
 **Chapitres en ligne** : Les pourcentages · Les fractions · La proportionnalité (tous complets). `CHAPTERS_SOON` (`2-chapters.js`) : Nombres relatifs, Calcul littéral, Équations, Géométrie.
 
 ## 0. REPRISE : prochain chantier = chapitre Nombres relatifs (nouvelle discussion)
-Rien n'est encore écrit ni codé. Ordre à suivre :
+Rien n'est encore codé. **Découpage de Gemini vérifié le 23/12/2026, en attente de sa version corrigée.** Corrections demandées et validées par le propriétaire :
+- en 5e, après la droite graduée, une leçon « Opposé et distance à zéro (valeur absolue) », retirées de `r1`, puis renuméroter (5e : 10 leçons, total 17) ;
+- `r7` : exercices aussi sur les parenthèses indispensables, avec justification ;
+- compléments non retrouvés dans les textes (`r10`, `r12`, `r15`, `r16` de l'ancienne numérotation) : phrase exacte et document, sinon retirer ;
+- `r15` et `r16` (ancienne numérotation) : une seule compétence dans l'objectif ;
+- 10 modèles d'évaluation par classe (5e, 4e, 3e) avec tableau « leçon → modèle », ceux de 5e livrés avec le lot 1.
+
+**Décidé pour la 6e** : toutes les leçons dans « À venir », et l'évaluation de 5e (ne pas laisser `evalSpecs` retomber sur celle de 3e).
+
+Ordre à suivre :
 1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (**§ 9 compris**) : **d'abord** analyse + découpage en leçons, **puis** les leçons par lots de niveau, la fiche mémo, l'évaluation et les jeux.
 2. À chaque livraison : **lire, vérifier** (calculs, programme, règles du § 5, tirages), **signaler les problèmes et attendre l'accord** avant de coder.
 3. Intégrer lot par lot ; garder le texte livré dans `docs/contenu/relatifs_*.md` avec la liste des corrections ; relire la source avant d'écrire les leçons (ne pas réécrire de mémoire) ; un lot = une publication.
@@ -13,7 +22,7 @@ Rien n'est encore écrit ni codé. Ordre à suivre :
 **Repères programme (à revérifier dans les PDF avant de valider le découpage)** :
 - BO 2026 (annexe 2, en vigueur en 5e cette année) : en 5e, définition, opposé, valeur absolue, droite graduée, comparaison, addition et soustraction, parenthèses ; en 4e, multiplication et division (le programme 2026 ne s'appliquera en 4e qu'en 2027).
 - BO 2020 (4e et 3e cette année) : « Calculer avec des nombres relatifs… » ; répartition annuelle dans les repères Éduscol 2019.
-- 6e (BO cycle 3 2025) : aucun objectif sur les nombres relatifs repéré à la recherche de texte. **À décider avec le propriétaire** : que voit un élève de 6e (chapitre « À venir », évaluation, découverte facultative) ? Aujourd'hui, `evalSpecs` retombe sur `c.eval` (niveau 3e) si la classe n'a pas de liste.
+- 6e (BO cycle 3 2025) : aucun objectif sur les nombres relatifs repéré à la recherche de texte (décision ci-dessus).
 
 **Préfixe et code** : identifiant proposé `rel` (leçons `r1…`, fiche mémo `rm`). Modèle à suivre : la proportionnalité (`2-course-prop*.js`, `2-prop*.js`, `2-prop-games.js`, `8-ui-prop-games.js`, `evalByGrade`). En plus de la liste du § 4 :
 - `CHAPTER_ORDER`, `CHAPTERS`, retirer « Nombres relatifs » de `CHAPTERS_SOON`, compétence dans `2-skills.js` ;
