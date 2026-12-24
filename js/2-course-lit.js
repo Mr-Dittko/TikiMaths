@@ -1,4 +1,4 @@
-/* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : 6e (c1) et 5e (c2 à c11). Texte de Gemini corrigé (docs/contenu/calcul_litteral_lot1_corrections.md) ;
+/* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : 6e (c1), 5e (c2 à c11) et 4e (c12 à c14). Texte de Gemini corrigé (docs/contenu/calcul_litteral_lot1_corrections.md) ;
    c6 : fusion des versions Claude et Gemini, choisie par l'enseignant. */
 // Une leçon au format habituel : objectif, rappel, découverte, pas à pas, deux exercices, (démonstration), piège, texte à trous, bilan, quiz.
 const LitLesson = (id, level, title, goal, d) => ({ id, level, title, goal, pages: [
@@ -191,5 +191,49 @@ LitLesson('c11', '5e', 'Démontrer une propriété générale', 'avec une lettre
     ['Pour prouver qu’on a un multiple de 3, on {{a}} par 3.', { a: 'factorise' }, ['divise', 'soustrait', 'réduit'], 'Ex. : 3n + 6 = 3(n + 2).']],
   note: ['démontrer', ['<strong>Titre :</strong> Démontrer une propriété générale.', 'Des exemples ne suffisent pas : on utilise une [[lettre]].', 'Pair : [[2n]]. Impair : [[2n + 1]].', 'On [[développe]] et on [[réduit]] un programme.', 'On [[factorise]] par k pour montrer un multiple de k.', 'Ex. : 3n + 3 = 3(n + 1), multiple de 3.']],
   check: [['Comment écrit-on un entier pair ?', ['2n', '2n + 1', 'n + 2', 'n²'], 'C’est un multiple de 2.'], ['5(x + 4) − 20 vaut toujours :', ['5x', '5x + 4', '20', 'x'], '5x + 20 − 20 = 5x.']]
+}),
+LitLesson('c12', '4e', 'Réduire avec x² et des relatifs', 'par familles', {
+  aim: 'Tu sauras réduire une somme ou une différence avec des nombres relatifs et des termes en x².<br>Tu sauras aussi calculer un produit comme 3x × 2x.',
+  recall: [['Calcule −5 + 2.', ['−3', '−7', '3', '7'], 'On soustrait les distances à zéro et on garde le signe du nombre le plus éloigné de zéro.'], ['Réduis 4x + 3x.', ['7x', '7x²', '12x', 'x'], 'On additionne 4 et 3 : on obtient 7x.']],
+  see: ['Trier par familles', '2x² − 5x + 3x² + 2x<br>① Termes en x² : 2x² + 3x² = 5x².<br>② Termes en x : −5x + 2x = −3x.<br>③ Résultat : 5x² − 3x.'],
+  walk: ['Un produit', '−3x × 2x', ['On rétablit les signes : −3 × x × 2 × x.', 'On multiplie les nombres : −3 × 2 = −6.', 'On multiplie les lettres : x × x = x².', 'Résultat : −6x².']],
+  kinds: ['w12a', 'w12b'],
+  proof: 'Statut : <strong>démontrée</strong>.<br>Dans un produit, on peut changer l’ordre des facteurs.<br>3x × 2x = 3 × x × 2 × x<br>= (3 × 2) × (x × x)<br>= 6x²',
+  trap: 'On ne réunit pas un terme en x² et un terme en x !<br>Pour x = 3 :<br>2x² + 3x = 27<br>5x² = 45',
+  cloze: [['Pour réduire, on regroupe les termes de la même {{a}}.', { a: 'famille' }, ['longueur', 'fraction', 'parenthèse'], 'Ex. : 2x² + 3x² = 5x².'],
+    ['Un terme qu’on déplace garde le {{a}} placé devant lui.', { a: 'signe' }, ['carré', 'produit', 'quotient'], 'Ex. : 4x − 7 − 2x = 4x − 2x − 7.'],
+    ['Dans un produit, on multiplie les nombres entre eux et les {{a}} entre elles.', { a: 'lettres' }, ['sommes', 'différences', 'unités'], 'Ex. : 3x × 2x = 6x².']],
+  note: ['réduire avec x²', ['<strong>Titre :</strong> Réduire avec des relatifs et x².', 'Trois familles : termes en [[x²]], en [[x]], nombres seuls.', 'On réduit chaque [[famille]] à part.', 'Chaque terme garde son [[signe]].', 'Produit : nombres ensemble, lettres ensemble.', 'Ex. : 2x² − 5x + 3x² + 2x = 5x² − 3x.', 'Ex. : −3x × 2x = −6x².']],
+  check: [['Calcule 4x × (−2x).', ['−8x²', '−8x', '2x²', '8x²'], '4 × (−2) = −8 et x × x = x².'], ['Réduis −3x² + 5x + x² − 2x.', ['−2x² + 3x', '−3x² + 3x', '−2x² + 7x', 'x²'], '−3x² + x² = −2x² et 5x − 2x = 3x.'],
+    ['Quelles expressions sont égales à 6x² ?', ['3x × 2x', '8x² − 2x²', '3x + 3x', '(−2x) × (−3x)'], '3x + 3x vaut 6x, pas 6x².', [0, 1, 3]]]
+}),
+LitLesson('c13', '4e', 'Supprimer des parenthèses', 'signe plus, signe moins', {
+  aim: 'Tu sauras supprimer des parenthèses précédées d’un signe plus ou d’un signe moins, puis réduire.',
+  recall: [['Quel est l’opposé de −7 ?', ['7', '−7', '0', '1'], 'Deux opposés ont des signes contraires et la même distance à zéro.'], ['Calcule 5 − (−3).', ['8', '2', '−2', '−8'], 'Soustraire, c’est ajouter l’opposé : 5 + 3 = 8.']],
+  see: ['Après un signe plus', '4x + (2x − 5)<br>① Un signe plus précède les parenthèses.<br>② On les enlève sans changer les signes : 4x + 2x − 5.<br>③ On réduit : 6x − 5.'],
+  walk: ['Après un signe moins', '7x − (3x − 4)', ['Un signe moins précède les parenthèses.', 'On prend l’opposé de chaque terme : −3x et +4.', 'Sans parenthèses : 7x − 3x + 4.', 'On réduit : 4x + 4.']],
+  kinds: ['w13a', 'w13b'],
+  proof: 'Statut : <strong>démontrée</strong>.<br>Soustraire, c’est ajouter l’opposé.<br>Opposé de a − b : −1 × (a − b).<br>On distribue : −a + b.<br>Donc −(a − b) = −a + b.',
+  trap: 'Après un signe moins, <strong>tous</strong> les signes changent !<br>Pour x = 3 :<br>5x − (2x − 3) = 12<br>5x − 2x − 3 = 6',
+  cloze: [['Après un signe plus, on enlève les parenthèses en {{a}} les signes.', { a: 'gardant' }, ['changeant', 'doublant', 'multipliant'], 'Ex. : 4x + (2x − 5) = 4x + 2x − 5.'],
+    ['Après un signe moins, on prend l’{{a}} de chaque terme.', { a: 'opposé' }, ['double', 'carré', 'quotient'], 'Ex. : −(3x − 4) = −3x + 4.']],
+  note: ['supprimer des parenthèses', ['<strong>Titre :</strong> Supprimer des parenthèses.', 'Après un signe plus : on [[garde]] les signes.', 'Après un signe moins : on prend l’[[opposé]] de chaque terme.', 'Ensuite, on [[réduit]].', 'Ex. : 4x + (2x − 5) = 6x − 5.', 'Ex. : 7x − (3x − 4) = 4x + 4.']],
+  check: [['Supprime les parenthèses : −(4x − 7).', ['−4x + 7', '−4x − 7', '4x − 7', '−4x + 1'], 'Chaque terme change de signe.'], ['Réduis 8x − (5x + 2).', ['3x − 2', '3x + 2', '13x − 2', '3x − 10'], '8x − 5x − 2 = 3x − 2.'],
+    ['Réduis 2x + (3x − 4).', ['5x − 4', '5x + 4', '−x − 4', '6x − 4'], 'Le signe plus garde les signes.']]
+}),
+LitLesson('c14', '4e', 'Développer : facteur négatif ou en x', '−3(2x − 5)', {
+  aim: 'Tu sauras développer un produit quand le facteur devant la parenthèse est négatif ou contient la lettre x.',
+  recall: [['Calcule (−3) × (−5).', ['15', '−15', '−8', '8'], 'Le produit de deux nombres négatifs est positif.'], ['Développe 4(2x + 3).', ['8x + 12', '8x + 3', '6x + 7', '20x'], 'On multiplie 2x et 3 par 4.']],
+  see: ['Facteur négatif', '−3(2x − 5)<br>① −3 × 2x = −6x<br>② (−3) × (−5) = +15<br>③ Résultat : −6x + 15'],
+  walk: ['Facteur en x', '2x(3x + 4)', ['Le facteur devant la parenthèse est 2x.', 'Premier produit : 2x × 3x = 6x².', 'Second produit : 2x × 4 = 8x.', 'Résultat : 6x² + 8x.']],
+  kinds: ['w14a', 'w14b'],
+  proof: 'Statut : <strong>règle admise</strong>, vérifiée sur un exemple.<br>k(a + b) = ka + kb<br>k(a − b) = ka − kb<br>Pour x = 3 : −3(2x − 5) = −3<br>et −6x + 15 = −3.',
+  trap: 'Applique la règle des signes à <strong>chaque</strong> terme !<br>Pour x = 3 :<br>−2(3x − 4) = −10<br>−6x − 8 = −26<br>Le bon résultat est −6x + 8.',
+  cloze: [['Développer, c’est transformer un {{a}} en une somme ou une différence.', { a: 'produit' }, ['quotient', 'carré', 'nombre'], 'Ex. : −3(2x − 5) = −6x + 15.'],
+    ['Avec un facteur négatif, on applique la règle des {{a}} à chaque terme.', { a: 'signes' }, ['longueurs', 'priorités', 'fractions'], 'Ex. : (−3) × (−5) = +15.'],
+    ['Le produit de deux termes en x est un terme en {{a}}.', { a: 'x²' }, ['2x', 'x', '5x'], 'Ex. : 2x × 3x = 6 × x × x.']],
+  note: ['développer', ['<strong>Titre :</strong> Développer : facteur négatif ou en x.', '[[Développer]] : passer d’un [[produit]] à une somme ou une différence.', 'k(a + b) = [[ka + kb]] et k(a − b) = [[ka − kb]].', 'Facteur négatif : [[règle des signes]].', 'Ex. : −3(2x − 5) = −6x + 15.', 'Ex. : 2x(3x + 4) = 6x² + 8x.']],
+  check: [['Développe −5(2x − 3).', ['−10x + 15', '−10x − 15', '−10x − 3', '10x − 15'], '−5 × 2x = −10x et (−5) × (−3) = +15.'], ['Développe 3x(2x + 5).', ['6x² + 15x', '6x + 15x', '6x² + 5', '5x² + 8x'], '3x × 2x = 6x² et 3x × 5 = 15x.'],
+    ['Quelles expressions sont égales à −2x(x − 4) ?', ['−2x² + 8x', '−2x² − 8x', '8x − 2x²', '−2x² − 4'], 'On obtient −2x² + 8x, ou 8x − 2x².', [0, 2]]]
 })
 ];

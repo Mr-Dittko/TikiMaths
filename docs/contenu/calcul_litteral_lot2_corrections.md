@@ -1,6 +1,6 @@
 # Calcul littéral, 4e lot 1 (c12 à c14) : vérification (24/12/2026)
 
-**Statut : non intégré, en attente de l'accord du propriétaire.** Calculs, choix des quiz et citations : justes.
+**Statut : intégré au build 90, avec les corrections ci-dessous.** Calculs, choix des quiz et citations : justes.
 
 ## À corriger
 1. c12, P2 question 1 : « on garde le signe du plus grand » est faux (2 > −5). Écrire : « le signe du nombre le plus éloigné de zéro ».

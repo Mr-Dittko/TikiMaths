@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « CALCUL LITTÉRAL » (6e : c1 · 5e : c2 à c11). Aucun DOM.
-   Modèles : deux par leçon (m1a/m1b = c1, p2 = c2, s3 = c3, v4 = c4, t5 = c5, nature/steps = c6, r7 = c7, d8 = c8, f9 = c9, k10 = c10, g11 = c11), e6 = évaluation 6e.
+   Modèles : deux par leçon (m1a/m1b = c1, p2 = c2, s3 = c3, v4 = c4, t5 = c5, nature/steps = c6, r7 = c7, d8 = c8, f9 = c9, k10 = c10, g11 = c11, w12 à w14 = c12 à c14 en 4e), e6 = évaluation 6e.
    Les 4 choix sont différents en VALEUR. Corrections apportées au texte de Gemini : docs/contenu/calcul_litteral_lot1_corrections.md. */
 const LitKit = {
   _p(a) { return ExerciseGenerators._pick(a); },
@@ -278,8 +278,63 @@ const LitKit = {
     return q;
   },
 
+  // ---------- 4e : relatifs et x² ----------
+  // liste de [coefficient, puissance] → « −2x² + 3x − 5 » (les coefficients nuls disparaissent)
+  _p4(terms) {
+    const out = terms.filter(t => t[0]).map(([c, p], i) => {
+      const a = Math.abs(c), body = (p && a === 1 ? '' : a) + (p === 2 ? 'x²' : p === 1 ? 'x' : '');
+      return (c < 0 ? (i ? ' − ' : '−') : (i ? ' + ' : '')) + body;
+    });
+    return out.join('') || '0';
+  },
+  _neg() { return -this._int(2, 6); },
+  // c12 : produit de deux termes en x
+  w12a() {
+    const a = this._p([-6, -5, -4, -3, -2, 2, 3, 4, 5]), b = a > 0 ? this._neg() : this._p([-5, -4, -3, -2, 2, 3, 4, 5, 6]), k = a * b, P = c => (c < 0 ? `(${this._p4([[c, 1]])})` : this._p4([[c, 1]]));
+    return this._q(`Calcule : ${this._p4([[a, 1]])} × ${P(b)}.`, this._p4([[k, 2]]), [this._p4([[k, 1]]), this._p4([[a + b, 2]]), this._p4([[-k, 2]]), this._p4([[a + b, 1]])],
+      `On multiplie les nombres, puis les lettres : on obtient ${this._p4([[k, 2]])}.`);
+  },
+  // c12 : réduire par familles
+  w12b() {
+    let a, b, c, d, e;
+    do { a = this._int(2, 6); c = this._p([-4, -3, -2, -1, 2, 3]); b = this._neg(); d = this._int(2, 7); e = this._p([-7, -5, -3, 4, 6]); } while (!(a + c) || !(b + d) || a + c === b + d);
+    const s = a + c, t = b + d, P = l => this._p4(l), R = P([[s, 2], [t, 1], [e, 0]]);
+    const q = this._q(`Réduis : ${P([[a, 2], [b, 1], [c, 2], [d, 1], [e, 0]])}.`, R, [P([[a - c, 2], [t, 1], [e, 0]]), P([[s, 2], [b - d, 1], [e, 0]]), P([[s + t, 2], [e, 0]]), P([[s, 2], [t, 1], [-e, 0]])], `On regroupe les termes en x², puis les termes en x : ${R}.`);
+    q.subs = [this._sub(`Que donnent les termes en x² ?`, P([[s, 2]]), [P([[a - c, 2]]), P([[s + 1, 2]]), P([[s, 1]]), P([[-s, 2]])], `${P([[a, 2], [c, 2]])} = ${P([[s, 2]])}.`),
+      this._sub(`Que donnent les termes en x ?`, P([[t, 1]]), [P([[b - d, 1]]), P([[-t, 1]]), P([[t, 2]]), P([[t + 1, 1]])], `${P([[b, 1], [d, 1]])} = ${P([[t, 1]])}.`),
+      this._last('Quelle est l’expression réduite ?', q)];
+    return q;
+  },
+  // c13 : supprimer des parenthèses
+  w13a() {
+    const a = this._int(2, 9), b = this._int(2, 9), [s, t] = this._p([[1, -1], [-1, 1], [1, 1]]), P = (x, y) => this._p4([[x, 1], [y, 0]]);
+    return this._q(`Supprime les parenthèses : −(${P(s * a, t * b)}).`, P(-s * a, -t * b), [P(-s * a, t * b), P(s * a, t * b), P(s * a, -t * b)], 'Après le signe moins, on prend l’opposé de chaque terme.');
+  },
+  w13b() {
+    const a = this._int(7, 12), b = this._int(2, 5), c = this._int(2, 9), [m, t] = this._p([[-1, 1], [-1, -1], [1, -1]]), P = (x, y) => this._p4([[x, 1], [y, 0]]);
+    const inner = P(b, t * c), e = `${a}x ${m < 0 ? '−' : '+'} (${inner})`, k = a + m * b, n = m * t * c, open = this._p4([[a, 1], [m * b, 1], [n, 0]]);
+    const q = this._q(`Réduis : ${e}.`, P(k, n), [P(k, -n), P(a - m * b, n), P(a - m * b, -n)], `On écrit ${open}, puis on réduit : ${P(k, n)}.`);
+    q.subs = [this._sub('Quelle écriture obtient-on sans parenthèses ?', open, [this._p4([[a, 1], [m * b, 1], [-n, 0]]), this._p4([[a, 1], [-m * b, 1], [n, 0]]), this._p4([[a, 1], [-m * b, 1], [-n, 0]])], m < 0 ? 'Après le signe moins, chaque terme change de signe.' : 'Après le signe plus, les signes sont gardés.'),
+      this._last('Quelle est l’expression réduite ?', q)];
+    return q;
+  },
+  // c14 : développer avec un facteur négatif ou littéral
+  w14a() {
+    const k = this._neg(), a = this._int(2, 5), b = this._p([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]), P = (x, y) => this._p4([[x, 1], [y, 0]]);
+    return this._q(`Développe : ${this._v(k).replace('-', '−')}(${P(a, b)}).`, P(k * a, k * b), [P(k * a, -k * b), P(k * a, b), P(k * a + k * b, 0), P(-k * a, k * b)],
+      `On multiplie ${P(a, 0)} et ${this._p4([[b, 0]])} par ${this._p4([[k, 0]])}, avec la règle des signes.`);
+  },
+  w14b() {
+    const k = this._p([-4, -3, -2, 2, 3, 4]), a = this._int(2, 5), b = this._p([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]), P = l => this._p4(l), R = P([[k * a, 2], [k * b, 1]]), K = P([[k, 1]]);
+    const q = this._q(`Développe : ${K}(${P([[a, 1], [b, 0]])}).`, R, [P([[k * a, 2], [-k * b, 1]]), P([[k * a, 1], [k * b, 1]]), P([[k * a, 2], [k * b, 0]]), P([[-k * a, 2], [k * b, 1]])], `On multiplie chaque terme par ${K} : ${R}.`);
+    q.subs = [this._sub(`Premier produit : ${K} par ${P([[a, 1]])} ?`, P([[k * a, 2]]), [P([[k * a, 1]]), P([[k + a, 2]]), P([[-k * a, 2]])], 'On multiplie les nombres, puis les lettres.'),
+      this._sub(`Second produit : ${K} par ${b < 0 ? `(${P([[b, 0]])})` : b} ?`, P([[k * b, 1]]), [P([[-k * b, 1]]), P([[k * b, 0]]), P([[k + b, 1]]), P([[k * b, 2]])], 'On garde la lettre x et on applique la règle des signes.'),
+      this._last('Quelle est l’expression développée ?', q)];
+    return q;
+  },
+
   question(kind, o) { return this[kind](o || {}); }
 };
 
-for (const [grade, kinds] of [[1, ['m1a', 'm1b']], [2, ['p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b']]])
+for (const [grade, kinds] of [[1, ['m1a', 'm1b']], [2, ['p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b']], [3, ['w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b']]])
   for (const kind of kinds) ExerciseGenerators.KINDS.medium.push({ grade, cat: 'litteral', make() { return LitKit.question(kind); } });

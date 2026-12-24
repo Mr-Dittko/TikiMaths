@@ -70,7 +70,7 @@ const CHAPTERS = {
     evalByGrade: {}
   },
 
-  // Calcul littéral : 6e et 5e (4e et 3e à venir). Évaluation de 5e ; la 6e a la sienne.
+  // Calcul littéral : 6e, 5e, début de 4e (suite à venir ; évaluation 4e quand le niveau sera complet). Évaluation de 5e ; la 6e a la sienne.
   lit: { id: 'lit', icon: '𝑥', title: 'Le calcul littéral', tagline: 'Motifs, formules, développer, factoriser', grade: 1, skill: 'litteral', lessons: [], manip: [],
     eval: [{ lit: 'p2b', o: { v: 1 } }, { lit: 's3a', o: { e: true } }, { lit: 'v4b' }, { lit: 't5a' }, { lit: 'nature' }, { lit: 'r7b' }, { lit: 'd8b', o: { v: 2 } }, { lit: 'f9a' }, { lit: 'k10a', o: { v: 1 } }, { lit: 'g11b' }],
     evalByGrade: {} }
