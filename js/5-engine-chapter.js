@@ -89,7 +89,7 @@ const Chapters = {
     const G = ExerciseGenerators; let q;
     if (spec.rel) { const k = Array.isArray(spec.rel) ? G._pick(spec.rel) : spec.rel; q = RelKit.question(k, spec.o); q.ref = { rel: k, o: spec.o }; }
     else if (spec.prop) { const k = Array.isArray(spec.prop) ? G._pick(spec.prop) : spec.prop; q = PropKit.question(k); q.ref = { prop: k }; }   // une liste : un modèle au hasard
-    else if (spec.lit) { q = LitKit.question(spec.lit); q.ref = { lit: spec.lit }; }
+    else if (spec.lit) { q = LitKit.question(spec.lit, spec.o); q.ref = { lit: spec.lit, o: spec.o }; }
     else if (spec.frac) { q = FracKit.question(spec.frac); q.ref = { frac: spec.frac }; }
     else if (spec.coef) { q = CoefKit.question(spec.coef); q.ref = { coef: spec.coef }; }
     else if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }

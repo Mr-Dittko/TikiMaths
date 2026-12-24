@@ -1,6 +1,6 @@
 # Calcul littéral, lots 6e et 5e (Gemini) : vérification (24/12/2026)
 
-**Statut : non intégré, en attente de l'accord du propriétaire.** Les calculs des exemples résolus sont justes ; les défauts sont surtout dans les générateurs.
+**Statut : intégré au build 89 (accord du propriétaire, 24/12/2026) avec les corrections ci-dessous.** Les calculs des exemples résolus sont justes ; les défauts sont surtout dans les générateurs.
 
 ## Bloquant (l'élève serait jugé à tort)
 1. **c5, P5 variante 3** (`x² + B`) : réutilise la formule du cas `Ax + B` ; la réponse déclarée « Vraie » est fausse sauf si X = A.

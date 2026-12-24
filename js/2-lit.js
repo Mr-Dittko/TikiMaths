@@ -1,5 +1,6 @@
-/* ===== 2 · DATA/GÉNÉRATEUR « CALCUL LITTÉRAL » (leçon c6). Aucun DOM.
-   nature : quelle nature, ou quelle expression · steps : dernière opération, puis nature avec termes ou facteurs. */
+/* ===== 2 · DATA/GÉNÉRATEUR « CALCUL LITTÉRAL » (6e : c1 · 5e : c2 à c11). Aucun DOM.
+   Modèles : deux par leçon (m1a/m1b = c1, p2 = c2, s3 = c3, v4 = c4, t5 = c5, nature/steps = c6, r7 = c7, d8 = c8, f9 = c9, k10 = c10, g11 = c11), e6 = évaluation 6e.
+   Les 4 choix sont différents en VALEUR. Corrections apportées au texte de Gemini : docs/contenu/calcul_litteral_lot1_corrections.md. */
 const LitKit = {
   _p(a) { return ExerciseGenerators._pick(a); },
   _n(v) { return String(v).replace('.', ','); },
@@ -49,8 +50,236 @@ const LitKit = {
     return q;
   },
 
-  question(kind) { return this[kind](); }
+  // ---------- outils ----------
+  _int(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); },
+  _r(v) { return Math.round(v * 100) / 100; },
+  _v(v) { return this._n(this._r(v)); },
+  _t(a, v = 'x') { return this._r(a) === 1 ? v : this._v(a) + v; },     // 1x s'écrit x
+  // bonne réponse + les 3 premières mauvaises différentes
+  _q(prompt, right, wrongs, explain) {
+    const w = [...new Set(wrongs.map(String))].filter(x => x !== String(right)).slice(0, 3);
+    return { prompt, ...this._choices(String(right), w), explain };
+  },
+  _sub(t, right, wrongs, e) { const q = this._q('', right, wrongs, ''); return { t, choices: q.choices, right: q.answerIndex, e }; },
+  _last(t, q) { return { t, choices: q.choices, right: q.answerIndex, e: q.explain }; },
+  _nums(v) { return [v + 1, v - 1, v + 2, v + 10, v - 2].filter(x => x > 0).map(x => this._v(x)); },
+  _ab(as, bs) { let a, b; do { a = this._p(as); b = this._p(bs); } while (a === b); return [a, b]; },
+
+  // ---------- c1 : suites de motifs (6e) ----------
+  _motif(a, b) { return [a + b, 2 * a + b, 3 * a + b]; },
+  m1a() {
+    const [a, b] = this._ab([2, 3, 4, 5, 6], [1, 2, 3, 4]), U = this._motif(a, b), R = 4 * a + b, obj = this._p(['allumettes', 'carreaux', 'jetons']);
+    return this._q(`Un motif compte ${U[0]}, puis ${U[1]}, puis ${U[2]} ${obj} aux étapes 1, 2 et 3. Combien à l’étape 4 ?`, R, [4 * (a + b), R - 1, R + 1], `On ajoute ${a} à chaque étape : ${U[2]} + ${a} = ${R}.`);
+  },
+  m1b() {
+    const [a, b] = this._ab([2, 3, 4, 5], [1, 2, 3]), U = this._motif(a, b), n = this._p([10, 12, 15, 20, 25]), R = a * n + b;
+    const obj = this._p(['allumettes', 'carreaux', 'places']);
+    const q = this._q(`Un motif compte ${U[0]}, puis ${U[1]}, puis ${U[2]} ${obj} aux étapes 1, 2 et 3. Combien à l’étape ${n} ?`, R, [(a + b) * n, a * n, a * (n - 1) + b, R + 1], `On a ${n} fois ${a}, plus la part fixe ${b} : ${a} × ${n} + ${b} = ${R}.`);
+    q.subs = [this._sub('Combien ajoute-t-on à chaque étape ?', a, [b, a + b, U[0] + 1, a + 1], `${U[1]} − ${U[0]} = ${a}.`),
+      this._sub('Quelle est la part fixe ?', b, [a, a + b, 0, b + 1], `${U[0]} − ${a} = ${b}.`), this._last(`Combien à l’étape ${n} ?`, q)];
+    return q;
+  },
+  e6(o) {
+    const k = o.k;
+    if (k === 1) return this.m1a();
+    if (k === 2) { const a = this._int(3, 8), n = this._p([4, 5, 6]), R = a * n;
+      return this._q(`Une suite compte ${a}, puis ${2 * a}, puis ${3 * a} bâtonnets aux étapes 1, 2 et 3. Combien à l’étape ${n} ?`, R, [R - a + 1, R + a, R - 1], `On calcule ${n} × ${a} = ${R}.`); }
+    const [a, b] = this._ab([2, 3, 4, 5, 6], [1, 2, 3, 4]), U = this._motif(a, b), T = `${U[0]}, puis ${U[1]}, puis ${U[2]}`;
+    if (k === 3) { const n = this._p([8, 10]), R = a * n + b;
+      return this._q(`Des tables collées offrent ${T} places pour 1, 2 et 3 tables. Combien de places avec ${n} tables ?`, R, [(a + b) * n, a * n, a * (n - 1) + b, R + 1], `On calcule ${a} × ${n} + ${b} = ${R}.`); }
+    if (k === 4) { const n = this._p([20, 30, 50]), R = a * n + b;
+      return this._q(`Règle : on multiplie l’étape par ${a}, puis on ajoute ${b}. Combien à l’étape ${n} ?`, R, [(a + b) * n, a * n, a * n - b], `On calcule ${a} × ${n} + ${b} = ${R}.`); }
+    if (k === 5) return this._q(`Une suite compte ${T} points. Quelle règle convient ?`, `Étape × ${a} + ${b}`, [`Étape × ${b} + ${a}`, `Étape × ${U[0]}`, `Étape + ${a}`], `On vérifie à l’étape 2 : 2 × ${a} + ${b} = ${U[1]}.`);
+    if (k === 6) { const s = this._p([2, 3, 4, 5, 7]), d = this._int(3, 7), R = s + 4 * d;
+      return this._q(`Quel nombre suit ? ${s} ; ${s + d} ; ${s + 2 * d} ; ${s + 3 * d}`, R, [R - 1, R + 1, s + 3 * d + s, R + d], `On ajoute ${d} à chaque fois : ${s + 3 * d} + ${d} = ${R}.`); }
+    if (k === 7) { const n = this._int(5, 10), t = a * n + b;
+      return this._q(`Règle : étape × ${a} + ${b}. À quelle étape obtient-on ${t} carreaux ?`, n, [n - 1, n + 1, n + 2], `On vérifie : ${a} × ${n} + ${b} = ${t}.`); }
+    if (k === 8) return this._q(`Une suite compte ${T} segments. Chaque étape en ajoute ${a}. Quelle est la part fixe ?`, b, [a, U[0], 0, b + 1], `À l’étape 1 : ${U[0]} − ${a} = ${b}.`);
+    if (k === 9) return this._q(`Une suite compte ${T} jetons. La règle « étape × ${U[0]} » convient-elle ?`, `Non : à l’étape 2, elle donne ${2 * U[0]}`,
+      [`Non : à l’étape 1, elle donne ${a}`, `Oui : à l’étape 1, elle donne ${U[0]}`, 'Oui : le nombre augmente'], `À l’étape 2 : 2 × ${U[0]} = ${2 * U[0]}, mais il y a ${U[1]} jetons.`);
+    const x = this._p([4, 6]), n = this._int(6, 15), V = this._motif(x, 2), R = x * n + 2;
+    return this._q(`Tables collées : ${V[0]} places avec 1 table, ${V[1]} avec 2, ${V[2]} avec 3. Combien avec ${n} tables ?`, R, [(x + 2) * n, x * n, x * n + 4], `On calcule ${x} × ${n} + 2 = ${R}.`);
+  },
+
+  // ---------- c2 : produire une expression ----------
+  p2a() {
+    const [a, b] = this._ab([2, 3, 4, 5, 6], [2, 3, 4, 5, 7, 8]);
+    const prompt = this._p([`Quelle expression désigne le produit de x par ${a}, augmenté de ${b} ?`,
+      `Un cahier coûte ${a} € et une trousse ${b} €. Quel est le prix, en euros, de x cahiers et une trousse ?`,
+      `On choisit x, on le multiplie par ${a}, puis on ajoute ${b}. Quelle expression obtient-on ?`]);
+    return this._q(prompt, `${a} × x + ${b}`, [`${b} × x + ${a}`, `${a} × (x + ${b})`, `${a + b} × x`], `On multiplie x par ${a}, puis on ajoute ${b}.`);
+  },
+  p2b(o = {}) {
+    const [a, b] = this._ab([2, 3, 4, 5, 6], [2, 3, 4, 5, 7]), v = o.v || this._p([1, 2, 3]);
+    const prompt = v === 1 ? `On choisit x, on ajoute ${b}, puis on multiplie par ${a}. Quelle expression obtient-on ?`
+      : v === 2 ? `Un rectangle a pour côtés ${a} et x + ${b}. Quelle expression donne son aire ?`
+      : `On achète ${a} carnets. Chacun contient x tickets adultes et ${b} tickets enfants. Combien de tickets ?`;
+    const q = this._q(prompt, `${a} × (x + ${b})`, [`${b} × (x + ${a})`, `${a} × x + ${b}`, `x + ${a} + ${b}`], `On écrit la somme x + ${b} entre parenthèses, puis on la multiplie par ${a}.`);
+    q.subs = [this._sub(v === 1 ? `Qu’obtient-on après avoir ajouté ${b} ?` : 'Quelle somme doit-on d’abord écrire ?', `x + ${b}`, [`x + ${a}`, `${b} × x`, `x − ${b}`], `On ajoute ${b} à x.`),
+      this._last(`On multiplie toute cette somme par ${a} : qu’écrit-on ?`, q)];
+    return q;
+  },
+
+  // ---------- c3 : écriture simplifiée ----------
+  s3a(o = {}) {
+    const a = this._int(2, 9);
+    if (o.e) { const [u, w] = this._p([['x', 'y'], ['a', 'b'], ['n', 'm']]); return this._q(`Écris plus simplement : ${a} × ${u} × ${u} + 1 × ${w}.`, `${a}${u}² + ${w}`, [`${2 * a}${u} + ${w}`, `${a}${u}²${w}`, `${a}${u}³ + ${w}`], `${u} × ${u} s’écrit ${u}², et 1 × ${w} s’écrit ${w}.`); }
+    const [u, w] = this._p([['x', 'y'], ['a', 'b'], ['n', 'm']]);
+    return this._q(`Écris plus simplement : ${u} × ${a} + 1 × ${w}.`, `${a}${u} + ${w}`, [`${u} + ${a}${w}`, `${a}${u}${w}`, `${a}${u} + ${a}${w}`], `On place ${a} devant ${u}, et 1 × ${w} s’écrit ${w}.`);
+  },
+  s3b() {
+    const [a, b] = this._ab([2, 3, 4, 5, 6], [2, 3, 4, 5, 7]), v = this._p([1, 2, 3]), p = v === 2 ? '³' : '²', op = v === 2 ? '²' : '³';
+    const long = `${a} × x × x${v === 2 ? ' × x' : ''}`, tail = v === 3 ? `${b}x` : `${b}(x + 1)`, first = `${a}x${p}`;
+    const wrongs = [`${(v === 2 ? 3 : 2) * a}x + ${tail}`, `${a}x${op} + ${tail}`, v === 3 ? `${first} + x + ${b}` : `${first} + ${b}x + 1`];
+    const q = this._q(`Écris plus simplement : ${long} + ${v === 3 ? `x × ${b}` : `${b} × (x + 1)`}.`, `${first} + ${tail}`, wrongs, `x${p} remplace les x multipliés entre eux, et on supprime les signes × restants.`);
+    q.subs = [this._sub(`Comment s’écrit ${long} ?`, first, [`${(v === 2 ? 3 : 2) * a}x`, `${a}x${op}`, `${a} + x${p}`], `On écrit ${first}.`), this._last('Quelle est l’écriture complète ?', q)];
+    return q;
+  },
+
+  // ---------- c4 : substitution ----------
+  v4a() {
+    const v = this._p([1, 2, 3]);
+    const a = this._p(v === 2 ? [2, 4, 6] : [2, 3, 4, 5, 6]), b = this._p(v === 2 ? [1, 3, 5] : [3, 4, 5, 7, 8]), x = this._p(v === 2 ? [0.5, 1.5, 2.5, 3.5] : [2, 3, 4, 5, 6]), R = this._r(a * x + b), X = this._v(x);
+    const prompt = v === 3 ? `Un abonnement coûte ${a}x + ${b} euros pour x mois. Quel est le coût pour x = ${X} ?` : `Calcule la valeur de ${a}x + ${b} pour x = ${X}.`;
+    const w = [a + x + b, (a + b) * x, a * x, Number.isInteger(x) ? a * 10 + x + b : R + 2, R + 1].map(n => this._v(n));
+    return this._q(prompt, this._v(R), w, `On calcule ${a} × ${X} + ${b} = ${this._v(R)}.`);
+  },
+  v4b() {
+    const a = this._p([2, 3, 4]), b = this._p([1, 3, 5, 7]), x = this._int(2, 5), R = a * x * x + b;
+    const prompt = this._p([`Calcule la valeur de ${a}x² + ${b} pour x = ${x}.`, `L’aire d’une figure vaut ${a}x² + ${b}, en cm². Calcule-la pour x = ${x}.`, `Un score vaut ${a}x² + ${b} points au niveau x. Calcule-le pour x = ${x}.`]);
+    const q = this._q(prompt, R, [2 * a * x + b, (a * x) ** 2 + b, a + x * x + b, a * x * x, a * x + b, R + 1], `x² = ${x * x}, puis ${a} × ${x * x} + ${b} = ${R}.`);
+    q.subs = [this._sub(`Combien vaut x² pour x = ${x} ?`, x * x, [2 * x, x + 2, x * x + 1, 10 * x + 2], `${x} × ${x} = ${x * x}.`), this._last(`Combien vaut ${a}x² + ${b} ?`, q)];
+    return q;
+  },
+
+  // ---------- c5 : tester une égalité ----------
+  _val(g, d) { return `${g} à gauche, ${d} à droite`; },
+  _test(prompt, G, D) {
+    const ok = G === D, v = (x, y) => (x === y ? 'Vraie : ' : 'Fausse : ') + this._val(x, y);
+    const wrongs = ok ? [v(G + 2, G + 2), v(G, G + 2), v(G - 2, G)] : [v(G, G), v(D, D), v(G + 2, D), v(D + 2, D + 2), v(G, D + 1)];
+    return this._q(prompt, v(G, D), wrongs, `À gauche on trouve ${G}, à droite ${D} : l’égalité est ${ok ? 'vraie' : 'fausse'}.`);
+  },
+  t5a() {
+    const sq = Math.random() < 1 / 3, ok = Math.random() < 0.5, C = this._p([2, 3]);
+    for (;;) {
+      const A = this._int(4, 6), x = this._int(2, 5), b = this._int(1, 4), G = sq ? x * x + b : A * x + b, d = G - C * x + (ok ? 0 : this._int(2, 4));
+      if (d > 0) return this._test(`L’égalité ${sq ? 'x²' : `${A}x`} + ${b} = ${C}x + ${d} est-elle vraie pour x = ${x} ?`, G, C * x + d);
+    }
+  },
+  t5b() {
+    const ok = Math.random() < 0.5;
+    for (;;) {
+      const A = this._p([2, 3, 4]), b = this._p([2, 3, 4]), C = this._p([2, 3]), x = this._int(2, 5), G = A * (x + b), d = G - C * x + (ok ? 0 : this._p([2, 3])), M = C * x + d;
+      if (d <= 0) continue;
+      const q = this._test(this._p([`L’égalité ${A}(x + ${b}) = ${C}x + ${d} est-elle vraie pour x = ${x} ?`,
+        `Deux programmes donnent ${A}(x + ${b}) et ${C}x + ${d}. L’égalité est-elle vraie pour x = ${x} ?`]), G, M);
+      q.subs = [this._sub(`Que vaut ${A}(x + ${b}) ?`, G, [A * x + b, A + x + b, G + 1, G + 2], `${A} × (${x} + ${b}) = ${G}.`),
+        this._sub(`Que vaut ${C}x + ${d} ?`, M, [C + x + d, (C + d) * x, M + 1, M + 2], `${C} × ${x} + ${d} = ${M}.`), this._last('L’égalité est-elle vraie ?', q)];
+      return q;
+    }
+  },
+
+  // ---------- c7 : réduire ----------
+  r7a() {
+    const v = this._p([1, 2, 3]), t = (k, p = '') => this._t(k) + p;
+    let a, b;
+    if (v === 1) [a, b] = [this._int(2, 7), this._int(1, 5)];
+    else if (v === 2) [a, b] = this._ab([1.2, 2.4, 3.5, 5.2], [1.3, 2.1, 3.4, 4.5]);
+    else [a, b] = [this._int(6, 9), this._int(1, 4)];
+    const R = this._r(v === 3 ? a - b : a + b), op = v === 3 ? '−' : '+';
+    const wrongs = v === 3 ? [t(a + b), this._v(R), t(R, '²'), t(R + 1)] : [t(a * b), t(Math.abs(a - b)), t(R, '²'), t(R + 1), t(R - 1)];
+    return this._q(`Réduis : ${t(a)} ${op} ${t(b)}.`, t(R), wrongs, `On calcule avec les nombres devant x : ${this._v(a)} ${op} ${this._v(b)} = ${this._v(R)}.`);
+  },
+  r7b() {
+    let a, b, c, d;
+    do { a = this._int(2, 5); b = this._int(1, 4); c = this._int(2, 5); d = this._int(1, 4); } while (b === c);
+    const e = `${a}x + ${c} + ${this._t(b)} + ${d}`, R = `${a + b}x + ${c + d}`;
+    const prompt = this._p([`Réduis : ${e}.`, `Un quadrilatère a pour côtés ${a}x, ${c}, ${this._t(b)} et ${d}. Quel est son périmètre réduit ?`, `On paie ${a}x + ${c} euros le matin et ${this._t(b)} + ${d} euros le soir. Quelle est la dépense réduite ?`]);
+    const q = this._q(prompt, R, [`${a + c}x + ${b + d}`, `${a + b + c + d}x`, `${a + b}x² + ${c + d}`], `${a}x + ${this._t(b)} = ${a + b}x et ${c} + ${d} = ${c + d}.`);
+    q.subs = [this._sub(`Que vaut ${a}x + ${this._t(b)} ?`, `${a + b}x`, [`${a * b + 1}x`, `${a + b}x²`, `${a + b + 1}x`], `${a} + ${b} = ${a + b}.`), this._last('Quelle est l’expression réduite ?', q)];
+    return q;
+  },
+
+  // ---------- c8 : développer ----------
+  d8a() {
+    const v = this._p([1, 2, 3]);
+    let k, b;
+    do { k = this._int(2, 7); b = this._p([2, 3, 4, 5, 8]); } while (k === 2 && b === 2);
+    const e = v === 3 ? `(x + ${b}) × ${k}` : `${k}(x ${v === 2 ? '−' : '+'} ${b})`, s = v === 2 ? '−' : '+';
+    const wrongs = v === 2 ? [`${k}x − ${b}`, `${k}x + ${k * b}`, `x − ${k * b}`] : [`${k}x + ${b}`, `${k}x + ${k + b}`, `${k + k * b}x`];
+    return this._q(`Développe : ${e}.`, `${k}x ${s} ${k * b}`, wrongs, `On multiplie x et ${b} par ${k}.`);
+  },
+  d8b(o = {}) {
+    let k, a, b;
+    do { k = this._int(2, 6); a = this._int(2, 4); b = this._int(2, 5); } while (k === 2 && b === 2);
+    const v = o.v || this._p([1, 2, 3]), s = v === 2 ? '−' : '+', K = k * a, kb = k * b;
+    const prompt = v === 3 ? `Un rectangle a pour côtés ${k} et ${a}x + ${b}. Quelle est son aire développée ?` : `Développe : ${k}(${a}x ${s} ${b}).`;
+    const wrongs = v === 2 ? [`${K}x − ${b}`, `${K}x + ${kb}`, `${a}x − ${kb}`] : [`${K}x + ${b}`, `${a}x + ${kb}`, `${K + kb}x`];
+    const q = this._q(prompt, `${K}x ${s} ${kb}`, wrongs, `${k} × ${a}x = ${K}x et ${k} × ${b} = ${kb}.`);
+    q.subs = [this._sub(`Que vaut ${k} × ${a}x ?`, `${K}x`, [`${k + a}x`, `${a}x`, `${K}x²`], `${k} × ${a} = ${K}.`), this._last('Quelle est l’expression développée ?', q)];
+    return q;
+  },
+
+  // ---------- c9 : factoriser ----------
+  _gcd(a, b) { return b ? this._gcd(b, a % b) : a; },
+  f9a() {
+    const v = this._p([1, 2, 3]);
+    if (v === 3) { const k = this._int(2, 9); return this._q(`Factorise : ${k}x + ${k}.`, `${k}(x + 1)`, [`${k}(x + ${k})`, `${k}(x − 1)`, `${k}x`], `${k}x + ${k} = ${k} × x + ${k} × 1.`); }
+    let a, b;
+    do { a = this._p([1, 2, 3]); b = this._p([2, 3, 5]); } while (this._gcd(a, b) !== 1);
+    const k = this._int(2, 6), s = v === 2 ? '−' : '+', o = v === 2 ? '+' : '−', ax = this._t(a), K = this._t(k * a);
+    const wrongs = v === 2 ? [`${k}(${ax} − ${k * b})`, `${k}(${ax} ${o} ${b})`, `${k}(${K} − ${b})`] : [`${k}(${ax} + ${k * b})`, `${k}(${K} + ${b})`, `${k * a + k * b}x`];
+    return this._q(`Factorise ${K} ${s} ${k * b} par ${k}.`, `${k}(${ax} ${s} ${b})`, wrongs, `On écrit ${k} × ${ax} ${s} ${k} × ${b}.`);
+  },
+  f9b() {
+    const [a, b] = this._p([[2, 3], [2, 5], [3, 5]]), k = this._int(3, 7), v = this._p([1, 2, 3]), s = v === 2 ? '−' : '+', o = v === 2 ? '+' : '−', K = `${k * a}x`;
+    const prompt = v === 3 ? `Un périmètre vaut ${K} + ${k * b}. Factorise-le au maximum.` : `Factorise au maximum : ${K} ${s} ${k * b}.`;
+    const q = this._q(prompt, `${k}(${a}x ${s} ${b})`, [`${k}(${a}x ${s} ${k * b})`, `${k}(${K} ${s} ${b})`, `${k}(${a}x ${o} ${b})`], `Le plus grand facteur commun est ${k} : ${k} × ${a}x ${s} ${k} × ${b}.`);
+    q.subs = [this._sub(`Quel est le plus grand facteur commun à ${k * a} et ${k * b} ?`, k, [1, k * a, k * b], `${k * a} = ${k} × ${a} et ${k * b} = ${k} × ${b}.`), this._last(`Comment factorise-t-on par ${k} ?`, q)];
+    return q;
+  },
+
+  // ---------- c10 : contre-exemple ----------
+  k10a(o = {}) {
+    const v = o.v || this._p([1, 2, 3]);
+    if (v === 3) {
+      const r = this._p([1, 3, 5, 7]), w = this._mix([0, 2, 4, 6, 8]).slice(0, 3);
+      return this._q('« Pour tout entier n, n² + 1 est impair. » Quelle valeur est un contre-exemple ?', `n = ${r}`, w.map(x => `n = ${x}`), `${r}² + 1 = ${r * r + 1} : ce nombre est pair.`);
+    }
+    const k = this._int(v === 1 ? 2 : 3, 9), x = k + 1;
+    if (v === 1) return this._q(`« Pour tout x, x² = ${k}x. » Quelle valeur est un contre-exemple ?`, `x = ${x}`, ['x = 0', `x = ${k}`, 'Aucune'], `${x}² = ${x * x}, mais ${k} × ${x} = ${k * x}.`);
+    return this._q(`« Pour tout x, x² + ${k} = ${k + 1}x. » Quelle valeur est un contre-exemple ?`, `x = ${x}`, ['x = 1', `x = ${k}`, 'Aucune'], `On trouve ${x * x + k} à gauche et ${(k + 1) * x} à droite.`);
+  },
+  k10b() {
+    const k = this._int(2, 5), b = this._int(2, 4), x = this._int(2, 4), v = this._p(['dist', 'square', 'sum', 'trueDist', 'trueSum']);
+    const [L, R, G, D] = {
+      dist: [`${k}(x + ${b})`, `${k}x + ${b}`, k * (x + b), k * x + b], trueDist: [`${k}(x + ${b})`, `${k}x + ${k * b}`, k * (x + b), k * x + k * b],
+      square: [`(x + ${b})²`, `x² + ${b * b}`, (x + b) ** 2, x * x + b * b], sum: [`${k} + ${b}x`, `${k + b}x`, k + b * x, (k + b) * x], trueSum: [`${k}x + ${b}x`, `${k + b}x`, (k + b) * x, (k + b) * x]
+    }[v];
+    const same = G === D, A = ['C’est un contre-exemple : l’affirmation est fausse', 'Pas un contre-exemple : on ne peut pas conclure', 'Cet essai prouve qu’elle est vraie', 'Les membres diffèrent, mais elle reste vraie'];
+    const right = A[same ? 1 : 0];
+    const q = this._q(`On affirme : « Pour tout x, ${L} = ${R}. » Teste avec x = ${x}.`, right, A.filter(t => t !== right), same ? `Les deux membres valent ${G}. Un essai ne prouve rien.` : `On trouve ${G} et ${D} : x = ${x} réfute l’affirmation.`);
+    q.subs = [this._sub(`Que vaut ${L} pour x = ${x} ?`, G, this._nums(G), `On trouve ${G}.`), this._sub(`Que vaut ${R} pour x = ${x} ?`, D, this._nums(D), `On trouve ${D}.`), this._last('Que peux-tu conclure ?', q)];
+    return q;
+  },
+
+  // ---------- c11 : démontrer ----------
+  g11a() {
+    const k = this._int(2, 7), b = this._int(1, 4), e = `${k}n + ${k * b}`;
+    const prompt = this._p([`Un calcul donne ${e}, avec n entier. Quelle écriture prouve que c’est un multiple de ${k} ?`,
+      `Un périmètre vaut ${e}, avec n entier. Quelle écriture montre que c’est un multiple de ${k} ?`, `Un programme donne ${e}, avec n entier. Quelle écriture prouve qu’il est divisible par ${k} ?`]);
+    return this._q(prompt, `${k}(n + ${b})`, [`${k}(n + ${k * b})`, `${k}(n − ${b})`, `${k}n`], `${e} = ${k}(n + ${b}) : c’est un multiple de ${k}.`);
+  },
+  g11b() {
+    const k = this._int(2, 6), b = this._int(2, 5), kb = k * b, e = `${k}(x + ${b}) − ${kb}`;
+    const prompt = this._p([`On ajoute ${b} à x, on multiplie par ${k}, puis on soustrait ${kb}. Qu’obtient-on toujours ?`, `Que vaut toujours ${e} ?`, `Un jeu donne ${e} points pour une mise x. Combien obtient-on toujours ?`]);
+    const q = this._q(prompt, `${k}x`, [`${k}x + ${b}`, `${k}x + ${2 * kb}`, `${kb}`], `${e} = ${k}x + ${kb} − ${kb} = ${k}x.`);
+    q.subs = [this._sub(`Développe ${k}(x + ${b}).`, `${k}x + ${kb}`, [`${k}x + ${b}`, `x + ${kb}`, `${k}x + ${k + b}`], `${k} × x + ${k} × ${b}.`), this._last(`On soustrait ${kb} : que reste-t-il ?`, q)];
+    return q;
+  },
+
+  question(kind, o) { return this[kind](o || {}); }
 };
 
-for (const kind of ['nature', 'steps'])
-  ExerciseGenerators.KINDS.medium.push({ grade: 2, cat: 'litteral', make() { return LitKit.question(kind); } });
+for (const [grade, kinds] of [[1, ['m1a', 'm1b']], [2, ['p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b']]])
+  for (const kind of kinds) ExerciseGenerators.KINDS.medium.push({ grade, cat: 'litteral', make() { return LitKit.question(kind); } });

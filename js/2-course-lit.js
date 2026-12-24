@@ -1,6 +1,98 @@
-/* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : leçon c6 (fusion des versions Claude et Gemini, choisie par l’enseignant). */
+/* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : 6e (c1) et 5e (c2 à c11). Texte de Gemini corrigé (docs/contenu/calcul_litteral_lot1_corrections.md) ;
+   c6 : fusion des versions Claude et Gemini, choisie par l'enseignant. */
+// Une leçon au format habituel : objectif, rappel, découverte, pas à pas, deux exercices, (démonstration), piège, texte à trous, bilan, quiz.
+const LitLesson = (id, level, title, goal, d) => ({ id, level, title, goal, pages: [
+  { t: 'text', k: 'goal', html: d.aim },
+  { t: 'quiz', title: 'Rappel', grid: true, qs: d.recall.map(([p, c, e]) => ({ p, c, a: 0, e })) },
+  { t: 'text', k: 'discover', title: d.see[0], html: d.see[1] },
+  { t: 'steps', title: d.walk[0], intro: d.walk[1], steps: d.walk[2] },
+  { t: 'try', spec: { lit: d.kinds[0] }, grid: true, label: 'À toi' },
+  { t: 'try', spec: { lit: d.kinds[1] }, stepQ: true, compact: true, grid: true, label: 'À toi : par étapes' },
+  ...(d.proof ? [{ t: 'text', k: 'proof', html: d.proof }] : []),
+  { t: 'text', k: 'trap', html: d.trap },
+  { t: 'cloze', title: 'Je prépare mon bilan', parts: d.cloze.map(([text, blanks, distract, ex]) => ({ text, blanks, distract, ex })) },
+  { t: 'cahier', title: 'Bilan : ' + d.note[0], lines: d.note[1] },
+  { t: 'quiz', title: 'Je vérifie', grid: true, qs: d.check.map(([p, c, e, a]) => ({ p, c, a: a || 0, e })) }
+] });
+// Petits dessins (suites de motifs)
+const LitDraw = {
+  svg(w, body) { return `<svg viewBox="0 0 ${w} 40" width="100%" style="max-height:64px" role="img" aria-label="Trois étapes du motif" fill="none" stroke="currentColor" stroke-width="2">${body}</svg>`; },
+  squares() { let x = 6, o = ''; for (let n = 1; n <= 3; n++) { for (let k = 0; k < n; k++) o += `<rect x="${x + 20 * k}" y="10" width="20" height="20"/>`; x += 20 * n + 26; } return this.svg(184, o); },
+  tables() { let x = 8, o = ''; for (let n = 1; n <= 3; n++) { o += `<rect x="${x}" y="13" width="${22 * n}" height="14"/><circle cx="${x - 4}" cy="20" r="3"/><circle cx="${x + 22 * n + 4}" cy="20" r="3"/>`; for (let k = 0; k < n; k++) for (const [dx, y] of [[6, 7], [16, 7], [6, 33], [16, 33]]) o += `<circle cx="${x + 22 * k + dx}" cy="${y}" r="3"/>`; x += 22 * n + 30; } return this.svg(218, o); }
+};
 CHAPTERS.lit.courseIntro = 'Des leçons courtes : une idée par page.';
 CHAPTERS.lit.course = [
+LitLesson('c1', '6e', 'Suites de motifs évolutifs', 'étape 20 sans tout dessiner', {
+  aim: 'Tu sauras repérer la régularité d’une suite de motifs et trouver le nombre d’éléments d’une étape, sans tout dessiner.',
+  recall: [['Calcule 3 × 10.', ['30', '13', '33', '300'], 'Trois dizaines font trente.'], ['Calcule 4 × 10 + 2.', ['42', '48', '16', '40'], 'La multiplication d’abord : 40, puis 42.']],
+  see: ['Des carrés en allumettes', LitDraw.squares() + 'Étapes 1, 2, 3 : 4, 7, 10 allumettes.<br>① Une allumette reste fixe à gauche.<br>② Chaque étape en ajoute 3.<br>③ Étape 20 : 3 × 20 + 1 = 61.'],
+  walk: ['Des tables accolées', LitDraw.tables() + '1, 2, 3 tables : 6, 10, 14 chaises. Et pour 15 tables ?', ['Part fixe : 2 chaises aux deux bouts.', 'Chaque table ajoute 4 chaises.', 'On vérifie sur 3 tables : 4 × 3 + 2 = 14.', 'Pour 15 tables : 4 × 15 + 2 = 62.']],
+  kinds: ['m1a', 'm1b'],
+  trap: 'Ne multiplie pas l’étape 1 par le numéro de l’étape !<br>Étape 1 : 4 allumettes.<br>Multiplier par 2 donnerait 8.<br>Or l’étape 2 en compte 7 : un côté est partagé.',
+  cloze: [['Pour prolonger une suite de motifs, on repère sa {{a}}.', { a: 'régularité' }, ['couleur', 'hauteur', 'moitié'], 'Ex. : 4, 7, 10, on ajoute toujours 3.'],
+    ['On décompose le motif en une part {{a}} et une part qui augmente.', { a: 'fixe' }, ['nulle', 'décimale', 'paire'], 'Ex. : dans 3 × 20 + 1, le nombre 1 ne change pas.'],
+    ['On vérifie sa règle sur les {{a}} étapes avant d’aller loin.', { a: 'premières' }, ['dernières', 'grandes', 'paires'], 'Ex. : on teste les étapes 1, 2 et 3.']],
+  note: ['suites de motifs', ['<strong>Titre :</strong> Suites de motifs évolutifs.', 'Une suite de motifs suit une [[régularité]].', 'On repère la [[part fixe]] et l’[[ajout]] à chaque étape.', 'Sans part fixe : [[ajout]] multiplié par l’étape.', 'Avec part fixe : on ajoute ensuite la part fixe.', 'Ex. : 3, 6, 9. Étape 20 : 3 × 20 = 60.', 'Ex. : 4, 7, 10. Étape 20 : 3 × 20 + 1 = 61.']],
+  check: [['Étapes 1, 2, 3 : 5, 9, 13 jetons. Combien à l’étape 4 ?', ['17', '16', '18', '20'], 'On ajoute 4 jetons : 13 + 4 = 17.'],
+    ['Règle : étape × 5, puis + 2. Combien à l’étape 10 ?', ['52', '70', '50', '17'], 'On calcule 5 × 10 + 2 = 52.'],
+    ['Étapes 1, 2, 3 : 6, 10, 14 cubes. Qu’est-ce qui est vrai ?', ['On ajoute 4', 'Part fixe : 2', 'Étape 10 : 42', 'Étape 10 : 60'], 'On ajoute 4, avec une part fixe de 2 : 4 × 10 + 2 = 42.', [0, 1, 2]]]
+}),
+LitLesson('c2', '5e', 'Produire une expression littérale', 'choisir x, puis écrire', {
+  aim: 'Tu sauras traduire une formule ou un programme de calcul avec une lettre, comme x ou n.',
+  recall: [['Quel est le double de 9 ?', ['18', '11', '81', '27'], 'Le double : 2 × 9 = 18.'], ['On choisit 5, on multiplie par 3, puis on ajoute 4. Résultat ?', ['19', '27', '12', '15'], '5 × 3 = 15, puis 15 + 4 = 19.']],
+  see: ['Un programme', 'Choisir x, multiplier par 4, ajouter 7.<br>① On part du nombre : x.<br>② On multiplie : 4 × x.<br>③ On ajoute 7 : 4 × x + 7.'],
+  walk: ['Avec des parenthèses', 'Choisir n, ajouter 5, puis multiplier par 3.', ['On part du nombre n.', 'On ajoute 5 : n + 5.', 'On multiplie tout le résultat par 3 : il faut des parenthèses.', 'On obtient 3 × (n + 5).']],
+  kinds: ['p2a', 'p2b'],
+  trap: 'L’ordre du programme compte !<br>Pour x = 4 :<br>(4 + 5) × 3 = 27<br>4 × 3 + 5 = 17<br>Sans parenthèses, la multiplication passe d’abord.',
+  cloze: [['Dans une expression littérale, une {{a}} représente un nombre.', { a: 'lettre' }, ['virgule', 'fraction', 'unité'], 'Ex. : 4 × x + 7.'],
+    ['Pour un entier n, n + 1 est son {{a}} et n − 1 son {{b}}.', { a: 'successeur', b: 'prédécesseur' }, ['double', 'carré', 'triple'], 'Ex. : autour de 6, on trouve 5 et 7.'],
+    ['Si une addition passe avant une multiplication, il faut des {{a}}.', { a: 'parenthèses' }, ['accolades', 'unités', 'virgules'], 'Ex. : 3 × (x + 5).']],
+  note: ['produire une expression', ['<strong>Titre :</strong> Produire une expression littérale.', 'Une [[lettre]] représente un nombre variable.', 'Double : 2 × n. Triple : 3 × n. Carré : n × n.', '[[Successeur]] : n + 1. [[Prédécesseur]] : n − 1.', 'Des [[parenthèses]] si une somme passe avant un produit.', 'Ex. : ajouter 5, puis multiplier par 3 : 3 × (x + 5).']],
+  check: [['Aire d’un rectangle de côtés L et 4 ?', ['4 × L', '4 + L', '2 × L + 8', 'L × L'], 'Aire : un côté multiplié par l’autre.'],
+    ['Prédécesseur de l’entier n ?', ['n − 1', 'n + 1', 'n − 2', '2 × n'], 'C’est l’entier juste avant n.'],
+    ['Choisir x, soustraire 3, puis multiplier par 5 :', ['5 × (x − 3)', '3 × (x − 5)', '5 × x − 3', 'x − 3 × 5'], 'La soustraction passe avant grâce aux parenthèses.']]
+}),
+LitLesson('c3', '5e', 'Simplifier une écriture littérale', 'x² et x³', {
+  aim: 'Tu sauras supprimer le signe × quand c’est permis, et utiliser x² et x³.',
+  recall: [['Calcule 1 × 7.', ['7', '1', '8', '17'], 'Multiplier par 1 ne change rien.'], ['Calcule 5 × 5.', ['25', '10', '55', '15'], 'Le carré de 5 vaut 25.']],
+  see: ['Alléger', 'Écrire plus simplement a × 5 + 1 × b.<br>① Le nombre se place devant : 5a.<br>② 1 × b s’écrit b.<br>③ Le signe + reste : 5a + b.'],
+  walk: ['Parenthèse et carré', 'Simplifie 3 × (x + 2) + y × y.', ['Devant la parenthèse, on supprime × : 3(x + 2).', 'y × y s’écrit y².', 'Le signe + reste.', 'On obtient 3(x + 2) + y².']],
+  kinds: ['s3a', 's3b'],
+  trap: 'Ne confonds pas x² et 2x !<br>Pour x = 5 :<br>x² = 25<br>2x = 10<br>Entre deux nombres, on garde × : 2 × 3 n’est pas 23.',
+  cloze: [['On peut supprimer le signe × devant une {{a}}.', { a: 'lettre' }, ['virgule', 'somme', 'division'], 'Ex. : 5 × a s’écrit 5a.'],
+    ['x × x s’écrit {{a}} et x × x × x s’écrit {{b}}.', { a: 'x²', b: 'x³' }, ['2x', '3x', 'x + 2'], 'Ex. : pour x = 3, on trouve 9 puis 27.'],
+    ['Dans un produit, le {{a}} s’écrit avant la lettre.', { a: 'nombre' }, ['signe', 'carré', 'reste'], 'Ex. : a × 7 s’écrit 7a.']],
+  note: ['écriture simplifiée', ['<strong>Titre :</strong> Simplifier une écriture littérale.', 'On supprime × devant une [[lettre]] ou une [[parenthèse]].', 'Le [[nombre]] s’écrit devant : a × 4 = 4a.', '1 × x = x et 0 × x = 0.', 'x × x = [[x²]] et x × x × x = [[x³]].', 'Entre deux nombres, on garde × : 2 × 5 = 10.']],
+  check: [['Écriture simplifiée de c × c × c ?', ['c³', 'c²', '3c', 'c + 3'], 'Trois facteurs égaux à c : c³.'],
+    ['Écriture simplifiée de x × 6 + 1 × y ?', ['6x + y', 'x + 6y', '6xy', '6x + 6y'], '6 se place devant x, et 1 × y s’écrit y.'],
+    ['Quelles égalités sont vraies pour tout x ?', ['x × 4 = 4x', 'x × x = x²', '0 × x = 0', 'x + x = x²'], 'x + x vaut 2x, pas x².', [0, 1, 2]]]
+}),
+LitLesson('c4', '5e', 'Calculer par substitution', 'remplacer x par un nombre', {
+  aim: 'Substituer, c’est remplacer la lettre par un nombre. Tu sauras calculer la valeur d’une expression.',
+  recall: [['Calcule 6².', ['36', '12', '18', '62'], '6² = 6 × 6 = 36.'], ['Calcule 2 + 3 × 4.', ['14', '20', '24', '9'], 'La multiplication d’abord.']],
+  see: ['Remplacer x', 'A = 5x + 3 pour x = 4.<br>① Le signe caché : 5 × x + 3.<br>② On remplace : 5 × 4 + 3.<br>③ On calcule : A = 23.'],
+  walk: ['Avec un carré', 'B = 2x² + 5 pour x = 3.', ['On écrit B = 2 × x² + 5.', 'On remplace : B = 2 × 3² + 5.', 'Le carré d’abord : 3² = 9, puis 2 × 9 = 18.', 'On ajoute 5 : B = 23.']],
+  kinds: ['v4a', 'v4b'],
+  trap: 'Ne colle pas les chiffres !<br>Pour x = 4, 5x vaut 20, pas 54.<br>Dans 3x², seul x est au carré.<br>Pour x = 2 : 3 × 4 = 12, pas 36.',
+  cloze: [['Avant de remplacer, on rétablit les signes {{a}} cachés.', { a: '×' }, ['+', '−', '='], 'Ex. : 7x + 2 cache un produit.'],
+    ['Dans 3x², le {{a}} porte seulement sur x.', { a: 'carré' }, ['double', 'triple', 'quotient'], 'Ex. : pour x = 5, on calcule 3 × 25.']],
+  note: ['substitution', ['<strong>Titre :</strong> Calculer par substitution.', '[[Substituer]] : remplacer la lettre par un nombre.', 'On rétablit les signes [[×]] cachés.', 'Parenthèses, puissances, × et ÷, puis + et −.', 'Dans ax², on calcule d’abord [[x²]].', 'Ex. : pour x = 3, 5x + 2 = 17.', 'Ex. : pour x = 3, 2x² + 5 = 23.']],
+  check: [['Valeur de 4x − 5 pour x = 3 ?', ['7', '38', '2', '12'], '4 × 3 − 5 = 7.'], ['Valeur de 5x² pour x = 2 ?', ['20', '100', '10', '25'], '2² = 4, puis 5 × 4 = 20.'],
+    ['Valeur de 3x + 4y pour x = 2 et y = 1,5 ?', ['12', '11,5', '13,5', '10'], '6 + 6 = 12.']]
+}),
+LitLesson('c5', '5e', 'Tester une égalité', 'gauche, droite : vraie ?', {
+  aim: 'Une égalité a un membre de gauche et un membre de droite. Tu sauras tester si elle est vraie pour un nombre.',
+  recall: [['Valeur de 3x + 2 pour x = 4 ?', ['14', '18', '36', '9'], '3 × 4 + 2 = 14.'], ['Valeur de 2(x + 3) pour x = 4 ?', ['14', '11', '26', '9'], '2 × 7 = 14.']],
+  see: ['Deux calculs séparés', '3x + 2 = 2x + 7, pour x = 5.<br>① À gauche : 3 × 5 + 2 = 17.<br>② À droite : 2 × 5 + 7 = 17.<br>③ Même valeur : l’égalité est <strong>vraie</strong>.'],
+  walk: ['Une égalité fausse', '4x − 1 = 2x + 9, pour x = 3.', ['À gauche : 4 × 3 − 1 = 11.', 'À droite : 2 × 3 + 9 = 15.', 'On compare : 11 ≠ 15.', 'L’égalité est <strong>fausse</strong> pour x = 3.']],
+  kinds: ['t5a', 't5b'],
+  trap: 'N’écris pas = avant d’avoir calculé !<br>4 × 3 − 1 = 2 × 3 + 9 serait faux.<br>Calcule à gauche, puis à droite.<br>Compare à la fin.',
+  cloze: [['Pour tester une égalité, on calcule chaque {{a}} séparément.', { a: 'membre' }, ['produit', 'facteur', 'carré'], 'Ex. : d’abord à gauche, puis à droite.'],
+    ['Si les deux valeurs sont égales, l’égalité est {{a}} pour ce nombre.', { a: 'vraie' }, ['fausse', 'nulle', 'impaire'], 'Ex. : 17 et 17.']],
+  note: ['tester une égalité', ['<strong>Titre :</strong> Tester une égalité.', 'Elle a un [[membre de gauche]] et un [[membre de droite]].', 'On calcule chaque membre [[séparément]].', 'Valeurs égales : l’égalité est [[vraie]].', 'Valeurs différentes : elle est [[fausse]].', 'Ex. : 3x + 2 = 2x + 7 est vraie pour x = 5.', 'Ex. : 4x − 1 = 2x + 9 est fausse pour x = 3.']],
+  check: [['5x − 3 = 3x + 5, pour x = 4 :', ['Vraie : 17 et 17', 'Vraie : 20 et 20', 'Fausse : 17 et 15', 'Fausse : 12 et 17'], '5 × 4 − 3 = 17 et 3 × 4 + 5 = 17.'],
+    ['x² = 3x, pour x = 2 :', ['Fausse : 4 et 6', 'Fausse : 4 et 5', 'Vraie : 6 et 6', 'Vraie : 4 et 4'], '2² = 4 et 3 × 2 = 6.']]
+}),
   { id: 'c6', level: '5e', title: 'Reconnaître une somme ou un produit', goal: 'somme ou produit ?', pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras reconnaître la nature d’une expression avec une lettre : somme, différence ou produit.' },
     { t: 'quiz', title: 'Rappel', grid: true, qs: [
@@ -32,5 +124,72 @@ CHAPTERS.lit.course = [
       { p: 'Quelle est la nature de 7x − 2 ?', c: ['Une différence', 'Un produit', 'Une somme', 'Un quotient'], a: 0, e: 'On multiplie d’abord, la soustraction vient en dernier.' },
       { p: 'Quelles expressions sont des produits ?', c: ['5x', '(x + 2)(x − 3)', '2(x + 1) + 4', 'x² + 9'], a: [0, 1], e: 'Un produit se termine par une multiplication, même si le signe × est caché.' },
       { p: 'Quels sont les facteurs de 6(x − 4) ?', c: ['6 et x − 4', '6x et 4', '6 et x', 'x et 4'], a: 0, e: 'On multiplie 6 par la parenthèse entière.' }] }
-  ] }
+  ] },
+LitLesson('c7', '5e', 'Réduire une expression', 'ax + bx', {
+  aim: 'Réduire, c’est écrire avec le moins de termes possible. Tu sauras regrouper les termes en x.',
+  recall: [['Écriture simplifiée de 1 × x ?', ['x', '1', 'x²', '1 + x'], 'Multiplier par 1 ne change rien.'], ['Calcule 5,2 + 3,4.', ['8,6', '8,8', '7,6', '9,6'], 'Unités avec unités, dixièmes avec dixièmes.']],
+  see: ['Regrouper les x', 'A = 3x + 5x<br>① Trois fois x, puis cinq fois x.<br>② Cela fait huit fois x.<br>③ A = 8x.'],
+  walk: ['Avec des nombres seuls', 'B = 4x + 7 + 2x + 3', ['On regroupe : 4x + 2x + 7 + 3.', 'Les termes en x : 4x + 2x = 6x.', 'Les nombres seuls : 7 + 3 = 10.', 'B = 6x + 10, et on s’arrête là.']],
+  kinds: ['r7a', 'r7b'],
+  proof: 'Statut : <strong>démontrée</strong> (distributivité).<br>ax + bx = a × x + b × x<br>On met x en facteur : (a + b) × x.<br>Ex. : 5,2x + 3,4x = 8,6x.',
+  trap: 'On n’ajoute pas un terme en x et un nombre seul !<br>Pour x = 2 :<br>3x + 5 = 11<br>8x = 16<br>Et 3x + 2x = 5x, pas 5x².',
+  cloze: [['Pour réduire ax + bx, on {{a}} a et b, puis on garde x.', { a: 'additionne' }, ['multiplie', 'divise', 'supprime'], 'Ex. : 4x + 3x = 7x.'],
+    ['Le terme x seul s’écrit aussi {{a}}.', { a: '1x' }, ['0x', 'x²', '2x'], 'Ex. : 5x + x = 6x.']],
+  note: ['réduire', ['<strong>Titre :</strong> Réduire une expression.', '[[Réduire]] : regrouper les termes de même famille.', 'Somme : ax + bx = [[(a + b)x]].', 'Différence : ax − bx = [[(a − b)x]].', 'Les nombres seuls se regroupent à part.', 'Ex. : 4x + 7 + 2x + 3 = 6x + 10.', 'Ex. : 5,4x − 2,1x = 3,3x.']],
+  check: [['Forme réduite de 6x + x ?', ['7x', '6x', '6x²', '7x²'], 'x vaut 1x : on obtient 7x.'], ['Forme réduite de 5,4x − 2,1x ?', ['3,3x', '7,5x', '3,3', '3,3x²'], '5,4 − 2,1 = 3,3.'],
+    ['Forme réduite de 4x + 5 + 3x + 2 ?', ['7x + 7', '9x + 5', '14x', '7x² + 7'], '4x + 3x = 7x et 5 + 2 = 7.']]
+}),
+LitLesson('c8', '5e', 'Développer k(a ± b)', '3(x + 5) = ?', {
+  aim: 'Développer, c’est transformer un produit en somme ou en différence. Tu sauras distribuer un facteur.',
+  recall: [['Calcule 4 × 3x.', ['12x', '7x', '12x²', '43x'], '4 × 3 = 12.'], ['Nature de 4(x + 3) ?', ['Un produit', 'Une somme', 'Une différence', 'Un quotient'], 'On multiplie par 4 en dernier.']],
+  see: ['Distribuer', 'A = 3(x + 5)<br>① 3 multiplie x : 3x.<br>② 3 multiplie 5 : 15.<br>③ A = 3x + 15.'],
+  walk: ['Avec une différence', 'B = 4(2x − 3)', ['Le facteur devant la parenthèse est 4.', '4 × 2x = 8x.', 'Le signe − reste, et 4 × 3 = 12.', 'B = 8x − 12.']],
+  kinds: ['d8a', 'd8b'],
+  proof: 'Statut : <strong>justifiée par les aires</strong>.<br>Un rectangle de côtés k et a + b a pour aire k(a + b).<br>Coupé en deux, son aire vaut ka + kb.<br>Donc k(a + b) = ka + kb.',
+  trap: 'N’oublie pas le <strong>second</strong> terme !<br>5(x + 3) = 5x + 15, pas 5x + 3.<br>Pour x = 2 :<br>5 × (2 + 3) = 25<br>5 × 2 + 3 = 13',
+  cloze: [['Développer, c’est transformer un {{a}} en une {{b}} ou une différence.', { a: 'produit', b: 'somme' }, ['quotient', 'carré', 'nombre'], 'Ex. : 3(x + 4) = 3x + 12.'],
+    ['Pour développer k(a + b), on distribue k sur {{a}} terme.', { a: 'chaque' }, ['le premier', 'le second', 'un seul'], 'Ex. : 4(2x − 3) = 8x − 12.']],
+  note: ['développer', ['<strong>Titre :</strong> Développer une expression.', '[[Développer]] : passer d’un [[produit]] à une [[somme]] ou une différence.', 'k(a + b) = [[ka + kb]].', 'k(a − b) = [[ka − kb]].', 'On multiplie [[chaque terme]] par k.', 'Ex. : 3(x + 5) = 3x + 15.', 'Ex. : 4(2x − 3) = 8x − 12.']],
+  check: [['Développe 6(x + 4).', ['6x + 24', '6x + 4', '6x + 10', '30x'], '6 × x + 6 × 4.'], ['Développe 5(3x − 2).', ['15x − 10', '15x − 2', '15x + 10', '8x − 7'], '5 × 3x − 5 × 2.'],
+    ['Quelles expressions sont égales à 2(4x + 3) ?', ['8x + 6', '4x + 3 + 4x + 3', '8x + 3', '14x'], 'C’est deux fois 4x + 3.', [0, 1]]]
+}),
+LitLesson('c9', '5e', 'Factoriser ka ± kb', 'le facteur commun', {
+  aim: 'Factoriser, c’est transformer une somme en produit. Tu sauras repérer un facteur commun.',
+  recall: [['Quel nombre divise 12 et 18 ?', ['6', '4', '9', '8'], '12 = 6 × 2 et 18 = 6 × 3.'], ['Développe 5(2x + 3).', ['10x + 15', '10x + 3', '7x + 8', '25x'], 'On distribue 5.']],
+  see: ['Le facteur commun', 'A = 6x + 15<br>① 3 divise 6 et 15.<br>② A = <strong>3</strong> × 2x + <strong>3</strong> × 5<br>③ A = <strong>3</strong>(2x + 5)'],
+  walk: ['Le 1 caché', 'B = 5x + 5', ['Le facteur commun est 5.', 'On écrit 5 × x + 5 × 1.', 'On met 5 en facteur : B = 5(x + 1).', 'On vérifie : 5(x + 1) = 5x + 5.']],
+  kinds: ['f9a', 'f9b'],
+  proof: 'Statut : <strong>démontrée</strong> (distributivité lue à l’envers).<br>k(a + b) = ka + kb<br>Donc ka + kb = k(a + b).<br>On vérifie en développant.',
+  trap: 'Dans 5x + 5, n’oublie pas le 1 !<br>5x + 5 = 5(x + 1)<br>Écrire 5x + 5 = 5x est faux : il manque 5.',
+  cloze: [['Factoriser, c’est transformer une somme ou une différence en un {{a}}.', { a: 'produit' }, ['quotient', 'carré', 'terme'], 'Ex. : 6x + 15 = 3(2x + 5).'],
+    ['Pour factoriser 7x + 7, on écrit 7 = 7 × {{a}}.', { a: '1' }, ['0', '7', 'x'], 'Ex. : 5x + 5 = 5(x + 1).']],
+  note: ['factoriser', ['<strong>Titre :</strong> Factoriser une expression.', '[[Factoriser]] : passer d’une somme à un [[produit]].', 'ka + kb = [[k(a + b)]].', 'ka − kb = [[k(a − b)]].', 'kx + k = [[k(x + 1)]].', 'Ex. : 8x + 12 = 4(2x + 3).', 'Ex. : 9x − 9 = 9(x − 1).']],
+  check: [['Factorise 8x + 12 par 4.', ['4(2x + 3)', '4(2x + 12)', '4(8x + 3)', '20x'], '4 × 2x + 4 × 3.'], ['Factorise 9x − 9.', ['9(x − 1)', '9(x − 9)', '9(x + 1)', '9x'], '9 × x − 9 × 1.']]
+}),
+LitLesson('c10', '5e', 'Réfuter avec un contre-exemple', 'une valeur suffit', {
+  aim: 'Un seul contre-exemple prouve qu’une affirmation générale est fausse. Tu sauras en trouver un.',
+  recall: [['Pour x = 2, que vaut 7x ?', ['14', '9', '72', '10'], '7 × 2 = 14.'], ['Pour x = 2, que vaut 4 + 3x ?', ['10', '14', '9', '24'], '4 + 3 × 2 = 10.']],
+  see: ['L’affirmation de Léo', '« Pour tout x, 4 + 3x = 7x. »<br>① On teste x = 2.<br>② À gauche : 10. À droite : 14.<br>③ C’est un <strong>contre-exemple</strong> : l’affirmation est fausse.'],
+  walk: ['L’affirmation de Maya', '« Pour tout x, x² = 2x. »', ['Pour x = 0 et x = 2, les deux membres sont égaux. Cela ne prouve rien !', 'On essaie x = 3.', 'À gauche : 9. À droite : 6.', 'x = 3 est un contre-exemple.']],
+  kinds: ['k10a', 'k10b'],
+  trap: 'Un exemple vrai ne prouve rien !<br>4 + 3x = 7x est vraie pour x = 1.<br>Pour x = 2, elle est fausse.<br>Un contre-exemple suffit.',
+  cloze: [['Un seul {{a}} suffit pour prouver qu’une affirmation est fausse.', { a: 'contre-exemple' }, ['facteur', 'multiple', 'carré'], 'Ex. : x = 3 pour x² = 2x.'],
+    ['Deux exemples vrais ne {{a}} pas qu’une égalité est toujours vraie.', { a: 'prouvent' }, ['réfutent', 'calculent', 'réduisent'], 'Ex. : x = 0 et x = 2 pour x² = 2x.']],
+  note: ['contre-exemple', ['<strong>Titre :</strong> Réfuter avec un contre-exemple.', 'Un [[contre-exemple]] rend l’affirmation [[fausse]].', 'Un seul suffit pour [[réfuter]].', 'Des exemples vrais ne suffisent pas pour [[prouver]].', 'On calcule les deux membres séparément.', 'Ex. : pour x = 3, x² = 9 et 2x = 6.']],
+  check: [['Contre-exemple à « n² + 1 est impair » ?', ['n = 1', 'n = 0', 'n = 2', 'n = 4'], '1² + 1 = 2, qui est pair.'],
+    ['Test de 2(x + 3) = 2x + 3 pour x = 5 :', ['Fausse : 16 et 13', 'Fausse : 13 et 13', 'Vraie : 16 et 16', 'Vraie : 13 et 13'], 'À gauche 2 × 8, à droite 10 + 3.']]
+}),
+LitLesson('c11', '5e', 'Démontrer une propriété générale', 'avec une lettre', {
+  aim: 'Des exemples ne suffisent pas. Tu sauras prouver une propriété pour tous les nombres avec une lettre.',
+  recall: [['Quel entier suit l’entier n ?', ['n + 1', '2n', 'n − 1', 'n + 2'], 'C’est son successeur.'], ['Forme factorisée de 3n + 3 ?', ['3(n + 1)', '3(n + 3)', '3n', '6n'], '3 × n + 3 × 1.']],
+  see: ['Trois entiers consécutifs', 'Leur somme est un multiple de 3.<br>① On les note n, n + 1 et n + 2.<br>② Somme : 3n + 3.<br>③ 3n + 3 = 3(n + 1) : multiple de 3.'],
+  walk: ['Un programme de calcul', 'Choisir x, ajouter 2, multiplier par 3, enlever 6.', ['On écrit 3(x + 2) − 6.', 'On développe : 3(x + 2) = 3x + 6.', 'On réduit : 3x + 6 − 6 = 3x.', 'On obtient toujours le triple de x.']],
+  kinds: ['g11a', 'g11b'],
+  proof: 'Statut : <strong>démontrée</strong>.<br>Deux entiers consécutifs : n et n + 1.<br>Leur somme : n + (n + 1) = 2n + 1.<br>Elle est donc toujours impaire.',
+  trap: 'Vérifier n’est pas démontrer !<br>1 + 2 + 3 = 6<br>4 + 5 + 6 = 15<br>Cela ne prouve rien pour les autres nombres.<br>Il faut une lettre.',
+  cloze: [['Pour démontrer, on remplace un nombre quelconque par une {{a}}.', { a: 'lettre' }, ['fraction', 'constante', 'virgule'], 'Ex. : n, n + 1, n + 2.'],
+    ['Pour prouver qu’on a un multiple de 3, on {{a}} par 3.', { a: 'factorise' }, ['divise', 'soustrait', 'réduit'], 'Ex. : 3n + 6 = 3(n + 2).']],
+  note: ['démontrer', ['<strong>Titre :</strong> Démontrer une propriété générale.', 'Des exemples ne suffisent pas : on utilise une [[lettre]].', 'Pair : [[2n]]. Impair : [[2n + 1]].', 'On [[développe]] et on [[réduit]] un programme.', 'On [[factorise]] par k pour montrer un multiple de k.', 'Ex. : 3n + 3 = 3(n + 1), multiple de 3.']],
+  check: [['Comment écrit-on un entier pair ?', ['2n', '2n + 1', 'n + 2', 'n²'], 'C’est un multiple de 2.'], ['5(x + 4) − 20 vaut toujours :', ['5x', '5x + 4', '20', 'x'], '5x + 20 − 20 = 5x.']]
+})
 ];
