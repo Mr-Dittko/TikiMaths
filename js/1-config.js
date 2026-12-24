@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 85,                // à incrémenter avec CACHE_NAME dans sw.js
+  BUILD: 86,                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
   SAVE_VERSION: 13,
@@ -31,6 +31,7 @@ const CONFIG = {
   SESSION_LENGTH: 10,                          // questions par série
   // Jeux des fractions : manches à réussir, essais, limites
   PROP_GAMES: { CARDS: 8, PASS: 7, RECIPE_ROUNDS: 4, STEP_ML: 25, MAX_ML: 200, MAX_PARTS: 16, AIM_ROUNDS: 6, A_MAX: 5 },
+  REL_GAMES: { ROUNDS: 5 },                    // missions à réussir par manipulation (nombres relatifs)
   FRAC_GAMES: { SIGHT_MAX: 3, SIGHT_ROUNDS: 5, SIGHT_TRIES: 2, CUT_ROUNDS: 4, CUT_BONUS_TAPS: 3, BLADE_STREAK: 5, MIRROR_STREAK: 10, MIRROR_SECONDS: 45 },
   SESSION_MIX: ['easy', 'easy', 'easy', 'medium', 'medium', 'medium', 'medium', 'hard', 'hard', 'medium'], // difficulté par position (série mélangée)
   SESSION_REVIEW_CHANCE: 0.25,                 // chance qu'une question ratée plus tôt revienne dans une série

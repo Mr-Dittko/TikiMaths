@@ -101,8 +101,8 @@ const RelKit = {
         explain: way === 'dist' ? `Une distance à zéro est toujours positive : celle de ${this._n(x)} est ${this._n(a)}.` : `Deux nombres opposés ont une somme égale à 0 : l’opposé de ${this._n(x)} est ${this._n(-x)}.` };
     },
 
-    compare() {
-      const kind = this._p([1, 1, 2, 2, 3]);
+    compare(o = {}) {
+      const kind = this._p(o.dec ? [2, 2, 3] : [1, 1, 2, 2, 3]);
       let a, b;
       if (kind === 1) { const V = [-15, -12, -9, -8, -6, -5, -3, -2, -1]; do { a = this._p(V); b = this._p(V); } while (a === b); }
       else if (kind === 2) [a, b] = this._mix(this._p([[-4.2, -4.15], [-2.7, -2.35], [-1.8, -1.25], [-6.4, -6.09], [-3.5, -3.12], [-0.9, -0.45], [-5.1, -5.08], [-7.3, -7.25]]));
@@ -245,7 +245,7 @@ const RelKit = {
       const prompt = way === 'flat' ? `Calcule : ${flat}.` : way === 'par' ? `Simplifie puis calcule : ${withPar}.`
         : `Sur 4 manches, un joueur marque ${terms.map(v => this._s(v)).join(' ; ')} points. Quel est son total ?`;
       const sg = R < 0 ? -1 : 1;
-      const q = { prompt, ...this._num(R, [-R, this._r(sg * (Sp + Sn)), this._r(R === -1 ? R - 2 : R + 2)], way === 'score' ? 'points' : ''),
+      const q = { prompt, ...this._num(R, [-R, this._r(sg * (Sp + Sn)), this._r(R + 2 * (Math.abs(R) === 1 ? Math.sign(R) : this._p([-1, 1])))], way === 'score' ? 'points' : ''),
         explain: `Les termes positifs font ${this._n(Sp)}, les termes négatifs font ${this._n(-Sn)} : ${this._n(Sp)} − ${this._n(Sn)} = ${this._n(R)}.` };
       q.subs = [this._sub('Quelle est la somme des termes positifs ?', this._s(Sp), [this._s(-Sp), this._s(Sn), this._s(this._r(Sp + 1)), this._s(this._r(Sp - 1))], `La somme des positifs est ${this._s(Sp)}.`),
         this._sub('Quelle est la somme des termes négatifs ?', this._s(-Sn), [this._s(Sn), this._s(-Sp), this._s(this._r(-Sn - 1)), this._s(this._r(-Sn + 1))], `La somme des négatifs est ${this._s(-Sn)}.`),

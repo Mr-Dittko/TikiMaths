@@ -85,7 +85,7 @@ Object.assign(UI, {
     const n = Math.round((a.max - a.min) / a.step);
     const ticks = Array.from({ length: n + 1 }, (_, i) => {
       const v = Math.round((a.min + i * a.step) * 100) / 100, whole = Number.isInteger(v), h = v === 0 ? 11 : whole ? 8 : 4;
-      return `<path class="tk${v === 0 ? ' o' : ''}" d="M${x(v)} ${y - h}V${y + h}"/>${whole && (!a.only01 || v === 0 || v === 1) ? `<text x="${x(v)}" y="${y + 24}" text-anchor="middle">${sg(v)}</text>` : ''}`;
+      return `<path class="tk${v === 0 ? ' o' : ''}" d="M${x(v)} ${y - h}V${y + h}"/>${whole && (!a.only01 || v === 0 || v === 1) && (!a.every || v % a.every === 0) ? `<text x="${x(v)}" y="${y + 24}" text-anchor="middle">${sg(v)}</text>` : ''}`;
     }).join('');
     const jumps = (a.jumps || []).map(([from, to], i) => {
       const top = y - 22 - i * 16;

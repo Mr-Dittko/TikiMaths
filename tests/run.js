@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, FracGames, PropGames, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, RelGames, FracGames, PropGames, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -820,6 +820,30 @@ const relDone = bk.then(() => {
     check('relatifs 4e : calculs justes, aucun signe collé', !bad, JSON.stringify(bad));
     check('relatifs 4e : une mauvaise réponse plus petite existe souvent (réponse non devinable)', big.product > 1000 && big.quotient > 1000, JSON.stringify(big));
     check('relatifs 4e : produit par −1, facteur 0, 5 facteurs, un seul négatif', seen.un && seen.zero && seen.cinq && seen.seul, JSON.stringify(seen)); }
+  // 3e : réponses recalculées, pas de choix en deux paires ±
+  { const ev = e => Function('return ' + e.replace(/⟦([^|]*)\|([^⟧]*)⟧/g, '(($1)/($2))').replace(/(\(?−?\d+\)?)²/g, (_, v) => v[0] === '(' ? `(${v}**2)` : `(${v.replace('−', '')}**2${''})`).replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/\+(?=\d)/g, ''))();
+    let bad = null;
+    for (let i = 0; i < 4000 && !bad; i++) {
+      const c = RK.question('combo'), m = / : (.*)\.$/.exec(c.prompt);
+      if (Math.abs(ev(m[1]) - num(c.choices[c.answerIndex])) > 1e-9) bad = c;
+      const s = RK.question('subst'), calc = s.subs[0].choices[s.subs[0].right].replace(/−\((−\d+)\)²/, '-(($1)*($1))').replace(/\((−\d+)\)²/, '(($1)*($1))');
+      if (Math.abs(ev(calc) - num(s.choices[s.answerIndex])) > 1e-9) bad = s;
+      for (const q of [c, s]) if (new Set(q.choices.map(x => Math.abs(num(x)))).size < 3) bad = q;
+    }
+    check('relatifs 3e : calculs justes, jamais deux paires opposées', !bad, JSON.stringify(bad)); }
+  // les quatre manipulations : une erreur ne compte pas, cinq réussites valident
+  { const G = T.RelGames, btn = t => fakeRoot.find(n => n.tagName === 'button').find(b => b.text.trim() === t), M = () => st.chapters.rel.manip;
+    st.chapters.rel.manip = {}; st.settings.grade = 4; UI.go('manip', 'rel'); check('menu relatifs : 4 jeux', CH.manip.length === 4 && CH.manip.every(m => fakeRoot.text.includes(m.title)));
+    const keep = { axis: G.axis, plane: G.plane, move: G.move, square: G.square };
+    const play = (screen, i, wrong, right) => { UI.go(screen, 'rel', i); wrong(); check(screen + ' : une erreur ne compte pas', fakeRoot.text.includes('❌') && fakeRoot.text.includes('0 / 5'));
+      UI.go(screen, 'rel', i); for (let k = 0; k < 5; k++) { right(); btn(k < 4 ? 'Mission suivante' : 'Terminer').onclick(); } check(screen + ' : 5 réussites valident le jeu', M()['m' + i] === true && !/NaN|undefined/.test(fakeRoot.text)); };
+    G.axis = () => ({ a: 1, text: 'A sur 1', why: 'ok' }); play('manipRelAxis', 0, () => btn('Valider').onclick(), () => { btn('+1').onclick(); btn('Valider').onclick(); });
+    G.plane = () => ({ x: 1, y: -1, text: 'M' }); play('manipRelPlane', 1, () => btn('Valider').onclick(), () => { btn('→').onclick(); btn('↓').onclick(); btn('Valider').onclick(); });
+    G.move = () => ({ a: 2, r: 1, text: 'm', why: 'ok' }); play('manipRelMove', 2, () => btn('Valider').onclick(), () => { btn('+1').onclick(); btn('Valider').onclick(); });
+    G.square = () => ({ a: 3, inside: true, value: 9, choices: [9, -9, 6, -6], text: 'q', why: 'ok' }); play('manipRelSquare', 3, () => btn('−9').onclick(), () => btn('9').onclick());
+    Object.assign(G, keep);
+    let ok = true; for (let i = 0; i < 2000; i++) { const a = G.axis(), p = G.plane(), m = G.move(), q = G.square(); if (Math.abs(a.a) > 6 || !Number.isInteger(a.a * 2) || Math.abs(p.x) > 5 || Math.abs(m.r) > 12 || !m.r || new Set(q.choices).size !== 4 || !q.choices.includes(q.value)) ok = false; }
+    check('relatifs : missions toujours faisables', ok); st.chapters.rel.manip = {}; }
   // bonnes réponses recalculées à partir de l'énoncé ou du dessin
   let wrong = null;
   for (let i = 0; i < 1500 && !wrong; i++) {
@@ -832,9 +856,10 @@ const relDone = bk.then(() => {
     if (ch.prompt.startsWith('Calcule')) { const v = ch.prompt.slice(10, -1).replace(/([−+]) /g, '$1').split(' ').reduce((a, t) => a + num(t), 0); if (Math.abs(v - num(ch.choices[ch.answerIndex])) > 1e-9) wrong = ch; }
   }
   check('relatifs : bonnes réponses recalculées', !wrong, JSON.stringify(wrong));
-  check('relatifs : 15 leçons (5e puis 4e), chacune avec exercices', RL.length === 15 && RL.every((L, i) => L.id === 'r' + (i + 1) && L.level === (i < 10 ? '5e' : '4e')) && C.seriesLessons('rel').length === 15);
-  check('relatifs : séries de 10 questions', RL.every(L => C.series('rel', [L.id]).length === 10));
-  for (const L of RL) {
+  check('relatifs : 17 leçons (5e, 4e, 3e) avec exercices, puis la fiche mémo', RL.length === 18 && RL[17].id === 'rm' && RL.slice(0, 17).every((L, i) => L.id === 'r' + (i + 1) && L.level === (i < 10 ? '5e' : i < 15 ? '4e' : '3e')) && C.seriesLessons('rel').length === 17);
+  check('relatifs : la fiche mémo a une ligne courte par leçon', RL[17].pages.flatMap(p => p.parts).map(x => x.lid).join() === RL.slice(0, 17).map(L => L.id).join() && RL[17].pages.every(p => p.parts.every(x => x.html.length <= 80)));
+  check('relatifs : séries de 10 questions', RL.slice(0, 17).every(L => C.series('rel', [L.id]).length === 10));
+  for (const L of RL.slice(0, 17)) {
     check(`${L.id} : objectif, piège, texte à trous, bilan, vérification`, L.pages[0].k === 'goal' && ['cloze', 'cahier'].every(t => L.pages.some(p => p.t === t)) && L.pages.some(p => p.k === 'trap') && L.pages[L.pages.length - 1].title === 'Je vérifie');
     L.pages.forEach((pg, i) => {
       if (pg.t === 'cloze') check(`${L.id} p${i + 1} : texte à trous cohérent`, pg.parts.every(x => x.ex && Object.entries(x.blanks).every(([k, w]) => x.text.includes(`{{${k}}}`) && !x.distract.includes(w))));
@@ -842,7 +867,7 @@ const relDone = bk.then(() => {
       st.chapters.rel.pos = {}; UI.go('courseLesson', 'rel', L.id, i); check(`${L.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page'), fakeRoot.text.slice(0, 80));
     });
   }
-  for (let g = 1; g <= 4; g++) { st.settings.grade = g; const e = T.Evaluation.start('rel'); check('relatifs : évaluation de la classe, 10 questions (classe ' + g + ')', e.qs.length === 10 && e.qs.every(q => q.ref.rel) && e.qs.some(q => q.ref.rel === 'mult') === (g >= 3)); }
+  for (let g = 1; g <= 4; g++) { st.settings.grade = g; const e = T.Evaluation.start('rel'); check('relatifs : évaluation de la classe, 10 questions (classe ' + g + ')', e.qs.length === 10 && e.qs.every(q => q.ref.rel) && e.qs.some(q => q.ref.rel === 'mult') === (g >= 3) && e.qs.some(q => q.ref.rel === 'subst') === (g === 4)); }
   T.Evaluation.cur = null; st.settings.grade = 4; st.chapters.rel.pos = {};
   for (const v of ['chapter', 'cours', 'manip', 'serie', 'cahier']) { UI.go(v, 'rel'); check('relatifs : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
   const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.rel.course = { r1: true, r10: true }; base.chapters.rel.cahier = { r2: true };

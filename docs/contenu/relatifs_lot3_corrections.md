@@ -1,6 +1,6 @@
-# Nombres relatifs, lot 3 (3e) : corrections proposées (vérification du 24/12/2026)
+# Nombres relatifs, lot 3 (3e) : corrections appliquées (vérification du 24/12/2026)
 
-Statut : **en attente de l'accord du propriétaire**. Texte livré : `relatifs_lot3_3e.md`.
+Statut : **appliquées** (accord du propriétaire, build 86). Texte livré : `relatifs_lot3_3e.md`.
 Contrôle : calculs des quiz, pas à pas et exemples justes ; aucun doublon après les filtres annoncés.
 
 ## Bloquant
@@ -16,3 +16,8 @@ Contrôle : calculs des quiz, pas à pas et exemples justes ; aucun doublon apr�
 - « le haut / le bas » (`r17` P3, P8, fiche mémo) → « numérateur / dénominateur ».
 - `r16` P7 : la calculatrice n'affiche pas un résultat faux, elle calcule bien `−3²` ; l'erreur est dans la saisie.
 - Fiche mémo : livrée par classe, avec des lignes longues. L'app l'affiche par leçon terminée → découpage et raccourcissement à l'intégration.
+
+## Choix faits à l'intégration
+- Manipulations pilotées par boutons (pas de glisser), 5 missions réussies pour valider ; le dessin complet n'apparaît qu'après une bonne réponse.
+- Manipulation 4 : l'élève choisit la valeur de `(−a)²` ou de `−a²` (a de 3 à 9).
+- `E3-4` et `E3-5` reprennent les générateurs de 4e.

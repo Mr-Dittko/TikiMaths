@@ -54,11 +54,16 @@ const CHAPTERS = {
     evalByGrade: {}
   },
 
-  // Nombres relatifs : 5e et 4e (3e à venir). Évaluation de 5e pour la 6e et la 5e, de 4e pour la 4e et la 3e.
+  // Nombres relatifs : 5e, 4e et 3e. Évaluation de la classe (la 6e passe celle de 5e).
   rel: {
     id: 'rel', icon: '±', title: 'Les nombres relatifs', tagline: 'Repérer, comparer, calculer', grade: 2, skill: 'relatif',
     lessons: [],
-    manip: [],
+    manip: [
+      { type: 'relAxis', title: 'Opposés sur la droite', text: 'Place le point : opposé, distance à zéro, milieu.' },
+      { type: 'relPlane', title: 'Place le point', text: 'Dans un repère : d’abord l’abscisse, puis l’ordonnée.' },
+      { type: 'relMove', title: 'Les déplacements', text: 'Devine où mène une addition ou une soustraction.' },
+      { type: 'relSquare', title: 'Carré et parenthèses', text: '(−3)² ou −3² : ne te fais pas piéger.' }
+    ],
     // Évaluation : 10 modèles (E5-1 à E5-10) ; une liste = un des modèles tiré au hasard
     eval: [{ rel: ['translate', 'sign'] }, { rel: ['read', 'place'], o: { fine: true } }, { rel: 'opposite', o: { noDouble: true } }, { rel: 'compare' }, { rel: ['coords', 'point'] },
       { rel: 'add' }, { rel: 'sub' }, { rel: ['paren', 'simplify'] }, { rel: 'chain' }, { rel: 'problem', o: { temp: true } }],
@@ -72,9 +77,12 @@ const CHAPTERS = {
   E[3] = P(['cross', 'ratio', 'share', 'formula', 'enlarge', 'coef quotient', 'numscale speed', 'graph', 'identify mult add', 'unit table scale']);
   CHAPTERS.prop.eval = P(['linear', 'coefa', 'convert', 'cross ratio', 'share formula', 'enlarge', 'coef quotient numscale', 'speed graph', 'identify mult add', 'unit table scale']);   // 3e
 }
-// Évaluation de 4e (E4-1 à E4-10), aussi proposée en 3e tant que celle de 3e n'est pas livrée
-CHAPTERS.rel.evalByGrade[3] = CHAPTERS.rel.evalByGrade[4] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }, { rel: 'mult', o: { int: true } }, { rel: 'mult', o: { dec: true } }, { rel: 'product' },
+// Évaluation de 4e (E4-1 à E4-10)
+CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }, { rel: 'mult', o: { int: true } }, { rel: 'mult', o: { dec: true } }, { rel: 'product' },
   { rel: 'quotient', o: { int: true } }, { rel: 'quotient', o: { frac: true } }, { rel: 'priority', o: { s: [1, 2] } }, { rel: 'priority', o: { s: [3, 4] } }, { rel: ['program', 'nature'] }];
+// Évaluation de 3e (E3-1 à E3-10)
+CHAPTERS.rel.evalByGrade[4] = [{ rel: 'compare', o: { dec: true } }, { rel: 'chain' }, { rel: 'mult', o: { e3: true } }, { rel: 'product' }, { rel: 'quotient' },
+  { rel: 'priority' }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
 const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel'];
 const CHAPTERS_SOON = ['Calcul littéral', 'Équations', 'Géométrie'];

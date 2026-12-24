@@ -14,7 +14,7 @@ Object.assign(RelKit, {
 Object.assign(RelKit._build, {
   // o.int : entiers (E4-3) ; o.dec : décimaux et produit par −1 (E4-4) ; sinon les trois
   mult(o = {}) {
-    const way = o.int ? 'int' : o.dec ? this._p(['dec', 'dec', 'dec', 'one']) : this._p(['int', 'int', 'dec', 'dec', 'one']);
+    const way = o.e3 ? this._p(['int', 'int', 'dec', 'dec', 'one']) : o.int ? 'int' : o.dec ? this._p(['dec', 'dec', 'dec', 'one']) : this._p(['int', 'int', 'dec', 'dec', 'one']);
     let a, b;
     if (way === 'one') [a, b] = this._mix([-1, this._p([-12, -9, -7, -4.5, -3.2, 4.5, 6, 7, 8.5, 11])]);
     else if (way === 'dec') {
@@ -25,7 +25,8 @@ Object.assign(RelKit._build, {
     const P = this._r(a * b), S = this._r(a + b);
     const temp = way === 'int' && a > 0 && b < 0 && !o.int && Math.random() < 0.5;
     const prompt = temp ? `Pendant ${a} heures, la température varie de ${this._n(b)} °C chaque heure. Quelle est la variation totale ?` : `Calcule le produit : ${this._par(a)} × ${this._par(b)}.`;
-    const q = { prompt, ...this._num(P, [-P, S, -S], temp ? '°C' : ''),
+    const d = this._p([-2, 2]), wrongs = o.e3 && way === 'one' && Math.abs(P + d) !== Math.abs(P) ? [-P, P + d, -(P + d)] : [-P, S, -S];
+    const q = { prompt, ...this._num(P, wrongs, temp ? '°C' : ''),
       explain: `Les deux facteurs sont ${a * b > 0 ? 'de même signe, donc le produit est positif' : 'de signes contraires, donc le produit est négatif'} : ${this._par(a)} × ${this._par(b)} = ${this._n(P)}.` };
     q.subs = [this._signSub(P, 'du produit'), this._last('Quel est le produit ?', q)];
     return q;

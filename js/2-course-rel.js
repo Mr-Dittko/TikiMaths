@@ -1,8 +1,8 @@
 /* ===== 2 · DATA COURS « Les nombres relatifs » : 5e (r1 à r10). Aucune logique, aucun DOM.
    Contenu rédigé par Gemini (docs/contenu/relatifs_lot1_5e.md), corrigé à l'intégration (relatifs_lot1_corrections.md) ; à relire avec Réglages > Relecture.
    Dessins (`bar`) : { m: 'draw', axis: { min, max, step, pts, jumps, vertical } } · { m: 'draw', plane: { r, pts, guide } }. ===== */
-CHAPTERS.rel.programme = 'Niveaux 5e et 4e : repérage, opposé, comparaison, addition, soustraction, multiplication, division, priorités, programmes de calcul. Sources : BO cycle 4 (2026 et 2020) ; voir docs/references.';
-CHAPTERS.rel.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon. La suite du chapitre (3e) arrive bientôt.';
+CHAPTERS.rel.programme = 'Niveaux 5e à 3e : repérage, opposé, comparaison, les quatre opérations, priorités, programmes de calcul, carrés et substitution. Sources : BO cycle 4 (2026 et 2020) ; voir docs/references.';
+CHAPTERS.rel.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
 CHAPTERS.rel.course = [
   { id: 'r1', level: '5e', title: 'Découvrir les nombres relatifs', goal: '−4 °C, −12 m, +5', pages: [
     { t: 'text', k: 'goal', html: 'Certaines grandeurs passent sous zéro : une température, un étage en sous-sol, une profondeur. Tu sauras les traduire par des <strong>nombres relatifs</strong> et dire leur signe.' },
