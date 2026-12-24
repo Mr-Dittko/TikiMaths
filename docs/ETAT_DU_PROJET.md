@@ -1,11 +1,11 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 87 (24/12/2026). Tests : `node tests/run.js` → OK (2780 vérifications).
+Dernière mise à jour : build 88 (24/12/2026). Tests : `node tests/run.js` → OK (2780 vérifications).
 
 **Chapitres en ligne** : Les pourcentages · Les fractions · La proportionnalité (tous complets). `CHAPTERS_SOON` (`2-chapters.js`) : Nombres relatifs, Calcul littéral, Équations, Géométrie.
 
 ## 0 bis. EN COURS : calcul littéral
-Découpage v2 (22 leçons) vérifié (`docs/contenu/calcul_litteral_corrections.md`). Chapitre `lit` provisoire : leçon c6 écrite par Claude (`c6`) et par Gemini (`c6g`, telle quelle) pour comparaison. Après le choix du propriétaire : retirer la version écartée ; `lit` n'est pas encore dans le code de reprise (à ajouter avec les vraies leçons).
+Découpage v2 (22 leçons) vérifié (`docs/contenu/calcul_litteral_corrections.md`). Chapitre `lit` en ligne avec **c6** (fusion Claude + Gemini validée par le propriétaire ; ses préférences : `docs/BRIEF_GEMINI.md` § 10). Choix en grille 2 × 2 : pages `grid: true`. Suite : lots 6e et 5e par Gemini. `lit` n'est pas encore dans le code de reprise (à ajouter avec le lot 5e).
 
 ## 0. REPRISE : chapitre Nombres relatifs terminé (5e, 4e, 3e) ; prochain chantier à choisir
 Build 86 : leçons `r1`-`r17` + fiche mémo `rm` (`2-course-rel*.js`), générateurs `RelKit` (`2-rel*.js`), 4 manipulations à missions (`2-rel-games.js`, `8-ui-rel-games.js`), évaluations 5e (6e et 5e), 4e et 3e. Corrections appliquées : `docs/contenu/relatifs_lot*_corrections.md`. Reste : relecture sur téléphone par le propriétaire. Chapitres annoncés : Calcul littéral, Équations, Géométrie.

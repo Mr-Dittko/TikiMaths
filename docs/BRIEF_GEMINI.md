@@ -93,6 +93,17 @@
 - [ ] **Trous, sous-questions et bilans** : sous-questions à réponse unique ; aucun trou permutable ; aucun distracteur rendant la phrase vraie ; exemple chiffré sous chaque phrase à trous ; bilan de 4 à 6 lignes courtes sans aucun mélange mots/symboles.
 - [ ] **Ergonomie smartphone & évaluation** : fiche mémo paginée par classe (6e/5e/4e/3e) ; évaluation filtrable par niveau (cumulatif) ; saisie complexe basculée en QCM 4 choix ; jeux au tap (boutons), sans chrono imposé par défaut, avec vraie réflexion mathématique et acceptation des représentations équivalentes.
 
+## 10. Préférences du professeur (24/12/2026, après comparaison de la leçon c6)
+- **Pages courtes** : « Je découvre », « Pas à pas », « Différence » et « Piège » tiennent en 4 à 6 lignes courtes, une seule idée.
+- **Rappel** : commencer par la question la plus simple (ex. la première opération avant la dernière).
+- **Pas de page « Démonstration » pour une définition** (rien à démontrer).
+- **Vocabulaire complet** : traiter aussi la différence quand la leçon parle de somme et de produit.
+- **Bilan** : complet (titre, chaque cas, les mots de vocabulaire, un exemple par cas).
+- **Exercices** : un exercice direct, puis un exercice en étapes.
+- **Texte à trous** : l'exemple sous une phrase ne contient jamais le mot à trouver.
+- **Générateur** : explication propre à chaque question ; au moins deux choix de la même famille que la bonne réponse.
+- **Quiz** : réponses courtes (elles sont affichées en grille 2 × 2).
+
 ## Vocabulaire (décision du 23/12/2026)
 Vocabulaire mathématique exact, mais accessible : « au numérateur et au dénominateur », « quand le quotient est entier », « cette méthode est valable », « les points sont alignés avec l’origine », « situation de proportionnalité ». Jamais « en haut et en bas », « ça tombe juste », « ça marche ».
 

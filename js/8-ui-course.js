@@ -89,7 +89,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
         if (!UI.fits()) btns.forEach((b, m) => { b.hidden = m !== n && m !== q.answerIndex; });
         UI.squeeze(btns.filter((b, m) => m !== q.answerIndex));
         unlock(); } }));
-      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), q.figure ? UI.figure(q.figure) : null, h('div', { class: 'choices', role: 'group' }, btns), fb].filter(Boolean), q.figure ? 'hasfig' : ''));
+      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), q.figure ? UI.figure(q.figure) : null, h('div', { class: 'choices' + (pg.grid ? ' short' : ''), role: 'group' }, btns), fb].filter(Boolean), q.figure ? 'hasfig' : ''));
     } else {
     if (subs) bar = false;   // le schéma est une aide à la demande (il donnerait déjà la réponse de l'étape 1)
     const paint = () => barBox.replaceChildren(...(bar && q.schema ? [UI.barBox(q.schema, pg.scaffold === 'full' ? 'full' : 'half')] : []));
@@ -130,7 +130,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${cur.t}</strong>`);
       row.className = 'answer-row' + (frin ? ' has-frin' : inRow ? ' inrow' : '');
       row.hidden = false; go.hidden = !!cur.choices;
-      if (cur.choices) { row.className = 'answer-row two' + (cur.choices.some(t => t.length > 14) ? ' one' : ''); row.replaceChildren(...cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => submit(n) }))); return; }
+      if (cur.choices) { row.className = 'answer-row two' + (!pg.grid && cur.choices.some(t => t.length > 14) ? ' one' : ''); row.replaceChildren(...cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => submit(n) }))); return; }
       row.replaceChildren(...[frin ? frin.el : input, frin ? null : UI.unitEl(cur.unit !== undefined ? cur.unit : q.unit, input), inRow ? go : null].filter(Boolean));
     };
     setPrompt();
@@ -189,7 +189,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
         UI.squeeze([...btns.filter((b, m) => !isRight(m)), countEl]);
         if (k + 1 >= qs.length) unlock(); };
       countEl = h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` });
-      const short = (q.answers || q.prompt.length > 80) && q.choices.every(t => t.length <= (q.answers ? 12 : 6));   // longue question, réponses courtes : 2 colonnes
+      const short = pg.grid || (q.answers || q.prompt.length > 80) && q.choices.every(t => t.length <= (q.answers ? 12 : 6));   // longue question, réponses courtes : 2 colonnes
       box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), ...[many ? h('p', { class: 'muted small multi-hint', text: 'Coche toutes les bonnes réponses.' }) : null, h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), valider, fb].filter(Boolean));
     };
     body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();

@@ -70,8 +70,8 @@ const CHAPTERS = {
     evalByGrade: {}
   },
 
-  // Calcul littéral : leçons de comparaison (c6 Claude / Gemini) ; évaluation et jeux à venir
-  lit: { id: 'lit', icon: '𝑥', title: 'Le calcul littéral', tagline: 'Leçon test : Claude et Gemini', grade: 2, skill: 'litteral', lessons: [], manip: [], eval: [] }
+  // Calcul littéral : en cours d’écriture (c6) ; évaluation et jeux à venir
+  lit: { id: 'lit', icon: '𝑥', title: 'Le calcul littéral', tagline: 'Somme ou produit (suite à venir)', grade: 2, skill: 'litteral', lessons: [], manip: [], eval: [] }
 };
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
   const E = CHAPTERS.prop.evalByGrade;

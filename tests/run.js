@@ -725,7 +725,7 @@ const bk = (async () => {
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 27 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 27 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 26 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 26 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
@@ -876,14 +876,15 @@ const relDone = bk.then(() => {
   check('code court : la liste des relatifs couvre le cours', RL.every(l => R.CH.rel.course.includes(l.id) && R.CH.rel.cahier.includes(l.id)));
 }
 });
-// Calcul littéral : les deux versions de la leçon c6
-{ const bad = [];
-  for (const kind of ['claude', 'gemini']) for (let i = 0; i < 2000; i++) {
+// Calcul littéral : leçon c6
+{ const bad = [], nat = x => x.split(' ')[1];
+  for (const kind of ['nature', 'steps']) for (let i = 0; i < 2000; i++) {
     const q = T.LitKit.question(kind);
     if (new Set(q.choices).size !== 4 || !(q.answerIndex >= 0 && q.answerIndex < 4) || /NaN|undefined/.test(q.prompt + q.choices.join() + q.explain) || (q.subs && !q.subs.every(x => x.right >= 0 && x.right < x.choices.length))) bad.push([kind, q.prompt, q.choices]);
+    if (q.subs && q.choices.filter(c => nat(c) === nat(q.choices[q.answerIndex])).length < 2) bad.push(['devinable', q.prompt, q.choices]);
   }
-  check('calcul littéral c6 : 4 choix distincts, bonne réponse, pas de NaN', !bad.length, JSON.stringify(bad[0]));
-  check('calcul littéral c6 : séries de 10 questions', ['c6', 'c6g'].every(id => T.Chapters.series('lit', [id]).length === 10)); }
+  check('calcul littéral c6 : 4 choix distincts, bonne réponse non devinable, pas de NaN', !bad.length, JSON.stringify(bad[0]));
+  check('calcul littéral c6 : séries de 10 questions', T.Chapters.series('lit', ['c6']).length === 10); }
 relDone.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);
 process.exit(fails ? 1 : 0);

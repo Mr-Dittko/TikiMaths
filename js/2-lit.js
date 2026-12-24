@@ -1,12 +1,12 @@
-/* ===== 2 · DATA/GÉNÉRATEUR « CALCUL LITTÉRAL » (leçon c6 en deux versions à comparer). Aucun DOM.
-   claude : c6 · gemini : c6g, générateur codé tel que livré (sans correction). */
+/* ===== 2 · DATA/GÉNÉRATEUR « CALCUL LITTÉRAL » (leçon c6). Aucun DOM.
+   nature : quelle nature, ou quelle expression · steps : dernière opération, puis nature avec termes ou facteurs. */
 const LitKit = {
   _p(a) { return ExerciseGenerators._pick(a); },
   _n(v) { return String(v).replace('.', ','); },
   _mix(a) { return a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]); },
   _choices(right, wrongs) { const choices = this._mix([right, ...wrongs]); return { choices, answerIndex: choices.indexOf(right) }; },
 
-  claude() {
+  nature() {
     const V = [2, 3, 4, 5, 6, 7, 8, 9], a = this._p(V), b = this._p(V.filter(v => v !== a)), c = this._p(V);
     const F = [
       [`${a}x + ${b}`, `x² + ${a}`, `${a}(x + ${b}) + ${c}`],
@@ -22,7 +22,8 @@ const LitKit = {
     return { prompt: `Laquelle de ces expressions est ${names[k].toLowerCase()} ?`, ...this._choices(right, wrongs), explain: `La dernière opération de ${right} est ${last[k]}.` };
   },
 
-  gemini() {
+  // Nombres positifs ; au moins deux choix de la bonne nature (la réponse ne se devine pas)
+  steps() {
     const fam = this._p(['S1', 'S2', 'D1', 'D2', 'P1', 'P2']);
     let A, B, C;
     do { A = this._p([1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9]); B = this._p([2, 3, 4, 5, 6, 7, 8]); C = this._p([1, 2, 3, 4, 5, 6]); }
@@ -33,25 +34,23 @@ const LitKit = {
       S1: [`${a}x + ${b}`, sum(`${a}x`, b), [pro(a, `x + ${b}`), pro(`${a}x`, b), sum(a, `x + ${b}`)]],
       S2: [`${a}(x + ${b}) + ${c}`, sum(`${a}(x + ${b})`, c), [pro(a, `x + ${b} + ${c}`), pro(`${a}(x + ${b})`, c), sum(a, `(x + ${b}) + ${c}`)]],
       D1: [`${a}x − ${b}`, dif(`${a}x`, b), [pro(a, `x − ${b}`), pro(`${a}x`, b), dif(a, `x − ${b}`)]],
-      D2: [`${a}(x + ${b}) − ${c}`, dif(`${a}(x + ${b})`, c), [pro(a, `x + ${b} − ${c}`), sum(`${a}(x + ${b})`, c), pro(`${a}(x + ${b})`, c)]],
+      D2: [`${a}(x + ${b}) − ${c}`, dif(`${a}(x + ${b})`, c), [pro(a, `x + ${b} − ${c}`), sum(`${a}(x + ${b})`, c), dif(a, `(x + ${b}) − ${c}`)]],
       P1: [`${a}(x + ${b})`, pro(a, `x + ${b}`), [sum(`${a}x`, b), sum(a, `x + ${b}`), pro(`${a}x`, b)]],
       P2: [`${a}(x − ${b})`, pro(a, `x − ${b}`), [dif(`${a}x`, b), dif(a, `x − ${b}`), pro(`${a}x`, b)]]
     }[fam];
-    const prompt = this._p([
-      `Quelle est la nature de l’expression littérale ${expr} ?`,
-      `Un programme de calcul aboutit à l’expression ${expr}, où x est un nombre positif supérieur à ${b}. Quelle est la nature de cette expression ?`,
-      `Dans un jeu vidéo, un score est modélisé par la formule ${expr} pour un nombre positif x supérieur à ${b}. Quelle est la nature de cette expression ?`]);
-    const explain = 'En respectant les priorités opératoires et les multiplications cachées, on regarde la dernière opération effectuée. Elle donne directement la nature de l’expression et ses termes ou facteurs.';
-    const q = { prompt, ...this._choices(right, wrongs), explain };
-    const op = { S: 'Une addition', D: 'Une soustraction', P: 'Une multiplication' }, ops = Object.values(op);
+    const cond = fam === 'D1' || fam === 'P2' ? ` (x est un nombre plus grand que ${b})` : '';
+    const last = { S: 'une addition', D: 'une soustraction', P: 'une multiplication' }[fam[0]];
+    const explain = `La dernière opération est ${last} : c’est ${right.charAt(0).toLowerCase() + right.slice(1)}.`;
+    const q = { prompt: `Quelle est la nature de l’expression ${expr} ?${cond}`, ...this._choices(right, wrongs), explain };
+    const ops = ['Une addition', 'Une soustraction', 'Une multiplication'];
     q.subs = [
-      { t: 'Si l’on remplace x par un nombre, quelle opération effectue-t-on en dernier (addition, soustraction ou multiplication) ?', choices: ops, right: ops.indexOf(op[fam[0]]), e: explain },
-      { t: 'Déduis-en la nature de l’expression et ses termes ou facteurs.', choices: q.choices, right: q.answerIndex, e: explain }];
+      { t: 'Quelle opération fait-on en dernier ?', choices: ops, right: 'SDP'.indexOf(fam[0]), e: `On termine par ${last}.` },
+      { t: 'Déduis-en sa nature, avec ses termes ou facteurs.', choices: q.choices, right: q.answerIndex, e: explain }];
     return q;
   },
 
   question(kind) { return this[kind](); }
 };
 
-for (const kind of ['claude', 'gemini'])
+for (const kind of ['nature', 'steps'])
   ExerciseGenerators.KINDS.medium.push({ grade: 2, cat: 'litteral', make() { return LitKit.question(kind); } });
