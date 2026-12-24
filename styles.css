@@ -61,3 +61,7 @@ textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.
 .kpis { margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:12px; } .kpi { padding:12px; background:var(--card); border:2px solid var(--line); border-radius:14px; text-align:center; } .kpi b { display:block; font-size:1.6rem; color:var(--accent); } .kpi small { color:var(--muted); }
 .hist { list-style:none; padding:0; margin:0; } .hist li { display:flex; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
 .prow { margin:12px 0; } .prow .gauge { height:12px; } .prow-top { display:flex; justify-content:space-between; font-weight:600; }
+
+/* Arbre de calcul (leçon c6g) */
+.tree { margin: 6px auto 0; text-align: center; border-collapse: collapse; }
+.tree td { padding: 0 8px; line-height: 1.25; }

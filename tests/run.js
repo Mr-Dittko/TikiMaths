@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, RelGames, FracGames, PropGames, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, RelGames, FracGames, PropGames, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -264,7 +264,7 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   T.Storage.reset();
   UI.go('home'); sane('accueil');
   check('accueil : bouton S’entraîner + carte progression', !!btn('S’entraîner') && !!btn('Ma progression'));
-  UI.go('train'); check('écran S’entraîner : série mélangée + 7 compétences', buttons().filter(b => b.className.includes('skrow')).length === 7);
+  UI.go('train'); check('écran S’entraîner : série mélangée + 8 compétences', buttons().filter(b => b.className.includes('skrow')).length === 8);
   check('S’entraîner : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled); UI.go('home');
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
   UI.go('train'); btn('Série mélangée').onclick(); sane('question');
@@ -725,7 +725,7 @@ const bk = (async () => {
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 25 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 25 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 27 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 27 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
@@ -876,6 +876,14 @@ const relDone = bk.then(() => {
   check('code court : la liste des relatifs couvre le cours', RL.every(l => R.CH.rel.course.includes(l.id) && R.CH.rel.cahier.includes(l.id)));
 }
 });
+// Calcul littéral : les deux versions de la leçon c6
+{ const bad = [];
+  for (const kind of ['claude', 'gemini']) for (let i = 0; i < 2000; i++) {
+    const q = T.LitKit.question(kind);
+    if (new Set(q.choices).size !== 4 || !(q.answerIndex >= 0 && q.answerIndex < 4) || /NaN|undefined/.test(q.prompt + q.choices.join() + q.explain) || (q.subs && !q.subs.every(x => x.right >= 0 && x.right < x.choices.length))) bad.push([kind, q.prompt, q.choices]);
+  }
+  check('calcul littéral c6 : 4 choix distincts, bonne réponse, pas de NaN', !bad.length, JSON.stringify(bad[0]));
+  check('calcul littéral c6 : séries de 10 questions', ['c6', 'c6g'].every(id => T.Chapters.series('lit', [id]).length === 10)); }
 relDone.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);
 process.exit(fails ? 1 : 0);

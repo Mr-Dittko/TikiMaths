@@ -437,4 +437,11 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .lp .blk .mplane svg { max-width:210px; }
 .lp .chaps { gap:8px; } .lp .chaps .mcard { margin:0; min-height:64px; padding:6px 12px; }
 .lp.cl .list .mcard { margin:0; }
-.lp .list.sk { gap:6px; } .lp .list.sk .card.skrow { margin:0; min-height:48px; padding:3px 14px; }
+.lp .list.sk { gap:4px; } .lp .list.sk .card.skrow { margin:0; min-height:44px; padding:1px 14px; }
+/* Exercice à étapes avec longues phrases (leçon c6g) : mise en page resserrée, texte inchangé */
+.lp .blk.tight-q .prompt { font-size:1rem; line-height:1.3; margin:2px 0 4px; }
+.lp .blk.tight-q .verdict { font-size:1rem; font-weight:500; line-height:1.3; margin:4px 0; }
+.lp .blk.tight-q .answer-row { margin:4px 0; gap:4px; }
+.lp .blk.tight-q .answer-row .choice { min-height:44px; padding:3px 8px; font-size:1rem; line-height:1.25; }
+.lp .blk.tight-q .btn { margin:4px 0; min-height:44px; }
+.lp .cloze + .ex { margin-top:4px; margin-bottom:6px; }

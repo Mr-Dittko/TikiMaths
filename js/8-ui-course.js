@@ -136,7 +136,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     setPrompt();
     if (inRow && !subs) { row.className = 'answer-row inrow'; row.append(go); }   // dessin sans étapes : « Valider » doit rester là
     const figEl = q.figure ? UI.figure(q.figure) : null;   // le dessin fait partie de l’énoncé : toujours visible
-    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, figEl, barBox, row, h('div', { class: 'helprow' }, hint, help), inRow ? null : go, fb].filter(Boolean), q.figure ? 'hasfig' : ''));
+    body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [promptEl, figEl, barBox, row, h('div', { class: 'helprow' }, hint, help), inRow ? null : go, fb].filter(Boolean), pg.compact ? 'tight-q' : q.figure ? 'hasfig' : ''));
     paint();
     }
   } else if (pg.t === 'cloze') {

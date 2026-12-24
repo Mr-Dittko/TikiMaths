@@ -5,5 +5,6 @@ const SKILLS = {
   stats: { icon: '📊', skill: 'Statistiques' },
   propor: { icon: '⚖️', skill: 'Proportionnalité' },
   fraction: { icon: '½', skill: 'Fractions' },
-  relatif: { icon: '±', skill: 'Nombres relatifs' }
+  relatif: { icon: '±', skill: 'Nombres relatifs' },
+  litteral: { icon: '𝑥', skill: 'Calcul littéral' }
 };

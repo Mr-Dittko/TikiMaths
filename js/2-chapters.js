@@ -68,7 +68,10 @@ const CHAPTERS = {
     eval: [{ rel: ['translate', 'sign'] }, { rel: ['read', 'place'], o: { fine: true } }, { rel: 'opposite', o: { noDouble: true } }, { rel: 'compare' }, { rel: ['coords', 'point'] },
       { rel: 'add' }, { rel: 'sub' }, { rel: ['paren', 'simplify'] }, { rel: 'chain' }, { rel: 'problem', o: { temp: true } }],
     evalByGrade: {}
-  }
+  },
+
+  // Calcul littéral : leçons de comparaison (c6 Claude / Gemini) ; évaluation et jeux à venir
+  lit: { id: 'lit', icon: '𝑥', title: 'Le calcul littéral', tagline: 'Leçon test : Claude et Gemini', grade: 2, skill: 'litteral', lessons: [], manip: [], eval: [] }
 };
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
   const E = CHAPTERS.prop.evalByGrade;
@@ -84,5 +87,5 @@ CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }
 CHAPTERS.rel.evalByGrade[4] = [{ rel: 'compare', o: { dec: true } }, { rel: 'chain' }, { rel: 'mult', o: { e3: true } }, { rel: 'product' }, { rel: 'quotient' },
   { rel: 'priority' }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
-const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel'];
-const CHAPTERS_SOON = ['Calcul littéral', 'Équations', 'Géométrie'];
+const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit'];
+const CHAPTERS_SOON = ['Équations', 'Géométrie'];
