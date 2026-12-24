@@ -171,10 +171,14 @@ const RelKit = {
       return q;
     },
 
-    sub() {
-      const dec = Math.random() < 0.3;
+    sub(o = {}) {
+      const dec = !o.e4 && Math.random() < 0.3;
       let a, b;
       for (;;) {
+        if (o.e4) {   // évaluation 4e : valeurs de la révision
+          a = this._p([-9, -7.5, -6, -4.5, -3, 2.5, 4]); b = this._p([-8, -6.5, -5, -3.5, -2, 5.5, 7]);
+          if (Math.abs(a) !== Math.abs(b)) break; continue;
+        }
         const k = this._p([1, 2, 3, 4]);
         if (k === 1) { a = this._p([2, 3, 4, 5, 6]); b = this._p([7, 8, 9, 11, 12]); }
         else if (k === 2) { a = this._p([2, 3, 4, 5, 6, 7]); b = this._p([-8, -7, -6, -5, -4, -3, -2]); }

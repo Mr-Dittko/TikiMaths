@@ -725,7 +725,7 @@ const bk = (async () => {
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 23 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 23 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 25 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 25 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
@@ -801,6 +801,25 @@ const relDone = bk.then(() => {
     }
     check('relatifs ' + k + ' : choix distincts, sans NaN', !bad, JSON.stringify(bad));
   }
+  // 4e : réponses recalculées à partir de l'énoncé, pas de signes collés, réponse non devinable
+  { const ev = e => Function('return ' + e.replace(/⟦([^|]*)\|([^⟧]*)⟧/g, '(($1)/($2))').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/\+(?=\d)/g, '').replace(/,/g, '.').replace(/- ?-/g, '- -'))();
+    const signes = /[+−×÷] *[+−]\d/; let bad = null; const big = { product: 0, quotient: 0 }, seen = {};
+    for (let i = 0; i < 4000 && !bad; i++) {
+      for (const k of ['mult', 'product', 'quotient', 'priority']) {
+        const q = RK.question(k), m = / : (.*)\.$/.exec(q.prompt); if (!m) continue;
+        const v = ev(m[1]), right = num(q.choices[q.answerIndex]);
+        if (Math.abs(v - right) > 1e-9 || signes.test(m[1])) bad = q;
+        if (k in big && v && q.choices.some(c => Math.abs(num(c)) < Math.abs(v) - 1e-9)) big[k]++;
+        if (k === 'mult' && m[1].includes('(−1)')) seen.un = true;
+        if (k === 'product') { if (v === 0) seen.zero = true; if (m[1].split('×').length === 5) seen.cinq = true; if (v && m[1].split('−').length === 2) seen.seul = true; }
+      }
+      for (const k of ['translate4', 'nature']) { const q = RK.question(k); if (q.choices.concat(q.prompt).some(t => signes.test(t))) bad = q; }
+      const t = RK.question('translate4'), x = num(/nombre (−?\d+)/.exec(t.prompt)[1]), st2 = /ajouter (−?\d+), puis multiplier le résultat par (−?\d+)/.exec(t.prompt), pr = /multiplier par (−?\d+), puis soustraire (−?\d+)/.exec(t.prompt);
+      if (ev(t.choices[t.answerIndex]) !== (st2 ? (x + num(st2[1])) * num(st2[2]) : x * num(pr[1]) - num(pr[2]))) bad = t;
+    }
+    check('relatifs 4e : calculs justes, aucun signe collé', !bad, JSON.stringify(bad));
+    check('relatifs 4e : une mauvaise réponse plus petite existe souvent (réponse non devinable)', big.product > 1000 && big.quotient > 1000, JSON.stringify(big));
+    check('relatifs 4e : produit par −1, facteur 0, 5 facteurs, un seul négatif', seen.un && seen.zero && seen.cinq && seen.seul, JSON.stringify(seen)); }
   // bonnes réponses recalculées à partir de l'énoncé ou du dessin
   let wrong = null;
   for (let i = 0; i < 1500 && !wrong; i++) {
@@ -813,7 +832,7 @@ const relDone = bk.then(() => {
     if (ch.prompt.startsWith('Calcule')) { const v = ch.prompt.slice(10, -1).replace(/([−+]) /g, '$1').split(' ').reduce((a, t) => a + num(t), 0); if (Math.abs(v - num(ch.choices[ch.answerIndex])) > 1e-9) wrong = ch; }
   }
   check('relatifs : bonnes réponses recalculées', !wrong, JSON.stringify(wrong));
-  check('relatifs : 10 leçons de 5e, chacune avec exercices', RL.length === 10 && RL.every((L, i) => L.id === 'r' + (i + 1) && L.level === '5e') && C.seriesLessons('rel').length === 10);
+  check('relatifs : 15 leçons (5e puis 4e), chacune avec exercices', RL.length === 15 && RL.every((L, i) => L.id === 'r' + (i + 1) && L.level === (i < 10 ? '5e' : '4e')) && C.seriesLessons('rel').length === 15);
   check('relatifs : séries de 10 questions', RL.every(L => C.series('rel', [L.id]).length === 10));
   for (const L of RL) {
     check(`${L.id} : objectif, piège, texte à trous, bilan, vérification`, L.pages[0].k === 'goal' && ['cloze', 'cahier'].every(t => L.pages.some(p => p.t === t)) && L.pages.some(p => p.k === 'trap') && L.pages[L.pages.length - 1].title === 'Je vérifie');
@@ -823,7 +842,7 @@ const relDone = bk.then(() => {
       st.chapters.rel.pos = {}; UI.go('courseLesson', 'rel', L.id, i); check(`${L.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page'), fakeRoot.text.slice(0, 80));
     });
   }
-  for (let g = 1; g <= 4; g++) { st.settings.grade = g; const e = T.Evaluation.start('rel'); check('relatifs : évaluation de 5e, 10 questions (classe ' + g + ')', e.qs.length === 10 && e.qs.every(q => q.ref.rel)); }
+  for (let g = 1; g <= 4; g++) { st.settings.grade = g; const e = T.Evaluation.start('rel'); check('relatifs : évaluation de la classe, 10 questions (classe ' + g + ')', e.qs.length === 10 && e.qs.every(q => q.ref.rel) && e.qs.some(q => q.ref.rel === 'mult') === (g >= 3)); }
   T.Evaluation.cur = null; st.settings.grade = 4; st.chapters.rel.pos = {};
   for (const v of ['chapter', 'cours', 'manip', 'serie', 'cahier']) { UI.go(v, 'rel'); check('relatifs : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
   const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.rel.course = { r1: true, r10: true }; base.chapters.rel.cahier = { r2: true };

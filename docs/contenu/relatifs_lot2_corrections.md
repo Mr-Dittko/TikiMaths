@@ -1,6 +1,6 @@
-# Nombres relatifs, lot 2 (4e) : corrections proposées (vérification du 23/12/2026)
+# Nombres relatifs, lot 2 (4e) : corrections appliquées (vérification du 23/12/2026)
 
-Statut : **en attente de l'accord du propriétaire**. Texte livré : `relatifs_lot2_4e.md`.
+Statut : **appliquées** (accord du propriétaire, build 85). Texte livré : `relatifs_lot2_4e.md`.
 Contrôle : tous les tirages énumérés, aucun doublon dans les 4 choix ; calculs des quiz justes.
 
 ## Bloquant
@@ -18,3 +18,7 @@ Contrôle : tous les tirages énumérés, aucun doublon dans les 4 choix ; calcu
 - `r15` P10 q3 : « le programme de la question 2 » (pas forcément visible) → réécrire le programme dans la question.
 - `r11`, `r12` : notes de travail dans les « Contraintes » (sans effet sur l'app).
 - Découpage : programme de calcul prévu en 3 étapes, livré en 2 (on garde 2).
+
+## Précisions à l'intégration
+- `r14` : la « démonstration » de la priorité est présentée comme une convention admise.
+- Évaluation 4e proposée aussi en 3e en attendant le lot 3.

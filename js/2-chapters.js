@@ -54,14 +54,15 @@ const CHAPTERS = {
     evalByGrade: {}
   },
 
-  // Nombres relatifs : 5e (4e et 3e à venir). Une seule évaluation (celle de 5e) pour toutes les classes, 6e comprise.
+  // Nombres relatifs : 5e et 4e (3e à venir). Évaluation de 5e pour la 6e et la 5e, de 4e pour la 4e et la 3e.
   rel: {
-    id: 'rel', icon: '±', title: 'Les nombres relatifs', tagline: 'Repérer, comparer, additionner, soustraire', grade: 2, skill: 'relatif',
+    id: 'rel', icon: '±', title: 'Les nombres relatifs', tagline: 'Repérer, comparer, calculer', grade: 2, skill: 'relatif',
     lessons: [],
     manip: [],
     // Évaluation : 10 modèles (E5-1 à E5-10) ; une liste = un des modèles tiré au hasard
     eval: [{ rel: ['translate', 'sign'] }, { rel: ['read', 'place'], o: { fine: true } }, { rel: 'opposite', o: { noDouble: true } }, { rel: 'compare' }, { rel: ['coords', 'point'] },
-      { rel: 'add' }, { rel: 'sub' }, { rel: ['paren', 'simplify'] }, { rel: 'chain' }, { rel: 'problem', o: { temp: true } }]
+      { rel: 'add' }, { rel: 'sub' }, { rel: ['paren', 'simplify'] }, { rel: 'chain' }, { rel: 'problem', o: { temp: true } }],
+    evalByGrade: {}
   }
 };
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
@@ -71,5 +72,9 @@ const CHAPTERS = {
   E[3] = P(['cross', 'ratio', 'share', 'formula', 'enlarge', 'coef quotient', 'numscale speed', 'graph', 'identify mult add', 'unit table scale']);
   CHAPTERS.prop.eval = P(['linear', 'coefa', 'convert', 'cross ratio', 'share formula', 'enlarge', 'coef quotient numscale', 'speed graph', 'identify mult add', 'unit table scale']);   // 3e
 }
+// Évaluation de 4e (E4-1 à E4-10), aussi proposée en 3e tant que celle de 3e n'est pas livrée
+CHAPTERS.rel.evalByGrade[3] = CHAPTERS.rel.evalByGrade[4] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }, { rel: 'mult', o: { int: true } }, { rel: 'mult', o: { dec: true } }, { rel: 'product' },
+  { rel: 'quotient', o: { int: true } }, { rel: 'quotient', o: { frac: true } }, { rel: 'priority', o: { s: [1, 2] } }, { rel: 'priority', o: { s: [3, 4] } }, { rel: ['program', 'nature'] }];
+
 const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel'];
 const CHAPTERS_SOON = ['Calcul littéral', 'Équations', 'Géométrie'];

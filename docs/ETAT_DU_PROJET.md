@@ -1,15 +1,13 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 84 (23/12/2026). Tests : `node tests/run.js` → OK (2608 vérifications).
+Dernière mise à jour : build 85 (24/12/2026). Tests : `node tests/run.js` → OK (2712 vérifications).
 
 **Chapitres en ligne** : Les pourcentages · Les fractions · La proportionnalité (tous complets). `CHAPTERS_SOON` (`2-chapters.js`) : Nombres relatifs, Calcul littéral, Équations, Géométrie.
 
-## 0. REPRISE : chapitre Nombres relatifs, lot 1 (5e) intégré ; attente du lot 2 (4e)
-Intégré au build 84 : leçons `r1`-`r10` (`2-course-rel.js`), générateurs `RelKit` (`2-rel.js`), droite graduée et repère (`methodAxisHtml`, `methodPlaneHtml`), évaluation de 5e proposée à toutes les classes (6e comprise), code de reprise version 4. Corrections appliquées : `docs/contenu/relatifs_lot1_corrections.md`.
+## 0. REPRISE : Nombres relatifs, lots 1 (5e) et 2 (4e) intégrés ; attente du lot 3 (3e)
+Build 85 : leçons `r1`-`r15` (`2-course-rel*.js`), générateurs `RelKit` (`2-rel*.js`), évaluations 5e (6e et 5e) et 4e (4e et 3e). Corrections appliquées : `docs/contenu/relatifs_lot1_corrections.md` et `relatifs_lot2_corrections.md`.
 
-**Lot 2 reçu** (`relatifs_lot2_4e.md`), vérifié : `relatifs_lot2_corrections.md`, en attente de l'accord.
-
-**Reste à faire** : lot 2 (4e, `r11`-`r15`), puis lot 3 (3e, `r16`-`r17`, fiche mémo `rm`, manipulations). Découpage validé : `docs/contenu/relatifs_decoupage.md`. Ajouter alors les évaluations 4e et 3e dans `CHAPTERS.rel.evalByGrade` (la 6e garde celle de 5e). `r8` : pas d'opposé d'une somme entre parenthèses en 5e.
+**Reste à faire** : lot 3 (3e, `r16`-`r17`, évaluation 3e dans `CHAPTERS.rel.evalByGrade[4]`, fiche mémo `rm`, manipulations). Découpage validé : `docs/contenu/relatifs_decoupage.md`.
 
 Ordre à suivre :
 1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (**§ 9 compris**), par lots de niveau.
