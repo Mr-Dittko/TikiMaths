@@ -7,6 +7,8 @@ Dernière mise à jour : build 85 (24/12/2026). Tests : `node tests/run.js` → 
 ## 0. REPRISE : Nombres relatifs, lots 1 (5e) et 2 (4e) intégrés ; attente du lot 3 (3e)
 Build 85 : leçons `r1`-`r15` (`2-course-rel*.js`), générateurs `RelKit` (`2-rel*.js`), évaluations 5e (6e et 5e) et 4e (4e et 3e). Corrections appliquées : `docs/contenu/relatifs_lot1_corrections.md` et `relatifs_lot2_corrections.md`.
 
+**Lot 3 reçu** (`relatifs_lot3_3e.md`), vérifié : `relatifs_lot3_corrections.md`, en attente de l'accord.
+
 **Reste à faire** : lot 3 (3e, `r16`-`r17`, évaluation 3e dans `CHAPTERS.rel.evalByGrade[4]`, fiche mémo `rm`, manipulations). Découpage validé : `docs/contenu/relatifs_decoupage.md`.
 
 Ordre à suivre :
