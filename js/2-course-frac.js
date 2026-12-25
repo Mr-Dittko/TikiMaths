@@ -598,3 +598,6 @@ CHAPTERS.frac.course = [
       { lid: 'f17', html: '• « Fraction du reste » : on multiplie la fraction par ce qui reste après la première étape, puis on remonte au total.' }] }
   ] }
 ];
+
+// Réponse écrite (pavé ou cases) sur « f16 »
+for (const l of CHAPTERS.frac.course) if (l.id === 'f16') for (const p of l.pages) if (p.t === 'try') p.write = true;

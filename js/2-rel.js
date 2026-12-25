@@ -230,6 +230,7 @@ const RelKit = {
         explain: `Deux signes identiques qui se suivent donnent +, deux signes contraires donnent − : ${right}.` };
       q.subs = [[o1, b, s1], [o2, c, s2]].map(([o, v, s]) => this._sub(`Comment se simplifie ${o} ${this._par(v)} ?`, `${s} ${Math.abs(v)}`, [`${flip(s)} ${Math.abs(v)}`], `${o} ${this._par(v)} s’écrit ${s} ${Math.abs(v)}.`));
       q.subs.push(this._last('Quelle est l’écriture simplifiée de toute l’expression ?', q));
+      for (const s of q.subs) s.as = 'bare';   // réponse écrite : sans parenthèses, sans calculer
       return q;
     },
 
@@ -265,7 +266,7 @@ const RelKit = {
         }
         const R = b - a, q = { prompt, ...this._num(R, [Math.abs(a + b), a - b, Math.abs(Math.abs(b) - Math.abs(a)), Math.abs(a) + Math.abs(b), R + 2, R - 2], unit),
           explain: `Un écart se calcule par « arrivée − départ » : ${this._par(b)} − ${this._par(a)} = ${this._n(R)}.` };
-        q.subs = [this._sub('Quel calcul donne le résultat ?', `${this._par(b)} − ${this._par(a)}`, [`${this._par(b)} + ${this._par(a)}`, `${this._par(a)} − ${this._par(b)}`], `On soustrait la valeur de départ : ${this._par(b)} − ${this._par(a)}.`), this._last('Quel est le résultat ?', q)];
+        q.subs = [this._calc('Quel calcul donne le résultat ?', `${this._par(b)} − ${this._par(a)}`, [`${this._par(b)} + ${this._par(a)}`, `${this._par(a)} − ${this._par(b)}`], `On soustrait la valeur de départ : ${this._par(b)} − ${this._par(a)}.`), this._last('Quel est le résultat ?', q)];
         return q;
       }
       if (way === 'endT') { a = this._p([-9, -8, -6, -5, -4, -3]); b = this._p([2, 7, 10, 11, -2, -4]); unit = '°C'; prompt = `Il fait ${this._n(a)} °C. La température ${b > 0 ? 'monte' : 'baisse'} de ${Math.abs(b)} °C. Quelle est la nouvelle température ?`; }
@@ -273,10 +274,12 @@ const RelKit = {
       else { a = this._p([-45, -35, -25, -15]); b = this._p([20, 30, 40, 60]); unit = '€'; prompt = `Un compte affiche ${this._n(a)} €. On y dépose ${b} €. Quel est le nouveau solde ?`; }
       const R = a + b, q = { prompt, ...this._num(R, [a - b, -R, b - a, Math.abs(a) + Math.abs(b), R + 2, R - 2], unit),
         explain: `Valeur finale = départ + variation : ${this._par(a)} + ${this._par(b)} = ${this._n(R)}.` };
-      q.subs = [this._sub('Quel calcul donne le résultat ?', `${this._par(a)} + ${this._par(b)}`, [`${this._par(a)} − ${this._par(b)}`, `${this._par(b)} − ${this._par(a)}`], `On ajoute la variation au départ : ${this._par(a)} + ${this._par(b)}.`), this._last('Quel est le résultat ?', q)];
+      q.subs = [this._calc('Quel calcul donne le résultat ?', `${this._par(a)} + ${this._par(b)}`, [`${this._par(a)} − ${this._par(b)}`, `${this._par(b)} − ${this._par(a)}`], `On ajoute la variation au départ : ${this._par(a)} + ${this._par(b)}.`), this._last('Quel est le résultat ?', q)];
       return q;
     }
   },
+
+  _calc(...args) { return { ...this._sub(...args), as: 'calc' }; },   // réponse écrite : un calcul
 
   question(kind, opts) {
     const q = this._build[kind].call(this, opts);

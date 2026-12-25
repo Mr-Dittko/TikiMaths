@@ -903,11 +903,26 @@ const relDone = bk.then(() => {
     const q = W.numbers(T.Chapters.make(p.spec)), specs = [q.write, ...(q.subs && p.stepQ ? q.subs.map(s => s.write) : [])].filter(Boolean);
     if (!specs.length) continue; done.add(l.id);
     const { keys } = W.keys(q);
-    for (const w of specs) if (W.check(w.target, w).state !== 'ok' || ![...w.target].every(k => keys.includes(k)) || !keys.includes('+') || !keys.includes('−')) ko = [l.id, w, keys];
+    for (const w of specs) if (W.check(w.target, w).state !== 'ok' || ![...w.target.replace(/\s/g, '')].every(k => keys.includes(k)) || !keys.includes('+') || !keys.includes('−')) ko = [l.id, w, keys];
   }
-  check('réponse écrite en relatifs : 13 leçons, bonne réponse acceptée et tapable', !ko && done.size === 13, JSON.stringify(ko || [...done]));
+  check('réponse écrite en relatifs : nombres, bonne réponse acceptée et tapable', !ko && done.size === 15, JSON.stringify(ko || [...done]));
   const w = { mode: 'num', target: '+7', plus: true };
   check('réponse écrite en relatifs : +7 et 7 acceptés, signe contraire refusé', W.check('+7', w).state === 'ok' && W.check('7', w).state === 'ok' && W.check('−7', w).state === 'wrong' && W.check('3+4', w).state === 'unreduced'); }
+// Réponse écrite : calcul, écriture simplifiée, facteurs premiers
+{ const W = T.LitWrite, S = (str, mode, target) => W.check(str, { mode, target }).state;
+  const cases = [['(−6+9)×3', 'calc', '(−6 + 9) × 3', 'ok'], ['3×(9+(−6))', 'calc', '(−6 + 9) × 3', 'ok'], ['9', 'calc', '(−6 + 9) × 3', 'unreduced'], ['−6+9×3', 'calc', '(−6 + 9) × 3', 'wrong'], ['−6×3+9×3', 'calc', '(−6 + 9) × 3', 'unreduced'], ['−8×−3', 'calc', '−8 × (−3)', 'bad'],
+    ['−4+6−2', 'bare', '−4 + 6 − 2', 'ok'], ['6−4−2', 'bare', '−4 + 6 − 2', 'ok'], ['0', 'bare', '−4 + 6 − 2', 'unreduced'], ['+6', 'bare', '+ 6', 'ok'], ['−(−6)', 'bare', '+ 6', 'unreduced'], ['−6', 'bare', '+ 6', 'wrong'],
+    ['3×3×5', 'primes', '3 × 3 × 5', 'ok'], ['5×3²', 'primes', '3 × 3 × 5', 'ok'], ['9×5', 'primes', '3 × 3 × 5', 'unreduced'], ['45', 'primes', '3 × 3 × 5', 'unreduced'], ['3×5', 'primes', '3 × 3 × 5', 'wrong']];
+  const bad = cases.filter(([s, m, t, want]) => S(s, m, t) !== want);
+  check('réponse écrite : calcul, écriture simplifiée, facteurs premiers', !bad.length, JSON.stringify(bad.map(c => [...c, S(c[0], c[1], c[2])])));
+  let ko = null; const done = new Set();
+  for (const [ch, id] of [['rel', 'r5'], ['rel', 'r8'], ['rel', 'r10'], ['rel', 'r15'], ['prop', 'p18'], ['frac', 'f16']]) for (const p of T.CHAPTERS[ch].course.find(l => l.id === id).pages.filter(p => p.write)) for (let i = 0; i < 300 && !ko; i++) {
+    const q = W.numbers(T.Chapters.make(p.spec)), specs = [p.stepQ && q.subs ? null : q.write, ...(p.stepQ && q.subs ? q.subs.map(s => s.write) : [])].filter(Boolean);
+    if (!specs.length) continue; done.add(id);
+    const { keys } = W.keys(q);
+    for (const w of specs) { const typed = w.target.replace(/\s/g, ''); if (W.check(typed, w).state !== 'ok' || ![...typed].every(k => keys.includes(k))) ko = [id, w, keys, W.check(typed, w)]; }
+  }
+  check('réponse écrite : lots B et C, bonne réponse acceptée et tapable', !ko && done.size === 6, JSON.stringify(ko || [...done])); }
 // Calcul littéral : modèles (4 choix différents en VALEUR), leçons, évaluations, code de reprise
 { const K = T.LitKit, C = T.Chapters, CH = T.CHAPTERS.lit, L = CH.course, bad = [];
   // valeur d'une expression en x (ou a, n…), pour repérer deux choix égaux écrits différemment

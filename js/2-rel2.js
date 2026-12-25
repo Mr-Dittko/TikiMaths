@@ -138,7 +138,7 @@ Object.assign(RelKit._build, {
     const wrongs = way === 1 ? [`${N(x)} + ${p(a)} × ${p(b)}`, `${N(x)} × ${p(b)} + ${p(a)}`, `(${N(x)} + ${p(b)}) × ${p(a)}`]
       : [`(${N(x)} − ${p(a)}) × ${p(b)}`, `${N(x)} × (${N(b)} − ${p(a)})`, `${N(x)} − ${p(a)} × ${p(b)}`];
     const steps = way === 1 ? `ajouter ${N(a)}, puis multiplier le résultat par ${N(b)}` : `multiplier par ${N(b)}, puis soustraire ${N(a)}`;
-    return { prompt: `On choisit le nombre ${N(x)}. Programme : ${steps}. Quelle expression traduit ce programme ?`, ...this._choices(right, wrongs),
+    return { prompt: `On choisit le nombre ${N(x)}. Programme : ${steps}. Quelle expression traduit ce programme ?`, ...this._choices(right, wrongs), as: 'calc',
       explain: way === 1 ? `L’addition se fait avant la multiplication : les parenthèses sont indispensables, ${right}.` : `La multiplication est prioritaire : aucune parenthèse autour d’elle, ${right}.` };
   },
 

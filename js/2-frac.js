@@ -454,7 +454,7 @@ const FracKit = {
       const k = p1 * p2, N = u * k, D = v * k, right = `${u}/${v}`, choices = this._mix([right, `${u * p2}/${v * p2}`, `${u * p1}/${v * p1}`, `${v}/${u}`]);
       // une étape par nombre (numérateur puis dénominateur) ; pièges : facteur non premier, facteur oublié, décomposition de l’autre nombre
       const fact = (x, w, other, what) => { const good = this._primes(x), c = this._mix([good, `${k} × ${w}`, this._primes(x / p2), this._primes(other)]);
-        return { t: `Étape ${what} : quelle est la décomposition de ${x} en facteurs premiers ?`, choices: c, right: c.indexOf(good), e: `${x} = ${good}.` }; };
+        return { t: `Étape ${what} : quelle est la décomposition de ${x} en facteurs premiers ?`, as: 'primes', choices: c, right: c.indexOf(good), e: `${x} = ${good}.` }; };
       const answer = { t: 'frac', n: u, d: v, simplest: true };
       return {
         prompt: this._pick([`Rends irréductible la fraction ${N}/${D}.`,

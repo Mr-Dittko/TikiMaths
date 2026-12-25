@@ -68,10 +68,30 @@ const LitWrite = {
     return c.reduce((a, b) => this._gcd(a, b), 0) > 1 || g.every(t => t.f.some(f => f.v));
   },
   _outer(sum) { return [{ s: sum[0].s, f: sum[0].f.filter(f => !f.g).concat({ n: 1, p: 1 }) }]; },
+  _numbers(sum) { return sum.flatMap(t => t.f.flatMap(f => (f.g ? this._numbers(f.g) : f.v ? [] : [f.n]))); },
+  _terms(sum) { return sum.map(t => this.value([t], () => 0)).sort((a, b) => a - b).join(); },
+  _prime(n) { for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return n > 1 && Number.isInteger(n); },
+  // calcul à écrire, écriture simplifiée, facteurs premiers : la valeur ne suffit pas, la forme compte
+  _form(got, want, w) {
+    const say = (state, note = '') => ({ state, note }), equal = this.same(got, want), inside = got.some(t => t.f.some(f => f.g));
+    const list = a => a.slice().sort((x, y) => x - y).join(), literal = got.length === 1 && got[0].f.length === 1 && !inside;
+    if (w.mode === 'calc') {
+      if (!equal) return say('wrong', 'Ce calcul ne donne pas le bon résultat : relis l’énoncé.');
+      return !literal && list(this._numbers(got)) === list(this._numbers(want)) ? say('ok') : say('unreduced', 'Écris le calcul avec les nombres de l’énoncé, sans le calculer.');
+    }
+    if (w.mode === 'bare') {
+      if (!equal) return say('wrong', 'Vérifie les signes : deux signes identiques donnent +, deux signes contraires donnent −.');
+      if (inside || got.some(t => t.times)) return say('unreduced', 'C’est égal : enlève maintenant les parenthèses.');
+      return this._terms(got) === this._terms(want) ? say('ok') : say('unreduced', 'Ne calcule pas encore : garde chaque nombre avec son signe.');
+    }
+    if (!equal) return say('wrong', 'Le produit de tes facteurs ne redonne pas le nombre.');
+    return got.length === 1 && got[0].s > 0 && !inside && got[0].f.every(f => this._prime(f.n)) ? say('ok') : say('unreduced', 'Continue : chaque facteur doit être un nombre premier.');
+  },
   // → { state: 'bad' (illisible) | 'ok' | 'unreduced' (égal, à terminer) | 'wrong', note }
   check(str, w) {
     const got = this.parse(str), want = this.parse(w.target), say = (state, note = '') => ({ state, note });
-    if (!got) return say('bad', 'Écriture à terminer ou à corriger.');
+    if (!got) return say('bad', w.mode === 'calc' ? 'Écriture à terminer : un nombre négatif après × ou − se met entre parenthèses.' : 'Écriture à terminer ou à corriger.');
+    if (['calc', 'bare', 'primes'].includes(w.mode)) return this._form(got, want, w);
     const equal = this.same(got, want) || (!!w.sign && this.same(got, want, -1)), has = p => (list => list.some(t => t.f.some(f => (f.v && f.p === p) || (f.g && has(p)(f.g)))));
     if (!equal) {
       if (w.mode === 'num') return say('wrong', w.plus ? 'Ce n’est pas ça : vérifie le nombre et son signe.' : 'Refais le calcul, en respectant les priorités.');
@@ -137,15 +157,20 @@ const LitWrite = {
       const m = /^([+−-]?\d[\d\s]*(?:,\d+)?)(?:\s*(°C|m|€|ans|points))?$/.exec(String(right));
       return m ? { mode: 'num', target: m[1].replace(/\s/g, ''), unit: m[2] || '', show: String(right), plus: true } : null;
     };
-    q.write = spec(q.choices[q.answerIndex]) || undefined;
-    for (const s of q.subs || []) s.write = spec(s.choices[s.right]) || undefined;
+    // .as (posé par le générateur) : 'calc' (un calcul), 'bare' (écriture simplifiée), 'primes' (facteurs premiers)
+    const of = (x, right) => (x.as ? { mode: x.as, target: String(right), plus: true } : spec(right) || undefined);
+    if (q.choices) q.write = of(q, q.choices[q.answerIndex]);
+    for (const s of q.subs || []) s.write = s.choices ? of(s, s.choices[s.right]) : s.v !== undefined ? { ...spec(String(s.v).replace('.', ',')), unit: s.unit || '' } : undefined;
     return q;
   },
   // Touches : 4 colonnes, ou 5 avec parenthèses et × (les lettres viennent des réponses attendues)
   keys(q) {
     const specs = [q.write, ...(q.subs || []).map(s => s.write)].filter(Boolean), all = specs.map(w => w.target).join('');
-    const L = [...new Set(all.match(/[a-z]/g) || ['x'])], numeric = specs.every(w => w.mode === 'num'), wide = specs.some(w => !['num', 'expand'].includes(w.mode));
-    if (numeric && specs.some(w => w.plus)) return { cols: 4, keys: ['7', '8', '9', '⌫', '4', '5', '6', '+', '1', '2', '3', '−', '0', ','] };
+    const L = [...new Set(all.match(/[a-z]/g) || ['x'])], numeric = specs.every(w => ['num', 'bare'].includes(w.mode)), wide = specs.some(w => !['num', 'expand'].includes(w.mode));
+    const has = m => specs.some(w => w.mode === m);
+    if (has('primes')) return { cols: 4, keys: ['7', '8', '9', '⌫', '4', '5', '6', '×', '1', '2', '3', ',', '0'] };
+    if (has('calc')) return { cols: 5, keys: ['7', '8', '9', '⌫', '(', '4', '5', '6', '+', ')', '1', '2', '3', '−', '×', '0', ','] };
+    if (specs.some(w => w.plus)) return { cols: 4, keys: ['7', '8', '9', '⌫', '4', '5', '6', '+', '1', '2', '3', '−', '0', ','] };
     if (numeric) return { cols: 4, keys: ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', ',', '0'] };
     const last = L.length > 1 ? ['0', ',', L[0], L[1]] : ['0', ',', L[0], L[0] + '²'];
     const rows = [['7', '8', '9', '⌫'], ['4', '5', '6', '+'], ['1', '2', '3', '−'], last], side = ['(', ')', '×', all.includes('³') ? '³' : '²'];

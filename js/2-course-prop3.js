@@ -116,3 +116,6 @@ CHAPTERS.prop.course.push(
       { lid: 'p19', html: '• m/s × 3,6 = km/h ; 1 m³ = 1 000 L.' }] }
   ] }
 );
+
+// Réponse écrite (pavé ou cases) sur « p18 »
+for (const l of CHAPTERS.prop.course) if (l.id === 'p18') for (const p of l.pages) if (p.t === 'try') p.write = true;

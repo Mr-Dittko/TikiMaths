@@ -86,5 +86,5 @@ CHAPTERS.rel.course.push(
   ] }
 );
 
-// Réponse écrite au pavé (+ et −) sur les « À toi » dont la réponse est un nombre (r4, r5, r8 : on choisit ou on écrit un calcul)
-for (const l of CHAPTERS.rel.course) if (['r2', 'r3', 'r6', 'r7', 'r9', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17'].includes(l.id)) for (const p of l.pages) if (p.t === 'try') p.write = true;
+// Réponse écrite au pavé (+ et −) sur les « À toi » dont la réponse est un nombre (r1, r4 : on choisit)
+for (const l of CHAPTERS.rel.course) if (['r2', 'r3', 'r5', 'r6', 'r8', 'r7', 'r9', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17'].includes(l.id)) for (const p of l.pages) if (p.t === 'try') p.write = true;

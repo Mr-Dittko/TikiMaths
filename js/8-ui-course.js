@@ -235,6 +235,7 @@ UI.screens.cahier = function (id) {
 UI.writeExo = function (q, subs, unlock) {
   const h = UI.h, steps = subs || [{ write: q.write, e: q.explain }], pad = LitWrite.keys(q), zone = h('div');
   const prompt = h('p', { class: 'prompt', html: q.prompt });
+  const fig = q.figure ? UI.figure(q.figure) : null;
   let si = 0;
   const show = () => {
     const cur = steps[si], w = cur.write, more = si < steps.length - 1;
@@ -244,7 +245,7 @@ UI.writeExo = function (q, subs, unlock) {
     const done = (right, note) => {
       inputs.hidden = true;
       fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }),
-        right ? (note ? h('p', { text: note }) : null) : h('p', { text: `Bonne réponse : ${w ? w.show || w.target : cur.choices[cur.right]}` }),
+        right ? (note ? h('p', { text: note }) : null) : h('p', { text: `Bonne réponse : ${w ? w.show || w.target : cur.choices ? cur.choices[cur.right] : `${cur.answer.n}/${cur.answer.d}`}` }),
         h('p', { class: 'explain', html: cur.e }),
         more ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { si++; show(); } }) : null].filter(Boolean));
       fit();
@@ -264,6 +265,17 @@ UI.writeExo = function (q, subs, unlock) {
         } });
       inputs.append(h('div', { class: 'wrow' + (w.unit ? ' unit' : '') }, box, ...(w.unit ? [h('b', { text: w.unit })] : []), valid),
         h('div', { class: `g-row ${pad.cols === 5 ? 'five' : 'four'} wpad` }, pad.keys.map(k => h('button', { class: 'choice', text: k, 'aria-label': k === '⌫' ? 'Effacer' : k, onclick: () => press(k) }))));
+    } else if (cur.answer) {   // fraction à écrire dans ses deux cases
+      let fr = null;
+      const check = () => {
+        const r = Answer.frac(fr.values(), cur.answer);
+        if (r.err) return fb.replaceChildren(h('p', { class: 'msg ko', text: r.err }));
+        fr.lock(r.ok); go.hidden = true; inputs.hidden = false; done(r.ok, r.note);
+        inputs.hidden = false;
+      };
+      const go = h('button', { class: 'btn alt', text: 'Valider', onclick: check });
+      fr = UI.fracInput(cur.answer, check);
+      inputs.append(h('div', { class: 'answer-row has-frin' }, fr.el), go);
     } else {
       inputs.append(h('div', { class: 'choices' + (cur.choices.every(t => String(t).length <= 16) ? ' short' : ''), role: 'group' }, cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => done(n === cur.right) }))));
     }
@@ -274,8 +286,10 @@ UI.writeExo = function (q, subs, unlock) {
   const fit = () => {
     const head = zone.parentNode && zone.parentNode.querySelector('.blk-h');
     if (!UI.fits() && head) head.hidden = true;
+    if (!UI.fits() && fig) fig.className += ' wfig';                 // puis on réduit le dessin
     if (!UI.fits() && steps[si].t) prompt.innerHTML = UI.fracs(`<strong>${steps[si].t}</strong>`);
+    if (!UI.fits() && zone.parentNode && !/wtight/.test(zone.parentNode.className)) zone.parentNode.className += ' wtight';   // en dernier : touches à 44 px, marges réduites
   };
   show();
-  return [prompt, q.figure ? UI.figure(q.figure) : null, zone].filter(Boolean);
+  return [prompt, fig, zone].filter(Boolean);
 };
