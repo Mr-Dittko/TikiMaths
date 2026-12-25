@@ -81,7 +81,9 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
     const subs = pg.stepQ ? UI.stepSubs(q) : null; let si = 0;
-    if (!subs && q.val === undefined) {   // pas de nombre à taper (comparaison de fractions) : 4 choix
+    if (pg.write && q.write) {   // l'élève écrit son expression avec le clavier de l'app
+      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), UI.writeExo(q, unlock)));
+    } else if (!subs && q.val === undefined) {   // pas de nombre à taper (comparaison de fractions) : 4 choix
       const btns = q.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => {
         if (done) return; done = true; const ok = n === q.answerIndex;
         btns.forEach((b, m) => { b.disabled = true; if (m === q.answerIndex) b.className = 'choice correct'; else if (m === n) b.className = 'choice wrong'; });
@@ -225,4 +227,26 @@ UI.screens.cahier = function (id) {
       h('span', { class: 'lnum' + (x.done ? ' done' : ''), 'aria-hidden': 'true', text: x.done ? '✓' : String(x.num) }),
       h('span', { class: 'mc-name' }, h('strong', { text: x.title }), h('small', { text: x.done ? 'Écrit dans le cahier' : 'À écrire' })),
       h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }))))));
+};
+
+// Réponse écrite : case + clavier maison (le clavier du téléphone rend x² et les signes pénibles). Vérification : Answer.reduce.
+UI.WRITE_KEYS = ['7', '8', '9', '⌫', '4', '5', '6', '+', '1', '2', '3', '−', '0', ',', 'x', 'x²'];
+UI.writeExo = function (q, unlock) {
+  const h = UI.h; let text = '', wrong = 0;
+  const box = h('p', { class: 'wbox', role: 'status', 'aria-label': 'Ta réponse' }), fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
+  const paint = () => { box.textContent = text.replace(/(.)([+−])/g, '$1 $2 ') || '…'; };
+  const press = k => { if (k === '⌫') text = text.slice(0, text.endsWith('x²') ? -2 : -1); else if (text.length < 18) text += k; fb.replaceChildren(); paint(); };
+  const pad = h('div', { class: 'g-row four wpad' }, UI.WRITE_KEYS.map(k => h('button', { class: 'choice', text: k, 'aria-label': k === '⌫' ? 'Effacer' : k, onclick: () => press(k) })));
+  const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: () => {
+    const r = Answer.reduce(text, q.write);
+    if (r.state === 'wrong') wrong++;
+    const over = r.state === 'ok' || wrong >= CONFIG.WRITE_TRIES;
+    if (!over) return fb.replaceChildren(h('p', { class: 'msg ko', text: (r.state === 'wrong' ? '❌ ' : '✏️ ') + r.note }));
+    pad.hidden = true; go.hidden = true;
+    fb.replaceChildren(...[h('p', { class: 'verdict ' + (r.state === 'ok' ? 'ok' : 'ko'), text: r.state === 'ok' ? '✅ Bravo !' : '❌ Pas tout à fait' }),
+      r.state === 'ok' ? (r.note ? h('p', { text: r.note }) : null) : h('p', { text: `Bonne réponse : ${q.write.target}` }), h('p', { class: 'explain', html: q.explain })].filter(Boolean));
+    unlock();
+  } });
+  paint();
+  return [h('p', { class: 'prompt', html: q.prompt }), box, pad, go, fb];
 };

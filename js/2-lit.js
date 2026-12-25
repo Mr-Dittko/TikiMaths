@@ -193,7 +193,9 @@ const LitKit = {
     else [a, b] = [this._int(6, 9), this._int(1, 4)];
     const R = this._r(v === 3 ? a - b : a + b), op = v === 3 ? '−' : '+';
     const wrongs = v === 3 ? [t(a + b), this._v(R), t(R, '²'), t(R + 1)] : [t(a * b), t(Math.abs(a - b)), t(R, '²'), t(R + 1), t(R - 1)];
-    return this._q(`Réduis : ${t(a)} ${op} ${t(b)}.`, t(R), wrongs, `On calcule avec les nombres devant x : ${this._v(a)} ${op} ${this._v(b)} = ${this._v(R)}.`);
+    const q = this._q(`Réduis : ${t(a)} ${op} ${t(b)}.`, t(R), wrongs, `On calcule avec les nombres devant x : ${this._v(a)} ${op} ${this._v(b)} = ${this._v(R)}.`);
+    q.write = { target: t(R), a, b, op };   // réponse à écrire sur la page « À toi » (ailleurs : 4 choix)
+    return q;
   },
   r7b() {
     let a, b, c, d;

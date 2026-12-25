@@ -6,7 +6,7 @@ const LitLesson = (id, level, title, goal, d) => ({ id, level, title, goal, ...(
   { t: 'quiz', title: 'Rappel', grid: true, qs: d.recall.map(([p, c, e]) => ({ p, c, a: 0, e })) },
   { t: 'text', k: 'discover', title: d.see[0], html: d.see[1] },
   ...[d.walk, d.walk2].filter(Boolean).map(w => ({ t: 'steps', title: w[0], intro: w[1], steps: w[2] })),
-  { t: 'try', spec: { lit: d.kinds[0] }, grid: true, label: 'À toi' },
+  { t: 'try', spec: { lit: d.kinds[0] }, grid: true, label: 'À toi', ...(d.write ? { write: true } : {}) },
   { t: 'try', spec: { lit: d.kinds[1] }, stepQ: true, compact: true, grid: true, label: 'À toi : par étapes' },
   ...(d.proof ? [{ t: 'text', k: 'proof', html: d.proof }] : []),
   { t: 'text', k: 'trap', html: d.trap },
@@ -126,6 +126,7 @@ LitLesson('c5', '5e', 'Tester une égalité', 'gauche, droite : vraie ?', {
       { p: 'Quels sont les facteurs de 6(x − 4) ?', c: ['6 et x − 4', '6x et 4', '6 et x', 'x et 4'], a: 0, e: 'On multiplie 6 par la parenthèse entière.' }] }
   ] },
 LitLesson('c7', '5e', 'Réduire une expression', 'ax + bx', {
+  write: true,
   aim: 'Réduire, c’est écrire avec le moins de termes possible. Tu sauras regrouper les termes en x.',
   recall: [['Écriture simplifiée de 1 × x ?', ['x', '1', 'x²', '1 + x'], 'Multiplier par 1 ne change rien.'], ['Calcule 5,2 + 3,4.', ['8,6', '8,8', '7,6', '9,6'], 'Unités avec unités, dixièmes avec dixièmes.']],
   see: ['Regrouper les x', 'A = 3x + 5x<br>① Trois fois x, puis cinq fois x.<br>② Cela fait huit fois x.<br>③ A = 8x.'],

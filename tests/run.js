@@ -877,6 +877,12 @@ const relDone = bk.then(() => {
   check('code court : la liste des relatifs couvre le cours', RL.every(l => R.CH.rel.course.includes(l.id) && R.CH.rel.cahier.includes(l.id)));
 }
 });
+// Réponse écrite (c7) : lecture de l'expression et vérification
+{ const A = T.Answer, w = { target: '8x', a: 3, b: 5, op: '+' }, S = s => A.reduce(s, w).state;
+  check('réponse écrite : juste, non réduite, fausse, illisible', S('8x') === 'ok' && S('3x + 5x') === 'unreduced' && S('6x+2x') === 'unreduced' && S('8x²') === 'wrong' && S('15x') === 'wrong' && S('8') === 'wrong' && ['', '8x +', 'x8', '8xx'].every(s => S(s) === 'bad'));
+  check('réponse écrite : indices et ordre des termes', /multiplié/.test(A.reduce('15x', w).note) && /carré/.test(A.reduce('8x²', w).note) && A.reduce('10 + 6x', { target: '6x + 10' }).state === 'ok' && /sans le 1/.test(A.reduce('1x', { target: 'x', a: 3, b: 2 }).note) && !A.reduce('11x', { target: '11x', a: 5, b: 6 }).note);
+  let ko = null; for (let i = 0; i < 2000 && !ko; i++) { const q = T.LitKit.question('r7a'); if (A.reduce(q.write.target, q.write).state !== 'ok' || q.write.target !== q.choices[q.answerIndex]) ko = q; }
+  check('réponse écrite : la bonne réponse est toujours acceptée (c7)', !ko, JSON.stringify(ko)); }
 // Calcul littéral : modèles (4 choix différents en VALEUR), leçons, évaluations, code de reprise
 { const K = T.LitKit, C = T.Chapters, CH = T.CHAPTERS.lit, L = CH.course, bad = [];
   // valeur d'une expression en x (ou a, n…), pour repérer deux choix égaux écrits différemment
