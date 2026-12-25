@@ -11,6 +11,7 @@ const sw = read('sw.js');
 const files = [...sw.match(/const FILES = \[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
 
 // --- PWA / cache ---
+check('mise à jour : la nouvelle version attend l’élève et se télécharge depuis le serveur', !/addEventListener\('install'.*skipWaiting/.test(sw) && /cache: 'reload'/.test(sw));
 const loaded = [...scripts, ...[...html.matchAll(/<link[^>]+href="([^"]+)"/g)].map(m => m[1])];
 for (const f of loaded) {
   check('fichier existe : ' + f, fs.existsSync(path.join(ROOT, f)));
