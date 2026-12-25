@@ -72,7 +72,7 @@
 ## 6. Exercices « À toi » : décris un GÉNÉRATEUR fiable, pas une question
 ```
 - Énoncé type : « <phrase avec {A}, {B}…> » (3 variantes de contexte réalistes)
-- Format de réponse : <saisie nombre / saisie fraction / QCM 4 choix>
+- Format de réponse : <saisie nombre / saisie fraction / QCM 4 choix / clavier : expression, calcul ou facteurs premiers>
 - Variables : A ∈ {…} ; B ∈ {…}  (valeurs autorisées — chaque valeur/couple listé doit admettre des tirages valides)
 - Contraintes : résultat entier ou décimal simple (y compris aux étapes intermédiaires) ; cas limites filtrés (A = 1, A = B − 1, A = C, K = 2…) ; variété ≥ 15 tirages distincts
 - Réponse : <formule>      - Unité : <€, %, kg, aucune>
@@ -82,6 +82,11 @@
 - Explication (1 à 2 phrases, sans mélange de langages) : …
 - Exemple chiffré complet : …
 ```
+
+**Clavier dans les « À toi » (25/12/2026).** Pour certaines questions, l'élève écrit sa réponse au lieu de la choisir. Si tu proposes le format :
+- **Clavier** quand l'élève doit produire : un nombre (avec son signe), une expression réduite, développée ou factorisée, un calcul, des facteurs premiers.
+- **4 choix** quand il juge, compare ou reconnaît (vrai/faux, positif/négatif, nature d'une expression, « laquelle »). Les séries et les évaluations restent toujours en 4 choix.
+- Un énoncé au clavier se comprend **sans les choix** et dit la forme attendue (« réduis », « factorise au maximum », « écris sans parenthèses »). Fournis quand même les 3 mauvaises réponses : elles servent aux séries.
 
 ## 8. Auto-contrôle obligatoire avant de livrer (incluant les règles issues des audits Claude Code)
 - [ ] **Programme & complétude** : 100 % des objectifs du BO couverts ; citations BO strictement mot pour mot entre guillemets (Éduscol séparé hors guillemets) ; aucune notion d'un niveau supérieur sans mention « facultative » ; définition non restrictive dans l'objectif ; démonstration ou statut (`démontrée` / `règle admise + exemple`) présent pour chaque propriété/règle.

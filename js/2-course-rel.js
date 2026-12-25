@@ -39,12 +39,12 @@ CHAPTERS.rel.course = [
     { t: 'text', k: 'goal', html: 'En prolongeant la demi-droite graduée à gauche de 0, on obtient une <strong>droite graduée</strong>. Tu sauras lire une abscisse et placer un point.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Entre 0 et 1, il y a 5 intervalles égaux. Quelle est la valeur d’un intervalle ?', c: ['0,2', '0,5', '0,25', '5'], a: 0, e: 'On calcule 1 ÷ 5 = 0,2.' },
-      { p: 'Quel nombre est 3 intervalles de 0,5 à droite de 1 ?', c: ['2,5', '1,3', '3,5', '4'], a: 0, e: 'Trois intervalles valent 1,5 et 1 + 1,5 = 2,5.' }] },
+      { p: 'On part de 1 et on avance de 3 intervalles de 0,5 vers la droite. Sur quel nombre arrive-t-on ?', c: ['2,5', '1,3', '3,5', '4'], a: 0, e: 'Trois intervalles valent 1,5 et 1 + 1,5 = 2,5.' }] },
     { t: 'text', k: 'discover', title: 'La droite graduée', html: 'Elle a une origine O (abscisse 0), un sens et une unité.<br>① Les positifs sont à droite de 0, les négatifs à gauche.<br>② Le point A d’abscisse −3 se note A(−3).<br>③ À gauche de 0, plus on va à gauche, plus on s’éloigne de 0 : −2,4 est à gauche de −2.', bar: { m: 'draw', axis: { min: -4, max: 4, step: 1, pts: [{ x: -3, l: 'A' }, { x: 2, l: 'B' }] } } },
-    { t: 'steps', title: 'Lire une abscisse', intro: 'Le point M est un intervalle à gauche de −3.', bar: { m: 'draw', axis: { min: -5, max: 1, step: 0.5, pts: [{ x: -3.5, l: 'M' }] } }, steps: [
-      'Entre 0 et 1, il y a 2 intervalles : un intervalle vaut 0,5.',
+    { t: 'steps', title: 'Lire une abscisse', intro: 'Le point M est placé une graduation à gauche de −3.', bar: { m: 'draw', axis: { min: -5, max: 1, step: 0.5, pts: [{ x: -3.5, l: 'M' }] } }, steps: [
+      'Entre 0 et 1, il y a 2 intervalles égaux : d’une graduation à la suivante, on avance de 0,5.',
       'M est à gauche de 0 : son abscisse est négative.',
-      'En allant vers la gauche, on passe −1, −2, −3, puis encore un intervalle de 0,5.',
+      'En allant vers la gauche, on passe −1, −2, −3, puis on avance encore d’une graduation, soit 0,5.',
       'L’abscisse de M est <strong>−3,5</strong>. On écrit M(−3,5).'] },
     { t: 'try', spec: { rel: 'read' }, stepQ: true, label: 'À toi : lis l’abscisse' },
     { t: 'try', spec: { rel: 'place' }, label: 'À toi : place le point' },
@@ -62,7 +62,7 @@ CHAPTERS.rel.course = [
       'Ex. : le point M(−3,5) est au milieu entre −4 et −3.'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: 'Entre quels entiers consécutifs se situe le point d’abscisse −4,3 ?', c: ['−5 et −4', '−4 et −3', '4 et 5', '−3 et −2'], a: 0, e: 'En partant de 0 vers la gauche, −4,3 est après −4 et avant −5.' },
-      { p: 'Droite graduée tous les 0,5. Quelle est l’abscisse du point situé 3 intervalles à gauche de −1 ?', c: ['−2,5', '−0,5', '+0,5', '−4'], a: 0, e: 'Trois intervalles valent 1,5 vers la gauche à partir de −1 : on arrive à −2,5.' },
+      { p: 'Sur une droite graduée tous les 0,5, on part de −1 et on avance de 3 intervalles vers la gauche. Quelle est l’abscisse du point d’arrivée ?', c: ['−2,5', '−0,5', '+0,5', '−4'], a: 0, e: 'Trois intervalles valent 1,5 vers la gauche à partir de −1 : on arrive à −2,5.' },
       { p: 'Le point B est 4 unités à gauche de l’origine. Comment le note-t-on ?', c: ['B(−4)', 'B(+4)', 'B(0,4)', '−B(4)'], a: 0, e: 'À 4 unités à gauche de 0, l’abscisse est −4.' }] }
   ] },
 
