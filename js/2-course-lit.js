@@ -344,5 +344,36 @@ LitLesson('c22', '3e', 'Choisir la bonne forme', 'développée ou factorisée', 
     ['Pour voir quand une expression vaut 0, on prend la forme {{a}}.', { a: 'factorisée' }, ['développée', 'réduite', 'entière'], 'Ex. : (x − 3)(x + 2) vaut 0 pour x = 3.']],
   note: ['choisir la forme', ['<strong>Titre :</strong> Choisir la bonne forme.', 'Pour x = 0 : [[forme développée]].', 'Pour savoir quand on obtient 0 : [[forme factorisée]].', 'Pour prouver : on transforme avec la lettre.', 'Ex. : pour x = 0, x² − x − 6 = −6.', 'Ex. : pour x = 3, (x − 3)(x + 2) = 0.']],
   check: [['A = (x − 4)(x + 1) = x² − 3x − 4. Que vaut A pour x = 4 ?', ['0', '−4', '5', '4'], 'Un facteur vaut 0.'], ['B = (x + 2)(x − 5) = x² − 3x − 10. Que vaut B pour x = 0 ?', ['−10', '0', '−3', '10'], 'La forme développée donne −10.']]
-})
+}),
+
+{ id: 'cm', title: 'Fiche mémo', goal: 'Une ligne par leçon', pages: [
+    { t: 'text', k: 'retain', title: 'Fiche mémo — 6e', parts: [
+      { lid: 'c1', html: '• Motifs : on repère la part fixe et l’ajout à chaque étape.' }] },
+    { t: 'text', k: 'retain', title: 'Fiche mémo — 5e, partie 1', parts: [
+      { lid: 'c2', html: '• Une lettre remplace un nombre ; parenthèses si la somme passe d’abord.' },
+      { lid: 'c3', html: '• a × 4 = 4a ; 1 × x = x ; x × x = x².' },
+      { lid: 'c4', html: '• Substituer : remplacer la lettre par sa valeur, puis calculer.' },
+      { lid: 'c5', html: '• Tester : calculer chaque membre à part, puis comparer.' },
+      { lid: 'c6', html: '• La dernière opération donne la nature : somme, différence, produit.' }] },
+    { t: 'text', k: 'retain', title: 'Fiche mémo — 5e, partie 2', parts: [
+      { lid: 'c7', html: '• ax + bx = (a + b)x ; les nombres seuls restent à part.' },
+      { lid: 'c8', html: '• k(a + b) = ka + kb et k(a − b) = ka − kb.' },
+      { lid: 'c9', html: '• ka + kb = k(a + b) ; kx + k = k(x + 1).' },
+      { lid: 'c10', html: '• Un seul contre-exemple prouve qu’une affirmation est fausse.' },
+      { lid: 'c11', html: '• Prouver « toujours » : avec une lettre. n entier : pair 2n, impair 2n + 1.' }] },
+    { t: 'text', k: 'retain', title: 'Fiche mémo — 4e', parts: [
+      { lid: 'c12', html: '• Réduire par familles : x², x, nombres ; chacun garde son signe.' },
+      { lid: 'c13', html: '• Après « − », chaque terme de la parenthèse change de signe.' },
+      { lid: 'c14', html: '• −3(2x − 5) = −6x + 15 : la règle des signes à chaque terme.' },
+      { lid: 'c15', html: '• Facteur commun : x² − x = x(x − 1) ; −6x + 9 = −3(2x − 3).' },
+      { lid: 'c16', html: '• Même forme réduite : égaux. n entier : k(n + 1) est un multiple de k.' }] },
+    { t: 'text', k: 'retain', title: 'Fiche mémo — 3e, partie 1', parts: [
+      { lid: 'c17', html: '• (a + b)(c + d) = ac + ad + bc + bd.' },
+      { lid: 'c18', html: '• (a + b)² = a² + 2ab + b² ; (a − b)² = a² − 2ab + b².' },
+      { lid: 'c19', html: '• (a + b)(a − b) = a² − b².' }] },
+    { t: 'text', k: 'retain', title: 'Fiche mémo — 3e, partie 2', parts: [
+      { lid: 'c20', html: '• Après « − » devant un produit : développer entre parenthèses.' },
+      { lid: 'c21', html: '• a² − b² = (a − b)(a + b) : il faut une différence.' },
+      { lid: 'c22', html: '• x = 0 : forme développée ; résultat nul : forme factorisée.' }] }
+  ] }
 ];

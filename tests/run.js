@@ -39,7 +39,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, RelGames, FracGames, PropGames, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, RelGames, LitGames, FracGames, PropGames, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -881,6 +881,7 @@ const relDone = bk.then(() => {
   // valeur d'une expression en x (ou a, n…), pour repérer deux choix égaux écrits différemment
   const val = s => { if (!/^[0-9xyabmn ²³()+−×,]+$/.test(s)) return s; const js = s.replace(/,/g, '.').replace(/−/g, '-').replace(/×/g, '*').replace(/²/g, '**2').replace(/³/g, '**3').replace(/(\d|[xyabmn]|\))(?=\s*[xyabmn(])/g, '$1*');
     try { const f = Function('x', 'y', 'a', 'b', 'm', 'n', 'return ' + js); return [f(1.7, 2.9, 3.1, 4.3, 5.9, 7.1), f(2.3, 5.3, 1.9, 6.7, 3.7, 4.1)].map(v => v.toFixed(6)).join(); } catch (e) { return s; } };
+  const L2 = L.slice(0, 22);
   const kinds = ['m1a', 'm1b', 'p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b', 'w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b', 'w15a', 'w15b', 'w16a', 'w16b', 'y17a', 'y17b', 'y18a', 'y18b', 'y19a', 'y19b', 'y20a', 'y20b', 'y21a', 'y21b', 'y22a', 'y22b'];
   const specs = [...kinds.map(k => ({ lit: k })), ...CH.eval, ...CH.evalByGrade[1], ...CH.evalByGrade[3], ...CH.evalByGrade[4], { lit: 'steps' }];
   for (const sp of specs) { const seen = new Set();
@@ -889,7 +890,18 @@ const relDone = bk.then(() => {
       if (q.choices.length !== 4 || groups.some(c => new Set(c.map(['nature', 'steps'].includes(sp.lit) ? String : val)).size !== c.length || c.some(x => /NaN|undefined/.test(x))) || /NaN|undefined/.test(q.prompt + q.explain) || (q.subs && q.subs.some(x => !(x.right >= 0 && x.right < x.choices.length)))) { bad.push([sp, q.prompt, q.choices]); break; } }
     if (sp.lit !== 'k10a' && seen.size < 15) bad.push(['variété', sp, seen.size]); }
   check('calcul littéral : choix différents en valeur, pas de NaN, au moins 15 questions par modèle', !bad.length, JSON.stringify(bad.slice(0, 3)));
-  check('calcul littéral : 22 leçons (c1 à c22) avec exercices, séries de 10', L.map(l => l.id).join() === 'c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22' && L.every(l => C.series('lit', [l.id]).length === 10));
+  check('calcul littéral : 22 leçons (c1 à c22) avec exercices, séries de 10', L2.map(l => l.id).join() === 'c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22' && L2.every(l => C.series('lit', [l.id]).length === 10));
+  check('calcul littéral : fiche mémo, une ligne par leçon', L.length === 23 && L[22].id === 'cm' && L[22].pages.flatMap(p => p.parts.map(x => x.lid)).join() === L2.map(l => l.id).join());
+  { const G = T.LitGames; let ko = null; let a, b, c;
+    for (let i = 0; i < 3000 && !ko; i++) {
+      a = G.tiles(a); b = G.detect(b); c = G.grid(c);
+      if (a.kind === 'count') { if (!G.tilesCheck(a, a.target).ok || G.tilesCheck(a, { ...a.target, x: a.target.x + 1 }).ok) ko = a; }
+      else { let sol = 0; G.FACTORS.forEach((f, n) => { for (let x = 0; x < 10; x++) for (let k = 0; k < 10; k++) if (G.tilesCheck(a, { f: n, x, c: k }).ok) sol++; }); if (sol !== 1) ko = [a, sol]; }
+      if (b.kind === 'last' ? b.tokens.filter(t => t.main).length !== 1 : !G.detectCheck(b, { signs: b.target }).ok) ko = b;
+      const lists = c.kind === 'back' ? [c] : [...c.steps, c.reduce];
+      if (lists.some(q => new Set(q.choices).size !== 4 || !q.choices.includes(q.right))) ko = c;
+    }
+    check('calcul littéral : missions des 3 jeux faisables, une seule bonne réponse', CH.manip.length === 3 && !ko, JSON.stringify(ko)); }
   check('calcul littéral : quiz à 4 choix différents et expliqués', L.every(l => l.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
   check('calcul littéral : évaluations 6e à 3e de 10 modèles', CH.evalByGrade[4].length === 10 && C.evalSpecs('lit', 4) === CH.evalByGrade[4] && CH.evalByGrade[3].length === 10 && C.evalSpecs('lit', 3) === CH.evalByGrade[3] && CH.eval.length === 10 && CH.evalByGrade[1].length === 10 && C.evalSpecs('lit', 1) === CH.evalByGrade[1] && C.evalSpecs('lit', 2) === CH.eval);
   const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.lit.course = { c1: true, c11: true }; base.chapters.lit.cahier = { c2: true };

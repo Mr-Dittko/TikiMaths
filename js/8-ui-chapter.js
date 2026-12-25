@@ -45,7 +45,7 @@ UI.screens.chapter = function (id) {
 // ---------- Manipulations : menu ----------
 UI.screens.manip = function (id) {
   const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id);
-  const SCREEN = { slider: 'manipSlider', match: 'manipMatch', color: 'manipColor', voyageur: 'manipVoyageur', sight: 'manipSight', cutter: 'manipCutter', blade: 'manipBlade', mirror: 'manipMirror', detector: 'manipDetector', recipe: 'manipRecipe', aim: 'manipAim', relAxis: 'manipRelAxis', relPlane: 'manipRelPlane', relMove: 'manipRelMove', relSquare: 'manipRelSquare' };
+  const SCREEN = { slider: 'manipSlider', match: 'manipMatch', color: 'manipColor', voyageur: 'manipVoyageur', sight: 'manipSight', cutter: 'manipCutter', blade: 'manipBlade', mirror: 'manipMirror', detector: 'manipDetector', recipe: 'manipRecipe', aim: 'manipAim', relAxis: 'manipRelAxis', relPlane: 'manipRelPlane', relMove: 'manipRelMove', relSquare: 'manipRelSquare', litTiles: 'manipLitTiles', litDetect: 'manipLitDetect', litGrid: 'manipLitGrid' };
   const cards = c.manip.map((m, i) => h('button', { class: 'btn alt left', onclick: () => UI.go(SCREEN[m.type], id, i) },
     (r.manip['m' + i] ? '✓ ' : '') + m.title, h('small', { class: 'block', text: m.text })));
   const serie = h('button', { class: 'btn big left', onclick: () => UI.go('serie', id) }, '🎯 Série d’exercices', h('small', { class: 'block', text: 'Choisis les leçons à travailler.' }));

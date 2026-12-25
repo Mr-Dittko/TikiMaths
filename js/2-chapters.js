@@ -71,7 +71,12 @@ const CHAPTERS = {
   },
 
   // Calcul littéral : de la 6e à la 3e ; l’évaluation suit la classe. Évaluation de 5e ; la 6e a la sienne.
-  lit: { id: 'lit', icon: '𝑥', title: 'Le calcul littéral', tagline: 'Motifs, formules, développer, factoriser', grade: 1, skill: 'litteral', lessons: [], manip: [],
+  lit: { id: 'lit', icon: '𝑥', title: 'Le calcul littéral', tagline: 'Motifs, formules, développer, factoriser', grade: 1, skill: 'litteral', lessons: [],
+    manip: [
+      { type: 'litTiles', title: 'L’atelier des tuiles', text: '5e, 4e : réduire, développer, factoriser.' },
+      { type: 'litDetect', title: 'Le détecteur d’opérations', text: '5e, 4e : dernière opération et signes.' },
+      { type: 'litGrid', title: 'La grille des produits', text: '3e : double distributivité, a² − b².' }
+    ],
     eval: [{ lit: 'p2b', o: { v: 1 } }, { lit: 's3a', o: { e: true } }, { lit: 'v4b' }, { lit: 't5a' }, { lit: 'nature' }, { lit: 'r7b' }, { lit: 'd8b', o: { v: 2 } }, { lit: 'f9a' }, { lit: 'k10a', o: { v: 1 } }, { lit: 'g11b' }],
     evalByGrade: {} }
 };
