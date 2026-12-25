@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, RelGames, LitGames, FracGames, PropGames, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, RelGames, LitGames, LitWrite, FracGames, PropGames, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -877,12 +877,26 @@ const relDone = bk.then(() => {
   check('code court : la liste des relatifs couvre le cours', RL.every(l => R.CH.rel.course.includes(l.id) && R.CH.rel.cahier.includes(l.id)));
 }
 });
-// Réponse écrite (c7) : lecture de l'expression et vérification
-{ const A = T.Answer, w = { target: '8x', a: 3, b: 5, op: '+' }, S = s => A.reduce(s, w).state;
-  check('réponse écrite : juste, non réduite, fausse, illisible', S('8x') === 'ok' && S('3x + 5x') === 'unreduced' && S('6x+2x') === 'unreduced' && S('8x²') === 'wrong' && S('15x') === 'wrong' && S('8') === 'wrong' && ['', '8x +', 'x8', '8xx'].every(s => S(s) === 'bad'));
-  check('réponse écrite : indices et ordre des termes', /multiplié/.test(A.reduce('15x', w).note) && /carré/.test(A.reduce('8x²', w).note) && A.reduce('10 + 6x', { target: '6x + 10' }).state === 'ok' && /sans le 1/.test(A.reduce('1x', { target: 'x', a: 3, b: 2 }).note) && !A.reduce('11x', { target: '11x', a: 5, b: 6 }).note);
-  let ko = null; for (let i = 0; i < 2000 && !ko; i++) { const q = T.LitKit.question('r7a'); if (A.reduce(q.write.target, q.write).state !== 'ok' || q.write.target !== q.choices[q.answerIndex]) ko = q; }
-  check('réponse écrite : la bonne réponse est toujours acceptée (c7)', !ko, JSON.stringify(ko)); }
+// Réponse écrite : lecture de l'expression et jugement
+{ const W = T.LitWrite, S = (s, mode, target, x) => W.check(s, { mode, target, ...x }).state;
+  const cases = [['8x', 'expand', '8x', 'ok'], ['3x + 5x', 'expand', '8x', 'unreduced'], ['8x²', 'expand', '8x', 'wrong'], ['8x +', 'expand', '8x', 'bad'], ['x8', 'expand', '8x', 'bad'], ['10 + 6x', 'expand', '6x + 10', 'ok'],
+    ['2(x + 4)', 'expand', '2x + 8', 'unreduced'], ['4 × x + 8', 'equal', '4 × x + 8', 'ok'], ['4x+8', 'equal', '4 × x + 8', 'ok'], ['a×8+b', 'short', '8a + b', 'unreduced'], ['b + 8a', 'short', '8a + b', 'ok'], ['8a + 1b', 'short', '8a + b', 'unreduced'],
+    ['3xx+5(x+1)', 'short', '3x² + 5(x + 1)', 'unreduced'], ['3x²+5(x+1)', 'short', '3x² + 5(x + 1)', 'ok'], ['(x+11)(x−11)', 'max', '(x − 11)(x + 11)', 'ok'], ['4(2x−3)(2x+3)', 'product', '(4x − 6)(4x + 6)', 'ok'], ['4(4x²−9)', 'product', '(4x − 6)(4x + 6)', 'unreduced'], ['a²−9', 'product', '(a − 3)(a + 3)', 'unreduced'], ['(x−11)²', 'max', '(x − 11)(x + 11)', 'wrong'], ['x² − 121', 'max', '(x − 11)(x + 11)', 'unreduced'],
+    ['2(3x²−5x)', 'max', '2x(3x − 5)', 'unreduced'], ['x(6x−10)', 'max', '2x(3x − 5)', 'unreduced'], ['2x(3x−5)', 'max', '2x(3x − 5)', 'ok'], ['4(−2x−1)', 'strict', '−4(2x + 1)', 'unreduced'], ['−4(2x+1)', 'strict', '−4(2x + 1)', 'ok'], ['5×(x+2)', 'strict', '5(x + 2)', 'ok'],
+    ['62×58', 'num', '3596', 'unreduced'], ['3596', 'num', '3596', 'ok'], ['−12', 'num', '−12', 'ok'], ['8,5', 'num', '8,5', 'ok'], ['x(x+6)', 'simple', 'x(x + 6)', 'ok'], ['x²+6x', 'simple', 'x(x + 6)', 'ok'], ['(x+3)²−9', 'simple', 'x(x + 6)', 'unreduced'], ['8x−5x−3', 'open', '8x − 5x − 3', 'ok'], ['8x−(5x+3)', 'open', '8x − 5x − 3', 'unreduced']];
+  const bad = cases.filter(([s, m, t, want]) => S(s, m, t) !== want).map(c => [...c, S(c[0], c[1], c[2])]);
+  check('réponse écrite : juste, à terminer, fausse, illisible', !bad.length, JSON.stringify(bad));
+  const c7 = { mode: 'expand', target: '8x', a: 3, b: 5, op: '+' };
+  check('réponse écrite : indices de la leçon c7', /multiplié/.test(W.check('15x', c7).note) && /carré/.test(W.check('8x²', c7).note) && /sans le 1/.test(W.check('1x', { mode: 'expand', target: 'x' }).note) && !W.check('11x', { mode: 'expand', target: '11x' }).note && S('−3', 'num', '3', { sign: true }) === 'ok');
+  let ko = null; const kinds = Object.keys(W.KINDS);
+  for (const kind of kinds) for (let i = 0; i < 600 && !ko; i++) {
+    const q = T.LitKit.question(kind), specs = [q.write, ...(q.subs || []).map(s => s.write)].filter(Boolean), { keys } = W.keys(q);
+    if ((!q.write && kind !== 'w16b') || (q.write && q.write.target !== String(q.choices[q.answerIndex]))) ko = [kind, q];
+    for (const w of specs) { const typed = w.target.replace(/\s/g, ''), tok = typed.match(/[a-z]²|./g);
+      if (W.check(w.target, w).state !== 'ok' || !tok.every(k => keys.includes(k) || (k.length === 2 && keys.includes(k[0]) && keys.includes('²')))) ko = [kind, w, keys, W.check(w.target, w)]; }
+  }
+  check('réponse écrite : la bonne réponse est acceptée et peut se taper (19 leçons)', !ko, JSON.stringify(ko));
+  check('réponse écrite : les deux « À toi » de 19 leçons', T.CHAPTERS.lit.course.filter(l => l.pages.filter(p => p.write).length === 2).length === 19); }
 // Calcul littéral : modèles (4 choix différents en VALEUR), leçons, évaluations, code de reprise
 { const K = T.LitKit, C = T.Chapters, CH = T.CHAPTERS.lit, L = CH.course, bad = [];
   // valeur d'une expression en x (ou a, n…), pour repérer deux choix égaux écrits différemment

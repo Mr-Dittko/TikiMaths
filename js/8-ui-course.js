@@ -81,8 +81,8 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
     const subs = pg.stepQ ? UI.stepSubs(q) : null; let si = 0;
-    if (pg.write && q.write) {   // l'élève écrit son expression avec le clavier de l'app
-      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), UI.writeExo(q, unlock)));
+    if (pg.write && (q.write || (subs && q.subs.some(x => x.write)))) {   // l'élève écrit sa réponse avec le clavier de l'app
+      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), UI.writeExo(q, subs, unlock)));
     } else if (!subs && q.val === undefined) {   // pas de nombre à taper (comparaison de fractions) : 4 choix
       const btns = q.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => {
         if (done) return; done = true; const ok = n === q.answerIndex;
@@ -229,24 +229,52 @@ UI.screens.cahier = function (id) {
       h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }))))));
 };
 
-// Réponse écrite : case + clavier maison (le clavier du téléphone rend x² et les signes pénibles). Vérification : Answer.reduce.
-UI.WRITE_KEYS = ['7', '8', '9', '⌫', '4', '5', '6', '+', '1', '2', '3', '−', '0', ',', 'x', 'x²'];
-UI.writeExo = function (q, unlock) {
-  const h = UI.h; let text = '', wrong = 0;
-  const box = h('p', { class: 'wbox', role: 'status', 'aria-label': 'Ta réponse' }), fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
-  const paint = () => { box.textContent = text.replace(/(.)([+−])/g, '$1 $2 ') || '…'; };
-  const press = k => { if (k === '⌫') text = text.slice(0, text.endsWith('x²') ? -2 : -1); else if (text.length < 18) text += k; fb.replaceChildren(); paint(); };
-  const pad = h('div', { class: 'g-row four wpad' }, UI.WRITE_KEYS.map(k => h('button', { class: 'choice', text: k, 'aria-label': k === '⌫' ? 'Effacer' : k, onclick: () => press(k) })));
-  const go = h('button', { class: 'btn big alt', text: 'Valider', onclick: () => {
-    const r = Answer.reduce(text, q.write);
-    if (r.state === 'wrong') wrong++;
-    const over = r.state === 'ok' || wrong >= CONFIG.WRITE_TRIES;
-    if (!over) return fb.replaceChildren(h('p', { class: 'msg ko', text: (r.state === 'wrong' ? '❌ ' : '✏️ ') + r.note }));
-    pad.hidden = true; go.hidden = true;
-    fb.replaceChildren(...[h('p', { class: 'verdict ' + (r.state === 'ok' ? 'ok' : 'ko'), text: r.state === 'ok' ? '✅ Bravo !' : '❌ Pas tout à fait' }),
-      r.state === 'ok' ? (r.note ? h('p', { text: r.note }) : null) : h('p', { text: `Bonne réponse : ${q.write.target}` }), h('p', { class: 'explain', html: q.explain })].filter(Boolean));
-    unlock();
-  } });
-  paint();
-  return [h('p', { class: 'prompt', html: q.prompt }), box, pad, go, fb];
+// Réponse écrite : case + clavier maison (le clavier du téléphone rend x² et les signes pénibles). Jugement : LitWrite.check.
+// subs : exercice par étapes ; une étape sans .write garde ses choix.
+UI.writeExo = function (q, subs, unlock) {
+  const h = UI.h, steps = subs || [{ write: q.write, e: q.explain }], pad = LitWrite.keys(q), zone = h('div');
+  const prompt = h('p', { class: 'prompt', html: q.prompt });
+  let si = 0;
+  const show = () => {
+    const cur = steps[si], w = cur.write, more = si < steps.length - 1;
+    let text = '', wrong = 0;
+    if (cur.t) prompt.innerHTML = UI.fracs(`${q.prompt}<br><strong>${cur.t}</strong>`);
+    const fb = h('div', { class: 'feedback', 'aria-live': 'polite' }), inputs = h('div');
+    const done = (right, note) => {
+      inputs.hidden = true;
+      fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }),
+        right ? (note ? h('p', { text: note }) : null) : h('p', { text: `Bonne réponse : ${w ? w.target : cur.choices[cur.right]}` }),
+        h('p', { class: 'explain', html: cur.e }),
+        more ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { si++; show(); } }) : null].filter(Boolean));
+      fit();
+      if (!more) unlock();
+    };
+    if (w) {
+      const box = h('p', { class: 'wbox', role: 'status', 'aria-label': 'Ta réponse' });
+      const paint = () => { box.textContent = text.replace(/([^(])([+−×])/g, '$1 $2 ') || '…'; };
+      const press = k => { if (k === '⌫') text = text.slice(0, /[a-z]²$/.test(text) ? -2 : -1); else if (text.length < 24) text += k; fb.replaceChildren(); paint(); };
+      paint();
+      const valid = h('button', { class: 'btn alt', text: 'Valider', onclick: () => {
+          const r = LitWrite.check(text, w);
+          if (r.state === 'wrong') wrong++;
+          if (r.state === 'ok' || wrong >= CONFIG.WRITE_TRIES) return done(r.state === 'ok', r.note);
+          fb.replaceChildren(h('p', { class: 'msg ko', text: (r.state === 'wrong' ? '❌ ' : '✏️ ') + r.note }));
+          fit();
+        } });
+      inputs.append(h('div', { class: 'wrow' }, box, valid),
+        h('div', { class: `g-row ${pad.cols === 5 ? 'five' : 'four'} wpad` }, pad.keys.map(k => h('button', { class: 'choice', text: k, 'aria-label': k === '⌫' ? 'Effacer' : k, onclick: () => press(k) }))));
+    } else {
+      inputs.append(h('div', { class: 'choices', role: 'group' }, cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => done(n === cur.right) }))));
+    }
+    zone.replaceChildren(inputs, fb);
+    requestAnimationFrame(fit);
+  };
+  // Écran trop court : on retire d’abord le titre du bloc, puis l’histoire (la question de l’étape reste)
+  const fit = () => {
+    const head = zone.parentNode && zone.parentNode.querySelector('.blk-h');
+    if (!UI.fits() && head) head.hidden = true;
+    if (!UI.fits() && steps[si].t) prompt.innerHTML = UI.fracs(`<strong>${steps[si].t}</strong>`);
+  };
+  show();
+  return [prompt, zone];
 };

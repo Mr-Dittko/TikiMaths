@@ -194,7 +194,7 @@ const LitKit = {
     const R = this._r(v === 3 ? a - b : a + b), op = v === 3 ? '−' : '+';
     const wrongs = v === 3 ? [t(a + b), this._v(R), t(R, '²'), t(R + 1)] : [t(a * b), t(Math.abs(a - b)), t(R, '²'), t(R + 1), t(R - 1)];
     const q = this._q(`Réduis : ${t(a)} ${op} ${t(b)}.`, t(R), wrongs, `On calcule avec les nombres devant x : ${this._v(a)} ${op} ${this._v(b)} = ${this._v(R)}.`);
-    q.write = { target: t(R), a, b, op };   // réponse à écrire sur la page « À toi » (ailleurs : 4 choix)
+    q.hint = { a, b, op };   // indices de la réponse écrite
     return q;
   },
   r7b() {
@@ -505,7 +505,11 @@ const LitKit = {
     return plain(this.y22b());
   },
 
-  question(kind, o) { return this[kind](o || {}); }
+  question(kind, o) {
+    const q = LitWrite.prepare(kind, this[kind](o || {}));
+    if (q.hint && q.write) q.write = { ...q.write, ...q.hint };
+    return q;
+  }
 };
 
 for (const [grade, kinds] of [[1, ['m1a', 'm1b']], [2, ['p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b']], [3, ['w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b', 'w15a', 'w15b', 'w16a', 'w16b']], [4, ['y17a', 'y17b', 'y18a', 'y18b', 'y19a', 'y19b', 'y20a', 'y20b', 'y21a', 'y21b', 'y22a', 'y22b']]])

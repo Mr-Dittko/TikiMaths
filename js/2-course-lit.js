@@ -1,13 +1,15 @@
 /* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : 6e (c1), 5e (c2 à c11) et 4e (c12 à c16) et 3e (c17 à c22, c18 facultative). Texte de Gemini corrigé (docs/contenu/calcul_litteral_lot1_corrections.md) ;
    c6 : fusion des versions Claude et Gemini, choisie par l'enseignant. */
 // Une leçon au format habituel : objectif, rappel, découverte, pas à pas, deux exercices, (démonstration), piège, texte à trous, bilan, quiz.
+// Réponse écrite au clavier de l’app sur les deux « À toi » (c5, c6, c10 : on choisit un jugement ou une nature)
+const litWriting = id => (['c5', 'c6', 'c10'].includes(id) ? {} : { write: true });
 const LitLesson = (id, level, title, goal, d) => ({ id, level, title, goal, ...(d.optional ? { optional: true } : {}), pages: [
   { t: 'text', k: 'goal', html: d.aim },
   { t: 'quiz', title: 'Rappel', grid: true, qs: d.recall.map(([p, c, e]) => ({ p, c, a: 0, e })) },
   { t: 'text', k: 'discover', title: d.see[0], html: d.see[1] },
   ...[d.walk, d.walk2].filter(Boolean).map(w => ({ t: 'steps', title: w[0], intro: w[1], steps: w[2] })),
-  { t: 'try', spec: { lit: d.kinds[0] }, grid: true, label: 'À toi', ...(d.write ? { write: true } : {}) },
-  { t: 'try', spec: { lit: d.kinds[1] }, stepQ: true, compact: true, grid: true, label: 'À toi : par étapes' },
+  { t: 'try', spec: { lit: d.kinds[0] }, grid: true, label: 'À toi', ...litWriting(id) },
+  { t: 'try', spec: { lit: d.kinds[1] }, ...litWriting(id), stepQ: true, compact: true, grid: true, label: 'À toi : par étapes' },
   ...(d.proof ? [{ t: 'text', k: 'proof', html: d.proof }] : []),
   { t: 'text', k: 'trap', html: d.trap },
   { t: 'cloze', title: 'Je prépare mon bilan', parts: d.cloze.map(([text, blanks, distract, ex]) => ({ text, blanks, distract, ex })) },
@@ -126,7 +128,6 @@ LitLesson('c5', '5e', 'Tester une égalité', 'gauche, droite : vraie ?', {
       { p: 'Quels sont les facteurs de 6(x − 4) ?', c: ['6 et x − 4', '6x et 4', '6 et x', 'x et 4'], a: 0, e: 'On multiplie 6 par la parenthèse entière.' }] }
   ] },
 LitLesson('c7', '5e', 'Réduire une expression', 'ax + bx', {
-  write: true,
   aim: 'Réduire, c’est écrire avec le moins de termes possible. Tu sauras regrouper les termes en x.',
   recall: [['Écriture simplifiée de 1 × x ?', ['x', '1', 'x²', '1 + x'], 'Multiplier par 1 ne change rien.'], ['Calcule 5,2 + 3,4.', ['8,6', '8,8', '7,6', '9,6'], 'Unités avec unités, dixièmes avec dixièmes.']],
   see: ['Regrouper les x', 'A = 3x + 5x<br>① Trois fois x, puis cinq fois x.<br>② Cela fait huit fois x.<br>③ A = 8x.'],
@@ -196,7 +197,7 @@ LitLesson('c11', '5e', 'Démontrer une propriété générale', 'avec une lettre
 LitLesson('c12', '4e', 'Réduire avec x² et des relatifs', 'par familles', {
   aim: 'Tu sauras réduire une somme ou une différence avec des nombres relatifs et des termes en x².<br>Tu sauras aussi calculer un produit comme 3x × 2x.',
   recall: [['Calcule −5 + 2.', ['−3', '−7', '3', '7'], 'On soustrait les distances à zéro et on garde le signe du nombre le plus éloigné de zéro.'], ['Réduis 4x + 3x.', ['7x', '7x²', '12x', 'x'], 'On additionne 4 et 3 : on obtient 7x.']],
-  see: ['Trier par familles', '2x² − 5x + 3x² + 2x<br>① Termes en x² : 2x² + 3x² = 5x².<br>② Termes en x : −5x + 2x = −3x.<br>③ Résultat : 5x² − 3x.'],
+  see: ['Trier par familles', '2x² − 5x + 3x² + 2x<br><strong>Chaque terme se prend avec le signe placé devant lui.</strong><br>① +2x² + 3x² = +5x² (famille des x²)<br>② −5x + 2x = −3x (famille des x)<br>③ Résultat : 5x² − 3x'],
   walk: ['Un produit', '−3x × 2x', ['On rétablit les signes : −3 × x × 2 × x.', 'On multiplie les nombres : −3 × 2 = −6.', 'On multiplie les lettres : x × x = x².', 'Résultat : −6x².']],
   kinds: ['w12a', 'w12b'],
   proof: 'Statut : <strong>démontrée</strong>.<br>Dans un produit, on peut changer l’ordre des facteurs.<br>3x × 2x = 3 × x × 2 × x<br>= (3 × 2) × (x × x)<br>= 6x²',

@@ -459,4 +459,5 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .lcell { border:2px solid var(--cellbd); border-radius:8px; background:var(--card); } .lcell.now { border-color:var(--accent); border-style:dashed; }
 /* Réponse écrite : case et clavier */
 .lp .wbox { min-height:46px; margin:4px 0; padding:8px 10px; border:2px solid var(--accent); border-radius:10px; background:var(--card); text-align:center; font-size:1.4rem; font-weight:800; overflow-wrap:anywhere; }
-.lp .g-row.wpad { margin:4px 0; gap:5px; } .lp .g-row.wpad .choice { font-size:1.25rem; }
+.lp .wrow { display:grid; grid-template-columns:1fr auto; gap:6px; align-items:center; margin:4px 0; } .lp .wrow .wbox { margin:0; } .lp .wrow .btn { min-height:46px; margin:0; }
+.lp .g-row.wpad { margin:4px 0; gap:5px; } .g-row.five { grid-template-columns:repeat(5,1fr); } .lp .g-row.wpad .choice { font-size:1.25rem; }

@@ -9,30 +9,6 @@ const Answer = {
     return m ? parseFloat(m[1]) : null;
   },
   matches(str, val) { const x = this.parse(str); return x !== null && Number.isFinite(val) && Math.abs(x - val) <= 1e-6 * Math.max(1, Math.abs(val)); },
-  // Expression écrite au clavier de l'app (« 8x », « 6x + 10 », « 2x² − 3 ») → liste de termes [coefficient, puissance] ; null si illisible
-  poly(str) {
-    const t = String(str || '').replace(/\s/g, '').replace(/−/g, '-').replace(/,/g, '.');
-    if (!/^-?(\d+(\.\d+)?(x²|x)?|x²|x)([+-](\d+(\.\d+)?(x²|x)?|x²|x))*$/.test(t)) return null;
-    return t.match(/[+-]?[^+-]+/g).map(m => {
-      const p = m.includes('x²') ? 2 : m.includes('x') ? 1 : 0, n = m.replace(/x²|x/, '');
-      return [n === '' || n === '+' ? 1 : n === '-' ? -1 : parseFloat(n), p];
-    });
-  },
-  // « Réduis » : { state: 'bad' (illisible) | 'ok' | 'unreduced' (égal, pas réduit) | 'wrong', note }. w = { target, a, b, op } : la question posée
-  reduce(str, w) {
-    const got = this.poly(str);
-    if (!got) return { state: 'bad', note: 'Écriture à terminer : par exemple 5x, ou 2x + 3.' };
-    const sum = list => list.reduce((s, [c, p]) => { s[p] += c; return s; }, [0, 0, 0]), want = this.poly(w.target), A = sum(got), B = sum(want);
-    if (A.every((v, i) => Math.abs(v - B[i]) < 1e-9)) {
-      if (got.length > want.length) return { state: 'unreduced', note: 'C’est égal, mais pas encore réduit : regroupe les termes en x.' };
-      return { state: 'ok', note: /(^|[^\d,.])1x/.test(String(str).replace(/\s/g, '')) ? 'On écrit simplement x, sans le 1.' : '' };
-    }
-    const near = v => Math.abs(A[1] - v) < 1e-9;
-    const note = A[2] ? 'Ici, pas de carré : on compte des x, on ne multiplie pas x par x.'
-      : near(w.a * w.b) ? `Tu as multiplié les nombres devant x : ici, il faut les ${w.op === '−' ? 'soustraire' : 'ajouter'}.`
-      : A[0] ? 'Ta réponse doit rester en x : pas de nombre seul.' : 'Regarde les nombres devant x : combien de fois x as-tu en tout ?';
-    return { state: 'wrong', note };
-  },
   // Fraction écrite dans des cases : values { w, n, d } (textes) ; spec { t: 'frac' | 'mixed', w, n, d, simplest }.
   // Renvoie { err } (case vide ou mal remplie) ou { ok, note }. Une fraction égale est acceptée, sauf si on demande de simplifier.
   // spec.signed : la réponse peut être négative (spec.n < 0) ; values.s vaut « − » quand la touche moins est enfoncée.
