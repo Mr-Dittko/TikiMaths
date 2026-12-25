@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « CALCUL LITTÉRAL » (6e : c1 · 5e : c2 à c11). Aucun DOM.
-   Modèles : deux par leçon (m1a/m1b = c1, p2 = c2, s3 = c3, v4 = c4, t5 = c5, nature/steps = c6, r7 = c7, d8 = c8, f9 = c9, k10 = c10, g11 = c11, w12 à w16 = c12 à c16 en 4e), e6 et e4 = évaluations 6e et 4e.
+   Modèles : deux par leçon (m1a/m1b = c1, p2 = c2, s3 = c3, v4 = c4, t5 = c5, nature/steps = c6, r7 = c7, d8 = c8, f9 = c9, k10 = c10, g11 = c11, w12 à w16 = c12 à c16 en 4e), y17 à y22 = c17 à c22 en 3e), e6, e4 et e3 = évaluations 6e, 4e et 3e.
    Les 4 choix sont différents en VALEUR. Corrections apportées au texte de Gemini : docs/contenu/calcul_litteral_lot1_corrections.md. */
 const LitKit = {
   _p(a) { return ExerciseGenerators._pick(a); },
@@ -60,7 +60,12 @@ const LitKit = {
     const w = [...new Set(wrongs.map(String))].filter(x => x !== String(right)).slice(0, 3);
     return { prompt, ...this._choices(String(right), w), explain };
   },
-  _sub(t, right, wrongs, e) { const q = this._q('', right, wrongs, ''); return { t, choices: q.choices, right: q.answerIndex, e }; },
+  // si des mauvaises réponses coïncident, on complète : nombre voisin, ou expression décalée
+  _sub(t, right, wrongs, e) {
+    const r = String(right), n = Number(r.replace(/\s/g, '').replace('−', '-').replace(',', '.'));
+    const pads = Number.isFinite(n) ? [1, 2, 3, 4, 5].map(d => this._v(n + d).replace('-', '−')) : [`${r} + 10`, `${r} − 10`, `${r} + 20`];
+    const q = this._q('', right, [...wrongs, ...pads], ''); return { t, choices: q.choices, right: q.answerIndex, e };
+  },
   _last(t, q) { return { t, choices: q.choices, right: q.answerIndex, e: q.explain }; },
   _nums(v) { return [v + 1, v - 1, v + 2, v + 10, v - 2].filter(x => x > 0).map(x => this._v(x)); },
   _ab(as, bs) { let a, b; do { a = this._p(as); b = this._p(bs); } while (a === b); return [a, b]; },
@@ -396,8 +401,110 @@ const LitKit = {
     const q = this.w16b(); delete q.subs; return q;
   },
 
+  // ---------- 3e : double distributivité, identités, choix de la forme ----------
+  _q3(a, b, c, v = 'x') { return this._p4([[a, 2], [b, 1], [c, 0]]).replace(/x/g, v); },   // ax² + bx + c
+  _nz(a, b) { let v; do { v = this._int(a, b); } while (!v); return v; },
+  _f(a, b, v) { return `(${this._bin(a, b, v)})`; },
+  y17a() {
+    let a, b; do { a = this._int(1, 9); b = this._int(1, 9); } while (a === 2 && b === 2);
+    const Q = (m, n) => this._q3(1, m, n), R = Q(a + b, a * b);
+    return this._q(`Développe et réduis : ${this._f(1, a)}${this._f(1, b)}.`, R, [Q(0, a * b), Q(a + b, a + b), Q(a * b, a + b), this._bin(2, a + b), Q(a + b + 1, a * b)], `On fait quatre produits, puis on réduit : ${R}.`);
+  },
+  y17b() {
+    let a, b, c, d; do { a = this._int(1, 3); c = this._int(1, 3); b = this._nz(-6, 6); d = this._nz(-6, 6); } while ((b > 0 && d > 0) || !(a * d + b * c) || b * c === a * d);
+    const Q = this._q3.bind(this), R = Q(a * c, a * d + b * c, b * d), e = `${this._f(a, b)}${this._f(c, d)}`;
+    const q = this._q(`Développe et réduis : ${e}.`, R, [Q(a * c, a * d + b * c, -b * d), Q(a * c, a * d - b * c, b * d), Q(a * c, 0, b * d), Q(0, a * c + a * d + b * c, b * d)], `On distribue les deux termes, puis on réduit : ${R}.`);
+    const A = this._bin(a, 0), B = b < 0 ? `(${this._bin(0, b)})` : this._bin(0, b);
+    q.subs = [this._sub(`Que donne ${A} × ${this._f(c, d)} ?`, Q(a * c, a * d, 0), [Q(a * c, -a * d, 0), Q(a * c, d, 0), Q(0, a * c + a * d, 0)], 'On distribue le premier terme.'),
+      this._sub(`Que donne ${B} × ${this._f(c, d)} ?`, Q(0, b * c, b * d), [Q(0, b * c, -b * d), Q(0, -b * c, b * d), Q(0, b * c, d), Q(0, b * c + 1, b * d), Q(0, b * c, b * d + 1)], 'On distribue le second terme, avec son signe.'),
+      this._last('Quelle est l’expression réduite ?', q)];
+    return q;
+  },
+  _carre(a, b) { return `${this._f(a, b)}²`; },
+  y18a() {
+    const a = this._int(1, 5), b = this._int(1, 9), Q = this._q3.bind(this), R = Q(a * a, 2 * a * b, b * b);
+    return this._q(`Développe : ${this._carre(a, b)}.`, R, [Q(a * a, 0, b * b), Q(a * a, a * b, b * b), Q(a, 2 * a * b, b * b), Q(a * a, 2 * a * b, 2 * b), Q(a * a, 2 * a * b + 1, b * b)], `Carré, double produit, carré : ${R}.`);
+  },
+  y18b() {
+    const a = this._int(1, 5), b = this._int(2, 9), Q = this._q3.bind(this), R = Q(a * a, -2 * a * b, b * b);
+    const q = this._q(`Développe : ${this._carre(a, -b)}.`, R, [Q(a * a, 0, -b * b), Q(a * a, -2 * a * b, -b * b), Q(a, -2 * a * b, b * b), Q(a * a, -a * b, b * b), Q(a * a, 2 * a * b, b * b)], `Le double produit est négatif, le dernier carré est positif : ${R}.`);
+    q.subs = [this._sub(`Quel est le carré de ${this._bin(a, 0)} ?`, Q(a * a, 0, 0), [Q(a, 0, 0), Q(2 * a, 0, 0), Q(0, a * a, 0)], 'On élève le nombre et la lettre au carré.'),
+      this._sub('Quel est le double produit, avec son signe ?', Q(0, -2 * a * b, 0), [Q(0, 2 * a * b, 0), Q(0, -a * b, 0), Q(0, -2 * a * b - 2, 0)], `Deux fois le produit de ${this._bin(a, 0)} et ${b}, précédé du signe moins.`),
+      this._last('Quel est le développement complet ?', q)];
+    return q;
+  },
+  y19a() {
+    const a = this._int(1, 6), b = this._int(2, 9), Q = this._q3.bind(this), R = Q(a * a, 0, -b * b), e = Math.random() < 0.5 ? `${this._f(a, b)}${this._f(a, -b)}` : `${this._f(a, -b)}${this._f(a, b)}`;
+    return this._q(`Développe : ${e}.`, R, [Q(a, 0, -b * b), Q(a * a, 0, b * b), Q(a * a, 0, -2 * b), Q(a * a, -2 * a * b, b * b), Q(a * a, -2 * a * b, -b * b)], `C’est la différence des deux carrés : ${R}.`);
+  },
+  y19b() {
+    const T = this._p([20, 30, 40, 50, 60, 100, 200]), d = this._int(1, 5), R = T * T - d * d, V = v => this._v(v);
+    const q = this._q(`Calcule astucieusement : ${T + d} × ${T - d}.`, V(R), [V(T * T + d * d), V(T * T - d), V(T * T - 2 * d), V(T * T), V(R - 10)], `(${T} + ${d})(${T} − ${d}) = ${V(T * T)} − ${d * d} = ${V(R)}.`);
+    q.subs = [this._sub(`Combien vaut ${T}² ?`, V(T * T), [V(2 * T), V(10 * T), V(T * T * 10)], `${T} × ${T} = ${V(T * T)}.`), this._sub(`Combien vaut ${d}² ?`, d * d, [2 * d, d * d + 1, d * d + 10, d + 10], `${d} × ${d} = ${d * d}.`), this._last(`Combien vaut ${T + d} × ${T - d} ?`, q)];
+    return q;
+  },
+  y20a() {
+    const a = this._int(1, 6), b = this._int(1, 6), k = this._int(2, 5), c = this._nz(-5, 5), Q = this._q3.bind(this), R = Q(1, a + b + k, a * b + k * c);
+    return this._q(`Développe et réduis : ${this._f(1, a)}${this._f(1, b)} + ${k}${this._f(1, c)}.`, R, [Q(1, a + b + k, a * b + c), Q(1, a + b + k, a * b - k * c), Q(1, a + b, a * b + k * c), Q(1, a + b + k, k * c), Q(1, a + b + k + 1, a * b + k * c)], `On développe les deux produits, puis on réduit : ${R}.`);
+  },
+  y20b() {
+    let p, a, b, c, d; do { p = this._int(2, 3); a = this._int(1, 5); b = this._int(1, 5); c = this._int(2, 5); d = this._int(1, 4); } while (c === d);
+    const Q = this._q3.bind(this), F = [p, a + p * b, a * b], S = [1, c - d, -c * d], R = Q(F[0] - 1, F[1] - S[1], F[2] - S[2]);
+    const e = `${this._f(p, a)}${this._f(1, b)} − ${this._f(1, c)}${this._f(1, -d)}`;
+    const q = this._q(`Développe et réduis : ${e}.`, R, [Q(p - 1, F[1] + S[1], F[2] + S[2]), Q(p - 1, F[1] - S[1], F[2] + S[2]), Q(p + 1, F[1] + S[1], F[2] + S[2]), Q(p - 1, F[1] + S[1], F[2] - S[2])], `Après le signe moins, tout le second développement change de signe : ${R}.`);
+    q.subs = [this._sub(`Développe ${this._f(p, a)}${this._f(1, b)}.`, Q(...F), [Q(p, a + b, a * b), Q(p, 0, a * b), Q(p, F[1], a + b)], 'Quatre produits, puis on réduit.'),
+      this._sub(`Développe ${this._f(1, c)}${this._f(1, -d)}.`, Q(...S), [Q(1, c - d, c * d), Q(1, c + d, -c * d), Q(1, 0, -c * d)], 'On applique la règle des signes.'),
+      this._last('Que vaut la différence des deux développements ?', q)];
+    return q;
+  },
+  y21a() {
+    const c = this._int(2, 12), v = this._p(['x', 'a', 'y']), F = (m, n) => this._f(1, m, v) + this._f(1, n, v), h = c * c;
+    const R = F(-c, c);
+    return this._q(`Factorise ${this._q3(1, 0, -h, v)}.`, R, [`${this._f(1, -c, v)}²`, F(-h, h), `${this._f(1, c, v)}²`, c % 2 === 0 ? F(-h / 2, h / 2) : F(-c, -c)], `${h} est le carré de ${c} : ${R}.`);
+  },
+  y21b() {
+    let k, c; do { k = this._int(2, 6); c = this._int(1, 9); } while (k === c);
+    const F = (p, m, n) => this._f(p, m) + this._f(p, n), R = F(k, -c, c), e = this._q3(k * k, 0, -c * c);
+    const q = this._q(`Factorise ${e}.`, R, [F(k * k, -c, c), `${this._f(k, -c)}²`, F(k, -c * c, c * c), F(1, -c, c), `${this._f(k, c)}²`], `${e} est la différence des carrés de ${this._bin(k, 0)} et ${c}.`);
+    q.subs = [this._sub(`${this._q3(k * k, 0, 0)} est le carré de… ?`, this._bin(k, 0), [this._bin(k * k, 0), this._q3(k, 0, 0), this._bin(2 * k, 0)], `Le carré de ${this._bin(k, 0)} est ${this._q3(k * k, 0, 0)}.`),
+      this._sub(`${c * c} est le carré de… ?`, c, [c * c, c + 1, 2 * c + 1], `${c} × ${c} = ${c * c}.`), this._last('Quelle est la forme factorisée ?', q)];
+    return q;
+  },
+  y22a() {
+    let r, s; do { r = this._int(2, 7); s = this._int(1, 6); } while (r === s);
+    const x = this._p([0, r, -s]), val = t => (t - r) * (t + s), N = v => this._p4([[v, 0]]), R = val(x), e = `${this._f(1, -r)}${this._f(1, s)} = ${this._q3(1, s - r, -r * s)}`;
+    return this._q(`A = ${e}. Que vaut A pour x = ${N(x)} ?`, N(R), [N(-r * s), N(0), N(r * s), N(s - r), N(r), N(R + 1)], x === 0 ? `Avec la forme développée, on lit ${N(R)}.` : 'Avec la forme factorisée, un facteur vaut 0.');
+  },
+  y22b() {
+    const v = this._p([1, 2, 3, 4]), a = this._int(2, 9), b = this._int(1, 6), Q = this._q3.bind(this), F = (m) => `x${this._f(1, m)}`;
+    const [e, dev, R, wrongs] = v === 1 ? [`${this._f(1, a)}${this._f(1, -a)} + ${a * a}`, Q(1, 0, -a * a) + ` + ${a * a}`, 'x²', [Q(1, 0, a * a), Q(1, 0, -a * a), Q(1, 0, 2 * a * a), this._bin(2, 0)]]
+      : v === 2 ? [`${this._carre(1, a)} − ${a * a}`, `${Q(1, 2 * a, a * a)} − ${a * a}`, F(2 * a), [F(a), 'x²', F(-2 * a), Q(1, 0, -a * a)]]
+      : v === 3 ? [`${this._f(1, a)}${this._f(1, b)} − ${a * b}`, `${Q(1, a + b, a * b)} − ${a * b}`, F(a + b), [F(a * b), F(a + b + 1), 'x²', Q(1, a + b, 2 * a * b)]]
+      : [`${this._carre(1, a)} − x²`, `${Q(1, 2 * a, a * a)} − x²`, this._bin(2 * a, a * a), [this._bin(a, a * a), this._bin(0, a * a), this._bin(2 * a, -a * a), Q(2, 2 * a, a * a)]];
+    const q = this._q(`Un programme donne ${e}. Qu’obtient-on pour tout nombre x ?`, R, wrongs, `On développe, puis on réduit : on obtient ${R}.`);
+    const reduced = v === 1 ? Q(1, 0, 0) : v === 2 ? Q(1, 2 * a, 0) : v === 3 ? Q(1, a + b, 0) : this._bin(2 * a, a * a);
+    q.subs = [this._sub('Quelle écriture obtient-on en développant ?', dev, v === 1 ? [`${Q(1, 0, a * a)} + ${a * a}`, `${Q(1, -2 * a, a * a)} + ${a * a}`, `${Q(1, 2 * a, -a * a)} + ${a * a}`] : v === 4 ? [`${Q(1, 0, a * a)} − x²`, `${Q(1, a, a * a)} − x²`, `${Q(1, 2 * a, 2 * a)} − x²`] : [`${Q(1, 0, a * b)} − ${v === 2 ? a * a : a * b}`, `${Q(1, v === 2 ? a : a * b, v === 2 ? a * a : a + b)} − ${v === 2 ? a * a : a * b}`, `${Q(1, v === 2 ? 2 * a : a + b, v === 2 ? -a * a : -a * b)} − ${v === 2 ? a * a : a * b}`, `${Q(1, v === 2 ? 2 * a + 1 : a + b + 1, v === 2 ? a * a : a * b)} − ${v === 2 ? a * a : a * b}`], 'On développe avec soin.'),
+      this._sub('Après réduction, que reste-t-il ?', reduced, [Q(1, 0, a), Q(1, 1, 0), Q(0, a, 0), this._bin(a, a)], `Les termes opposés s’annulent : ${reduced}.`), this._last('Quelle est la forme la plus simple ou factorisée ?', q)];
+    return q;
+  },
+  // Évaluation de 3e : modèles E3-1 à E3-10 (la leçon facultative c18 n'y est pas)
+  e3(o) {
+    const k = o.k, Q = this._q3.bind(this), plain = q => { delete q.subs; return q; };
+    if (k === 1) { let a, b; do { a = this._nz(-7, 7); b = this._nz(-7, 7); } while ((a > 0 && b > 0) || !(a + b) || a + b === a * b);
+      return this._q(`Développe et réduis : ${this._f(1, a)}${this._f(1, b)}.`, Q(1, a + b, a * b), [Q(1, 0, a * b), Q(1, a + b, -a * b), Q(1, a * b, a + b), Q(1, -a - b, a * b), Q(1, a + b, a + b)], `On fait quatre produits, puis on réduit : ${Q(1, a + b, a * b)}.`); }
+    if (k === 2) return plain(this.y17b());
+    if (k === 3) return this.y19a();
+    if (k === 4) return plain(this.y19b());
+    if (k === 5) return this.y20a();
+    if (k === 6) return plain(this.y20b());
+    if (k === 7) return this.y21a();
+    if (k === 8) return plain(this.y21b());
+    if (k === 9) return this.y22a();
+    return plain(this.y22b());
+  },
+
   question(kind, o) { return this[kind](o || {}); }
 };
 
-for (const [grade, kinds] of [[1, ['m1a', 'm1b']], [2, ['p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b']], [3, ['w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b', 'w15a', 'w15b', 'w16a', 'w16b']]])
+for (const [grade, kinds] of [[1, ['m1a', 'm1b']], [2, ['p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b']], [3, ['w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b', 'w15a', 'w15b', 'w16a', 'w16b']], [4, ['y17a', 'y17b', 'y18a', 'y18b', 'y19a', 'y19b', 'y20a', 'y20b', 'y21a', 'y21b', 'y22a', 'y22b']]])
   for (const kind of kinds) ExerciseGenerators.KINDS.medium.push({ grade, cat: 'litteral', make() { return LitKit.question(kind); } });

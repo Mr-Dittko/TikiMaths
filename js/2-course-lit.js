@@ -1,7 +1,7 @@
-/* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : 6e (c1), 5e (c2 à c11) et 4e (c12 à c16). Texte de Gemini corrigé (docs/contenu/calcul_litteral_lot1_corrections.md) ;
+/* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : 6e (c1), 5e (c2 à c11) et 4e (c12 à c16) et 3e (c17 à c22, c18 facultative). Texte de Gemini corrigé (docs/contenu/calcul_litteral_lot1_corrections.md) ;
    c6 : fusion des versions Claude et Gemini, choisie par l'enseignant. */
 // Une leçon au format habituel : objectif, rappel, découverte, pas à pas, deux exercices, (démonstration), piège, texte à trous, bilan, quiz.
-const LitLesson = (id, level, title, goal, d) => ({ id, level, title, goal, pages: [
+const LitLesson = (id, level, title, goal, d) => ({ id, level, title, goal, ...(d.optional ? { optional: true } : {}), pages: [
   { t: 'text', k: 'goal', html: d.aim },
   { t: 'quiz', title: 'Rappel', grid: true, qs: d.recall.map(([p, c, e]) => ({ p, c, a: 0, e })) },
   { t: 'text', k: 'discover', title: d.see[0], html: d.see[1] },
@@ -265,5 +265,84 @@ LitLesson('c16', '4e', 'Démontrer avec des relatifs', 'toujours égal, multiple
   note: ['démontrer', ['<strong>Titre :</strong> Démontrer avec le calcul littéral.', 'Des exemples ne prouvent pas « [[toujours]] ».', 'Égalité : on [[développe]] et on [[réduit]].', 'Multiple : on [[factorise]], avec n entier.', 'Ex. : 4(x − 2) − 2(x − 4) = 2x.', 'Ex. : (2n + 1) + (2n + 3) = 4(n + 1).']],
   check: [['Quelle étape prouve que 3(x − 4) + 12 = 3x ?', ['3x − 12 + 12', '3x − 4 + 12', '3x + 12 + 12', '3x − 12 − 12'], 'On développe, puis −12 + 12 = 0.'],
     ['n est entier. Quelle forme prouve que 6n − 12 est un multiple de 6 ?', ['6(n − 2)', '6(n − 12)', '6(n + 2)', '6(2 − n)'], '6 × n − 6 × 2.']]
+}),
+LitLesson('c17', '3e', 'La double distributivité', '(a + b)(c + d)', {
+  aim: 'Tu sauras développer le produit de deux parenthèses, puis réduire le résultat.',
+  recall: [['Calcule (−2) × (−4).', ['8', '−8', '−6', '10'], 'Le produit de deux nombres négatifs est positif.'], ['Développe 3x(x − 2).', ['3x² − 6x', '3x² − 2', '3x − 6x', '3x² + 6x'], '3x × x − 3x × 2.']],
+  see: ['Quatre produits', '(x + 2)(x + 5)<br>① On distribue x : x² + 5x.<br>② On distribue 2 : 2x + 10.<br>③ On réduit : x² + 7x + 10.'],
+  walk: ['Avec un signe moins', '(2x − 3)(x + 4)', ['On distribue 2x : 2x² + 8x.', 'On distribue −3 : −3x − 12.', 'On regroupe : 2x² + 8x − 3x − 12.', 'On réduit : 2x² + 5x − 12.']],
+  kinds: ['y17a', 'y17b'],
+  proof: 'Statut : <strong>démontrée</strong>.<br>On pose k = a + b.<br>(a + b)(c + d) = kc + kd<br>= (a + b)c + (a + b)d<br>= ac + bc + ad + bd',
+  trap: 'Il y a <strong>quatre</strong> produits, pas deux !<br>Pour x = 3 :<br>(x + 2)(x + 4) = 35<br>x² + 8 = 17',
+  cloze: [['Pour développer un produit de deux parenthèses, on effectue {{a}} produits.', { a: 'quatre' }, ['deux', 'trois', 'six'], 'Ex. : (x + 2)(x + 5) = x² + 5x + 2x + 10.'],
+    ['Après avoir distribué, on {{a}} les termes de la même famille.', { a: 'réduit' }, ['divise', 'oublie', 'supprime'], 'Ex. : 8x − 3x devient 5x.']],
+  note: ['double distributivité', ['<strong>Titre :</strong> La double distributivité.', 'Chaque terme multiplie chaque terme.', '(a + b)(c + d) = [[ac + ad + bc + bd]].', 'On applique la [[règle des signes]].', 'Puis on [[réduit]].', 'Ex. : (2x − 3)(x + 4) = 2x² + 5x − 12.']],
+  check: [['Développe (x + 3)(x + 2).', ['x² + 5x + 6', 'x² + 6', 'x² + 6x + 5', '2x + 5'], 'x² + 2x + 3x + 6.'], ['Développe (2x − 1)(x − 4).', ['2x² − 9x + 4', '2x² − 9x − 4', '2x² − 7x + 4', '2x² + 4'], '2x² − 8x − x + 4.']]
+}),
+LitLesson('c18', '3e', 'Carré d’une somme (facultatif)', '(a + b)² et (a − b)²', {
+  optional: true,
+  aim: 'Leçon <strong>facultative</strong> jusqu’en 2028.<br>Tu sauras développer le carré d’une somme ou d’une différence.',
+  recall: [['Calcule (3x)².', ['9x²', '3x²', '6x²', '6x'], 'On élève 3 et x au carré.'], ['Développe (x + 2)(x + 2).', ['x² + 4x + 4', 'x² + 4', 'x² + 2x + 4', '2x + 4'], 'x² + 2x + 2x + 4.']],
+  see: ['Le carré d’une somme', '(x + 4)²<br>① Carré du premier : x².<br>② Double produit : 8x.<br>③ Carré du second : 16.<br>Résultat : x² + 8x + 16.'],
+  walk: ['Le carré d’une différence', '(3x − 2)²', ['Carré du premier terme : (3x)² = 9x².', 'Double produit, avec un signe moins : −12x.', 'Carré du second terme : 2² = 4.', 'Résultat : 9x² − 12x + 4.']],
+  kinds: ['y18a', 'y18b'],
+  proof: 'Statut : <strong>démontrée</strong>.<br>(a + b)² = (a + b)(a + b)<br>= a² + ab + ba + b²<br>= a² + 2ab + b²',
+  trap: 'N’oublie jamais le double produit !<br>Pour x = 3 :<br>(x + 2)² = 25<br>x² + 4 = 13',
+  cloze: [['Le développement d’un carré de somme contient trois {{a}}.', { a: 'termes' }, ['facteurs', 'quotients', 'signes'], 'Ex. : (x + 4)² = x² + 8x + 16.'],
+    ['Le terme du milieu s’appelle le {{a}} produit.', { a: 'double' }, ['carré', 'opposé', 'triple'], 'Ex. : dans (x + 5)², c’est 10x.']],
+  note: ['carrés', ['<strong>Titre :</strong> Carré d’une somme ou d’une différence.', '(a + b)² = [[a² + 2ab + b²]].', '(a − b)² = [[a² − 2ab + b²]].', 'Le terme du milieu : le [[double produit]].', 'Ex. : (x + 4)² = x² + 8x + 16.', 'Ex. : (3x − 2)² = 9x² − 12x + 4.']],
+  check: [['Développe (x + 5)².', ['x² + 10x + 25', 'x² + 25', 'x² + 5x + 25', 'x² + 10x + 5'], 'Carré, double produit, carré.'], ['Développe (2x − 3)².', ['4x² − 12x + 9', '4x² − 9', '4x² − 12x − 9', '2x² − 12x + 6'], 'Le double produit vaut −12x.']]
+}),
+LitLesson('c19', '3e', 'Développer (a + b)(a − b)', 'différence de deux carrés', {
+  aim: 'Tu sauras développer le produit d’une somme par une différence, aussi pour calculer de tête.',
+  recall: [['Calcule (5x)².', ['25x²', '5x²', '10x²', '25x'], 'On élève 5 et x au carré.'], ['Réduis 4x − 4x.', ['0', 'x', '8x', '1'], 'Deux termes opposés s’annulent.']],
+  see: ['Les x disparaissent', '(x + 5)(x − 5)<br>① x² − 5x + 5x − 25<br>② −5x + 5x = 0<br>③ Il reste x² − 25.'],
+  walk: ['Repérer a et b', '(4x + 3)(4x − 3)', ['On repère a = 4x et b = 3.', 'Premier carré : (4x)² = 16x².', 'Second carré : 3² = 9.', 'Leur différence : 16x² − 9.']],
+  walk2: ['Calculer de tête', '102 × 98', ['On écrit (100 + 2)(100 − 2).', 'Premier carré : 100² = 10 000.', 'Second carré : 2² = 4.', 'Résultat : 10 000 − 4 = 9 996.']],
+  kinds: ['y19a', 'y19b'],
+  proof: 'Statut : <strong>démontrée</strong>.<br>(a + b)(a − b)<br>= a² − ab + ba − b²<br>Les termes −ab et ba s’annulent.<br>Il reste a² − b².',
+  trap: 'Chaque facteur est au carré !<br>Pour x = 3 :<br>(4x + 1)(4x − 1) = 143<br>4x² − 1 = 35<br>16x² − 1 = 143',
+  cloze: [['Le produit d’une somme par une différence donne la {{a}} de deux carrés.', { a: 'différence' }, ['somme', 'moitié', 'racine'], 'Ex. : (x + 5)(x − 5) = x² − 25.'],
+    ['Les deux termes en x sont {{a}} et s’annulent.', { a: 'opposés' }, ['positifs', 'pairs', 'égaux'], 'Ex. : −5x + 5x = 0.']],
+  note: ['(a + b)(a − b)', ['<strong>Titre :</strong> Développer (a + b)(a − b).', '(a + b)(a − b) = [[a² − b²]].', 'C’est une [[différence de deux carrés]].', 'Parenthèses autour de 4x : (4x)².', 'Ex. : (4x + 3)(4x − 3) = 16x² − 9.', 'Ex. : 101 × 99 = 9 999.']],
+  check: [['Développe (x + 6)(x − 6).', ['x² − 36', 'x² + 36', 'x² − 12', 'x² − 12x + 36'], 'x² − 6².'], ['Développe (5x − 2)(5x + 2).', ['25x² − 4', '5x² − 4', '25x² + 4', '10x² − 4'], '(5x)² − 2².'],
+    ['Calcule 21 × 19 de tête.', ['399', '401', '398', '380'], '400 − 1 = 399.']]
+}),
+LitLesson('c20', '3e', 'Enchaîner les développements', 'gare au signe moins', {
+  aim: 'Tu sauras enchaîner plusieurs développements, sans erreur de signe après un signe moins.',
+  recall: [['Supprime les parenthèses : −(x² − 3x + 2).', ['−x² + 3x − 2', '−x² − 3x + 2', '−x² + 3x + 2', '−x² − 3x − 2'], 'On prend l’opposé des trois termes.'], ['Développe (x + 1)(x + 4).', ['x² + 5x + 4', 'x² + 4', 'x² + 4x + 4', '2x + 5'], 'x² + 4x + x + 4.']],
+  see: ['Des parenthèses de sécurité', '5x − (x + 2)(x + 1)<br>① 5x − (x² + 3x + 2)<br>② 5x − x² − 3x − 2<br>③ −x² + 2x − 2'],
+  walk: ['Deux produits', '(x + 3)(x − 2) − 2(x − 5)', ['Premier produit : x² + x − 6.', 'On soustrait 2(x − 5) : −2x + 10.', 'On rassemble : x² + x − 6 − 2x + 10.', 'On réduit : x² − x + 4.']],
+  kinds: ['y20a', 'y20b'],
+  trap: 'Garde des parenthèses après un signe moins !<br>Pour x = 3 :<br>10 − (x + 1)(x + 2) = −10<br>10 − x² + 3x + 2 = 12',
+  cloze: [['Après un signe moins, on développe le produit entre {{a}}.', { a: 'parenthèses' }, ['fractions', 'puissances', 'virgules'], 'Ex. : 5x − (x² + 3x + 2).'],
+    ['Pour les enlever, on prend l’{{a}} de chaque terme.', { a: 'opposé' }, ['double', 'carré', 'produit'], 'Ex. : −(x² + 2) = −x² − 2.']],
+  note: ['enchaîner', ['<strong>Titre :</strong> Enchaîner les développements.', 'Les [[produits]] d’abord.', 'Après un signe moins : [[parenthèses de sécurité]].', 'Puis tous les signes intérieurs changent.', 'Enfin, on [[réduit]].', 'Ex. : 5x − (x + 2)(x + 1) = −x² + 2x − 2.']],
+  check: [['Réduis 3x − (x + 1)(x + 2).', ['−x² − 2', '−x² + 6x + 2', '−x² + 3x + 2', '−x² + 2'], '3x − x² − 3x − 2.'], ['Réduis (x + 2)(x − 1) + 3(x + 2).', ['x² + 4x + 4', 'x² + 4x', 'x² + 2x + 4', 'x² + 4x − 4'], 'x² + x − 2 + 3x + 6.']]
+}),
+LitLesson('c21', '3e', 'Factoriser a² − b²', 'deux carrés', {
+  aim: 'Tu sauras reconnaître une différence de deux carrés et la transformer en un produit.',
+  recall: [['Quel entier positif a pour carré 49 ?', ['7', '6', '8', '24'], '7 × 7 = 49.'], ['Quelle expression est égale à 9x² ?', ['(3x)²', '(9x)²', '3x', '(6x)²'], '(3x)² = 9x².']],
+  see: ['Reconnaître deux carrés', 'x² − 25<br>① Deux carrés : x² et 5².<br>② Ici a = x et b = 5.<br>③ (x − 5)(x + 5)'],
+  walk: ['Avec 4x²', '4x² − 9', ['On écrit (2x)² − 3².', 'On a a = 2x et b = 3.', 'On obtient (2x − 3)(2x + 3).', 'On vérifie en développant : 4x² − 9.']],
+  kinds: ['y21a', 'y21b'],
+  proof: 'Statut : <strong>démontrée</strong>.<br>(a − b)(a + b) = a² − b²<br>On lit l’égalité à l’envers :<br>a² − b² = (a − b)(a + b)',
+  trap: 'Une <strong>somme</strong> de carrés ne se factorise pas ainsi !<br>Pour x = 3 :<br>x² + 9 = 18<br>(x − 3)(x + 3) = 0<br>(x + 3)² = 36',
+  cloze: [['Cette identité demande une {{a}} de deux carrés.', { a: 'différence' }, ['somme', 'fraction', 'suite'], 'Ex. : x² − 25, mais pas x² + 25.'],
+    ['On repère d’abord les deux {{a}}.', { a: 'carrés' }, ['quotients', 'opposés', 'doubles'], 'Ex. : 9x² = (3x)² et 16 = 4².']],
+  note: ['factoriser a² − b²', ['<strong>Titre :</strong> Factoriser a² − b².', 'a² − b² = [[(a − b)(a + b)]].', 'Il faut une [[différence de deux carrés]].', 'On écrit chaque terme comme un [[carré]].', 'Ex. : x² − 25 = (x − 5)(x + 5).', 'Ex. : 4x² − 9 = (2x − 3)(2x + 3).']],
+  check: [['Factorise x² − 36.', ['(x − 6)(x + 6)', '(x − 6)²', '(x − 36)(x + 36)', '(x − 18)(x + 18)'], '36 = 6².'], ['Factorise 25x² − 1.', ['(5x − 1)(5x + 1)', '(25x − 1)(25x + 1)', '(5x − 1)²', '(5x + 1)²'], '(5x)² − 1².']]
+}),
+LitLesson('c22', '3e', 'Choisir la bonne forme', 'développée ou factorisée', {
+  aim: 'Une expression a une forme développée et parfois une forme factorisée.<br>Tu sauras choisir la plus utile pour calculer ou prouver.',
+  recall: [['Calcule 0 × 17.', ['0', '17', '1', '−17'], 'Un produit par 0 vaut 0.'], ['Valeur de x² − 5x + 6 pour x = 0 ?', ['6', '0', '−5', '1'], 'Les termes en x valent 0.']],
+  see: ['Deux formes', 'A = (x − 3)(x + 2)<br>A = x² − x − 6<br>① Pour x = 0, la forme développée donne −6.<br>② Pour x = 3, la forme factorisée donne 0.'],
+  walk: ['Un programme de calcul', 'Ajouter 2, mettre au carré, soustraire 4.', ['On écrit (x + 2)² − 4.', 'On factorise : (x + 2 − 2)(x + 2 + 2).', 'On réduit : x(x + 4).', 'Le résultat est nul pour x = 0 ou x = −4.']],
+  kinds: ['y22a', 'y22b'],
+  trap: 'Attention au signe des valeurs qui annulent !<br>A = (x − 3)(x + 2)<br>A vaut 0 pour x = 3 et x = −2.<br>Pour x = −3, A = 6.',
+  cloze: [['Pour x = 0, la forme {{a}} donne directement le résultat.', { a: 'développée' }, ['factorisée', 'négative', 'nulle'], 'Ex. : x² − x − 6 donne −6.'],
+    ['Pour voir quand une expression vaut 0, on prend la forme {{a}}.', { a: 'factorisée' }, ['développée', 'réduite', 'entière'], 'Ex. : (x − 3)(x + 2) vaut 0 pour x = 3.']],
+  note: ['choisir la forme', ['<strong>Titre :</strong> Choisir la bonne forme.', 'Pour x = 0 : [[forme développée]].', 'Pour savoir quand on obtient 0 : [[forme factorisée]].', 'Pour prouver : on transforme avec la lettre.', 'Ex. : pour x = 0, x² − x − 6 = −6.', 'Ex. : pour x = 3, (x − 3)(x + 2) = 0.']],
+  check: [['A = (x − 4)(x + 1) = x² − 3x − 4. Que vaut A pour x = 4 ?', ['0', '−4', '5', '4'], 'Un facteur vaut 0.'], ['B = (x + 2)(x − 5) = x² − 3x − 10. Que vaut B pour x = 0 ?', ['−10', '0', '−3', '10'], 'La forme développée donne −10.']]
 })
 ];

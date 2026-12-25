@@ -566,7 +566,7 @@ const bk = (async () => {
   UI.go('courseLesson', 'pct', 'l2', 3); check('cours : fractions composées sans barre oblique', !fakeRoot.text.includes('⟦'));
   // Le voyageur s'est trompé
   { let ok = true, why = '';
-    for (let n = 0; n < 400 && ok; n++) { const q = T.Games.voyageur(); if (q.choices.length !== 4 || new Set(q.choices).size !== 4 || q.answerIndex < 0 || q.steps.length !== 3 || q.wrong < 0 || q.wrong > 2 || !q.hint || !q.tip || !q.why || /NaN|undefined/.test(JSON.stringify(q))) { ok = false; why = JSON.stringify(q); } }
+    for (let n = 0; n < 400 && ok; n++) { const q = T.Games.voyageur(); if (q.choices.length !== 4 || (q.subs || []).some(x => x.choices.length !== 4) || new Set(q.choices).size !== 4 || q.answerIndex < 0 || q.steps.length !== 3 || q.wrong < 0 || q.wrong > 2 || !q.hint || !q.tip || !q.why || /NaN|undefined/.test(JSON.stringify(q))) { ok = false; why = JSON.stringify(q); } }
     check('voyageur : 400 scénarios valides (4 choix distincts, étape fausse, indice, explication)', ok, why);
     check('voyageur : tous les types de scénarios', T.Games.VOYAGEUR_KINDS.every(k => T.Games.voyageur(Math.random, k).kind === k)); }
   UI.go('manip', 'pct'); check('menu manipuler : voyageur', fakeRoot.text.includes('voyageur'));
@@ -881,17 +881,17 @@ const relDone = bk.then(() => {
   // valeur d'une expression en x (ou a, n…), pour repérer deux choix égaux écrits différemment
   const val = s => { if (!/^[0-9xyabmn ²³()+−×,]+$/.test(s)) return s; const js = s.replace(/,/g, '.').replace(/−/g, '-').replace(/×/g, '*').replace(/²/g, '**2').replace(/³/g, '**3').replace(/(\d|[xyabmn]|\))(?=\s*[xyabmn(])/g, '$1*');
     try { const f = Function('x', 'y', 'a', 'b', 'm', 'n', 'return ' + js); return [f(1.7, 2.9, 3.1, 4.3, 5.9, 7.1), f(2.3, 5.3, 1.9, 6.7, 3.7, 4.1)].map(v => v.toFixed(6)).join(); } catch (e) { return s; } };
-  const kinds = ['m1a', 'm1b', 'p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b', 'w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b', 'w15a', 'w15b', 'w16a', 'w16b'];
-  const specs = [...kinds.map(k => ({ lit: k })), ...CH.eval, ...CH.evalByGrade[1], ...CH.evalByGrade[3], { lit: 'steps' }];
+  const kinds = ['m1a', 'm1b', 'p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b', 'w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b', 'w15a', 'w15b', 'w16a', 'w16b', 'y17a', 'y17b', 'y18a', 'y18b', 'y19a', 'y19b', 'y20a', 'y20b', 'y21a', 'y21b', 'y22a', 'y22b'];
+  const specs = [...kinds.map(k => ({ lit: k })), ...CH.eval, ...CH.evalByGrade[1], ...CH.evalByGrade[3], ...CH.evalByGrade[4], { lit: 'steps' }];
   for (const sp of specs) { const seen = new Set();
     for (let i = 0; i < 1500; i++) { const q = K.question(sp.lit, sp.o), groups = [q.choices, ...(q.subs || []).map(x => x.choices)];
       seen.add(q.prompt + q.choices[q.answerIndex]);
       if (q.choices.length !== 4 || groups.some(c => new Set(c.map(['nature', 'steps'].includes(sp.lit) ? String : val)).size !== c.length || c.some(x => /NaN|undefined/.test(x))) || /NaN|undefined/.test(q.prompt + q.explain) || (q.subs && q.subs.some(x => !(x.right >= 0 && x.right < x.choices.length)))) { bad.push([sp, q.prompt, q.choices]); break; } }
     if (sp.lit !== 'k10a' && seen.size < 15) bad.push(['variété', sp, seen.size]); }
   check('calcul littéral : choix différents en valeur, pas de NaN, au moins 15 questions par modèle', !bad.length, JSON.stringify(bad.slice(0, 3)));
-  check('calcul littéral : 16 leçons (c1 à c16) avec exercices, séries de 10', L.map(l => l.id).join() === 'c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16' && L.every(l => C.series('lit', [l.id]).length === 10));
+  check('calcul littéral : 22 leçons (c1 à c22) avec exercices, séries de 10', L.map(l => l.id).join() === 'c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22' && L.every(l => C.series('lit', [l.id]).length === 10));
   check('calcul littéral : quiz à 4 choix différents et expliqués', L.every(l => l.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
-  check('calcul littéral : évaluations 6e, 5e et 4e de 10 modèles', CH.evalByGrade[3].length === 10 && C.evalSpecs('lit', 3) === CH.evalByGrade[3] && CH.eval.length === 10 && CH.evalByGrade[1].length === 10 && C.evalSpecs('lit', 1) === CH.evalByGrade[1] && C.evalSpecs('lit', 2) === CH.eval);
+  check('calcul littéral : évaluations 6e à 3e de 10 modèles', CH.evalByGrade[4].length === 10 && C.evalSpecs('lit', 4) === CH.evalByGrade[4] && CH.evalByGrade[3].length === 10 && C.evalSpecs('lit', 3) === CH.evalByGrade[3] && CH.eval.length === 10 && CH.evalByGrade[1].length === 10 && C.evalSpecs('lit', 1) === CH.evalByGrade[1] && C.evalSpecs('lit', 2) === CH.eval);
   const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.lit.course = { c1: true, c11: true }; base.chapters.lit.cahier = { c2: true };
   const code = R.encode(base), back = R.parse(code);
   check('code court : calcul littéral gardé (version 5)', back.ok && back.state.chapters.lit.course.c11 && back.state.chapters.lit.cahier.c2 && !back.state.chapters.lit.course.c2 && R.isShort(code), code); }

@@ -70,7 +70,7 @@ const CHAPTERS = {
     evalByGrade: {}
   },
 
-  // Calcul littéral : 6e, 5e et 4e (3e à venir : les 3e passent pour l’instant l’évaluation de 4e). Évaluation de 5e ; la 6e a la sienne.
+  // Calcul littéral : de la 6e à la 3e ; l’évaluation suit la classe. Évaluation de 5e ; la 6e a la sienne.
   lit: { id: 'lit', icon: '𝑥', title: 'Le calcul littéral', tagline: 'Motifs, formules, développer, factoriser', grade: 1, skill: 'litteral', lessons: [], manip: [],
     eval: [{ lit: 'p2b', o: { v: 1 } }, { lit: 's3a', o: { e: true } }, { lit: 'v4b' }, { lit: 't5a' }, { lit: 'nature' }, { lit: 'r7b' }, { lit: 'd8b', o: { v: 2 } }, { lit: 'f9a' }, { lit: 'k10a', o: { v: 1 } }, { lit: 'g11b' }],
     evalByGrade: {} }
@@ -83,7 +83,8 @@ const CHAPTERS = {
   CHAPTERS.prop.eval = P(['linear', 'coefa', 'convert', 'cross ratio', 'share formula', 'enlarge', 'coef quotient numscale', 'speed graph', 'identify mult add', 'unit table scale']);   // 3e
 }
 CHAPTERS.lit.evalByGrade[1] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ lit: 'e6', o: { k } }));
-CHAPTERS.lit.evalByGrade[3] = CHAPTERS.lit.evalByGrade[4] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ lit: 'e4', o: { k } }));
+CHAPTERS.lit.evalByGrade[3] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ lit: 'e4', o: { k } }));
+CHAPTERS.lit.evalByGrade[4] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ lit: 'e3', o: { k } }));
 // Évaluation de 4e (E4-1 à E4-10)
 CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }, { rel: 'mult', o: { int: true } }, { rel: 'mult', o: { dec: true } }, { rel: 'product' },
   { rel: 'quotient', o: { int: true } }, { rel: 'quotient', o: { frac: true } }, { rel: 'priority', o: { s: [1, 2] } }, { rel: 'priority', o: { s: [3, 4] } }, { rel: ['program', 'nature'] }];

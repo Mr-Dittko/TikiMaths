@@ -1,6 +1,6 @@
 # Calcul littéral, 3e (c17 à c22) : vérification (25/12/2026)
 
-**Statut : non intégré, en attente de l'accord du propriétaire.** Calculs, choix des quiz et citations : justes (Éduscol écrit « des expression » : Gemini a corrigé la coquille).
+**Statut : intégré au build 92, avec les corrections ci-dessous.** Calculs, choix des quiz et citations : justes (Éduscol écrit « des expression » : Gemini a corrigé la coquille).
 
 ## À corriger
 1. c19 : le calcul mental (102 × 98) est demandé en exercice sans être montré avant. Ajouter un pas à pas.
