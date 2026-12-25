@@ -26,7 +26,7 @@ const LitWrite = {
       return out;
     };
     const sum = () => {
-      let s = 1; if (tok[i] === '−') { s = -1; i++; }
+      let s = 1; if (tok[i] === '−' || tok[i] === '+') s = tok[i++] === '+' ? 1 : -1;
       const out = [];
       for (;;) { const t = term(s); if (!t) return null; out.push(t); if (tok[i] !== '+' && tok[i] !== '−') return out; s = tok[i++] === '+' ? 1 : -1; }
     };
@@ -74,7 +74,7 @@ const LitWrite = {
     if (!got) return say('bad', 'Écriture à terminer ou à corriger.');
     const equal = this.same(got, want) || (!!w.sign && this.same(got, want, -1)), has = p => (list => list.some(t => t.f.some(f => (f.v && f.p === p) || (f.g && has(p)(f.g)))));
     if (!equal) {
-      if (w.mode === 'num') return say('wrong', 'Refais le calcul, en respectant les priorités.');
+      if (w.mode === 'num') return say('wrong', w.plus ? 'Ce n’est pas ça : vérifie le nombre et son signe.' : 'Refais le calcul, en respectant les priorités.');
       if (['max', 'strict', 'product'].includes(w.mode)) return say('wrong', 'Développe ta réponse : retrouves-tu l’expression de départ ?');
       if (w.a !== undefined) {   // c7 : indices sur les erreurs habituelles
         const x = this.value(got, () => 1);
@@ -131,10 +131,21 @@ const LitWrite = {
     }
     return q;
   },
+  // Nombres relatifs : toute réponse qui est un nombre signé (avec ou sans unité) s’écrit ; signes, jugements et calculs gardent leurs choix
+  numbers(q) {
+    const spec = right => {
+      const m = /^([+−-]?\d[\d\s]*(?:,\d+)?)(?:\s*(°C|m|€|ans|points))?$/.exec(String(right));
+      return m ? { mode: 'num', target: m[1].replace(/\s/g, ''), unit: m[2] || '', show: String(right), plus: true } : null;
+    };
+    q.write = spec(q.choices[q.answerIndex]) || undefined;
+    for (const s of q.subs || []) s.write = spec(s.choices[s.right]) || undefined;
+    return q;
+  },
   // Touches : 4 colonnes, ou 5 avec parenthèses et × (les lettres viennent des réponses attendues)
   keys(q) {
     const specs = [q.write, ...(q.subs || []).map(s => s.write)].filter(Boolean), all = specs.map(w => w.target).join('');
     const L = [...new Set(all.match(/[a-z]/g) || ['x'])], numeric = specs.every(w => w.mode === 'num'), wide = specs.some(w => !['num', 'expand'].includes(w.mode));
+    if (numeric && specs.some(w => w.plus)) return { cols: 4, keys: ['7', '8', '9', '⌫', '4', '5', '6', '+', '1', '2', '3', '−', '0', ','] };
     if (numeric) return { cols: 4, keys: ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', ',', '0'] };
     const last = L.length > 1 ? ['0', ',', L[0], L[1]] : ['0', ',', L[0], L[0] + '²'];
     const rows = [['7', '8', '9', '⌫'], ['4', '5', '6', '+'], ['1', '2', '3', '−'], last], side = ['(', ')', '×', all.includes('³') ? '³' : '²'];

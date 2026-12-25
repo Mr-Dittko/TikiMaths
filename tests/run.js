@@ -897,6 +897,17 @@ const relDone = bk.then(() => {
   }
   check('réponse écrite : la bonne réponse est acceptée et peut se taper (19 leçons)', !ko, JSON.stringify(ko));
   check('réponse écrite : les deux « À toi » de 19 leçons', T.CHAPTERS.lit.course.filter(l => l.pages.filter(p => p.write).length === 2).length === 19); }
+// Réponse écrite en nombres relatifs : la bonne réponse est acceptée et se tape au pavé + et −
+{ const W = T.LitWrite; let ko = null; const done = new Set();
+  for (const l of T.CHAPTERS.rel.course) for (const p of l.pages.filter(p => p.write)) for (let i = 0; i < 300 && !ko; i++) {
+    const q = W.numbers(T.Chapters.make(p.spec)), specs = [q.write, ...(q.subs && p.stepQ ? q.subs.map(s => s.write) : [])].filter(Boolean);
+    if (!specs.length) continue; done.add(l.id);
+    const { keys } = W.keys(q);
+    for (const w of specs) if (W.check(w.target, w).state !== 'ok' || ![...w.target].every(k => keys.includes(k)) || !keys.includes('+') || !keys.includes('−')) ko = [l.id, w, keys];
+  }
+  check('réponse écrite en relatifs : 13 leçons, bonne réponse acceptée et tapable', !ko && done.size === 13, JSON.stringify(ko || [...done]));
+  const w = { mode: 'num', target: '+7', plus: true };
+  check('réponse écrite en relatifs : +7 et 7 acceptés, signe contraire refusé', W.check('+7', w).state === 'ok' && W.check('7', w).state === 'ok' && W.check('−7', w).state === 'wrong' && W.check('3+4', w).state === 'unreduced'); }
 // Calcul littéral : modèles (4 choix différents en VALEUR), leçons, évaluations, code de reprise
 { const K = T.LitKit, C = T.Chapters, CH = T.CHAPTERS.lit, L = CH.course, bad = [];
   // valeur d'une expression en x (ou a, n…), pour repérer deux choix égaux écrits différemment

@@ -81,8 +81,9 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
     const subs = pg.stepQ ? UI.stepSubs(q) : null; let si = 0;
-    if (pg.write && (q.write || (subs && q.subs.some(x => x.write)))) {   // l'élève écrit sa réponse avec le clavier de l'app
-      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), UI.writeExo(q, subs, unlock)));
+    if (pg.write && !pg.spec.lit) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
+    if (pg.write && (q.write || (subs && subs.some(x => x.write)))) {   // l'élève écrit sa réponse avec le clavier de l'app
+      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), UI.writeExo(q, subs, unlock), q.figure ? 'hasfig' : ''));
     } else if (!subs && q.val === undefined) {   // pas de nombre à taper (comparaison de fractions) : 4 choix
       const btns = q.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => {
         if (done) return; done = true; const ok = n === q.answerIndex;
@@ -243,7 +244,7 @@ UI.writeExo = function (q, subs, unlock) {
     const done = (right, note) => {
       inputs.hidden = true;
       fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }),
-        right ? (note ? h('p', { text: note }) : null) : h('p', { text: `Bonne réponse : ${w ? w.target : cur.choices[cur.right]}` }),
+        right ? (note ? h('p', { text: note }) : null) : h('p', { text: `Bonne réponse : ${w ? w.show || w.target : cur.choices[cur.right]}` }),
         h('p', { class: 'explain', html: cur.e }),
         more ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { si++; show(); } }) : null].filter(Boolean));
       fit();
@@ -261,13 +262,13 @@ UI.writeExo = function (q, subs, unlock) {
           fb.replaceChildren(h('p', { class: 'msg ko', text: (r.state === 'wrong' ? '❌ ' : '✏️ ') + r.note }));
           fit();
         } });
-      inputs.append(h('div', { class: 'wrow' }, box, valid),
+      inputs.append(h('div', { class: 'wrow' + (w.unit ? ' unit' : '') }, box, ...(w.unit ? [h('b', { text: w.unit })] : []), valid),
         h('div', { class: `g-row ${pad.cols === 5 ? 'five' : 'four'} wpad` }, pad.keys.map(k => h('button', { class: 'choice', text: k, 'aria-label': k === '⌫' ? 'Effacer' : k, onclick: () => press(k) }))));
     } else {
-      inputs.append(h('div', { class: 'choices', role: 'group' }, cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => done(n === cur.right) }))));
+      inputs.append(h('div', { class: 'choices' + (cur.choices.every(t => String(t).length <= 16) ? ' short' : ''), role: 'group' }, cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => done(n === cur.right) }))));
     }
     zone.replaceChildren(inputs, fb);
-    requestAnimationFrame(fit);
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit);
   };
   // Écran trop court : on retire d’abord le titre du bloc, puis l’histoire (la question de l’étape reste)
   const fit = () => {
@@ -276,5 +277,5 @@ UI.writeExo = function (q, subs, unlock) {
     if (!UI.fits() && steps[si].t) prompt.innerHTML = UI.fracs(`<strong>${steps[si].t}</strong>`);
   };
   show();
-  return [prompt, zone];
+  return [prompt, q.figure ? UI.figure(q.figure) : null, zone].filter(Boolean);
 };
