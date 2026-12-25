@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « CALCUL LITTÉRAL » (6e : c1 · 5e : c2 à c11). Aucun DOM.
-   Modèles : deux par leçon (m1a/m1b = c1, p2 = c2, s3 = c3, v4 = c4, t5 = c5, nature/steps = c6, r7 = c7, d8 = c8, f9 = c9, k10 = c10, g11 = c11, w12 à w14 = c12 à c14 en 4e), e6 = évaluation 6e.
+   Modèles : deux par leçon (m1a/m1b = c1, p2 = c2, s3 = c3, v4 = c4, t5 = c5, nature/steps = c6, r7 = c7, d8 = c8, f9 = c9, k10 = c10, g11 = c11, w12 à w16 = c12 à c16 en 4e), e6 et e4 = évaluations 6e et 4e.
    Les 4 choix sont différents en VALEUR. Corrections apportées au texte de Gemini : docs/contenu/calcul_litteral_lot1_corrections.md. */
 const LitKit = {
   _p(a) { return ExerciseGenerators._pick(a); },
@@ -333,8 +333,71 @@ const LitKit = {
     return q;
   },
 
+  // ---------- 4e : factoriser (facteur en x, facteur négatif) ----------
+  _bin(a, b, v = 'x') { return this._p4([[a, 1], [b, 0]]).replace(/x/g, v); },
+  _coprime(as, bs) { let a, b; do { a = this._p(as); b = this._p(bs); } while (this._gcd(a, b) !== 1); return [a, b]; },
+  w15a() {
+    const v = this._p([1, 2, 3, 4]), s = this._p([1, -1]), F = (k, inner) => `${k}(${inner})`, B = (a, b) => this._bin(a, b);
+    if (v === 3) { const e = this._p4([[1, 2], [s, 1]]);
+      return this._q(`Factorise ${e}.`, F('x', B(1, s)), [F('x', 'x'), F('x', B(1, -s)), F('x', B(-1, s)), F('2x', B(1, s))], `${e} = x × x ${s < 0 ? '−' : '+'} x × 1.`); }
+    const [a, b] = v === 2 ? [1, this._int(2, 9)] : this._coprime([2, 3, 4, 5, 7], [2, 3, 5, 7, 9]), k = v === 4 ? this._p([2, 3, 5]) : 1, K = k === 1 ? 'x' : `${k}x`;
+    const e = this._p4([[k * a, 2], [s * k * b, 1]]), R = F(K, B(a, s * b));
+    const wrongs = v === 4 ? [F(K, B(a, s * k * b)), F(K, `${this._p4([[a, 1]])} ${s < 0 ? '−' : '+'} ${b}x`), F(K, B(a, -s * b)), F(`${k}x²`, B(a, s * b))]
+      : [F('x', `${this._p4([[a, 1]])} ${s < 0 ? '−' : '+'} ${b}x`), a === 1 ? F('x', B(a, -s * b)) : F(`${a}x`, B(1, s * b)), F('x', this._v(a) + (s < 0 ? ' − ' : ' + ') + b), F('x²', B(a, s * b))];
+    return this._q(v === 4 ? `Factorise au maximum : ${e}.` : `Factorise ${e}.`, R, wrongs, `Le facteur commun est ${K} : on vérifie en développant ${R}.`);
+  },
+  w15b() {
+    const [a, b] = this._coprime([2, 3, 4, 5], [1, 2, 3, 5, 7]), k = this._int(2, 6), s = this._p([1, -1]), F = (x, y) => `−${k}(${this._bin(x, y)})`;
+    const e = this._bin(-k * a, s * k * b), R = F(a, -s * b);
+    const q = this._q(`Factorise ${e} par −${k}.`, R, [F(a, s * b), F(-a, -s * b), F(a, -s * k * b), F(k * a, -s * b)], `On vérifie : ${R} = ${e}.`);
+    const P = (c, p) => this._p4([[c, p]]);
+    q.subs = [this._sub(`−${k} fois quoi donne ${P(-k * a, 1)} ?`, P(a, 1), [P(-a, 1), P(k * a, 1), P(a + 1, 1)], `−${k} × ${P(a, 1)} = ${P(-k * a, 1)}.`),
+      this._sub(`−${k} fois quoi donne ${P(s * k * b, 0)} ?`, P(-s * b, 0), [P(s * b, 0), P(-s * k * b, 0), P(-s * (b + 1), 0)], `−${k} × ${-s * b < 0 ? `(${P(-s * b, 0)})` : P(-s * b, 0)} = ${P(s * k * b, 0)}.`),
+      this._last('Quelle est l’expression factorisée ?', q)];
+    return q;
+  },
+
+  // ---------- 4e : démontrer ----------
+  w16a(o = {}) {
+    let k, m, a, b;
+    do { k = this._int(3, 7); m = this._int(2, 5); a = this._int(2, 6); b = this._int(2, 6); } while (k <= m || k * a === m * b);
+    const e = `${k}(x − ${a}) − ${m}(x − ${b})`, c = k - m, d = m * b - k * a, P = (x, y) => this._bin(x, y);
+    return this._q(o.prog ? `Programme A : ${e}. Quel programme donne toujours le même résultat ?` : `Développe et réduis pour prouver : ${e} est toujours égal à…`,
+      P(c, d), [P(c, -m * b - k * a), P(k + m, -k * a - m * b), P(c, -d), P(c, b - a)], `On obtient ${P(k, -k * a)} puis ${P(-m, m * b)} : au total ${P(c, d)}.`);
+  },
+  w16b() {
+    let p, q, a, b, g;
+    do { p = this._int(1, 4); q = this._int(1, 4); a = this._int(0, 7); b = this._int(1, 9); g = this._gcd(p + q, a + b); } while (g < 2);
+    const N = (x, y) => this._bin(x, y, 'n'), e = `(${N(p, a)}) + (${N(q, b)})`, s = p + q, t = a + b, m = s / g, r = t / g;
+    const R = `${g}(${N(m, r)}) : multiple de ${g}`;
+    const Q = this._q(`n est un nombre entier. Que prouve ${e} ?`, R, [`${g}(${N(m, t)}) : multiple de ${g}`, `${g}(${N(m, r + 1)}) : multiple de ${g}`, `${s + t}n : multiple de ${s + t}`, `${g}(${N(m, -r)}) : multiple de ${g}`], `${e} = ${N(s, t)} = ${g}(${N(m, r)}).`);
+    Q.subs = [this._sub(`Réduis ${e}.`, N(s, t), [N(s + t, 0), N(s, a * b + 1), N(p * q + 1, t), N(s, t + 1)], `On réduit : ${N(s, t)}.`),
+      this._sub(`Factorise ${N(s, t)} par ${g}.`, `${g}(${N(m, r)})`, [`${g}(${N(m, t)})`, `${g}(${N(s, r)})`, `${g}(${N(m, r + 1)})`], `${g} × ${N(m, 0)} = ${N(s, 0)} et ${g} × ${r} = ${t}.`),
+      this._last('Que peut-on conclure ?', Q)];
+    return Q;
+  },
+  // Évaluation de 4e : modèles E4-1 à E4-10
+  e4(o) {
+    const k = o.k, P = l => this._p4(l);
+    if (k === 1) return this.w12b();
+    if (k === 2) { if (Math.random() < 0.5) return this.w12a(); const a = this._neg(), b = this._p([-6, -5, -4, -3, 3, 4, 5, 6]), r = a * b;
+      return this._q(`Calcule : ${P([[a, 1]])} × ${b < 0 ? `(${P([[b, 0]])})` : b}.`, P([[r, 1]]), [P([[-r, 1]]), P([[r, 2]]), P([[a + b, 1]]), P([[r, 0]])], `On multiplie les nombres et on garde x : ${P([[r, 1]])}.`); }
+    if (k === 3) { let q; do { q = this.w13b(); } while (!q.prompt.includes('− (')); delete q.subs; return q; }
+    if (k === 4) { const a = this._int(6, 11), b = this._int(2, 9), c = this._int(2, 5), d = this._int(2, 9), s = this._p([1, -1]), e = `(${P([[a, 1], [b, 0]])}) ${s < 0 ? '−' : '+'} (${P([[c, 1], [-d, 0]])})`;
+      const X = a + s * c, Y = b - s * d, R = this._bin(X, Y);
+      return this._q(`Réduis : ${e}.`, R, [this._bin(X, b + s * d), this._bin(a - s * c, Y), this._bin(X, -Y), this._bin(X, Y + 1)], `On supprime les parenthèses avec les bons signes, puis on réduit : ${R}.`); }
+    if (k === 5) return this.w14a();
+    if (k === 6) { const a = this._int(2, 4), b = this._int(2, 4), c = this._int(2, 6), d = this._int(2, 9), X = a * b, Y = a * c - d;
+      if (!Y) return this.e4(o);
+      return this._q(`Développe puis réduis : ${a}x(${b}x + ${c}) − ${d}x.`, P([[X, 2], [Y, 1]]), [P([[X, 2], [a * c + d, 1]]), P([[X, 2], [c - d, 1]]), P([[X + Y, 1]]), P([[X, 2], [-Y, 1]])], `${a}x(${b}x + ${c}) = ${P([[X, 2], [a * c, 1]])}, puis on retire ${d}x.`); }
+    if (k === 7) { const q = this.w15b(); delete q.subs; return q; }
+    if (k === 8) return this.w15a();
+    if (k === 9) return this.w16a({ prog: true });
+    const q = this.w16b(); delete q.subs; return q;
+  },
+
   question(kind, o) { return this[kind](o || {}); }
 };
 
-for (const [grade, kinds] of [[1, ['m1a', 'm1b']], [2, ['p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b']], [3, ['w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b']]])
+for (const [grade, kinds] of [[1, ['m1a', 'm1b']], [2, ['p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b']], [3, ['w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b', 'w15a', 'w15b', 'w16a', 'w16b']]])
   for (const kind of kinds) ExerciseGenerators.KINDS.medium.push({ grade, cat: 'litteral', make() { return LitKit.question(kind); } });

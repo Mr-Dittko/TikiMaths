@@ -1,6 +1,6 @@
 # Calcul littéral, 4e lot 2 (c15, c16) : vérification (25/12/2026)
 
-**Statut : non intégré, en attente de l'accord du propriétaire.** Calculs et choix des quiz : justes.
+**Statut : intégré au build 91, avec les corrections ci-dessous.** Calculs et choix des quiz : justes.
 
 ## À corriger
 1. c16 (P4, P5, P9, P10 question 2) : « pair », « multiple » sans préciser que x est un nombre entier (x = 0,5 donne 2x = 1).

@@ -1,11 +1,11 @@
-/* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : 6e (c1), 5e (c2 à c11) et 4e (c12 à c14). Texte de Gemini corrigé (docs/contenu/calcul_litteral_lot1_corrections.md) ;
+/* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : 6e (c1), 5e (c2 à c11) et 4e (c12 à c16). Texte de Gemini corrigé (docs/contenu/calcul_litteral_lot1_corrections.md) ;
    c6 : fusion des versions Claude et Gemini, choisie par l'enseignant. */
 // Une leçon au format habituel : objectif, rappel, découverte, pas à pas, deux exercices, (démonstration), piège, texte à trous, bilan, quiz.
 const LitLesson = (id, level, title, goal, d) => ({ id, level, title, goal, pages: [
   { t: 'text', k: 'goal', html: d.aim },
   { t: 'quiz', title: 'Rappel', grid: true, qs: d.recall.map(([p, c, e]) => ({ p, c, a: 0, e })) },
   { t: 'text', k: 'discover', title: d.see[0], html: d.see[1] },
-  { t: 'steps', title: d.walk[0], intro: d.walk[1], steps: d.walk[2] },
+  ...[d.walk, d.walk2].filter(Boolean).map(w => ({ t: 'steps', title: w[0], intro: w[1], steps: w[2] })),
   { t: 'try', spec: { lit: d.kinds[0] }, grid: true, label: 'À toi' },
   { t: 'try', spec: { lit: d.kinds[1] }, stepQ: true, compact: true, grid: true, label: 'À toi : par étapes' },
   ...(d.proof ? [{ t: 'text', k: 'proof', html: d.proof }] : []),
@@ -235,5 +235,35 @@ LitLesson('c14', '4e', 'Développer : facteur négatif ou en x', '−3(2x − 5)
   note: ['développer', ['<strong>Titre :</strong> Développer : facteur négatif ou en x.', '[[Développer]] : passer d’un [[produit]] à une somme ou une différence.', 'k(a + b) = [[ka + kb]] et k(a − b) = [[ka − kb]].', 'Facteur négatif : [[règle des signes]].', 'Ex. : −3(2x − 5) = −6x + 15.', 'Ex. : 2x(3x + 4) = 6x² + 8x.']],
   check: [['Développe −5(2x − 3).', ['−10x + 15', '−10x − 15', '−10x − 3', '10x − 15'], '−5 × 2x = −10x et (−5) × (−3) = +15.'], ['Développe 3x(2x + 5).', ['6x² + 15x', '6x + 15x', '6x² + 5', '5x² + 8x'], '3x × 2x = 6x² et 3x × 5 = 15x.'],
     ['Quelles expressions sont égales à −2x(x − 4) ?', ['−2x² + 8x', '−2x² − 8x', '8x − 2x²', '−2x² − 4'], 'On obtient −2x² + 8x, ou 8x − 2x².', [0, 2]]]
+}),
+LitLesson('c15', '4e', 'Factoriser : facteur en x ou négatif', 'x(x − 1), −3(2x − 3)', {
+  aim: 'Tu sauras repérer un facteur commun, positif, négatif ou avec x.<br>Tu transformeras une somme ou une différence en un produit.',
+  recall: [['Factorise 6x + 15 par 3.', ['3(2x + 5)', '3(2x + 15)', '3(6x + 5)', '3(2x − 5)'], '3 × 2x + 3 × 5 = 3(2x + 5).'], ['Développe 3x(x + 2).', ['3x² + 6x', '3x² + 2', '3x + 6x', '9x²'], '3x × x = 3x² et 3x × 2 = 6x.']],
+  see: ['Un facteur en x', '5x² + 3x<br>① On écrit : x × 5x + x × 3.<br>② On place x devant la parenthèse.<br>③ Résultat : x(5x + 3).'],
+  walk: ['Le 1 caché', 'x² − x', ['On écrit : x × x − x × 1.', 'Le facteur commun est x.', 'On obtient x(x − 1).', 'On vérifie en développant : x² − x.']],
+  walk2: ['Un facteur négatif', '−6x + 9', ['On écrit : (−3) × 2x + (−3) × (−3).', 'Le facteur commun est −3.', 'On obtient −3(2x − 3).', 'On vérifie : −3 × (−3) = +9.']],
+  kinds: ['w15a', 'w15b'],
+  proof: 'Statut : <strong>démontrée</strong> (distributivité lue à l’envers).<br>ka + kb = k(a + b)<br>ka − kb = k(a − b)',
+  trap: 'Un terme égal au facteur commun laisse 1 !<br>Pour x = 3 :<br>x² − x = 6<br>x(x) = 9<br>La bonne forme : x(x − 1).',
+  cloze: [['Factoriser, c’est transformer une somme ou une différence en un {{a}}.', { a: 'produit' }, ['quotient', 'carré', 'nombre'], 'Ex. : 5x² + 3x = x(5x + 3).'],
+    ['On cherche un {{a}} commun à tous les termes.', { a: 'facteur' }, ['reste', 'exposant', 'signe'], 'Ex. : dans 4x² − 6x, on met 2x devant.'],
+    ['Pour vérifier une factorisation, on peut {{a}} le résultat.', { a: 'développer' }, ['soustraire', 'diviser', 'encadrer'], 'Ex. : x(x − 1) redonne x² − x.']],
+  note: ['factoriser', ['<strong>Titre :</strong> Factoriser par un facteur commun.', '[[Factoriser]] : écrire sous forme de [[produit]].', 'Le [[facteur commun]] peut contenir x.', 'Il peut être négatif : les signes changent.', 'Terme égal au facteur : il reste [[1]].', 'Ex. : x² − x = x(x − 1).', 'Ex. : −6x + 9 = −3(2x − 3).']],
+  check: [['Factorise 4x² + 5x.', ['x(4x + 5)', 'x(4x + 5x)', '4x(x + 5)', 'x(4 + 5)'], 'x × 4x + x × 5.'], ['Factorise x² − x.', ['x(x − 1)', 'x(x + 1)', 'x(x)', 'x(1 − x)'], 'x × x − x × 1.'],
+    ['Quelles sont des formes factorisées de −4x − 8 ?', ['−4(x + 2)', '4(−x − 2)', '−4(x − 2)', '−4(x + 8)'], 'En développant, les deux premières redonnent −4x − 8.', [0, 1]]]
+}),
+LitLesson('c16', '4e', 'Démontrer avec des relatifs', 'toujours égal, multiple de…', {
+  aim: 'Tu sauras prouver que deux programmes donnent toujours le même résultat.<br>Tu démontreras aussi une propriété sur les nombres entiers.',
+  recall: [['Développe −2(x − 5).', ['−2x + 10', '−2x − 10', '−2x − 5', '2x − 10'], '−2 × x = −2x et (−2) × (−5) = +10.'], ['Réduis 5x − (2x − 1).', ['3x + 1', '3x − 1', '7x − 1', '3x + 5'], '5x − 2x + 1 = 3x + 1.']],
+  see: ['Deux programmes', 'A : 3(x − 2) + 6<br>B : 5x − 2x<br>① A = 3x − 6 + 6 = 3x<br>② B = 3x<br>③ Ils donnent toujours le même résultat.'],
+  walk: ['Toujours pair', 'n est entier : 2(3n − 1) − (4n − 2).', ['On développe : 6n − 2 − (4n − 2).', 'On supprime les parenthèses : 6n − 2 − 4n + 2.', 'On réduit : 2n.', 'n est entier, donc 2n est pair.']],
+  walk2: ['Deux impairs consécutifs', 'Leur somme, avec n entier.', ['On les écrit 2n + 1 et 2n + 3.', 'Leur somme : 4n + 4.', 'On factorise : 4(n + 1).', 'C’est toujours un multiple de 4.']],
+  kinds: ['w16a', 'w16b'],
+  trap: 'Des exemples ne prouvent pas « toujours » !<br>Pour x = 3 :<br>x² − 3x = 0 et 2x − 6 = 0<br>Pour x = 4 :<br>x² − 3x = 4 et 2x − 6 = 2',
+  cloze: [['Deux programmes toujours égaux ont la même forme {{a}}.', { a: 'réduite' }, ['négative', 'entière', 'paire'], 'Ex. : 3(x − 2) + 6 et 5x − 2x donnent 3x.'],
+    ['Pour montrer qu’on a un multiple de 4, on {{a}} par 4.', { a: 'factorise' }, ['divise', 'soustrait', 'complète'], 'Ex. : 4n + 4 = 4(n + 1).']],
+  note: ['démontrer', ['<strong>Titre :</strong> Démontrer avec le calcul littéral.', 'Des exemples ne prouvent pas « [[toujours]] ».', 'Égalité : on [[développe]] et on [[réduit]].', 'Multiple : on [[factorise]], avec n entier.', 'Ex. : 4(x − 2) − 2(x − 4) = 2x.', 'Ex. : (2n + 1) + (2n + 3) = 4(n + 1).']],
+  check: [['Quelle étape prouve que 3(x − 4) + 12 = 3x ?', ['3x − 12 + 12', '3x − 4 + 12', '3x + 12 + 12', '3x − 12 − 12'], 'On développe, puis −12 + 12 = 0.'],
+    ['n est entier. Quelle forme prouve que 6n − 12 est un multiple de 6 ?', ['6(n − 2)', '6(n − 12)', '6(n + 2)', '6(2 − n)'], '6 × n − 6 × 2.']]
 })
 ];
