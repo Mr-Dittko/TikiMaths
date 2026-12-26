@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 102 (26/12/2026). Tests : `node tests/run.js` → OK (2832 vérifications).
+Dernière mise à jour : build 103 (26/12/2026). Tests : `node tests/run.js` → OK (2855 vérifications).
 
 **Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral. **À venir** : Équations, Géométrie.
 
@@ -10,7 +10,12 @@ Dernière mise à jour : build 102 (26/12/2026). Tests : `node tests/run.js` →
 - **Problème de brevet** : chaque chapitre se termine par une leçon de niveau 3e. **Fractions : fait** (`f18`, sources dans `docs/contenu/fractions_brevet.md` ; les annales de l'APMEP suffisent pour citer l'année et le centre). Ailleurs : à proposer à partir des sujets officiels, partie concernée seulement si elle se comprend seule ; année et centre seulement si le sujet officiel a été lu, sinon « type brevet ».
 - **Liste des problèmes et énoncés proposés d’abord, accord du propriétaire ensuite.**
 - **Prompt d'audit** : `docs/PROMPT_AUDIT.md` (audit complet, puis accord du propriétaire avant toute modification). Fractions : fait ; restent proportionnalité, relatifs, pourcentages, calcul littéral.
-- **Rappel « S'entraîner »** après le dernier « À toi » de chaque leçon, dans tous les chapitres (`js/8-ui-course.js`, build 102).
+- **Ajouts du build 103** (tous les chapitres) :
+  - « Je connais déjà » = test de 3 questions (`Chapters.placement`, `CONFIG.PLACEMENT_QUESTIONS`), une erreur renvoie à la leçon ;
+  - « 📖 Revoir la leçon » après une erreur (série, erreurs de la série, correction d'évaluation) : `Chapters.lessonOf(ref)`, tables `CHAPTERS.<id>.revise` pour les modèles d'évaluation ;
+  - après le dernier « À toi », bouton « M'entraîner sur cette leçon » (série de la leçon, puis retour) ;
+  - à l'accueil, « S'entraîner » est renommé **« Réviser »** (« S'entraîner » reste l'étape d'un chapitre).
+- Point à voir à l'audit du calcul littéral : l'évaluation de 3e n'a aucune question sur c18.
 - Code de reprise, places libres : fractions 0, relatifs 2, calcul littéral 1, proportionnalité 4, pourcentages 4.
 - En attente : relecture du clavier sur téléphone.
 
@@ -85,7 +90,14 @@ Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [
 ## 6. Fonctions de l'app (pour mémoire)
 Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes ; fractions : viseur gradué, découpeur de barres, sabre à facteurs, miroir signe et inverse), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (24 caractères ; 36 dès que les fractions sont commencées, version 2) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : pourcentages 16 leçons, fractions 20, 8 manipulations chacun).
 
-## 7. Reste à faire / idées (non planifiées)
+## 7. Reste à faire / idées
+**À faire plus tard, après les audits (décision du propriétaire, 26/12/2026)** :
+- **« Ma séance de 5 minutes »** sur l'accueil : quelques erreurs à revoir, une notion ancienne et la suite du chapitre (révision espacée, l'élève n'a plus à choisir).
+- **Mode Brevet** (3e) : automatismes sans calculatrice (l'épreuve 2026 commence par 20 minutes, 6 points), puis problèmes mêlant les chapitres.
+
+Proposées, pas encore décidées : leçons en deux temps (« Comprendre » puis « Retenir ») ; côté professeur, lien ou QR code vers une leçon ; observer 3 à 5 élèves pendant 10 minutes sans les aider.
+
+Autres idées (non planifiées) :
 - Chapitres en ligne : relecture sur téléphone par l'enseignant au fil de l'eau.
 - Contenu des **autres chapitres** (équations, géométrie) : écrit par Gemini, intégré par Claude.
 - Relire les nouveaux bilans de l5, l10, l11, l12 et les 4 lignes de mémo ajoutées.
