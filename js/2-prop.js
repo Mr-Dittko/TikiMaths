@@ -137,7 +137,7 @@ const PropKit = {
 
   question(kind) {
     const q = this._build[kind].call(this);
-    return { key: `P:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}`, difficulty: 'medium', cat: 'propor', isReview: false, ...q };
+    return { ref: { prop: kind }, key: `P:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}`, difficulty: 'medium', cat: 'propor', isReview: false, ...q };
   }
 };
 

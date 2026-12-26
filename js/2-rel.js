@@ -283,7 +283,7 @@ const RelKit = {
 
   question(kind, opts) {
     const q = this._build[kind].call(this, opts);
-    return { key: `R:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}`, difficulty: 'medium', cat: 'relatif', isReview: false, ...q };
+    return { ref: { rel: kind }, key: `R:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}`, difficulty: 'medium', cat: 'relatif', isReview: false, ...q };
   }
 };
 

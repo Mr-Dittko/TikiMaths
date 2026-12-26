@@ -75,7 +75,7 @@ const CoefKit = {
         { t: `Étape 2 : de quel pourcentage ${up ? 'a-t-il augmenté' : 'a-t-il baissé'} ? (${f(dv)} ÷ ${d})`, v: t, e: `${f(dv)} ÷ ${d} = ${f(t / 100)} = ${t} %.`, unit: '%' }];
       explain = `Variation : ${a} − ${d} = ${a - d} €. On compare au prix de départ : ${dv}/${d} = ${f(t / 100)} = ${t} %. ${up ? 'Hausse' : 'Baisse'} de ${t} %. (Coefficient : ${a} ÷ ${d} = ${f(a / d)}.) 💡 Astuce : ${dv} ÷ ${d} = ${f(dv / d)}, soit ${t} %.`; deltas = [-10, -5, 5, 10, -20, 20, 15];
     } else {
-      const [a, d] = P([[20, 20], [10, 10], [50, 50], [25, 20], [10, 20], [50, 20]]);
+      const [a, d] = P([[20, 20], [10, 10], [50, 50], [25, 20], [10, 20], [50, 20], [30, 30], [40, 40], [20, 50], [30, 10], [10, 30], [40, 10]]);
       const c1 = 1 + a / 100, c2 = 1 - d / 100; val = Math.round(c1 * c2 * 1000) / 1000;
       prompt = `Un prix augmente de ${a} % puis diminue de ${d} %. Par quel nombre est-il multiplié en tout ?`;
       subs = [{ t: `Étape 1 : augmenter de ${a} %, c’est multiplier par combien ?`, v: c1, e: `1 + ${a}/100 = ${f(c1)}.`, unit: '' },

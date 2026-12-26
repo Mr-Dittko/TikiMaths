@@ -79,7 +79,8 @@ UI.screens.evalReview = function (id, i, k = 0, fresh) {
       h('strong', { text: `${it.ok ? '✅ Réussie' : '❌ Ratée'}` }), h('p', { class: 'prompt', html: it.p }),
       it.fig ? UI.figure(it.fig) : null,
       h('p', { text: it.ok ? `Ta réponse : ${it.g}` : `Ta réponse : ${it.g} — Bonne réponse : ${it.c}` }),
-      it.e ? h('p', { class: 'explain', html: it.e }) : null),
+      it.e ? h('p', { class: 'explain', html: it.e }) : null,
+      it.ok ? null : UI.reviseBtn(it.ref, () => UI.go('evalReview', id, i, k, fresh))),
     h('div', { class: 'pagefoot' }, h('div', { class: 'row' },
       k > 0 ? h('button', { class: 'btn alt', text: '← Précédente', onclick: () => UI.go('evalReview', id, i, k - 1, fresh) }) : h('button', { class: 'btn alt', text: 'Résultat', onclick: () => UI.go('evalDetail', id, i, fresh) }),
       k < n - 1 ? h('button', { class: 'btn big', text: 'Suivante ➜', onclick: () => UI.go('evalReview', id, i, k + 1, fresh) }) : h('button', { class: 'btn big', text: 'Terminer', onclick: () => UI.go('evalDetail', id, i, fresh) })))));

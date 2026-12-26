@@ -274,9 +274,9 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   const sane = name => check('écran sans NaN/undefined : ' + name, !/NaN|undefined|\[object/.test(fakeRoot.text), fakeRoot.text.slice(0, 120));
   T.Storage.reset();
   UI.go('home'); sane('accueil');
-  check('accueil : bouton S’entraîner + carte progression', !!btn('S’entraîner') && !!btn('Ma progression'));
-  UI.go('train'); check('écran S’entraîner : série mélangée + 8 compétences', buttons().filter(b => b.className.includes('skrow')).length === 8);
-  check('S’entraîner : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled); UI.go('home');
+  check('accueil : bouton Réviser + carte progression', !!btn('Réviser') && !!btn('Ma progression'));
+  UI.go('train'); check('écran Réviser : série mélangée + 8 compétences', buttons().filter(b => b.className.includes('skrow')).length === 8);
+  check('Réviser : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled); UI.go('home');
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
   UI.go('train'); btn('Série mélangée').onclick(); sane('question');
   check('question : 4 choix', fakeRoot.find(n => n.tagName === 'button' && n.className.split(' ').includes('choice')).length === 4);
@@ -337,7 +337,7 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   const root = fakeRoot, sane = n => check('écran sans NaN/undefined : ' + n, !bad(root.text), root.text.slice(0, 100));
   UI.go('methods'); sane('carnet'); check('carnet : 5 fiches', root.find(n => n.className.includes('mcard')).length === 5);
   for (const id of Object.keys(M)) { UI.go('method', id); sane('fiche ' + id); }
-  UI.go('train'); check('S’entraîner : Méthodes actif avec les étoiles', !!root.find(n => n.tagName === 'button' && n.text.includes('Méthodes (★')).length);
+  UI.go('train'); check('Réviser : Méthodes actif avec les étoiles', !!root.find(n => n.tagName === 'button' && n.text.includes('Méthodes (★')).length);
   for (const mood of UI.TIKI_MOODS) { const f = `img/tiki/tiki_${mood}.webp`; check('Tiki ' + mood + ' : image présente et en cache', fs.existsSync(path.join(ROOT, f)) && files.includes(f)); }
   check('Tiki : image décorative (alt vide, masquée)', UI.tiki('think').attrs.alt === '' && UI.tiki('think').attrs['aria-hidden'] === 'true' && UI.tiki('inconnue').attrs.src.endsWith('tiki_happy.webp'));
 }
@@ -614,7 +614,21 @@ const bk = (async () => {
         st.chapters.frac.pos = {}; UI.go('courseLesson', 'frac', L.id, i); check(`${L.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page'), fakeRoot.text.slice(0, 80));
       });
     }
-    { const tipOf = () => fakeRoot.find(n => n.className === 'traintip'), go = (ch, L, i) => { st.chapters[ch].pos = {}; UI.go('courseLesson', ch, L.id, i); };
+    { const tipOf = () => fakeRoot.find(n => n.className.includes('traintip')), go = (ch, L, i) => { st.chapters[ch].pos = {}; UI.go('courseLesson', ch, L.id, i); };
+      // Test « Je connais déjà », série par leçon et « Revoir la leçon »
+      for (const ch of Object.keys(CHAPTERS)) {
+        const C = CHAPTERS[ch].course.filter(L => T.Chapters.lessonSpecs(L).length), short = C.filter(L => { let k = 0; for (let t = 0; t < 15; t++) { const S = T.Chapters.series(ch, [L.id]); if (S.length !== 10) k++; } return k; });
+        check(`série d’une seule leçon (${ch}) : toujours 10 questions`, !short.length, short.map(L => L.id));
+        const nokey = C.filter(L => T.Chapters.series(ch, [L.id]).some(q => !q.key));
+        check(`série (${ch}) : chaque question a une clé (sinon l’écran plante)`, !nokey.length, nokey.map(L => L.id));
+        const bad = CHAPTERS[ch].course.filter(L => L.level).filter(L => { const Q = T.Chapters.placement(ch, L.id); return Q.length !== 3 || Q.some(q => !q.choices || q.answerIndex < 0 || new Set(q.choices).size !== q.choices.length || q.input); });
+        check(`« Je connais déjà » (${ch}) : 3 questions à choix pour chaque leçon`, !bad.length, bad.map(L => L.id));
+        const specs = [...(CHAPTERS[ch].eval || []), ...Object.values(CHAPTERS[ch].evalByGrade || {}).flat()].filter(s => !s.gen && !s.g);
+        const lost = specs.filter(sp => { const q = T.Chapters.make(sp), f = T.Chapters.lessonOf(q.ref); return !f || f.id !== ch; });
+        check(`« Revoir la leçon » (${ch}) : chaque modèle d’évaluation mène à une leçon`, !lost.length, JSON.stringify(lost));
+      }
+      check('« Revoir la leçon » : série mélangée, les questions d’un chapitre gardent leur leçon', T.Chapters.lessonOf(T.FracKit.question('mult').ref).L.id === 'f12' && T.Chapters.lessonOf(undefined) === null);
+      { const keep = T.UI.lessonBack; let home = 0; T.UI.lessonBack = () => home++; UI.go('courseLesson', 'frac', 'f12', 0); check('leçon ouverte en révision : bouton Retour, pas de « Je connais déjà »', !!fakeRoot.find(n => n.textContent === '↩ Retour').length && !fakeRoot.find(n => n.textContent === 'Je connais déjà').length); UI.go('home'); check('quitter la leçon oublie le retour', T.UI.lessonBack === null); T.UI.lessonBack = keep; }
       for (const ch of Object.keys(CHAPTERS)) { const bad = CHAPTERS[ch].course.filter(L => { const at = L.pages.map((p, i) => { go(ch, L, i); return tipOf().length ? i : -1; }).filter(i => i >= 0), last = L.pages.map(p => p.t).lastIndexOf('try'); return at.join() !== (last < 0 ? '' : String(last)) || (last >= 0 && !T.Chapters.lessonSpecs(L).length); });
         check(`rappel « S’entraîner » (${ch}) : seulement sur le dernier « À toi », et la leçon a une série`, !bad.length, bad.map(L => L.id)); st.chapters[ch].pos = {}; } }
     st.chapters.frac.pos = {}; UI.go('courseLesson', 'frac', 'f5', FR.find(l => l.id === 'f5').pages.findIndex(p => p.t === 'try'));

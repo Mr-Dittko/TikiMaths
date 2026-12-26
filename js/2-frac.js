@@ -600,7 +600,7 @@ const FracKit = {
 
   question(kind, o) {   // o : options du modèle (f18)
     const q = this._build[kind].call(this, o || {});
-    return { key: `F:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}`, difficulty: 'medium', cat: 'fraction', isReview: false, ...q };
+    return { ref: { frac: kind }, key: `F:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}`, difficulty: 'medium', cat: 'fraction', isReview: false, ...q };
   }
 };
 

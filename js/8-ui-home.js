@@ -2,6 +2,7 @@
 UI.launch = function (opts) {   // lance une série puis affiche la première question
   UI.lastCats = opts && opts.cats ? opts.cats : null;
   UI.lastSerie = opts && opts.serie ? opts.serie : null;   // { id, lids } : série choisie leçon par leçon
+  UI.serieBack = (opts && opts.back) || null;   // série lancée depuis une leçon : retour à cette leçon
   const s = opts && opts.errors ? Session.startErrors() : opts && opts.serie ? Session.start({ questions: Chapters.series(opts.serie.id, opts.serie.lids), cats: [CHAPTERS[opts.serie.id].skill] }) : Session.start(opts || {});
   if (s) UI.go('session');
 };
@@ -38,10 +39,10 @@ UI.screens.home = function () {
     h('button', { class: 'card mcard', 'aria-label': `${ch.title}, ${done} étapes sur ${steps.length}`, onclick: () => UI.go('chapter', chId) },
       UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`),
       h('span', { class: 'mc-name' }, h('strong', { text: `Mon chapitre : ${ch.title}` }), h('small', { text: done === steps.length ? 'Toutes les étapes sont faites' : `Prochaine étape : ${(steps.find(s => !s.done) || {}).label}` }), UI.chip(chId))),
-    h('button', { class: 'btn big', text: '🎯 S’entraîner', onclick: () => UI.go('train') }));
+    h('button', { class: 'btn big', text: '🎯 Réviser', onclick: () => UI.go('train') }));
 };
 
-// S'entraîner : série mélangée, une compétence au choix, mes erreurs, méthodes (remplace « Réviser » et « Compétences »)
+// Réviser : série mélangée, une compétence au choix, mes erreurs, méthodes (remplace « Réviser » et « Compétences »)
 UI.screens.train = function () {
   const h = UI.h, nErr = Progress.dueErrors().length;
   const cards = Progress.overall().map(sk => {
@@ -53,7 +54,7 @@ UI.screens.train = function () {
       h('span', { class: 'card-sub', text: m === null ? '—' : m + ' %' }));
   });
   UI.show(h('div', { class: 'lp' },
-    h('header', { class: 'top' }, h('h1', { text: 'S’entraîner' }), UI.gear(), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),
+    h('header', { class: 'top' }, h('h1', { text: 'Réviser' }), UI.gear(), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),
     h('button', { class: 'btn big', text: '🎲 Série mélangée', onclick: () => UI.launch({}) }),
     h('h2', { text: 'Une compétence' }),
     h('div', { class: 'list sk' }, cards),

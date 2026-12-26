@@ -104,6 +104,27 @@ const Chapters = {
   relOf(L, g) { if (!L.level) return 0; const m = this.minGrade(L); return m < g ? -1 : m === g ? 0 : 1; },
   // Descriptions de questions d'une leçon (celles de ses pages « À toi », ou `serie` si la page a un énoncé fixe), sans doublon
   lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const s = p.serie || p.spec, k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out; },
+  // Leçon à revoir pour une question (d'après sa description `ref`) : { id: chapitre, L: leçon } ou null
+  lessonOf(ref) {
+    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
+    const key = keys(ref)[0];
+    if (!key) return null;
+    const id = KIT[key.split(':')[0]], c = CHAPTERS[id], fixed = c.revise && c.revise[key];
+    const lid = Array.isArray(fixed) ? fixed[((ref.o && ref.o.k) || 1) - 1] : fixed;
+    const L = lid ? c.course.find(x => x.id === lid) : c.course.find(x => this.lessonSpecs(x).some(s => keys(s).includes(key)));
+    return L ? { id, L } : null;
+  },
+  // Questions du test « Je connais déjà » : celles des exercices de la leçon, sinon celles de son quiz (à une seule réponse). [] = pas de quoi tester
+  placement(id, lid, n = CONFIG.PLACEMENT_QUESTIONS) {
+    const L = CHAPTERS[id].course.find(l => l.id === lid);
+    let qs = this.series(id, [lid], n);
+    qs.forEach(q => { delete q.input; });   // test rapide : 4 choix
+    if (qs.length < n) {
+      const all = L.pages.filter(p => p.t === 'quiz' && p.title !== 'Rappel').flatMap(p => p.qs).filter(q => q.p && !Array.isArray(q.a));
+      qs = all.sort(() => Math.random() - 0.5).slice(0, n).map(it => { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: order.indexOf(it.a), explain: it.e }; });
+    }
+    return qs.length < n ? [] : qs;
+  },
   // Leçons proposées dans le menu des séries (celles qui ont des exercices)
   seriesLessons(id) { return CHAPTERS[id].course.filter(L => this.lessonSpecs(L).length); },
   // Série de n questions tirées des leçons choisies (tour à tour, sans doublon d'énoncé)

@@ -53,6 +53,7 @@ const UI = {
 
   // Affiche un écran ; le bouton Retour du téléphone ramène à l'accueil
   go(name, ...args) {
+    if (name !== 'courseLesson' && name !== 'lesson') this.lessonBack = null;   // « Revoir la leçon » : le retour ne vaut que dans la leçon
     if (this.updateNav) this.updateNav(name);   // avant l'écran : la barre d'onglets réserve sa place dans la mesure « ça tient »
     if (this.rvReset) this.rvReset(name, args);   // relecture : cible par défaut = l'écran
     this.screens[name](...args);
@@ -65,7 +66,7 @@ const UI = {
   },
   init() {
     if (typeof window !== 'undefined' && window.addEventListener) {
-      window.addEventListener('popstate', () => { this.screens.home(); this.cur = 'home'; });
+      window.addEventListener('popstate', () => { this.lessonBack = null; this.screens.home(); this.cur = 'home'; });
     }
   },
 
