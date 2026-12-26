@@ -508,6 +508,8 @@ const LitKit = {
   question(kind, o) {
     const q = LitWrite.prepare(kind, this[kind](o || {}));
     if (q.hint && q.write) q.write = { ...q.write, ...q.hint };
+    q.ref = { lit: kind };
+    q.key = `L:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}`;   // sans clé, la série plantait et les erreurs se confondaient
     return q;
   }
 };

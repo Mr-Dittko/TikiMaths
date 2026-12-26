@@ -2,7 +2,7 @@
 UI.screens.session = function () {
   const h = UI.h, S = Session, q = S.current();
   if (!q) { UI.go('summary'); return; }
-  UI.rv && UI.rv('sq.' + Review.hash(q.key), `Question de série (${q.cat || ''})`, `${Review.plain(q.prompt)} → bonne réponse : ${q.choices[q.answerIndex]}. ${Review.plain(q.explain)}`);
+  UI.rv && UI.rv('sq.' + Review.hash(q.key || q.prompt), `Question de série (${q.cat || ''})`, `${Review.plain(q.prompt)} → bonne réponse : ${q.choices[q.answerIndex]}. ${Review.plain(q.explain)}`);
   const pct = Math.round((S.index() - 1) * 100 / S.total);
   const fb = h('div', { class: 'feedback', 'aria-live': 'polite' }), progEl = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }, h('div', { class: 'progress-fill', style: { width: pct + '%' } }));
   const figEl = q.figure ? UI.figure(q.figure) : null;
@@ -32,6 +32,7 @@ UI.screens.session = function () {
       h('p', { class: 'explain', html: r.explain }),
       r.offer ? UI.methodOfferBlock(q, r.offer, proceed) : null,
       !r.ok && !r.offer && q.schema ? h('button', { class: 'link', text: '💡 Voir la méthode', onclick: () => UI.go('lesson', q.schema, q.method, () => proceed()) }) : null,
+      r.ok ? null : UI.reviseBtn(q.ref, proceed),
       h('button', { class: 'btn big', text: r.last ? 'Voir le bilan' : 'Suivant', onclick: proceed })
     ].filter(Boolean));
   }
@@ -47,12 +48,13 @@ UI.screens.session = function () {
     // La correction doit tenir à l'écran : on ne garde que la bonne réponse et celle choisie, puis seulement la bonne
     if (!UI.fits()) btns.forEach((b, k) => { b.hidden = k !== r.correctIndex && k !== i; });
     UI.squeeze([...btns.filter((b, k) => k !== r.correctIndex), progEl, offerTiki(), promptEl, figEl]);
+    if (!UI.fits()) document.querySelector('.lp').className += ' dense';
     fb.querySelector && fb.querySelector('.btn') && fb.querySelector('.btn').focus();
   }
 
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' },
-      h('button', { class: 'icon-btn', 'aria-label': 'Quitter la série', text: '✕', onclick: () => { if (confirm('Quitter la série ? Tes réponses déjà données restent enregistrées.')) UI.go('home'); } }),
+      h('button', { class: 'icon-btn', 'aria-label': 'Quitter la série', text: '✕', onclick: () => { if (confirm('Quitter la série ? Tes réponses déjà données restent enregistrées.')) { if (UI.serieBack) UI.serieBack(); else UI.go('home'); } } }),
       h('p', { class: 'count', text: `${S.index()} / ${S.total}` })),
     progEl,
     promptEl,
