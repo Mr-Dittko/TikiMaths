@@ -1,15 +1,17 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 100 (26/12/2026). Tests : `node tests/run.js` → OK (2803 vérifications).
+Dernière mise à jour : build 101 (26/12/2026). Tests : `node tests/run.js` → OK (2829 vérifications).
 
 **Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral. **À venir** : Équations, Géométrie.
 
 ## 0. REPRISE : audit des chapitres, avant tout nouveau chapitre (décision du 26/12/2026)
 - **Un chapitre par nouvelle session** (Claude Opus conseillé). Ordre : celui que les élèves utiliseront le plus tôt ; à défaut fractions, proportionnalité, relatifs, pourcentages, puis calcul littéral.
 - **Audit** : leçons, quiz (à plusieurs réponses compris), exercices et sous-questions, évaluation, jeux : bonne réponse, 4 choix distincts, réponse au clavier, vocabulaire (§ 5), écran 360 × 740. Un sondage antérieur n’a cherché que les choix égaux en valeur.
-- **Problème de brevet** : chaque chapitre se termine par une leçon de niveau 3e. Fractions : `f17` existe (à vérifier). Ailleurs : à proposer à partir des sujets officiels, partie concernée seulement si elle se comprend seule ; année et centre seulement si le sujet officiel a été lu, sinon « type brevet ».
+- **Problème de brevet** : chaque chapitre se termine par une leçon de niveau 3e. **Fractions : fait** (`f18`, sources dans `docs/contenu/fractions_brevet.md` ; les annales de l'APMEP suffisent pour citer l'année et le centre). Ailleurs : à proposer à partir des sujets officiels, partie concernée seulement si elle se comprend seule ; année et centre seulement si le sujet officiel a été lu, sinon « type brevet ».
 - **Liste des problèmes et énoncés proposés d’abord, accord du propriétaire ensuite.**
-- En attente : fractions, quiz « 1 intervalle après 1 » (proposé : « 1 graduation après 1 ») ; relecture du clavier sur téléphone.
+- **Rappel « S'entraîner »** après le dernier « À toi » de chaque leçon : `trainTip: true` dans `js/2-chapters.js`. Fractions seulement pour l'instant ; le propriétaire pense le généraliser ensuite.
+- Code de reprise : les 20 cases des fractions sont toutes prises ; une leçon de plus demanderait un nouveau bloc.
+- En attente : relecture du clavier sur téléphone.
 
 **Historique récent** : calcul littéral, découpage et corrections dans `docs/contenu/calcul_litteral_*.md` (builds 89 à 93 ; préférences : `docs/BRIEF_GEMINI.md` § 10 ; tandem : `contenu/PROMPT_GEMINI_tandem.md`). Clavier de l’app : builds 95 à 98 (§ 5). Builds 99 et 100 : « graduation » et « intervalle ».
 
@@ -53,7 +55,7 @@ PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Pro
 ## 4. Le cours : modèle de données (`CHAPTERS.<id>.course`)
 Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [...] }`. Le bilan final (l6) n'a pas de `level`. Types de pages :
 - `text` (`k`: goal / discover / proof / retain / trap, `html`, option `bar` = schéma en barre (fractions : `{m:'frac', n, lit, lit2, top, labels}`, demi-droite `{m:'frac', line:{den, max, mark, points, arcs}}`, segment `seg`, guide-âne `guide`, produits en croix `cross: [a,b,c,d]`, carré quadrillé `squares: {cols, rows, col, row}`, ou une liste), `anim: true` = animation) ; `parts: [{lid, html}]` = bilan qui n'affiche que les leçons terminées.
-- `steps` (titre, `steps[]`, `bar`), `lesson` (manipulation du Carnet), `quiz` (`qs: [{p, c[4], a, e}]` ; `a: [0, 1]` = plusieurs bonnes réponses, cases à cocher puis « Valider »), `try` (exercice généré : `spec: {mk|coef|frac|g}`, `stepQ: true` = en sous-questions, `scaffold`, `label`).
+- `steps` (titre, `steps[]`, `bar`), `lesson` (manipulation du Carnet), `quiz` (`qs: [{p, c[4], a, e}]` ; `a: [0, 1]` = plusieurs bonnes réponses, cases à cocher puis « Valider »), `try` (exercice généré : `spec: {mk|coef|frac|g}`, `stepQ: true` = en sous-questions, `serie` = modèle utilisé par S'entraîner si l'énoncé de la page est fixe, `scaffold`, `label`).
 - `cloze` : texte à trous (`parts: [{text avec {{a}}, blanks, distract, ex}]`), puis `cahier` : lignes à recopier (`[[mot]]` en gras).
 **Ordre actuel** : l1, l2, l3, l9, l7, l4, l5, l10, l11, l12, l8, l6. **Niveaux** : 6e = l1 l2 l3 l9 l7 ; 5e = l4 ; 4e = l5 l10 ; 3e = l11 l12 l8. L'écran Cours range par classe de l'élève (choisie au 1er lancement) : **Rappels | Mon niveau | À venir**.
 **Ajouter un chapitre** : fichier `js/2-course-<id>.js` + entrée dans `2-chapters.js` (`eval: []` et `manip: []` = étapes masquées) + générateurs `try` + compétence dans `2-skills.js` + bloc dans `5-engine-recovery.js` + tests + `<script>`/`FILES`/BUILD.
