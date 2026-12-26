@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 105 (26/12/2026). Tests : `node tests/run.js` → OK (2922 vérifications).
+Dernière mise à jour : build 106 (26/12/2026). Tests : `node tests/run.js` → OK (2929 vérifications).
 
 **Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral. **À venir** : Équations, Géométrie.
 
@@ -9,14 +9,14 @@ Dernière mise à jour : build 105 (26/12/2026). Tests : `node tests/run.js` →
 - **Audit** : leçons, quiz (à plusieurs réponses compris), exercices et sous-questions, évaluation, jeux : bonne réponse, 4 choix distincts, réponse au clavier, vocabulaire (§ 5), écran 360 × 740. Un sondage antérieur n’a cherché que les choix égaux en valeur.
 - **Problème de brevet** : chaque chapitre se termine par une leçon de niveau 3e. **Fractions, proportionnalité et relatifs : fait** (`f18`, `p20` et `r18`, sources dans `docs/contenu/fractions_brevet.md`, `proportionnalite_brevet.md` et `relatifs_brevet.md` ; les annales de l'APMEP suffisent pour citer l'année et le centre). Ailleurs : à proposer à partir des sujets officiels, partie concernée seulement si elle se comprend seule ; année et centre seulement si le sujet officiel a été lu, sinon « type brevet ».
 - **Liste des problèmes et énoncés proposés d’abord, accord du propriétaire ensuite.**
-- **Prompt d'audit** : `docs/PROMPT_AUDIT.md` (audit complet, puis accord du propriétaire avant toute modification). Fractions, proportionnalité et relatifs : fait (`docs/contenu/proportionnalite_brevet.md`, `relatifs_brevet.md`) ; restent pourcentages, calcul littéral.
+- **Prompt d'audit** : `docs/PROMPT_AUDIT.md` (audit complet, puis accord du propriétaire avant toute modification). Fractions, proportionnalité, relatifs et calcul littéral : fait (`docs/contenu/proportionnalite_brevet.md`, `relatifs_brevet.md`, `calcul_litteral_brevet.md`) ; reste pourcentages.
 - **Ajouts du build 103** (tous les chapitres) :
   - « Je connais déjà » = test de 3 questions (`Chapters.placement`, `CONFIG.PLACEMENT_QUESTIONS`), une erreur renvoie à la leçon ;
   - « 📖 Revoir la leçon » après une erreur (série, erreurs de la série, correction d'évaluation) : `Chapters.lessonOf(ref)`, tables `CHAPTERS.<id>.revise` pour les modèles d'évaluation ;
   - après le dernier « À toi », bouton « M'entraîner sur cette leçon » (série de la leçon, puis retour) ;
   - à l'accueil, « S'entraîner » est renommé **« Réviser »** (« S'entraîner » reste l'étape d'un chapitre).
-- Point à voir à l'audit du calcul littéral : l'évaluation de 3e n'a aucune question sur c18.
-- Code de reprise, places libres : fractions 0, relatifs 1, calcul littéral 1, proportionnalité 3, pourcentages 4.
+- Calcul littéral : c18 est facultative et hors évaluation de 3e (décision du propriétaire).
+- Code de reprise, places libres : fractions 0, relatifs 1, calcul littéral 0, proportionnalité 3, pourcentages 4.
 - En attente : relecture du clavier sur téléphone.
 
 **Historique récent** : calcul littéral, découpage et corrections dans `docs/contenu/calcul_litteral_*.md` (builds 89 à 93 ; préférences : `docs/BRIEF_GEMINI.md` § 10 ; tandem : `contenu/PROMPT_GEMINI_tandem.md`). Clavier de l’app : builds 95 à 98 (§ 5). Builds 99 et 100 : « graduation » et « intervalle ».
@@ -85,7 +85,7 @@ Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [
 - **Où** : les « À toi » des leçons seulement (page `write: true`). Séries, évaluations, quiz : 4 choix.
 - **Quand** : l’élève doit produire un nombre, une expression, un calcul ou une décomposition. On garde les choix quand il juge ou compare (vrai/faux, signe, nature, « laquelle », lecture d’un point sur un dessin).
 - **Jugement** (`LitWrite.check`) : une réponse égale mais non terminée ne compte pas de faute ; après `CONFIG.WRITE_TRIES` fautes, la réponse s’affiche. La question posée doit se comprendre **sans voir les choix**.
-- **Calcul littéral** : mode par modèle dans `LitWrite.KINDS`. **Autres chapitres** : nombres reconnus par `LitWrite.numbers` ; `.as` = `calc`, `bare` ou `primes` posé par le générateur.
+- **Calcul littéral** : mode par modèle dans `LitWrite.KINDS` ; `.as` sur une étape impose un autre mode. **Autres chapitres** : nombres reconnus par `LitWrite.numbers` ; `.as` = `calc`, `bare` ou `primes` posé par le générateur.
 
 ## 6. Fonctions de l'app (pour mémoire)
 Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes ; fractions : viseur gradué, découpeur de barres, sabre à facteurs, miroir signe et inverse), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (24 caractères ; 36 dès que les fractions sont commencées, version 2) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : pourcentages 16 leçons, fractions 20, 8 manipulations chacun).
