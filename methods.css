@@ -277,7 +277,7 @@ body.with-nav .rvbar { bottom:64px; } body.rv-on #app { padding-bottom:84px; } b
 .lp .ex { margin:2px 0 4px; font-style:italic; color:var(--muted); } .lp .cloze { margin:4px 0; }
 .lp .bank { margin:4px 0; padding:6px; gap:6px; } .lp .bank .chip { min-height:44px; padding:4px 10px; } .lp .msg:empty { display:none; }
 /* Pied de page de leçon compact : « Précédent » et « Suivant » sur une seule ligne (gagne ~56 px) */
-.lp .pagefoot { display:flex; gap:8px; align-items:center; } .lp .pagefoot .row { flex:0 0 40%; } .lp .pagefoot > .btn { flex:1; }
+.lp .pagefoot { display:flex; gap:8px; align-items:center; } .lp .pagefoot .row { flex:0 0 40%; } .lp .pagefoot .row:only-child { flex:1 1 auto; } .lp .pagefoot > .btn { flex:1; }
 .lp .bank .chip { padding:4px 8px; } .lp .bank { gap:4px 6px; }
 .lp .ex { line-height:1.3; } .lp .cloze { line-height:1.9; } .lp .blk-h { margin:6px 0 2px; }
 .lp .cloze { line-height:1.8; } .lp .ex { line-height:1.25; } .lp .bank { margin:2px 0; }
@@ -434,7 +434,7 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .lp.evfig .ev-item .mplane svg { max-width:180px; }
 .lp .hasfig:has(.mplane, .maxis) .choice { min-height:44px; padding:4px 10px; font-size:1rem; line-height:1.3; }
 .lp .hasfig:has(.mplane, .maxis) .choices { gap:6px; }
-.lp .blk .mplane svg { max-width:210px; }
+.lp .blk .mplane svg { max-width:210px; } .lp .blk.hasfig .mplane svg { max-width:240px; }
 .lp .chaps { gap:8px; } .lp .chaps .mcard { margin:0; min-height:64px; padding:6px 12px; }
 .lp.cl .list .mcard { margin:0; }
 .lp .list.sk { gap:4px; } .lp .list.sk .card.skrow { margin:0; min-height:44px; padding:1px 14px; }
