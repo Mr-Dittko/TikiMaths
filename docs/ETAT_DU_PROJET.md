@@ -1,27 +1,26 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 88 (24/12/2026). Tests : `node tests/run.js` → OK (2780 vérifications).
+Dernière mise à jour : build 100 (26/12/2026). Tests : `node tests/run.js` → OK (2803 vérifications).
 
-**Chapitres en ligne** : Les pourcentages · Les fractions · La proportionnalité (tous complets). `CHAPTERS_SOON` (`2-chapters.js`) : Nombres relatifs, Calcul littéral, Équations, Géométrie.
+**Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral. **À venir** : Équations, Géométrie.
 
-## 0 bis. EN COURS : calcul littéral
-Découpage v2 (22 leçons) vérifié (`docs/contenu/calcul_litteral_corrections.md`). Build 89 : **6e (c1) et 5e (c2 à c11) intégrés** (`2-lit.js` `LitKit`, `2-course-lit.js`), évaluations 6e et 5e, code de reprise version 5 ; corrections appliquées : `calcul_litteral_lot1_corrections.md`. c6 = fusion Claude + Gemini ; préférences du propriétaire : `docs/BRIEF_GEMINI.md` § 10. Build 90 : c12 à c14 (4e) intégrés, nouveau tandem (`contenu/PROMPT_GEMINI_tandem.md` : Gemini écrit les textes, Claude les générateurs et évaluations). Build 91 : c15, c16 et évaluation 4e (`e4`). Build 92 : c17 à c22 et évaluation 3e (`e3`) : chapitre complet. Build 93 : fiche mémo `cm` et 3 manipulations (`2-lit-games.js`, `8-ui-lit-games.js`). Build 96 : réponse écrite sur les deux « À toi » de 19 leçons (sauf c5, c6, c10) : `2-lit-write.js` (`LitWrite`), `UI.writeExo`. Séries et évaluations restent en 4 choix. Build 97 : pavé + et − sur les « À toi » numériques des relatifs (`LitWrite.numbers`). Audit : Build 98 : lots B (r8, r10, r15 : écrire un calcul) et C (r5, p18, f16) faits, modes `calc`, `bare`, `primes` posés par `.as` dans les générateurs ; fractions, proportionnalité, pourcentages : saisie déjà présente. Build 99 : leçon 2 des relatifs, « graduation » et « intervalle » distingués. Reste : relecture sur téléphone.
+## 0. REPRISE : audit des chapitres, avant tout nouveau chapitre (décision du 26/12/2026)
+- **Un chapitre par nouvelle session** (Claude Opus conseillé). Ordre : celui que les élèves utiliseront le plus tôt ; à défaut fractions, proportionnalité, relatifs, pourcentages, puis calcul littéral.
+- **Audit** : leçons, quiz (à plusieurs réponses compris), exercices et sous-questions, évaluation, jeux : bonne réponse, 4 choix distincts, réponse au clavier, vocabulaire (§ 5), écran 360 × 740. Un sondage antérieur n’a cherché que les choix égaux en valeur.
+- **Problème de brevet** : chaque chapitre se termine par une leçon de niveau 3e. Fractions : `f17` existe (à vérifier). Ailleurs : à proposer à partir des sujets officiels, partie concernée seulement si elle se comprend seule ; année et centre seulement si le sujet officiel a été lu, sinon « type brevet ».
+- **Liste des problèmes et énoncés proposés d’abord, accord du propriétaire ensuite.**
+- En attente : fractions, quiz « 1 intervalle après 1 » (proposé : « 1 graduation après 1 ») ; relecture du clavier sur téléphone.
 
-## 0. REPRISE : chapitre Nombres relatifs terminé (5e, 4e, 3e) ; prochain chantier à choisir
-Build 86 : leçons `r1`-`r17` + fiche mémo `rm` (`2-course-rel*.js`), générateurs `RelKit` (`2-rel*.js`), 4 manipulations à missions (`2-rel-games.js`, `8-ui-rel-games.js`), évaluations 5e (6e et 5e), 4e et 3e. Corrections appliquées : `docs/contenu/relatifs_lot*_corrections.md`. Reste : relecture sur téléphone par le propriétaire. Chapitres annoncés : Calcul littéral, Équations, Géométrie.
+**Historique récent** : calcul littéral, découpage et corrections dans `docs/contenu/calcul_litteral_*.md` (builds 89 à 93 ; préférences : `docs/BRIEF_GEMINI.md` § 10 ; tandem : `contenu/PROMPT_GEMINI_tandem.md`). Clavier de l’app : builds 95 à 98 (§ 5). Builds 99 et 100 : « graduation » et « intervalle ».
 
+## 0 bis. Ajouter un nouveau chapitre (après l’audit)
 Ordre à suivre :
 1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (**§ 9 compris**), par lots de niveau.
 2. À chaque livraison : **lire, vérifier** (calculs, programme, règles du § 5, tirages), **signaler les problèmes et attendre l'accord** avant de coder.
 3. Intégrer lot par lot ; garder le texte livré dans `docs/contenu/relatifs_*.md` avec la liste des corrections ; relire la source avant d'écrire les leçons ; un lot = une publication.
 
-**Repères programme (à revérifier dans les PDF avant de valider le découpage)** :
-- BO 2026 (annexe 2, en vigueur en 5e cette année) : en 5e, définition, opposé, valeur absolue, droite graduée, comparaison, addition et soustraction, parenthèses ; en 4e, multiplication et division (le programme 2026 ne s'appliquera en 4e qu'en 2027).
-- BO 2020 (4e et 3e cette année) : « Calculer avec des nombres relatifs… » ; répartition annuelle dans les repères Éduscol 2019.
-- 6e (BO cycle 3 2025) : aucun objectif sur les nombres relatifs repéré à la recherche de texte (décision ci-dessus).
-
-**Préfixe et code** : identifiant proposé `rel` (leçons `r1…`, fiche mémo `rm`). Modèle à suivre : la proportionnalité (`2-course-prop*.js`, `2-prop*.js`, `2-prop-games.js`, `8-ui-prop-games.js`, `evalByGrade`). En plus de la liste du § 4 :
-- `CHAPTER_ORDER`, `CHAPTERS`, retirer « Nombres relatifs » de `CHAPTERS_SOON`, compétence dans `2-skills.js` ;
+**Préfixe et code** : exemple des relatifs : `rel` (leçons `r1…`, fiche mémo `rm`). Modèle à suivre : la proportionnalité (`2-course-prop*.js`, `2-prop*.js`, `2-prop-games.js`, `8-ui-prop-games.js`, `evalByGrade`). En plus de la liste du § 4 :
+- `CHAPTER_ORDER`, `CHAPTERS`, retirer le chapitre de `CHAPTERS_SOON`, compétence dans `2-skills.js` ;
 - `5-engine-recovery.js` : nouveau bloc `since: 4`, sans toucher aux listes existantes ; vérifier la longueur du code de reprise ;
 - `5-engine-review.js` : leçons, jeux et modèles d'évaluation dans la relecture ;
 - `8-ui-chapter.js` : table `SCREEN` (type de jeu → écran) ;
@@ -84,8 +83,8 @@ Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [
 Cours en leçons courtes (une idée par page, bouton Suivant, position mémorisée), « Pas à pas » + animations des barres, Cahier (bilans à copier), S'entraîner (**série par leçons cochées** + jeux : coloriage magique/puzzle, voyageur à 5 contextes ; fractions : viseur gradué, découpeur de barres, sabre à facteurs, miroir signe et inverse), Évaluation par chapitre (validation sur 2 jours de réussite → le personnage évolue), collection d'images, mode relecture enseignant, **code de reprise court** (24 caractères ; 36 dès que les fractions sont commencées, version 2) + feuille de partage (AirDrop / Partage rapide / Bluetooth) + fichier `.tikimaths`, bouton « Forcer la mise à jour » (Réglages) si un vieux service worker bloque. **Le code court ne garde que l'essentiel** ; il se fonde sur des listes figées dans `5-engine-recovery.js` : **ne jamais réordonner, seulement ajouter à la fin** (un test vérifie la couverture). Un nouveau chapitre ou une nouvelle leçon doit y être ajouté (largeurs prévues : pourcentages 16 leçons, fractions 20, 8 manipulations chacun).
 
 ## 7. Reste à faire / idées (non planifiées)
-- **Fractions et proportionnalité** : complets ; à faire relire sur téléphone par l'enseignant (leçons, évaluation, jeux).
-- Contenu des **autres chapitres** (nombres relatifs, calcul littéral…) : écrit par Gemini, intégré par Claude.
+- Chapitres en ligne : relecture sur téléphone par l'enseignant au fil de l'eau.
+- Contenu des **autres chapitres** (équations, géométrie) : écrit par Gemini, intégré par Claude.
 - Relire les nouveaux bilans de l5, l10, l11, l12 et les 4 lignes de mémo ajoutées.
 - Jeu « Enseigne à Tiki » (remettre les étapes d'une méthode dans l'ordre) ; modèles d'exercices type LearningApps dans « S'entraîner » ; images WebP de la collection (le propriétaire les fournira) ; illustrations finales des personnages.
 - Documents officiels : 13 des 14 sources de Gemini sont dans `docs/references/` (index : `docs/REFERENCES_OFFICIELLES.md`). La page BO des modalités du brevet refuse le téléchargement automatique : demander le PDF au propriétaire.

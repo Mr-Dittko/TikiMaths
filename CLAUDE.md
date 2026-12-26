@@ -5,6 +5,7 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 
 ## Le propriétaire
 - Travaille **100 % sur smartphone** (GitHub + Claude Code mobile), parle **français**.
+- Veut une **notification** à chaque travail terminé, **une fois tout poussé sur `main`** (prévenir dès le push, sans attendre la mise en ligne).
 - Veut des **réponses courtes**, et à la fin de chaque tâche un **« test 20 s sur téléphone »** (2-3 gestes pour vérifier).
 - La clarté, l'économie de jetons et la stabilité priment sur tout le reste.
 
