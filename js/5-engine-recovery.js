@@ -20,9 +20,9 @@ const Recovery = {
       cahier: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13', 'f14', 'f15', 'f16', 'f17', 'f1b', 'fm', 'f18'],
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
-    prop: { since: 3,   // bloc ajouté par la version 3 (24 cases : 19 leçons prévues, la fiche mémo et un peu de marge)
-      course: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'pm', '', '', '', ''],
-      cahier: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'pm', '', '', '', ''],
+    prop: { since: 3,   // bloc ajouté par la version 3 (24 cases : 20 leçons, la fiche mémo et un peu de marge)
+      course: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'pm', 'p20', '', '', ''],
+      cahier: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'pm', 'p20', '', '', ''],
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
     rel: { since: 4,   // bloc ajouté par la version 4 (20 cases : 17 leçons prévues, la fiche mémo et un peu de marge)

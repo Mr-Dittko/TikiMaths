@@ -699,16 +699,16 @@ const bk = (async () => {
         for (let i = 0; i < 1500 && !bad; i++) {
           const q = PK.question(kind);
           if (!valid(q) || q.cat !== 'propor') bad = q;
-          else if (kind === 'identify') { if (!/^(Croissants|Fruits|Tissu)/.test(q.choices[q.answerIndex])) bad = q; }
+          else if (kind === 'identify') { const pr = q.choices.map(c => { const n = c.match(/\d+/g).map(Number); return n[0] * n[3] === n[1] * n[2]; }); if (pr.filter(Boolean).length !== 1 || !pr[q.answerIndex]) bad = q; }
           else {
             const n = (q.prompt.match(/\d+/g) || []).map(Number);
             let exp;
             if (kind === 'mult') { const q1 = q.prompt.startsWith('Une machine') || q.prompt.startsWith('Un robinet'), [P, A, KA] = q1 ? n : [n[1], n[0], n[2]]; exp = P * KA / A; }
-            else if (kind === 'add') exp = q.prompt.startsWith('Chez') ? n[1] + n[3] : n[0] + n[2];
+            else if (kind === 'add') { const [a, P, b, R] = q.prompt.startsWith('Chez') ? n : [n[1], n[0], n[3], n[2]], c = n[4]; exp = P / a * c; if (R / b !== P / a || ![a + b, b - a].includes(c) || (c > b) !== (q.subs[0].choices[q.subs[0].right] === 'Addition')) bad = q; }
             else if (kind === 'unit') exp = q.prompt.startsWith('Un cycliste') ? n[0] * n[2] / n[1] : n[1] * n[2] / n[0];
             else if (kind === 'table') { const L = q.figure.labels, c = q.figure.table.c, top = L.slice(0, c).map(Number), bot = L.slice(c).map(Number); exp = top[c - 1] * bot[0] / top[0]; if (L[2 * c - 1] !== '?' || bot.slice(0, -1).some((v, k) => v / top[k] !== bot[0] / top[0])) bad = q; }
             else { const s = q.figure.scale; exp = s.measure * num(s.label) / s.cm; if (s.measure !== n[n.length - 1]) bad = q; }
-            if (!Number.isInteger(q.val) || q.val !== exp || num(q.choices[q.answerIndex]) !== q.val || (q.subs && !q.subs.every(x => (x.choices ? x.choices[x.right] === 'Addition' : Number.isInteger(x.v))))) bad = q;
+            if (!Number.isInteger(q.val) || q.val !== exp || num(q.choices[q.answerIndex]) !== q.val || (q.subs && !q.subs.every(x => (x.choices ? /^(Addition|Soustraction)$/.test(x.choices[x.right]) : Number.isInteger(x.v))))) bad = q;
           }
         }
         check('proportionnalité : générateur ' + kind, !bad, JSON.stringify(bad));
@@ -716,22 +716,25 @@ const bk = (async () => {
       { const bad = [], seen = {}, num = s => Number(String(s).replace(/[^\d,.-]/g, '').replace(',', '.'));
         for (const kind of ['coef', 'quotient', 'numscale', 'speed', 'graph']) for (let k = 0; k < 1500; k++) {
           const q = T.PropKit.question(kind), right = q.choices[q.answerIndex], n = (q.prompt.replace(/(\d)\s(?=\d{3})/g, '$1').match(/\d+(,\d+)?/g) || []).map(num); let ok = new Set(q.choices).size === 4 && !!q.explain && !/NaN|undefined/.test(JSON.stringify(q));
-          if (kind === 'coef') ok = ok && (q.prompt.startsWith('Un tuyau') ? n[0] / n[1] * n[2] : n[1] / n[0] * n[2]) === q.val;
+          if (kind === 'coef') { const [a, b] = q.prompt.startsWith('Un tuyau') ? [n[1], n[0]] : n; ok = ok && Math.abs((/(Quelle masse|Quelle longueur|En combien)/.test(q.prompt) ? n[2] * a / b : b / a * n[2]) - q.val) < 1e-9; }
           else if (kind === 'numscale') ok = ok && q.val === (q.prompt.includes('carte') ? n[2] * n[1] / 100000 : q.prompt.includes('on dessine') ? n[2] * 100 / n[1] : n[2] * n[1] / 100);
-          else if (kind === 'speed') ok = ok && q.val === (q.prompt.includes('parcourt ') && q.prompt.includes('vitesse moyenne') ? n[0] / n[1] : n[0] * (q.prompt.includes('1 h 30') ? 1.5 : n[1]));
-          else if (kind === 'quotient') { const c = q.figure.table.c, v = q.figure.labels.slice(0, 2 * c).map(num), r = v.slice(c).map((b, j) => b / v[j]); ok = ok && right.startsWith(r.every(x => x === r[0]) ? 'Oui : tous' : 'Non : les quotients'); }
+          else if (kind === 'speed') ok = ok && q.val === (q.prompt.includes('parcourt ') && q.prompt.includes('vitesse moyenne') ? n[0] / n[1] : n[0] * (/1\sh\s30/.test(q.prompt) ? 1.5 : n[1]));
+          else if (kind === 'quotient') { const c = q.figure.table.c, v = q.figure.labels.slice(0, 2 * c).map(num), r = v.slice(c).map((b, j) => b / v[j]); ok = ok && right === (r.every(x => x === r[0]) ? 'Oui : tous les quotients sont égaux' : 'Non : les quotients ne sont pas tous égaux'); if (r[0] === r[1] && r[0] !== r[2]) seen.late = 1; }
+          else if (q.prompt.startsWith('D’après')) { const g = q.figure.graph, [x1, y1] = g.lines[0][1], a = y1 / x1, back = /quelle masse|combien de temps/.test(q.prompt); ok = ok && q.val === (back ? n[0] / a : n[0] * a) && num(right) === q.val && !g.pts.length && !g.guide && (back ? n[0] : q.val) % g.ys === 0 && (back ? n[0] : q.val) <= g.ymax; seen.read = 1; }
           else { const g = q.figure.graph, P = g.pts.concat(...g.lines), a = P.find(p => p[0] > 0), straight = P.every(p => Math.abs((p[1] - P[0][1]) * (a[0] - P[0][0]) - (a[1] - P[0][1]) * (p[0] - P[0][0])) < 1e-9), O = P.every(p => Math.abs(p[1] * a[0] - a[1] * p[0]) < 1e-9);
             ok = ok && P.every(p => p[0] <= g.xmax && p[1] <= g.ymax) && right.startsWith(O ? 'Oui : points' : straight ? 'Non : points alignés' : 'Non : points non'); seen[right] = 1; }
           if (!ok && !bad.length) bad.push(q);
         }
-        check('proportionnalité 5e : générateurs recalculés, 4 choix distincts, graphiques dans le cadre', !bad.length && Object.keys(seen).length === 3, JSON.stringify(bad)); }
+        check('proportionnalité 5e : générateurs recalculés, 4 choix distincts, graphiques dans le cadre', !bad.length && Object.keys(seen).length === 5, JSON.stringify(bad)); }
       { let bad = null; const num = s => Number(String(s).replace(/(\d)\s(?=\d{3})/g, '$1').replace(/[^\d,.-]/g, '').replace(',', '.'));
         for (const kind of ['cross', 'ratio', 'share', 'formula', 'enlarge']) for (let k = 0; k < 2000 && !bad; k++) {
           const q = T.PropKit.question(kind), p = q.prompt.replace(/(\d)\s(?=\d{3})/g, '$1'), n = (p.match(/\d+(,\d+)?/g) || []).map(num); let exp;
           if (kind === 'cross') exp = p.startsWith('Une pompe') ? n[0] * n[2] / n[1] : n[1] * n[2] / n[0];
-          else if (kind === 'ratio') exp = n[2] / n[0] * n[1];
-          else if (kind === 'share') exp = n[0] / (n[1] + n[2]) * n[2];
-          else if (kind === 'enlarge') exp = p.startsWith('Pour une maquette') ? n[0] * n[1] : n[0] * n[1];
+          else if (kind === 'ratio') { const R = p.match(/ratio ([\d\s:]+)\./)[1].split(':').map(Number), Q = num(p.slice(p.indexOf('ratio')).match(/(?:verse|utilise|a)\s(\d+)/)[1]); if (R.length === 2) exp = Q / R[0] * R[1]; else { const N = [['orange', 'ananas', 'citron'], ['farine', 'sucre', 'beurre'], ['gravier', 'sable', 'ciment']].find(L => p.includes(L[0])), S = p.split('. '), at = s => N.findIndex(w => s.includes(w)); exp = Q / R[at(S[1])] * R[at(S[2])]; } }
+          else if (kind === 'share') { const R = p.match(/ratio ([\d\s:]+)\./)[1].split(':').map(Number), S = R.reduce((a, b) => a + b, 0), last = p.split('. ').pop(), N = R.length === 2 ? ['Lina|dessin|vinaigre', 'Sam|musique|huile'] : ['Lina|avoine|orange', 'Sam|noix|ananas', 'Zoé|miel|citron']; exp = n[0] / S * R[N.findIndex(w => new RegExp(w).test(last))]; }
+          else if (kind === 'enlarge') exp = p.includes('Quel est le rapport') ? n[1] / n[0] : n[0] * n[1];
+          else if (p.includes('Quelle est sa masse volumique')) exp = n[0] / n[1];
+          else if (/Quelle est sa masse\s\?/.test(p)) exp = n[0] * n[1];
           else if (p.includes('longueur exacte')) exp = 2 * n[1];
           else if (p.includes('tension U')) exp = n[0] * n[1];
           else if (p.includes('intensité I')) exp = n[0] / n[1];
@@ -744,12 +747,40 @@ const bk = (async () => {
         for (let k = 0; k < 4000 && !bad; k++) {
           const kind = ['linear', 'coefa', 'convert'][k % 3], q = T.PropKit.question(kind), p = q.prompt.replace(/(\d)\s(?=\d{3})/g, '$1'), n = (p.match(/\d+(,\d+)?/g) || []).map(num), right = q.choices[q.answerIndex]; let exp;
           if (kind === 'linear') exp = p.includes('baisse') ? n[n.length - 1] / 0.8 : p.includes('image') ? n[0] * n[1] : n[2] / n[1];
-          else if (kind === 'convert') exp = p.includes('en m/s') ? n[0] / 3.6 : p.includes('en km/h') ? n[0] * 3.6 : p.includes('en L/min') ? n[0] * 60000 : n[0] * n[2] / 1000;
+          else if (kind === 'convert') exp = p.includes('en m/s') ? n[0] / 3.6 : p.includes('en km/h') ? n[0] * 3.6 : p.includes('en L/min') ? n[0] * 60000 : n[0] * n[1] / 1000;
+          else if (!q.figure) { const m = /f\((\d+)\)\s=\s(−?[\d,]+)\./.exec(q.prompt), v = q.choices.map(c => (c.includes('/') ? num(c.split('/')[0]) / num(c.split('/')[1]) : num(c))); exp = num(m[2]) / num(m[1]); if (new Set(v.map(x => x.toFixed(6))).size !== 4) bad = q; }
           else { const g = q.figure.graph, [x, y] = g.guide; exp = y / x; if (g.ymin > y || g.ymax < y || /\d/.test(q.prompt)) bad = q; }
-          if (new Set(q.choices).size !== 4 || !q.explain || Math.abs(num(right) - exp) > 1e-9 || /NaN|undefined|\d{6}/.test(JSON.stringify([q.choices, q.explain]))) bad = q;
+          if (new Set(q.choices).size !== 4 || !q.explain || !(Math.abs(num(right) - exp) < 1e-9) || /NaN|undefined|\d{6}/.test(JSON.stringify([q.choices, q.explain]))) bad = q;
         }
         check('proportionnalité 3e : générateurs recalculés, 4 choix distincts, point non écrit dans l’énoncé', !bad, JSON.stringify(bad)); }
-      check('proportionnalité : 19 leçons (6e à 3e), chacune avec exercices', PR.length === 19 && PR.every((L, k) => L.level === (k < 6 ? '6e' : k < 11 ? '5e' : k < 16 ? '4e' : '3e')) && C.seriesLessons('prop').length === 19);
+      // Problèmes à étapes et sujets de brevet (p19, p20) : réponse et dernière étape recalculées
+      { let bad = null; const N = s => Number(String(s).replace(/[^\d,]/g, '').replace(',', '.')), min = s => { const m = /^(\d+) h(?: (\d+) min)?$/.exec(s); return m[1] * 60 + +(m[2] || 0); };
+        for (let k = 0; k < 6000 && !bad; k++) {
+          const kind = ['trip', 'mix', 'harvest', 'fill'][k % 4], q = PK.question(kind, k % 40 < 4 ? { exam: true } : undefined), p = q.prompt.replace(/<br>.*/, '').replace(/(\d)[\s\u202f\u00a0](?=\d{3})/g, '$1'), n = (p.replace(/m[²³]/g, '').match(/\d+(,\d+)?/g) || []).map(N), right = q.choices[q.answerIndex], last = q.subs[q.subs.length - 1]; let exp;
+          if (kind === 'trip') exp = n[1] * 1000 / n[0] / 60;
+          else if (kind === 'harvest') exp = n[1] / n[0] * n[2];
+          else if (kind === 'fill') exp = n[1] * 1000 / n[0];
+          else { const R = p.match(/ratio ([\d\s:]+)\./)[1].split(':').map(Number), T1 = n[3], names = /noix/.test(p) ? ['noix', 'amandes', 'raisins'] : /passion/.test(p) ? ['ananas', 'passion', 'citron'] : ['ananas', 'orange', 'citron'], ask = p.split('. ').pop().replace(/pour.*/, ''); exp = T1 / (R[0] + R[1] + R[2]) * R[names.findIndex(w => ask.includes(w))]; }
+          const got = kind === 'fill' ? min(right) : N(right), end = last.choices ? min(last.choices[last.right]) : last.v;
+          if (new Set(q.choices).size !== 4 || !(Math.abs(got - exp) < 1e-9) || !(Math.abs(end - exp) < 1e-9) || /NaN|undefined/.test(JSON.stringify(q)) || (!q.prompt.startsWith('Type brevet.')) !== /<em>\(Brevet/.test(q.prompt)) bad = q;
+        }
+        check('proportionnalité : problèmes à étapes et sujets de brevet recalculés', !bad, JSON.stringify(bad)); }
+      { const X = k => PK.question(k, { exam: true }), M = X('mix'), H = X('harvest'), L = X('fill');
+        check('brevet p20 : Polynésie 2024 (30 cL, choix du sujet)', M.val === 30 && [...M.choices].sort().join() === '30 cL,45 cL,54 cL,6 cL' && M.subs.map(x => x.v).join() === '18,5,30');
+        check('brevet p20 : Métropole et Antilles 2024 (45 min), Martinique 2024 (33 h 20 min)', H.val === 45 && L.choices[L.answerIndex] === '33 h 20 min' && L.subs[1].v === 2000); }
+      // Audit du 26/12/2026 : chaque piège enseigné est proposé, chaque compétence annoncée est tirée, la longueur ne trahit pas la réponse
+      { const draw = (k, n = 1500, o) => Array.from({ length: n }, () => PK.question(k, o)), has = (q, v) => q.choices.some(c => Math.abs(num(c) - v) < 1e-6), nn = q => (q.prompt.replace(/(\d)\s(?=\d{3})/g, '$1').match(/\d+(,\d+)?/g) || []).map(num);
+        check('p1 : la bonne réponse n’est pas toujours la plus longue', draw('identify').filter(q => q.choices.every((c, i) => i === q.answerIndex || c.length < q.choices[q.answerIndex].length)).length < 600);
+        check('p2, p3, p7 : les deux sens sont tirés', [['mult', /divise/], ['add', /soustrait/], ['coef', /l’autre sens/]].every(([k, re]) => { const m = draw(k, 400).filter(q => re.test(q.explain)).length; return m > 80 && m < 320; }));
+        check('p8 : mêmes quatre choix, que le tableau soit proportionnel ou non', new Set(draw('quotient', 300).map(q => [...q.choices].sort().join())).size === 1);
+        check('p12 : le produit de la mauvaise diagonale est proposé, l’étape 1 ne donne pas le calcul', (() => { const Q = draw('cross'); return Q.every(q => q.subs[0].choices && !q.subs[0].t.includes('×')) && Q.filter(q => { const n = nn(q), [A, B] = q.prompt.startsWith('Une pompe') ? [n[1], n[0]] : n; return has(q, A * B / n[2]) || has(q, A * n[2] / B); }).length > 1200; })());
+        check('p13, p14 : des ratios à trois nombres sont tirés', ['ratio', 'share'].every(k => { const m = draw(k, 400).filter(q => /\d\s:\s\d+\s:\s\d/.test(q.prompt)).length; return m > 100 && m < 300; }));
+        check('p14 : le total divisé par un seul nombre du ratio est proposé', draw('share').filter(q => q.prompt.match(/ratio ([\d\s:]+)\./)[1].split(':').some(r => r > 1 && has(q, nn(q)[0] / r))).length > 1000);
+        check('p15 : la masse volumique est tirée', draw('formula', 400).some(q => /masse volumique\s\?/.test(q.prompt)));
+        check('p19 : l’erreur de sens (× 3,6 ou ÷ 3,6) est proposée', draw('convert').filter(q => /en m\/s\s\?|en km\/h\s\?/.test(q.prompt)).every(q => { const v = nn(q)[0]; return q.choices.some(c => Math.abs(num(c) - (/en m\/s\s\?/.test(q.prompt) ? v * 3.6 : v / 3.6)) < 1e-3); }));
+        check('p11, p16, p18 : chaque « À toi » pose la question annoncée', draw('graph', 200, { way: 'read' }).every(q => q.val) && draw('graph', 200, { way: 'know' }).every(q => !q.val) && draw('enlarge', 200, { way: 'k' }).every(q => /rapport k\s\?/.test(q.prompt)) && draw('coefa', 200, { way: 'calc' }).every(q => !q.figure) && draw('coefa', 200, { way: 'read' }).every(q => q.figure)); }
+      check('proportionnalité : 20 leçons (6e à 3e), chacune avec exercices', PR.length === 20 && PR.every((L, k) => L.level === (k < 6 ? '6e' : k < 11 ? '5e' : k < 16 ? '4e' : '3e')) && C.seriesLessons('prop').length === 20);
+      check('brevet p20 : série « Type brevet »', C.series('prop', ['p20']).every(q => q.prompt.startsWith('Type brevet.')));
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
@@ -802,9 +833,9 @@ const bk = (async () => {
         const keepR = G.recipe; G.recipe = () => [2, 5, 350]; UI.go('manipRecipe', 'prop', 1);
         for (let r = 0; r < 4; r++) { for (let i = 0; i < 2; i++) by('Sirop : plus').onclick(); for (let i = 0; i < 5; i++) by('Eau : plus').onclick(); by('Volume d’une part : plus').onclick(); byText('Valider').onclick(); byText(r < 3 ? 'Recette suivante' : 'Terminer').onclick(); }
         check('recette : 4 réussites valident le jeu', st.chapters.prop.manip.m1 === true); G.recipe = keepR;
-        const keepT = G.target; G.target = () => ({ a: -1.5, x: 4, y: -6 }); UI.go('manipAim', 'prop', 2);
-        for (let r = 0; r < 6; r++) { by('Coefficient moins 1').onclick(); by('Coefficient moins 0,5').onclick(); byText(r < 5 ? 'Point suivant' : 'Terminer').onclick(); }
-        check('aligne la droite : 6 points valident le jeu', st.chapters.prop.manip.m2 === true); G.target = keepT;
+        const keepT = G.target; G.target = () => ({ a: -1.5, x: 4, y: -6 }); UI.go('manipAim', 'prop', 2); let aimLive = false;
+        for (let r = 0; r < 6; r++) { by('Coefficient moins 1').onclick(); by('Coefficient moins 0,5').onclick(); if (!r && byText('Point suivant')) aimLive = true; byText('Valider').onclick(); byText(r < 5 ? 'Point suivant' : 'Terminer').onclick(); }
+        check('aligne la droite : 6 points valident le jeu', st.chapters.prop.manip.m2 === true && !aimLive); G.target = keepT;
         st.chapters.prop.manip = {}; st.settings.grade = keepG; }
       check('proportionnalité : étapes cours, entraînement, évaluation', C.steps('prop').map(x => x.key).join() === 'cours,train,eval');
       for (const v of ['chapters', 'chapter', 'cours', 'manip', 'serie', 'cahier']) { UI.go(v, 'prop'); check('proportionnalité : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }

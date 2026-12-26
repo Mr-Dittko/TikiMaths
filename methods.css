@@ -78,7 +78,7 @@ button.mcol { min-width:44px; }
 /* Graphiques (proportionnalité) */
 .mgraph svg { display:block; width:100%; max-width:340px; height:auto; margin:0 auto; }
 .mgraph.two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.mgraph text { font-size:11px; fill:var(--muted); }
+.mgraph text { font-size:14px; fill:var(--muted); } .mgraph.two text { font-size:11px; }
 .mgraph .nm { font-weight:600; fill:var(--ink, currentColor); }
 .mgraph .gr { stroke:var(--line); stroke-width:1; }
 .mgraph .ax { fill:none; stroke:var(--muted); stroke-width:2; }
@@ -378,7 +378,7 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 /* Fractions 4e : touche « − », produits en croix, carré quadrillé, étapes à choix */
 .frin .frin-sign { flex:0 0 auto; width:48px; height:48px; border-radius:12px; border:2px solid var(--accent); background:var(--card); color:var(--fg); font-family:inherit; font-size:1.8rem; font-weight:800; line-height:1; cursor:pointer; }
 .frin .frin-sign.on { background:var(--accent); color:var(--onaccent); }
-.lp .answer-row.two { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .lp .answer-row.two .choice { margin:0; min-height:48px; text-align:center; }
+.lp .answer-row.two { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .lp .answer-row.two .choice { margin:0; min-height:48px; padding:8px 4px; text-align:center; }
 .mcross { display:flex; align-items:stretch; justify-content:center; gap:10px; margin:4px auto; }
 .mx-f { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:1.3rem; } .mx-f i { display:block; width:42px; border-top:3px solid var(--fg); }
 .mcross svg { width:96px; align-self:stretch; } .mcross line { stroke-width:3; } .mcross line.one { stroke:var(--accent); } .mcross line.two { stroke:var(--ok); }

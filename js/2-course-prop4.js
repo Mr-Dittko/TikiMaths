@@ -42,7 +42,7 @@ CHAPTERS.prop.course.push(
       '1 part : 14 ÷ 2 = 7 seaux.',
       'Le gravier correspond à 3 parts : 3 × 7 = <strong>21 seaux</strong>.'] },
     { t: 'try', spec: { prop: 'ratio' }, stepQ: true, label: 'À toi : utilise le ratio' },
-    { t: 'text', k: 'proof', title: 'Ratio et proportionnalité', html: '<em>Propriété vérifiée sur un exemple.</em><br>a et b sont dans le ratio 2 : 5 si a/2 = b/5. Cette valeur commune est la valeur d’une part.<br>Avec a = 6 et b = 15 : 6 ÷ 2 = 3 et 15 ÷ 5 = 3.' },
+    { t: 'text', k: 'discover', title: 'Vérifier un ratio', html: 'a et b sont dans le ratio 2 : 5 si a/2 = b/5. Cette valeur commune est la valeur d’une part.<br>Avec a = 6 et b = 15 : 6 ÷ 2 = 3 et 15 ÷ 5 = 3. Les quotients sont égaux : <strong>oui</strong>.<br>Avec a = 8 et b = 15 : 8 ÷ 2 = 4 et 15 ÷ 5 = 3. Les quotients sont différents : <strong>non</strong>.' },
     { t: 'text', k: 'trap', html: 'L’ordre des nombres est essentiel !<br>sirop : eau = 1 : 5, c’est 1 part de sirop pour 5 parts d’eau.<br>En inversant (5 : 1), on met 5 parts de sirop pour 1 d’eau : la boisson n’a plus le même goût.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'a et b sont dans le ratio 2 : 3 si les {{a}} a/2 et b/3 sont {{b}}.', blanks: { a: 'quotients', b: 'égaux' }, distract: ['produits', 'différents', 'opposés'], ex: 'Ex. : 14 ÷ 2 = 7 et 21 ÷ 3 = 7.' },
@@ -64,7 +64,7 @@ CHAPTERS.prop.course.push(
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Pour un partage selon le ratio 2 : 3, combien y a-t-il de parts égales au total ?', c: ['5 parts', '6 parts', '2 parts', '3 parts'], a: 0, e: '2 + 3 = 5 parts.' },
       { p: 'On partage 40 € en 5 parts égales. Combien vaut 1 part ?', c: ['8 €', '35 €', '200 €', '10 €'], a: 0, e: '40 ÷ 5 = 8 €.' }] },
-    { t: 'text', k: 'discover', title: 'Lina et Sam', html: 'On partage 35 € selon le ratio 2 : 3.<br>① 2 + 3 = 5 parts.<br>② 1 part : 35 ÷ 5 = 7 €.<br>③ Lina : 14 €, Sam : 21 € (14 + 21 = 35).', bar: { m: 'draw', n: 5, labels: ['7 €', '7 €', '7 €', '7 €', '7 €'], lit: [0, 1], lit2: [2, 3, 4], top: 'Lina (2 parts) · Sam (3 parts)' } },
+    { t: 'text', k: 'discover', title: 'Lina et Sam', html: 'On partage 35 € entre Lina et Sam, dans cet ordre, selon le ratio 2 : 3.<br>① 2 + 3 = 5 parts.<br>② 1 part : 35 ÷ 5 = 7 €.<br>③ Lina : 14 €, Sam : 21 € (14 + 21 = 35).', bar: { m: 'draw', n: 5, labels: ['7 €', '7 €', '7 €', '7 €', '7 €'], lit: [0, 1], lit2: [2, 3, 4], top: 'Lina (2 parts) · Sam (3 parts)' } },
     { t: 'steps', title: 'Trois parts', intro: 'On partage 600 g de farine selon le ratio 1 : 2 : 3. Que vaut chaque part ?', steps: [
       'Nombre de parts : 1 + 2 + 3 = 6.',
       '1 part : 600 ÷ 6 = 100 g.',
@@ -82,7 +82,7 @@ CHAPTERS.prop.course.push(
       '③ On multiplie une part par chaque nombre du ratio.',
       'Ex. : 35 € selon 2 : 3 : 1 part = [[7 €]], parts de [[14 €]] et [[21 €]].'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
-      { p: '40 € sont partagés entre Lina et Sam selon le ratio 2 : 3. Qu’est-ce qui est juste ?', c: ['1 part vaut 8 €', 'Sam reçoit 24 €', '1 part vaut 20 €', 'Lina reçoit 20 €'], a: [0, 1], e: '40 ÷ 5 = 8 € : Lina a 16 € et Sam 24 €.' },
+      { p: '40 € sont partagés entre Lina et Sam, dans cet ordre, selon le ratio 2 : 3. Qu’est-ce qui est juste ?', c: ['1 part vaut 8 €', 'Sam reçoit 24 €', '1 part vaut 20 €', 'Lina reçoit 20 €'], a: [0, 1], e: '40 ÷ 5 = 8 € : Lina a 16 € et Sam 24 €.' },
       { p: 'On prépare 500 mL de vinaigrette (huile : vinaigre = 3 : 1). Quel volume d’huile ?', c: ['375 mL', '125 mL', '300 mL', '250 mL'], a: 0, e: '4 parts de 125 mL : l’huile vaut 3 × 125 = 375 mL.' },
       { p: 'On partage 1,2 kg selon le ratio 1 : 2 : 3. Combien vaut la plus grande part ?', c: ['0,6 kg', '0,2 kg', '0,4 kg', '0,8 kg'], a: 0, e: '1 part : 1,2 ÷ 6 = 0,2 kg, donc 3 parts : 0,6 kg.' }] }
   ] },
@@ -126,8 +126,9 @@ CHAPTERS.prop.course.push(
       'k = 0,25 est inférieur à 1 : la longueur doit diminuer.',
       '12 × 0,25 = 3.',
       'Le côté réduit mesure <strong>3 cm</strong>.'] },
-    { t: 'try', spec: { prop: 'enlarge' }, label: 'À toi : agrandis ou réduis' },
+    { t: 'try', spec: { prop: 'enlarge', o: { way: 'length' } }, label: 'À toi : agrandis ou réduis' },
     { t: 'text', k: 'proof', title: 'Trouver le rapport', html: '<em>Propriété vérifiée sur un exemple.</em><br>longueur d’arrivée = k × longueur de départ, donc k = arrivée ÷ départ.<br>Ex. : un côté de 8 cm devient 20 cm : k = 20 ÷ 8 = 2,5.' },
+    { t: 'try', spec: { prop: 'enlarge', o: { way: 'k' } }, label: 'À toi : trouve le rapport' },
     { t: 'text', k: 'trap', html: 'Agrandir n’est JAMAIS ajouter une même longueur !<br>Avec 2 cm de plus, un rectangle de 4 cm sur 6 cm passe à 6 cm sur 8 cm. Or 6 ÷ 4 = 1,5, mais 8 ÷ 6 n’est pas égal à 1,5 : la forme est déformée.', bar: { m: 'draw', sim: { shape: 'rect', from: ['4 cm', '6 cm'], to: ['6 cm', '8 cm'], op: '+ 2 cm', up: true, no: true } } },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'Dans un agrandissement ou une réduction, on {{a}} toutes les longueurs par {{b}}.', blanks: { a: 'multiplie', b: 'k' }, distract: ['ajoute', '2', '0'], ex: 'Ex. : 12 × 0,25 = 3 cm.' },

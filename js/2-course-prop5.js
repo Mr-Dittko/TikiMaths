@@ -128,7 +128,8 @@ CHAPTERS.prop.course.push(
       'Je repère 4 sur l’axe horizontal (la masse).',
       'Je monte jusqu’à la droite, puis je vais vers l’axe des prix.',
       'Je lis 10 : 4 kg coûtent <strong>10 €</strong>.'] },
-    { t: 'try', spec: { prop: 'graph' }, label: 'À toi : lis le graphique' },
+    { t: 'try', spec: { prop: 'graph', o: { way: 'read' } }, label: 'À toi : lis le graphique' },
+    { t: 'try', spec: { prop: 'graph', o: { way: 'know' } }, label: 'À toi : proportionnel ?' },
     { t: 'text', k: 'proof', title: 'Pourquoi une droite', html: '<em>Propriété admise en 5e, vérifiée sur un exemple.</em><br>Si la 1re grandeur vaut 0, la 2e aussi (0 × k = 0) : on passe par l’origine.<br>Chaque fois qu’on avance de 1, on monte de la même hauteur k : les points forment une droite.' },
     { t: 'text', k: 'trap', html: 'Il faut les DEUX : une droite ET passer par l’origine.<br>À gauche, la droite part de 4 € (frais fixes). À droite, c’est une courbe. Aucun des deux n’est proportionnel.', bar: { m: 'draw', graphs: [{ xl: '', yl: '', xmax: 4, xs: 1, ymax: 16, ys: 4, lines: [[[0, 4], [4, 12]]], pts: [], cross: true }, { xl: '', yl: '', xmax: 4, xs: 1, ymax: 16, ys: 4, lines: [[[0, 0], [1, 1], [2, 4], [3, 9], [4, 16]]], pts: [], cross: true }] } },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [

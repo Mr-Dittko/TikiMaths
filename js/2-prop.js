@@ -26,53 +26,55 @@ const PropKit = {
   },
 
   _build: {
+    // Quatre phrases de même forme : seuls les nombres permettent de répondre (jamais la longueur ni l'objet)
     identify() {
-      const U = this._p([2, 3, 4, 5]), Q = this._p([2, 3, 4, 5, 6]), F = this._p([5, 10, 15]), [A, T] = this._p([[8, 130], [10, 140], [12, 150]]);
-      const good = this._p([
-        `Croissants à ${U} € pièce : 1 pour ${U} €, ${Q} pour ${U * Q} €.`,
-        `Fruits à ${U} € le kg : 1 kg pour ${U} €, ${Q} kg pour ${U * Q} €.`,
-        `Tissu à ${U} € le mètre : 1 m pour ${U} €, ${Q} m pour ${U * Q} €.`]);
+      const Q = this._p([2, 3, 4, 5]), [L1, L2, L3] = this._mix(['Livres', 'Jeux', 'Tickets', 'Places', 'Fromage (en kg)', 'Tissu (en m)']);
+      const line = (L, p, r) => this._tie(`${L} : 1 pour ${p} €, ${Q} pour ${r} €.`);
+      const u = this._p([2, 3, 4, 5]), v = this._p([4, 5, 6]), w = this._p([2, 3, 4]), F = this._p([5, 10]), [A, T, T2] = this._p([[8, 130, 175], [9, 135, 170], [10, 140, 180]]);
+      const good = line(L1, u, u * Q);
       return {
-        prompt: this._p(['Quelle situation relève de la proportionnalité ?', 'Dans quel cas les deux grandeurs sont-elles proportionnelles ?', 'Choisis la seule situation de proportionnalité.']),
-        sig: `|${good}|${F}|${A}`,
-        ...this._choices(good, [
-          `Club : ${F} € d’inscription, puis ${U} € la séance.`,
-          `${T} cm à ${A} ans : la taille à ${2 * A} ans.`,
-          `1 stylo à ${U} €, le lot de 3 à ${3 * U - 1} €.`]),
-        explain: 'Dans une situation de proportionnalité, il n’y a ni frais fixes ni remise : quand la quantité est multipliée par un nombre, le prix est multiplié par le même nombre.'
+        prompt: this._p(['Quel cas peut être une situation de proportionnalité ?', 'Dans quel cas les nombres sont-ils proportionnels ?', 'Un seul cas peut être une situation de proportionnalité. Lequel ?']),
+        sig: `|${good}|${L2}|${v}|${F}|${A}`,
+        ...this._choices(good, [line(L2, v, v * Q - (Q > 2 ? 2 : 1)), line(L3, F + w, F + w * Q), `Taille : ${A} ans pour ${T} cm, ${2 * A} ans pour ${T2} cm.`]),
+        explain: `Pour ${Q} fois plus, on paie ${Q} fois plus : ${u} × ${Q} = ${u * Q}. Dans les autres cas, les deux grandeurs ne sont pas multipliées par le même nombre.`
       };
     },
 
+    // Une fois sur deux, on divise les deux grandeurs au lieu de les multiplier
     mult() {
-      const A = this._p([3, 4, 5, 6]), P = this._p([7, 8, 9, 11, 12, 14, 15]), K = this._p([2, 3, 4, 5]);
+      const A = this._p([3, 4, 5, 6]), P = this._p([7, 8, 9, 11, 12, 14, 15]), K = this._p([2, 3, 4, 5]), up = this._p([true, false]);
+      const [a, p, b, val] = up ? [A, P, K * A, P * K] : [K * A, P * K, A, P], op = up ? '×' : '÷', verb = up ? 'multiplie' : 'divise';
       const c = this._p([
-        { unit: '€', prompt: `${A} kg de pommes coûtent ${P} €. Combien coûtent ${K * A} kg de ces mêmes pommes ?` },
-        { unit: 'pièces', prompt: `Une machine fabrique ${P} pièces en ${A} minutes. Combien de pièces fabrique-t-elle en ${K * A} minutes ?` },
-        { unit: 'L', prompt: `Un robinet verse ${P} L d’eau en ${A} minutes, à débit constant. Combien verse-t-il en ${K * A} minutes ?` }]);
+        { unit: '€', prompt: `${a} kg de pommes coûtent ${p} €. Combien coûtent ${b} kg de ces mêmes pommes ?` },
+        { unit: 'pièces', prompt: `Une machine fabrique ${p} pièces en ${a} minutes, à rythme constant. Combien de pièces fabrique-t-elle en ${b} minutes ?` },
+        { unit: 'L', prompt: `Un robinet verse ${p} L d’eau en ${a} minutes, à débit constant. Combien verse-t-il en ${b} minutes ?` }]);
       return {
         prompt: c.prompt,
-        ...this._num(P * K, [P + K, P + (K - 1) * A, P * (K + 1)], c.unit),
-        explain: `On multiplie la quantité par ${K}, donc on multiplie aussi la seconde grandeur par ${K} : ${P} × ${K} = ${P * K}.`,
-        subs: [{ t: `Par quel nombre multiplie-t-on ${A} pour obtenir ${K * A} ?`, v: K, unit: '', e: `${A} × ${K} = ${K * A}.` },
-          { t: 'Quel est le résultat final ?', v: P * K, e: `${P} × ${K} = ${P * K}.` }]
+        ...this._num(val, up ? [P + K, P + (K - 1) * A, P * (K + 1)] : [p - K, p - (a - b), p * K], c.unit),
+        explain: `On ${verb} la quantité par ${K}, donc on ${verb} aussi la seconde grandeur par ${K} : ${p} ${op} ${K} = ${val}.`,
+        subs: [{ t: `Par quel nombre ${verb}-t-on ${a} pour obtenir ${b} ?`, v: K, unit: '', e: `${a} ${op} ${K} = ${b}.` },
+          { t: 'Quel est le résultat final ?', v: val, e: `${p} ${op} ${K} = ${val}.` }]
       };
     },
 
+    // Une fois sur deux, on soustrait les deux colonnes au lieu de les additionner
     add() {
-      const [A, B] = this._p(this.COUPLES_ADD), kind = this._p(['tomates', 'crepes', 'robot']);
-      const u = this._p(kind === 'crepes' ? [20, 25, 30] : [2, 3, 4, 5]), P1 = u * A, P2 = u * B, S = A + B;
+      const [A, B] = this._mix(this._p(this.COUPLES_ADD)), kind = this._p(['tomates', 'crepes', 'robot']), plus = this._p([true, false]);
+      const u = this._p(kind === 'crepes' ? [20, 25, 30] : [2, 3, 4, 5]), S = A + B;
+      const [a, b, c0] = plus ? [Math.min(A, B), Math.max(A, B), S] : [A, S, B], P1 = u * a, P2 = u * b, val = u * c0, op = plus ? '+' : '−';
       const c = {
-        tomates: { unit: '€', prompt: `Chez le primeur, ${A} kg de tomates coûtent ${P1} € et ${B} kg coûtent ${P2} €. Combien coûtent ${S} kg de ces tomates ?` },
-        crepes: { unit: 'g', prompt: `Une recette utilise ${P1} g de farine pour ${A} crêpes et ${P2} g pour ${B} crêpes. Quelle masse de farine faut-il pour ${S} crêpes ?` },
-        robot: { unit: 'pièces', prompt: `Un robot assemble ${P1} pièces en ${A} minutes et ${P2} pièces en ${B} minutes. Combien de pièces assemble-t-il en ${S} minutes ?` }
+        tomates: { unit: '€', prompt: `Chez le primeur, ${a} kg de tomates coûtent ${P1} € et ${b} kg coûtent ${P2} €. Combien coûtent ${c0} kg de ces tomates ?` },
+        crepes: { unit: 'g', prompt: `Une recette utilise ${P1} g de farine pour ${a} crêpes et ${P2} g pour ${b} crêpes. Quelle masse de farine faut-il pour ${c0} crêpes ?` },
+        robot: { unit: 'pièces', prompt: `Un robot assemble ${P1} pièces en ${a} minutes et ${P2} pièces en ${b} minutes, à rythme constant. Combien de pièces assemble-t-il en ${c0} minutes ?` }
       }[kind];
-      const ops = this._choices('Addition', ['Soustraction', 'Multiplication', 'Division']);
+      const ops = this._choices(plus ? 'Addition' : 'Soustraction', [plus ? 'Soustraction' : 'Addition', 'Multiplication', 'Division']);
+      const calc = plus ? `${a} + ${b} = ${c0}` : `${b} − ${a} = ${c0}`, sum = plus ? `${P1} + ${P2} = ${val}` : `${P2} − ${P1} = ${val}`;
       return {
         prompt: c.prompt,
-        ...this._num(P1 + P2, [P2 - P1, P2 + A, 2 * P2], c.unit),
-        explain: `Comme ${A} + ${B} = ${S}, on additionne les deux valeurs correspondantes : ${P1} + ${P2} = ${P1 + P2}.`,
-        subs: [{ t: `Quelle opération sur ${A} et ${B} permet d’obtenir ${S} ?`, choices: ops.choices, right: ops.answerIndex, e: `${A} + ${B} = ${S}.` },
-          { t: 'Quel est le résultat final ?', v: P1 + P2, e: `${P1} + ${P2} = ${P1 + P2}.` }]
+        ...this._num(val, plus ? [P2 - P1, P2 + a, 2 * P2] : [P1 + P2, P2 - a, P1], c.unit),
+        explain: `Comme ${calc}, on ${plus ? 'additionne' : 'soustrait'} les deux valeurs correspondantes : ${sum}.`,
+        subs: [{ t: `Quelle opération sur ${a} et ${b} permet d’obtenir ${c0} ?`, choices: ops.choices, right: ops.answerIndex, e: `${calc}.` },
+          { t: 'Quel est le résultat final ?', v: val, e: `${sum}.` }]
       };
     },
 
@@ -135,8 +137,15 @@ const PropKit = {
     }
   },
 
-  question(kind) {
-    const q = this._build[kind].call(this);
+  // Espaces insécables : un nombre n'est jamais séparé de son unité, ni un ratio ou un grand nombre coupé en fin de ligne, ni un « ? » seul sur la sienne
+  _tie(s) { return s.replace(/(\d) (?=[:\d€]|(?:kg|g|km|cm|m|cL|mL|L|min|h|s)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ : (?=\d)/g, ' :\u00a0').replace(/\u00a0: (?=\d)/g, '\u00a0:\u00a0').replace(/ \?/g, '\u00a0?'); },
+  _nice(v) { return Math.abs(v * 100 - Math.round(v * 100)) < 1e-9; },   // au plus deux décimales
+
+  // o : options du modèle ({ way } : une seule des questions possibles ; { exam } : énoncé d'un sujet). On retire tant que deux choix sont identiques.
+  question(kind, o) {
+    let q, guard = 0;
+    do q = this._build[kind].call(this, o || {}); while (new Set(q.choices).size < 4 && ++guard < 200);
+    q.prompt = this._tie(q.prompt); (q.subs || []).forEach(s => { s.t = this._tie(s.t); });
     return { ref: { prop: kind }, key: `P:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}`, difficulty: 'medium', cat: 'propor', isReview: false, ...q };
   }
 };

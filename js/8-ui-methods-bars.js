@@ -111,20 +111,20 @@ Object.assign(UI, {
 
   // Graphique(s) : grille, axes nommés, tracés (`lines`), points (`pts`), lecture en pointillés (`guide`), croix « faux » (`cross`)
   methodGraphHtml(bar) {
-    const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = 26, B = two ? 20 : 32, T = two ? 6 : 24, R = 8;
+    const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = two ? 26 : 36, B = two ? 20 : 38, T = two ? 6 : 22, R = 8;
     const one = g => {
       const lo = g.ymin || 0, x = v => Math.round((L + v / g.xmax * (W - L - R)) * 10) / 10, y = v => Math.round((H - B - (v - lo) / (g.ymax - lo) * (H - B - T)) * 10) / 10;
       const sg = v => String(Math.round(v * 100) / 100).replace('-', '−').replace('.', ',');
       const seq = (max, step, min = 0) => Array.from({ length: Math.floor(max / step) - Math.ceil(min / step) + 1 }, (_, i) => (Math.ceil(min / step) + i) * step);
-      const grid = seq(g.xmax, g.xs).map(v => `<line class="gr" x1="${x(v)}" y1="${y(lo)}" x2="${x(v)}" y2="${y(g.ymax)}"/>${g.marks ? '' : `<text x="${x(v)}" y="${H - B + 12}" text-anchor="middle">${v}</text>`}`).join('')
-        + seq(g.ymax, g.ys, lo).map(v => `<line class="gr" x1="${x(0)}" y1="${y(v)}" x2="${x(g.xmax)}" y2="${y(v)}"/>${v && !g.marks ? `<text x="${L - 4}" y="${y(v) + 4}" text-anchor="end">${sg(v)}</text>` : ''}`).join('');
+      const grid = seq(g.xmax, g.xs).map(v => `<line class="gr" x1="${x(v)}" y1="${y(lo)}" x2="${x(v)}" y2="${y(g.ymax)}"/>${g.marks ? '' : `<text x="${x(v)}" y="${H - B + (two ? 12 : 15)}" text-anchor="middle">${v}</text>`}`).join('')
+        + seq(g.ymax, g.ys, lo).map(v => `<line class="gr" x1="${x(0)}" y1="${y(v)}" x2="${x(g.xmax)}" y2="${y(v)}"/>${v && !g.marks ? `<text x="${L - 4}" y="${y(v) + 5}" text-anchor="end">${sg(v)}</text>` : ''}`).join('');
       // « marks » : seules les deux valeurs du point sont écrites, au bout des pointillés
-      const marks = g.marks ? `<text class="nm" x="${L - 4}" y="${y(g.guide[1]) + 4}" text-anchor="end">${sg(g.guide[1])}</text><text class="nm" x="${x(g.guide[0])}" y="${y(0) + (g.guide[1] < 0 ? -5 : 13)}" text-anchor="middle">${sg(g.guide[0])}</text><text x="${L - 4}" y="${y(0) + 4}" text-anchor="end">0</text>` : '';
+      const marks = g.marks ? `<text class="nm" x="${L - 4}" y="${y(g.guide[1]) + 4}" text-anchor="end">${sg(g.guide[1])}</text><text class="nm" x="${x(g.guide[0])}" y="${y(0) + (g.guide[1] < 0 ? -5 : 15)}" text-anchor="middle">${sg(g.guide[0])}</text><text x="${L - 4}" y="${y(0) + 4}" text-anchor="end">0</text>` : '';
       const axes = `<path class="ax" d="M${x(0)} ${y(g.ymax)}V${y(lo)}M${x(0)} ${y(0)}H${x(g.xmax)}"/>`;
       const lines = g.lines.map(l => `<polyline points="${l.map(p => `${x(p[0])},${y(p[1])}`).join(' ')}"/>`).join('');
       const guide = g.guide ? `<path class="gd" d="M${x(g.guide[0])} ${y(0)}V${y(g.guide[1])}H${x(0)}"/>` : '';
       const dots = g.pts.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4"/>`).join('');
-      const names = `${g.yl ? `<text class="nm" x="2" y="10">${g.yl}</text>` : ''}${g.xl ? `<text class="nm" x="${W - R}" y="${H - 2}" text-anchor="end">${g.xl}</text>` : ''}`;
+      const names = `${g.yl ? `<text class="nm" x="2" y="12">${g.yl}</text>` : ''}${g.xl ? `<text class="nm" x="${W - R}" y="${H - 5}" text-anchor="end">${g.xl}</text>` : ''}`;
       const cross = g.cross ? `<path class="no" d="M${W - 30} 8l18 18m0-18l-18 18"/>` : '';
       return `<svg viewBox="0 0 ${W} ${H}">${grid}${axes}${guide}${lines}${dots}${marks}${names}${cross}</svg>`;
     };

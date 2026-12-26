@@ -42,7 +42,7 @@ CHAPTERS.prop.course = [
       'Je compare les durées : pour passer de 6 min à 2 min, on divise par 3 (6 ÷ 3 = 2).',
       'Je divise aussi le nombre de pages par 3.',
       'Je calcule : 90 ÷ 3 = 30. Elle imprime <strong>30 pages</strong> en 2 minutes.'] },
-    { t: 'try', spec: { prop: 'mult' }, stepQ: true, label: 'À toi : multiplie les deux' },
+    { t: 'try', spec: { prop: 'mult' }, stepQ: true, label: 'À toi : multiplie ou divise' },
     { t: 'text', k: 'proof', title: 'La propriété', html: '<em>Propriété admise (linéarité multiplicative), vérifiée sur un exemple.</em><br>Dans une situation de proportionnalité, si on multiplie (ou divise) une grandeur par un nombre non nul, l’autre est multipliée (ou divisée) par ce même nombre.<br>Ex. : 3 cahiers coûtent 7 €. Alors 6 cahiers coûtent 2 × 7 = 14 €.' },
     { t: 'text', k: 'trap', html: 'N’ajoute pas la différence entre les quantités !<br>3 kg de poires coûtent 7 €. Pour 6 kg, on a 3 kg de plus.<br>Répondre 7 + 3 = 10 € est FAUX : 6 kg, c’est 2 fois 3 kg, donc on paie 2 × 7 = 14 €.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
@@ -70,7 +70,7 @@ CHAPTERS.prop.course = [
       'Je repère le lien entre les durées : 30 min − 20 min = 10 min.',
       'Je soustrais les distances correspondantes.',
       'Je calcule : 15 − 10 = 5. Il parcourt <strong>5 km</strong> en 10 min.'] },
-    { t: 'try', spec: { prop: 'add' }, stepQ: true, label: 'À toi : additionne' },
+    { t: 'try', spec: { prop: 'add' }, stepQ: true, label: 'À toi : deux colonnes' },
     { t: 'text', k: 'proof', title: 'La propriété', html: '<em>Propriété admise (linéarité additive), vérifiée sur un exemple.</em><br>Dans une situation de proportionnalité, si on additionne (ou soustrait) deux valeurs d’une grandeur, on fait de même avec les deux valeurs correspondantes de l’autre.<br>Ex. : acheter 2 kg puis 3 kg revient à acheter 5 kg, et on paie la somme des deux prix.' },
     { t: 'text', k: 'trap', html: 'Additionner deux couples connus est juste ; ajouter un même nombre aux deux grandeurs est faux !<br>Si 2 kg coûtent 6 €, ajouter 3 aux deux donnerait 5 kg pour 9 €.<br>C’est FAUX : 3 kg coûtent 9 €, donc 5 kg coûtent 6 + 9 = 15 €.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
@@ -113,7 +113,7 @@ CHAPTERS.prop.course = [
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: '3 kg de pêches coûtent 12 €. Combien coûtent 5 kg de pêches ?', c: ['20 €', '4 €', '14 €', '24 €'], a: 0, e: '1 kg coûte 12 ÷ 3 = 4 €, donc 5 kg coûtent 5 × 4 = 20 €.' },
       { p: '5 places coûtent 35 €. Quels calculs donnent le prix de 10 places ?', c: ['35 × 2', '35 ÷ 5 × 10', '35 + 5', '35 ÷ 10 × 5'], a: [0, 1], e: '10 places, c’est 2 fois 5 places. On peut aussi passer par 1 place : 7 €.' },
-      { p: 'Une machine remplit 28 bouteilles en 4 minutes. Combien en remplit-elle en 7 minutes ?', c: ['49 bouteilles', '7 bouteilles', '31 bouteilles', '56 bouteilles'], a: 0, e: 'En 1 min : 28 ÷ 4 = 7 bouteilles. En 7 min : 7 × 7 = 49 bouteilles.' }] }
+      { p: 'À rythme constant, une machine remplit 28 bouteilles en 4 minutes. Combien en remplit-elle en 7 minutes ?', c: ['49 bouteilles', '7 bouteilles', '31 bouteilles', '56 bouteilles'], a: 0, e: 'En 1 min : 28 ÷ 4 = 7 bouteilles. En 7 min : 7 × 7 = 49 bouteilles.' }] }
   ] },
 
   { id: 'p5', level: '6e', title: 'Le tableau de proportionnalité', goal: 'Compléter un tableau', pages: [

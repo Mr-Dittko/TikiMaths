@@ -4,7 +4,21 @@
 Object.assign(PropKit, {
   COUPLES_COEF: [[4, 6], [4, 10], [6, 4], [6, 8], [6, 10], [8, 6], [8, 10]],
   // Graphique d'une grandeur en fonction d'une autre : lignes = tracés, pts = points marqués
-  _graph(xl, yl, lines, pts, o = {}) { return { xl, yl, xmax: 5, xs: 1, ymax: 30, ys: 5, lines, pts, ...o }; }
+  _graph(xl, yl, lines, pts, o = {}) { return { xl, yl, xmax: 5, xs: 1, ymax: 30, ys: 5, lines, pts, ...o }; },
+  // Lire une valeur sur la droite : toujours à un croisement du quadrillage ; aucune coordonnée du point dans l'énoncé
+  _readGraph() {
+    const c = this._p([
+      { xl: 'Masse (en kg)', yl: 'Prix (en €)', a: [2, 3, 4, 5], ux: 'kg', uy: '€', q: x => `combien coûtent ${x} kg`, r: y => `quelle masse obtient-on pour ${y} €` },
+      { xl: 'Durée (en h)', yl: 'Distance (en km)', a: [5, 10, 15, 20], ux: 'h', uy: 'km', q: x => `quelle distance parcourt-on en ${x} h`, r: y => `combien de temps faut-il pour parcourir ${y} km` },
+      { xl: 'Durée (en min)', yl: 'Eau (en L)', a: [4, 5, 6, 8, 10], ux: 'min', uy: 'L', q: x => `quel volume d’eau est versé en ${x} min`, r: y => `en combien de temps verse-t-on ${y} L` }]);
+    const a = this._p(c.a), x = this._p([2, 3, 4, 5]), y = a * x, rows = this._p([5, 6, 7]), fwd = this._p([true, false]);
+    return {
+      prompt: `D’après le graphique, ${fwd ? c.q(x) : c.r(y)} ?`,
+      figure: { m: 'draw', graph: this._graph(c.xl, c.yl, [[[0, 0], [5, 5 * a]]], [], { ymax: rows * a, ys: a }) },
+      ...(fwd ? this._num(y, [a * (x + 1), a * (x - 1), x], c.uy) : this._num(x, [x + 1, x - 1, y], c.ux)),
+      explain: fwd ? `On part de ${x} sur l’axe horizontal, on monte jusqu’à la droite, puis on lit ${y} sur l’axe vertical.` : `On part de ${y} sur l’axe vertical, on va jusqu’à la droite, puis on lit ${x} sur l’axe horizontal.`
+    };
+  }
 });
 
 Object.assign(PropKit._build, {
@@ -14,6 +28,19 @@ Object.assign(PropKit._build, {
       { unit: '€', prompt: `${A} kg de pommes de terre coûtent ${this._n(B)} €. Le prix est proportionnel à la masse. Combien coûtent ${C} kg ?` },
       { unit: '€', prompt: `${A} m de câble électrique coûtent ${this._n(B)} €. Le prix est proportionnel à la longueur. Combien coûtent ${C} m ?` },
       { unit: 'L', prompt: `Un tuyau à débit constant verse ${this._n(B)} L d’eau en ${A} min. Quel volume verse-t-il en ${C} min ?` }]);
+    if (this._p([true, false])) {   // dans l'autre sens : on divise par le coefficient
+      const d = this._p([
+        { unit: 'kg', prompt: `${A} kg de pommes de terre coûtent ${this._n(B)} €. Le prix est proportionnel à la masse. Quelle masse obtient-on pour ${this._n(R)} € ?`, t: `Quelle masse correspond à ${this._n(R)} € ?` },
+        { unit: 'm', prompt: `${A} m de câble électrique coûtent ${this._n(B)} €. Le prix est proportionnel à la longueur. Quelle longueur obtient-on pour ${this._n(R)} € ?`, t: `Quelle longueur correspond à ${this._n(R)} € ?` },
+        { unit: 'min', prompt: `Un tuyau à débit constant verse ${this._n(B)} L d’eau en ${A} min. En combien de temps verse-t-il ${this._n(R)} L ?`, t: `Quelle durée correspond à ${this._n(R)} L ?` }]);
+      return {
+        prompt: d.prompt,
+        ...this._num(C, [this._round(R * k), k, C + 2], d.unit),
+        explain: `Le coefficient vaut ${this._n(B)} ÷ ${A} = ${this._n(k)}. Dans l’autre sens, on divise : ${this._n(R)} ÷ ${this._n(k)} = ${C}.`,
+        subs: [{ t: 'Quel est le coefficient (la valeur pour 1) ?', v: k, unit: '', e: `${this._n(B)} ÷ ${A} = ${this._n(k)}.` },
+          { t: d.t, v: C, e: `${this._n(R)} ÷ ${this._n(k)} = ${C}.` }]
+      };
+    }
     return {
       prompt: c.prompt,
       ...this._num(R, [B + (C - A), k, C + k], c.unit),
@@ -29,16 +56,16 @@ Object.assign(PropKit._build, {
       { labels: ['Personnes', 'Farine (en g)'], k: [40, 50, 60], F: [20, 30] },
       { labels: ['Durée (en min)', 'Eau (en L)'], k: [2, 3, 4, 5], F: [2, 4, 6] }]);
     const A = this._p([[2, 4, 6], [2, 5, 8], [3, 5, 8], [4, 6, 10]]), k = this._p(ctx.k), prop = this._p([true, false]), F = prop ? 0 : this._p(ctx.F);
-    const B = A.map(a => k * a + F);
+    const late = !prop && this._p([true, false]);   // piège de la leçon : les deux premiers quotients sont égaux, pas le troisième
+    const B = A.map((a, i) => k * a + (late && i < 2 ? 0 : F)), j = late ? 2 : 1;
     const up = 'Oui : la 2e ligne augmente toujours', first = 'Non : la 1re colonne ne commence pas par 1';
-    const right = prop ? `Oui : tous les quotients valent ${this._n(k)}` : 'Non : les quotients ne sont pas égaux';
-    const other = prop ? 'Non : les quotients ne sont pas égaux' : 'Oui : tous les quotients sont égaux';
+    const YES = 'Oui : tous les quotients sont égaux', NO = 'Non : les quotients ne sont pas tous égaux', [right, other] = prop ? [YES, NO] : [NO, YES];   // toujours les quatre mêmes choix
     return {
       prompt: 'La 2e ligne est-elle proportionnelle à la 1re ?',
       figure: this._table(ctx.labels, A, B),
       ...this._choices(right, [up, other, first]),
       explain: prop ? `Chaque quotient (2e ligne ÷ 1re ligne) vaut ${this._n(k)} : c’est proportionnel.`
-        : `${this._n(B[0])} ÷ ${A[0]} et ${this._n(B[1])} ÷ ${A[1]} ne sont pas égaux : ce n’est pas proportionnel.`
+        : `${this._n(B[0])} ÷ ${A[0]} et ${this._n(B[j])} ÷ ${A[j]} ne sont pas égaux : ce n’est pas proportionnel.`
     };
   },
 
@@ -55,7 +82,7 @@ Object.assign(PropKit._build, {
       };
     }
     const c = this._p([
-      { E: [100, 200, 500], of: 'd’un gymnase', what: 'un terrain' },
+      { E: [200, 500], of: 'd’un gymnase', what: 'un terrain' },
       { E: [1000, 2000, 5000], of: 'd’un quartier', what: 'une rue' },
       { E: [1000, 2000, 5000], of: 'd’un parc', what: 'un sentier' }]);
     const E = this._p(c.E), cm = L * E, m = cm / 100;
@@ -84,7 +111,7 @@ Object.assign(PropKit._build, {
     if (this._p(['speed', 'distance']) === 'speed') {
       const t = this._p([2, 3, 4]), d = v * t;
       return {
-        prompt: `${c.who} roule à vitesse constante et parcourt ${d} km en ${t} h. Quelle est sa vitesse moyenne ?`,
+        prompt: `${c.who} parcourt ${d} km en ${t} h. Quelle est sa vitesse moyenne ?`,
         ...this._num(v, [v + 10, 2 * v, d - t], 'km/h'),
         explain: `La vitesse moyenne est la distance parcourue en 1 h : ${d} ÷ ${t} = ${v} km/h.`
       };
@@ -97,7 +124,9 @@ Object.assign(PropKit._build, {
     };
   },
 
-  graph() {
+  // way : 'know' (reconnaître), 'read' (lire une valeur), sinon l'un des deux
+  graph(o) {
+    if ((o.way || this._p(['know', 'read'])) === 'read') return this._readGraph();
     const ALIGNED = 'Oui : points alignés avec l’origine', NOT_O = 'Non : points alignés, mais pas avec l’origine',
       CURVE = 'Non : points non alignés', UP = 'Oui : les deux grandeurs augmentent';
     const kase = this._p([1, 2, 3, 4]), a = this._p([2, 3, 4]), b = this._p([2, 4, 6]);

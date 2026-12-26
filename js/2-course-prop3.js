@@ -1,6 +1,6 @@
-/* ===== 2 · DATA COURS « La proportionnalité » : 3e (p17 à p19) et fiche mémo. Aucune logique, aucun DOM.
+/* ===== 2 · DATA COURS « La proportionnalité » : 3e (p17 à p20) et fiche mémo. Aucune logique, aucun DOM.
    Contenu rédigé par Gemini (docs/contenu/proportionnalite_lot4.md), corrigé à l'intégration ; à relire avec Réglages > Relecture. ===== */
-CHAPTERS.prop.programme += ' Niveau 3e : fonction linéaire, coefficient et graphique, grandeurs quotients et conversions. Source : BO cycle 4 (2020).';
+CHAPTERS.prop.programme += ' Niveau 3e : fonction linéaire, coefficient et graphique, grandeurs quotients et conversions, problèmes de brevet. Source : BO cycle 4 (2020).';
 CHAPTERS.prop.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
 CHAPTERS.prop.course.push(
   { id: 'p17', level: '3e', title: 'La fonction linéaire', goal: 'f(x) = ax', pages: [
@@ -8,6 +8,7 @@ CHAPTERS.prop.course.push(
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Augmenter un prix de 15 % revient à le multiplier par :', c: ['1,15', '0,15', '0,85', '15'], a: 0, e: '1 + 15/100 = 1,15.' },
       { p: 'Résous l’équation 4x = 36.', c: ['x = 9', 'x = 32', 'x = 40', 'x = 144'], a: 0, e: '36 ÷ 4 = 9.' }] },
+    { t: 'text', k: 'discover', title: 'Image et antécédent', html: 'Une <strong>fonction</strong> f associe à chaque nombre x un seul nombre, noté <strong>f(x)</strong> : on lit « f de x ».<br>Exemple : f(8) = 40.<br>• 40 est l’<strong>image</strong> de 8 par f.<br>• 8 est un <strong>antécédent</strong> de 40 par f.<br>L’image, c’est le résultat. L’antécédent, c’est le nombre de départ.', bar: { m: 'draw', arrows: [['antécédent', 'image'], ['8', '40']] } },
     { t: 'text', k: 'discover', title: 'Un drone', html: 'f(x) = ax modélise toute proportionnalité de coefficient a.<br>Un drone vole à 5 m/s : d(x) = 5x (x en secondes).<br>① <strong>Image</strong> de 8 : d(8) = 5 × 8 = 40 m.<br>② <strong>Antécédent</strong> de 65 : 5x = 65, donc x = 13 s.', bar: { m: 'draw', arrows: [['x = 8 s', 'd(x) = 40 m']] } },
     { t: 'steps', title: 'Les soldes', intro: 'Réduction de 20 %. x est le prix initial, p(x) le prix soldé.', steps: [
       'Diminuer de 20 %, c’est multiplier par 1 − 20/100 = 0,8 : p(x) = 0,8x.',
@@ -42,7 +43,8 @@ CHAPTERS.prop.course.push(
       'Je lis le point A : x = 3 et g(3) = −6.',
       'a = g(3) ÷ 3 = −6 ÷ 3 = −2.',
       'Donc <strong>g(x) = −2x</strong>.'] },
-    { t: 'try', spec: { prop: 'coefa' }, label: 'À toi : lis le graphique' },
+    { t: 'try', spec: { prop: 'coefa', o: { way: 'read' } }, label: 'À toi : lis le graphique' },
+    { t: 'try', spec: { prop: 'coefa', o: { way: 'calc' } }, label: 'À toi : par le calcul' },
     { t: 'text', k: 'proof', title: 'Le calcul de a', html: '<em>Propriété démontrée.</em><br>Si f(x) = ax avec x non nul, on divise les deux membres par x : a = f(x)/x.<br>Pour aller plus loin (non évalué) : le théorème de Thalès montre que y/x est le même en tout point de la droite.' },
     { t: 'text', k: 'trap', html: 'N’inverse pas abscisse et ordonnée !<br>La droite passe par A(2 ; 6) : a = 6 ÷ 2 = 3 (ordonnée ÷ abscisse).<br>2 ÷ 6 est FAUX : f(x) = 3x vérifie 3 × 2 = 6.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
@@ -72,6 +74,7 @@ CHAPTERS.prop.course.push(
       'Les unités correspondent : 900 ÷ 15 = 60.',
       'Il faut <strong>60 min</strong>, soit 1 h.'] },
     { t: 'try', spec: { prop: 'convert' }, label: 'À toi : convertis' },
+    { t: 'try', spec: { prop: 'trip' }, stepQ: true, label: 'À toi : un problème à étapes' },
     { t: 'text', k: 'proof', title: 'Le nombre 3,6', html: '<em>Propriété démontrée.</em><br>1 m/s : 1 m en 1 s. En 1 h (3 600 s), on parcourt 3 600 m = 3,6 km.<br>Donc 1 m/s = 3,6 km/h : on multiplie par 3,6 dans un sens, on divise dans l’autre.' },
     { t: 'text', k: 'trap', html: 'Ne mélange pas les unités !<br>90 km/h pendant 20 min : 90 × 20 = 1 800 km est FAUX.<br>20 min = 1/3 h, donc 90 × 1/3 = 30 km.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
@@ -89,13 +92,45 @@ CHAPTERS.prop.course.push(
       { p: 'Une fuite perd 5 L/h. Volume perdu en 200 h ?', c: ['1 m³', '1 000 m³', '10 m³', '0,1 m³'], a: 0, e: '5 × 200 = 1 000 L = 1 m³.' }] }
   ] },
 
+  { id: 'p20', level: '3e', title: 'Problèmes de brevet', goal: 'De vrais sujets', dense: true, pages: [
+    { t: 'text', k: 'goal', html: 'Voici des problèmes de <strong>vrais sujets de brevet</strong>. Tu connais déjà tous les outils !<br>Tu sauras choisir la bonne méthode : passer par 1, trouver une part d’un ratio ou convertir les unités.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Une voiture roule à 90 km/h. Combien de temps met-elle pour parcourir 45 km ?<br><em>(Sujet 0 B, 2026)</em>', c: ['30 min', '15 min', '45 min', '1 h'], a: 0, e: '45 km, c’est la moitié de 90 km : il faut la moitié d’une heure, soit 30 min.' },
+      { p: 'La longueur et la largeur du drapeau de la France sont dans le ratio 3 : 2. Quelle est la largeur d’un drapeau de longueur 90 cm ?<br><em>(D’après Brevet, Métropole, sept. 2025)</em>', c: ['60 cm', '54 cm', '135 cm', '45 cm'], a: 0, e: '3 parts valent 90 cm, donc 1 part vaut 30 cm. La largeur est 2 × 30 = 60 cm.' }] },
+    { t: 'text', k: 'discover', title: 'Ma méthode', html: '① Je repère les deux grandeurs et je vérifie qu’elles sont <strong>proportionnelles</strong>.<br>② J’écris les données avec les <strong>mêmes unités</strong>.<br>③ Je cherche la valeur pour <strong>1</strong> : 1 m³, 1 min ou 1 part.<br>④ Je multiplie ou je divise, puis j’écris l’unité demandée.' },
+    { t: 'text', k: 'discover', title: 'Lis l’énoncé', html: 'Pour faire 1 m³ de béton, il faut 250 kg de ciment.<br>a. Quelle masse de ciment faut-il pour 4 m³ de béton ?<br>b. Les masses de ciment, de gravier et de sable sont dans le ratio 2 : 7 : 5. Quelles masses de gravier et de sable faut-il pour ces 4 m³ ?<br><em>(D’après Brevet, Amérique du Nord, mai 2024)</em>' },
+    { t: 'steps', title: 'Le béton', intro: '250 kg de ciment pour 1 m³ de béton. On prépare 4 m³. Ciment, gravier et sable : ratio 2 : 7 : 5.', steps: [
+      'a. Ciment pour 4 m³ : 4 × 250 = <strong>1 000 kg</strong>.',
+      'b. Le ciment correspond à 2 parts, donc 1 part vaut 1 000 ÷ 2 = 500 kg.',
+      'Le gravier correspond à 7 parts : 7 × 500 = <strong>3 500 kg</strong>.',
+      'Le sable correspond à 5 parts : 5 × 500 = <strong>2 500 kg</strong>.'] },
+    { t: 'try', spec: { prop: 'mix', o: { exam: true } }, serie: { prop: 'mix' }, stepQ: true, label: 'À toi : le cocktail' },
+    { t: 'try', spec: { prop: 'harvest', o: { exam: true } }, serie: { prop: 'harvest' }, stepQ: true, label: 'À toi : la moisson' },
+    { t: 'try', spec: { prop: 'fill', o: { exam: true } }, serie: { prop: 'fill' }, stepQ: true, label: 'À toi : la piscine' },
+    { t: 'text', k: 'trap', title: 'Heures et minutes', html: 'Une heure dure <strong>60 min</strong>, pas 100 min !<br>2 000 ÷ 60 ≈ 33,33 : cela ne fait <strong>PAS</strong> 33 h 33 min.<br>On pose la division euclidienne : 2 000 = 33 × 60 + 20.<br>La durée est 33 h 20 min.<br><strong>Vérifie :</strong> 33 h font 1 980 min, et 1 980 + 20 = 2 000.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'Avant de calculer, on écrit toutes les données dans les mêmes {{a}}.', blanks: { a: 'unités' }, distract: ['ratios', 'tableaux', 'quotients'], ex: 'Ex. : 24 m³ = 24 000 L avec un débit en L/min.' },
+      { text: 'Dans un ratio, on calcule d’abord la valeur d’une {{a}}, puis on {{b}}.', blanks: { a: 'part', b: 'multiplie' }, distract: ['somme', 'additionne', 'soustrait'], ex: 'Ex. : 2 parts valent 1 000 kg. On calcule 1 000 ÷ 2 = 500, puis 7 × 500 = 3 500 kg.' },
+      { text: 'Pour écrire une durée en heures et minutes, on divise les minutes par {{a}} : le {{b}} donne les minutes.', blanks: { a: '60', b: 'reste' }, distract: ['100', 'quotient', '3,6'], ex: 'Ex. : 2 000 = 33 × 60 + 20, soit 33 h 20 min.' }] },
+    { t: 'cahier', title: 'Bilan : problèmes de brevet', lines: [
+      '<strong>Titre :</strong> Problèmes de brevet, proportionnalité.',
+      '① Je vérifie que les grandeurs sont [[proportionnelles]].',
+      '② J’écris les données dans les [[mêmes unités]].',
+      '③ Je cherche la valeur pour [[1]] : 1 m³, 1 min ou 1 part.',
+      'Ex. : ratio 2 : 7 : 5 et 1 000 kg de ciment : 1 part = [[500]] kg, gravier = [[3 500]] kg.',
+      'Ex. : 2 000 min = 33 × 60 + 20, soit [[33 h 20 min]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Un éléphant court à 5 m/s. Est-il plus rapide qu’un cochon à 17 km/h ?<br><em>(D’après Brevet, Métropole et Antilles, sept. 2024)</em>', c: ['Oui : 18 km/h', 'Non : 5 < 17', 'Non : 3 km/h', 'Oui : 50 km/h'], a: 0, e: '5 × 3,6 = 18 km/h, et 18 > 17.' },
+      { p: 'Un vélo roule à la vitesse moyenne de 20 km/h. Quelle est la durée d’un trajet de 15 km ?<br><em>(Brevet, Antilles et Guyane, juin 2026)</em>', c: ['45 min', '75 min', '30 min', '1 h 20 min'], a: 0, e: '15 ÷ 20 = 0,75 h, soit 0,75 × 60 = 45 min.' }] }
+  ] },
+
   // Fiche mémo : une ligne par leçon, affichée seulement quand la leçon est terminée (une page par classe)
   { id: 'pm', title: 'Fiche mémo', goal: 'Une ligne par leçon', pages: [
     { t: 'text', k: 'retain', title: 'Fiche mémo — 6e', parts: [
       { lid: 'p1', html: '• Proportionnel : on multiplie les deux grandeurs par un même nombre non nul.' },
-      { lid: 'p2', html: '• En proportionnalité, si une grandeur est × ou ÷, l’autre aussi.' },
+      { lid: 'p2', html: '• Si on multiplie ou divise une grandeur par un nombre, on fait de même avec l’autre.' },
       { lid: 'p3', html: '• En proportionnalité, on peut additionner ou soustraire deux colonnes.' },
-      { lid: 'p4', html: '• En proportionnalité : valeur pour 1 (÷), puis × la quantité cherchée.' },
+      { lid: 'p4', html: '• On divise pour trouver la valeur pour 1, puis on multiplie par la quantité cherchée.' },
       { lid: 'p5', html: '• Tableau : chaque ligne a une grandeur et une unité.' },
       { lid: 'p6', html: '• Échelle graphique : dessin et réalité sont proportionnels.' }] },
     { t: 'text', k: 'retain', title: 'Fiche mémo — 5e', parts: [
@@ -109,11 +144,12 @@ CHAPTERS.prop.course.push(
       { lid: 'p13', html: '• Ratio 2 : 3 : a/2 = b/3, dans l’ordre.' },
       { lid: 'p14', html: '• Partage : additionner les nombres du ratio, trouver 1 part, multiplier.' },
       { lid: 'p15', html: '• y = k × x : proportionnalité (d = vt, U = RI, L = 2πr).' },
-      { lid: 'p16', html: '• Agrandir ou réduire : longueurs × k (k > 1 ou k < 1).' }] },
+      { lid: 'p16', html: '• On multiplie les longueurs par k : agrandissement si k > 1, réduction si 0 < k < 1.' }] },
     { t: 'text', k: 'retain', title: 'Fiche mémo — 3e', parts: [
       { lid: 'p17', html: '• f(x) = ax : image ax, antécédent y ÷ a (a non nul).' },
       { lid: 'p18', html: '• a = f(x) ÷ x, soit ordonnée ÷ abscisse (x non nul).' },
-      { lid: 'p19', html: '• m/s × 3,6 = km/h ; 1 m³ = 1 000 L.' }] }
+      { lid: 'p19', html: '• De m/s en km/h, on multiplie par 3,6. Volume : 1 m³ = 1 000 L.' },
+      { lid: 'p20', html: '• Problème de brevet : mêmes unités, valeur pour 1 (ou pour une part), puis conversion finale.' }] }
   ] }
 );
 

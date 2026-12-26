@@ -85,7 +85,7 @@ const CHAPTERS = {
   E[1] = P(['identify', 'mult', 'add', 'unit', 'table', 'scale', 'mult unit', 'add table', 'identify scale', 'table mult']);
   E[2] = P(['coef', 'quotient', 'numscale', 'speed', 'graph', 'identify mult', 'add unit', 'table scale', 'coef numscale', 'speed quotient']);
   E[3] = P(['cross', 'ratio', 'share', 'formula', 'enlarge', 'coef quotient', 'numscale speed', 'graph', 'identify mult add', 'unit table scale']);
-  CHAPTERS.prop.eval = P(['linear', 'coefa', 'convert', 'cross ratio', 'share formula', 'enlarge', 'coef quotient numscale', 'speed graph', 'identify mult add', 'unit table scale']);   // 3e
+  CHAPTERS.prop.eval = P(['linear', 'coefa', 'convert trip fill', 'cross ratio mix', 'share formula harvest', 'enlarge', 'coef quotient numscale', 'speed graph', 'identify mult add', 'unit table scale']);   // 3e
 }
 CHAPTERS.lit.evalByGrade[1] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ lit: 'e6', o: { k } }));
 CHAPTERS.lit.evalByGrade[3] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ lit: 'e4', o: { k } }));

@@ -58,20 +58,21 @@ UI.screens.manipRecipe = function (id, idx) {
 // ---------- Aligne la droite ----------
 UI.screens.manipAim = function (id, idx) {
   const h = UI.h, G = PropGames, C = CONFIG.PROP_GAMES, game = UI.fracGame(id, idx), third = state.settings.grade === 4;
-  let solved = 0, t = G.target(third), a = 0;
+  let solved = 0, t = G.target(third), a = 0, shown = 0, hit = false, tried = false;   // a : coefficient choisi ; shown : droite tracée au dernier « Valider »
   const num = v => String(v).replace('-', '−').replace('.', ',');
   const draw = () => {
-    const hit = a === t.a;
-    const graph = { xl: 'x', yl: 'y', xmax: 5, xs: 1, ymin: third ? -20 : 0, ymax: 20, ys: 5, lines: [[[0, 0], G.end(a)]], pts: [[t.x, t.y]] };
+    const graph = { xl: 'x', yl: 'y', xmax: 5, xs: 1, ymin: third ? -20 : 0, ymax: 20, ys: 5, lines: [[[0, 0], G.end(shown)]], pts: [[t.x, t.y]] };
     UI.refresh(h('div', { class: 'lp' }, game.head(),
       h('p', { class: 'count', text: `Droites alignées : ${solved} / ${C.AIM_ROUNDS}` }),
       h('p', { class: 'prompt', text: `Fais passer la droite par A(${t.x}\u00a0;\u00a0${num(t.y)}).` }),
       UI.figure({ m: 'draw', graph }),
       h('p', { class: 'gname', text: third ? `f(x) = ${num(a)}x` : `Coefficient : ${num(a)}` }),
       h('div', { class: 'g-row four' }, [-1, -0.5, 0.5, 1].map(k => h('button', { class: 'btn alt', 'aria-label': `Coefficient ${k > 0 ? 'plus' : 'moins'} ${num(Math.abs(k))}`, text: (k > 0 ? '+' : '−') + num(Math.abs(k)),
-        disabled: hit || a + k > C.A_MAX || a + k < (third ? -C.A_MAX : 0), onclick: () => { a += k; if (a === t.a) solved++; draw(); } }))),
+        disabled: hit || a + k > C.A_MAX || a + k < (third ? -C.A_MAX : 0), onclick: () => { a += k; draw(); } }))),
+      hit ? null : h('button', { class: 'btn big', text: 'Valider', onclick: () => { shown = a; tried = true; hit = a === t.a; if (hit) solved++; draw(); } }),
+      !hit && tried ? h('p', { class: 'msg', role: 'status', text: `Avec ${num(shown)}, la droite passe par (${t.x}\u00a0;\u00a0${num(shown * t.x)}). Il faut ${num(t.y)}.` }) : null,
       hit ? h('p', { class: 'msg ok', role: 'status', text: `✅ ${num(a)} × ${t.x} = ${num(t.y)}.` }) : null,
-      hit ? h('button', { class: 'btn big', text: solved >= C.AIM_ROUNDS ? 'Terminer' : 'Point suivant', onclick: () => { if (solved >= C.AIM_ROUNDS) return game.win('Des droites bien alignées !'); t = G.target(third, t); a = 0; draw(); } }) : null));
+      hit ? h('button', { class: 'btn big', text: solved >= C.AIM_ROUNDS ? 'Terminer' : 'Point suivant', onclick: () => { if (solved >= C.AIM_ROUNDS) return game.win('Des droites bien alignées !'); t = G.target(third, t); a = 0; shown = 0; hit = false; tried = false; draw(); } }) : null));
   };
   draw();
 };
