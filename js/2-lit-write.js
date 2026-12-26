@@ -154,8 +154,8 @@ const LitWrite = {
   // Nombres relatifs : toute réponse qui est un nombre signé (avec ou sans unité) s’écrit ; signes, jugements et calculs gardent leurs choix
   numbers(q) {
     const spec = right => {
-      const m = /^([+−-]?\d[\d\s]*(?:,\d+)?)(?:\s*(°C|m|€|ans|points))?$/.exec(String(right));
-      return m ? { mode: 'num', target: m[1].replace(/\s/g, ''), unit: m[2] || '', show: String(right), plus: true } : null;
+      const m = /^([+−-]?\d[\d\s]*(?:,\d+)?)(?:\s*(°C|m|€|ans|points?))?$/.exec(String(right));
+      return m ? { mode: 'num', target: m[1].replace(/\s/g, ''), unit: m[2] === 'point' ? 'points' : m[2] || '', show: String(right), plus: true } : null;
     };
     // .as (posé par le générateur) : 'calc' (un calcul), 'bare' (écriture simplifiée), 'primes' (facteurs premiers)
     const of = (x, right) => (x.as ? { mode: x.as, target: String(right), plus: true } : spec(right) || undefined);

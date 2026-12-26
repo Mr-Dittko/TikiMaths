@@ -9,7 +9,8 @@ CHAPTERS.rel.course = [
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Quel nombre complète l’égalité 4,5 + … = 10 ?', c: ['5,5', '6,5', '4,5', '14,5'], a: 0, e: 'On calcule la différence : 10 − 4,5 = 5,5.' },
       { p: 'Parmi ces nombres, lequel est le plus petit ?', c: ['0,8', '1,2', '0,95', '2,1'], a: 0, e: '0,8 est inférieur à 0,95, à 1,2 et à 2,1.' }] },
-    { t: 'text', k: 'discover', title: 'Sous zéro', html: 'Quatre degrés sous zéro s’écrivent −4 °C.<br>① Un nombre relatif a un <strong>signe</strong> (+ ou −) et une partie numérique.<br>② Les nombres supérieurs ou égaux à 0 sont <strong>positifs</strong> : +5 s’écrit aussi 5.<br>③ Les nombres inférieurs ou égaux à 0 sont <strong>négatifs</strong> : −4 ou −2,5.<br>④ Le nombre 0 est le seul à la fois positif et négatif. Les autres sont strictement positifs ou strictement négatifs.', bar: { m: 'draw', axis: { min: -6, max: 6, step: 1, pts: [{ x: -4, l: '−4' }] } } },
+    { t: 'text', k: 'discover', title: 'Sous zéro', html: 'Quatre degrés sous zéro s’écrivent −4 °C.<br>① Un nombre relatif a un <strong>signe</strong> (+ ou −) suivi d’un nombre sans signe.<br>② Au-dessus de zéro, les nombres sont positifs : +5 s’écrit aussi 5.<br>③ En dessous de zéro, ils sont négatifs : −4 ou −2,5.', bar: { m: 'draw', axis: { min: -6, max: 6, step: 1, pts: [{ x: -4, l: '−4' }] } } },
+    { t: 'text', k: 'discover', title: 'Et zéro ?', html: '① <strong>Positif</strong> veut dire supérieur ou égal à 0.<br>② <strong>Négatif</strong> veut dire inférieur ou égal à 0.<br>③ Le nombre 0 est donc à la fois positif et négatif. C’est le seul !<br>④ Les autres sont <strong>strictement positifs</strong> ou <strong>strictement négatifs</strong>.' },
     { t: 'steps', title: 'Traduire une situation', intro: 'On écrit chaque situation avec un nombre relatif.', steps: [
       'Un plongeur est à 12 m sous la mer : on écrit −12 m. Ce nombre est <strong>strictement négatif</strong>.',
       'Le Mont-Blanc culmine à 4 806 m au-dessus de la mer : on écrit +4 806 m. Ce nombre est <strong>strictement positif</strong>.',
@@ -196,6 +197,7 @@ CHAPTERS.rel.course = [
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Quel est l’opposé de −6 ?', c: ['6', '−6', '0', '−12'], a: 0, e: '(−6) + (+6) = 0.' },
       { p: 'Que vaut (−5) + (+9) ?', c: ['4', '−4', '−14', '14'], a: 0, e: 'Signes contraires : le résultat est positif et 9 − 5 = 4.' }] },
+    { t: 'text', k: 'discover', title: 'Une hausse', html: 'De −3 °C à 5 °C, de combien monte la température ?<br>Elle monte de 3 °C jusqu’à 0, puis encore de 5 °C.<br>La hausse est de 8 °C :<br>5 − (−3) = 5 + 3 = 8<br>Soustraire −3 revient à ajouter 3.', bar: { m: 'draw', axis: { min: -4, max: 6, step: 1, pts: [{ x: -3, l: '−3' }, { x: 5, l: '5' }], jumps: [[-3, 0], [0, 5]] } } },
     { t: 'text', k: 'discover', title: 'Ajouter l’opposé', html: 'Soustraire un nombre, c’est <strong>ajouter son opposé</strong>.<br>① On garde le premier nombre.<br>② On remplace « − » par « + » et le second nombre par son opposé.<br>(+5) − (−3) = (+5) + (+3) = 8<br>(+3) − (+8) = (+3) + (−8) = −5' },
     { t: 'steps', title: 'Deux différences', intro: 'On calcule C = (−4) − (+7) et D = (−6,5) − (−2,5).', steps: [
       'C : l’opposé de +7 est −7. On écrit C = (−4) + (−7).',
@@ -227,6 +229,7 @@ CHAPTERS.rel.course = [
       { p: 'Quelle expression est égale à (+4) − (−6) ?', c: ['(+4) + (+6)', '(+4) + (−6)', '(−4) + (+6)', '(−4) + (−6)'], a: 0, e: 'Soustraire −6 revient à ajouter 6.' }] },
     { t: 'text', k: 'discover', title: 'Deux signes à la suite', html: 'On n’écrit jamais deux signes côte à côte.<br>① Dans 5 + (−2) ou 7 − (−3), les parenthèses sont <strong>indispensables</strong>.<br>② Au début d’un calcul, on peut les retirer : (+4) s’écrit 4 et (−4) s’écrit −4.' },
     { t: 'text', k: 'discover', title: 'Simplifier', html: 'Deux signes identiques donnent <strong>+</strong> :<br>+ (+a) s’écrit + a<br>− (−a) s’écrit + a<br>Deux signes contraires donnent <strong>−</strong> :<br>+ (−a) s’écrit − a<br>− (+a) s’écrit − a' },
+    { t: 'text', k: 'discover', title: 'Autour d’un calcul', html: 'Des parenthèses sont aussi indispensables quand les enlever <strong>change le résultat</strong>.<br>Avec : 8 − (3 + 5) = 8 − 8 = 0<br>Sans : 8 − 3 + 5 = 10<br>Mais 8 + (3 + 5) et 8 + 3 + 5 sont égaux : ici, on peut les enlever.' },
     { t: 'steps', title: 'Une expression', intro: 'On simplifie E = (−5) + (−3) − (−8) − (+2).', steps: [
       'Au début, (−5) s’écrit −5.',
       '+ (−3) devient − 3.',
@@ -242,7 +245,7 @@ CHAPTERS.rel.course = [
       { text: 'Les écritures + (−a) et − (+a) se simplifient en {{a}}.', blanks: { a: '− a' }, distract: ['+ a', '0', '+ 2a'], ex: 'Ex. : 5 + (−3) et 5 − (+3) donnent 5 − 3.' }] },
     { t: 'cahier', title: 'Bilan : les parenthèses', lines: [
       '<strong>Titre :</strong> Parenthèses et écriture simplifiée.',
-      'Elles sont [[indispensables]] entre deux signes qui se suivent.',
+      'Elles sont [[indispensables]] entre deux signes qui se suivent, ou si les enlever [[change le résultat]].',
       'Signes identiques : + (+a) et − (−a) s’écrivent [[+ a]].',
       'Signes contraires : + (−a) et − (+a) s’écrivent [[− a]].',
       'Au [[début]] d’une expression, on supprime les parenthèses et le signe +.',
@@ -290,11 +293,11 @@ CHAPTERS.rel.course = [
       { p: 'Que vaut (+4) − (−7) ?', c: ['11', '−3', '3', '−11'], a: 0, e: 'Soustraire −7 revient à ajouter 7.' },
       { p: 'Quelle est la différence entre 15 et 9 ?', c: ['6', '24', '−6', '135'], a: 0, e: '15 − 9 = 6.' }] },
     { t: 'text', k: 'discover', title: 'Deux situations', html: '① <strong>Valeur finale</strong> après une variation : on additionne.<br>Il fait −3 °C, la température monte de 7 °C : −3 + 7 = 4 °C.<br>② <strong>Écart</strong> : valeur d’arrivée moins valeur de départ.<br>De −14 m à −5 m : (−5) − (−14) = 9 m.' },
-    { t: 'steps', title: 'Jules César', intro: 'Jules César est né en −100 et mort en −44. À quel âge est-il mort ?', steps: [
+    { t: 'steps', title: 'Cicéron', intro: 'Cicéron, homme politique romain, est né en −106 et mort en −43. À quel âge est-il mort ?', steps: [
       'On cherche une durée entre deux dates.',
-      'On calcule : date de fin moins date de départ, (−44) − (−100).',
-      'On simplifie : −44 + 100 = 56.',
-      'Un âge est positif, c’est vraisemblable : il est mort à 56 ans.'] },
+      'On calcule : date de fin moins date de départ, (−43) − (−106).',
+      'On simplifie : −43 + 106 = 63.',
+      'Un âge est positif, c’est vraisemblable : il est mort à 63 ans.'] },
     { t: 'try', spec: { rel: 'problem' }, stepQ: true, label: 'À toi : résous' },
     { t: 'text', k: 'trap', html: 'Pour un écart, ne soustrais pas les distances à zéro !<br>De −4 °C à 6 °C, l’écart n’est pas 6 − 4 = 2 °C.<br>Il y a 4 °C jusqu’à 0, puis encore 6 °C : 6 − (−4) = 10 °C.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
@@ -303,8 +306,8 @@ CHAPTERS.rel.course = [
       { text: 'À la fin, on vérifie la {{a}} du résultat.', blanks: { a: 'vraisemblance' }, distract: ['symétrie', 'divisibilité', 'graduation'], ex: 'Ex. : une durée de vie est toujours positive.' }] },
     { t: 'cahier', title: 'Bilan : les problèmes', lines: [
       '<strong>Titre :</strong> Problèmes avec des nombres relatifs.',
-      'Valeur finale = valeur de départ + [[variation]].',
-      'Écart ou durée = valeur d’arrivée − [[valeur de départ]].',
+      'Pour une valeur finale, on [[additionne]] la variation à la valeur de départ.',
+      'Pour un écart, on [[soustrait]] la valeur de départ à la valeur d’arrivée.',
       'On contrôle le [[signe]] et la [[vraisemblance]].',
       'Ex. : de −7 °C à 5 °C, la hausse est de [[12]] °C.'] },
     { t: 'quiz', title: 'Je vérifie', qs: [

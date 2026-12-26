@@ -4,19 +4,20 @@
 // Déroulé commun : compteur, consigne, zone de réponse, « Valider », puis mission suivante
 UI.relGame = function (id, idx, G) {
   const h = UI.h, game = UI.fracGame(id, idx), N = CONFIG.REL_GAMES.ROUNDS;
-  let solved = 0, t = G.make(), s = G.start(), msg = '', over = false;
+  let solved = 0, t = G.make(), s = G.start(), msg = '', over = false, right = false;
   const draw = () => {
     UI.refresh(h('div', { class: 'lp' }, game.head(),
       h('p', { class: 'count', text: `Missions réussies : ${solved} / ${N}` }),
       h('p', { class: 'prompt', text: t.text }),
       G.body(t, s, over, patch => { s = Object.assign({}, s, patch); msg = ''; draw(); }, value => answer(value)),
-      msg ? h('p', { class: 'msg ' + (over ? 'ok' : 'ko'), role: 'status', text: msg }) : null,
-      over ? h('button', { class: 'btn big', text: solved >= N ? 'Terminer' : 'Mission suivante', onclick: () => { if (solved >= N) return game.win(G.done); t = G.make(t); s = G.start(); msg = ''; over = false; draw(); } })
+      msg ? h('p', { class: 'msg ' + (right ? 'ok' : 'ko'), role: 'status', text: msg }) : null,
+      over ? h('button', { class: 'btn big', text: !right ? 'Nouvelle question' : solved >= N ? 'Terminer' : 'Mission suivante', onclick: () => { if (solved >= N) return game.win(G.done); t = G.make(t); s = G.start(); msg = ''; over = false; draw(); } })
         : G.check ? h('button', { class: 'btn big', text: 'Valider', onclick: () => answer() }) : null));
   };
   const answer = value => {
     const r = G.check ? G.check(t, s) : G.pick(t, value);
-    if (r.ok) { solved++; over = true; msg = `✅ ${r.why}`; } else msg = `❌ ${r.why}`;
+    right = r.ok;
+    if (r.ok) { solved++; over = true; msg = `✅ ${r.why}`; } else { msg = `❌ ${r.why}`; over = !!G.once; }   // once : une seule réponse par question
     draw();
   };
   draw();
@@ -66,12 +67,12 @@ UI.screens.manipRelMove = function (id, idx) {
 UI.screens.manipRelSquare = function (id, idx) {
   const n = v => RelKit._n(v);
   UI.relGame(id, idx, {
-    done: 'Les parenthèses ne te piègent plus !',
+    done: 'Les parenthèses ne te piègent plus !', once: true,
     make: prev => RelGames.square(prev), start: () => ({}),
     body: (t, s, over, set, pick) => over
       ? [UI.h('p', { class: 'gname', text: `(−${t.a})² = ${n(t.a * t.a)}` }), UI.h('p', { class: 'gname', text: `−${t.a}² = ${n(-t.a * t.a)}` }),
         UI.figure({ m: 'draw', axis: { min: -2 * t.a * t.a, max: 2 * t.a * t.a, step: t.a * t.a, pts: [{ x: -t.a * t.a, l: `−${t.a}²` }, { x: t.a * t.a, l: `(−${t.a})²` }] } })]
       : UI.h('div', { class: 'choices', role: 'group' }, t.choices.map(v => UI.h('button', { class: 'choice', text: n(v), onclick: () => pick(v) }))),
-    pick: (t, v) => ({ ok: v === t.value, why: v === t.value ? t.why : t.inside ? 'Ici, les parenthèses mettent tout le nombre au carré.' : 'Sans parenthèses, le carré ne porte pas sur le signe.' })
+    pick: (t, v) => ({ ok: v === t.value, why: v === t.value ? t.why : RelGames.squareWhy(t, v) })
   });
 };

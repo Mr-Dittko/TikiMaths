@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « NOMBRES RELATIFS » 5e (leçons r1 à r10). Aucun DOM.
-   Kinds : translate, sign (r1) · read, place (r2) · opposite (r3) · compare, rank (r4) · coords, point (r5) · add (r6) · sub (r7)
+   Kinds : translate, sign (r1) · read, place (r2) · opposite (r3) · compare, rank, extreme (r4 ; extreme : évaluation) · coords, point (r5) · add (r6) · sub (r7)
    · paren, simplify (r8) · chain (r9) · problem (r10).
    Toujours 4 choix différents. `figure` = dessin de l'énoncé ({ m: 'draw', axis | plane }). `subs` = étapes à choix (pages « À toi »).
    Valeurs et corrections : docs/contenu/relatifs_lot1_5e.md et relatifs_lot1_corrections.md. */
@@ -19,8 +19,14 @@ const RelKit = {
     return { choices, answerIndex: choices.indexOf(right) };
   },
   _num(right, wrongs, unit) {
-    const w = v => this._n(v) + (unit ? ' ' + unit : '');
+    const w = v => this._n(v) + (unit ? ' ' + this._unit(v, unit) : '');
     return this._choices(w(right), wrongs.map(w));
+  },
+  _unit(v, unit) { return unit === 'points' && Math.abs(v) < 2 ? 'point' : unit; },   // « 1 point », « −1,5 point », « 2 points »
+  // Espaces insécables : un signe reste avec son nombre, une ponctuation avec son mot, une comparaison entière sur une ligne
+  tie(s) {
+    return String(s).replace(/ (?=[?!:;»])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/([+−×÷=<>]) (?=[(\d−⟦]|\[\[|<strong>[\d−])/g, '$1\u00a0').replace(/ (?=<strong>[+−]<)/g, '\u00a0')
+      .replace(/(?<![<>]\s−?[\d,]*)(−?\d[\d,]*) ([<>])\u00a0(−?\d[\d,]*)(?! ?[<>\d])/g, '$1\u00a0$2\u00a0$3').replace(/(\d) (?=°C|€|(?:m|ans|points?)(?![a-zà-ÿ]))/g, '$1\u00a0');
   },
   _sub(t, right, wrongs, e) { const c = this._choices(right, wrongs); return { t, choices: c.choices, right: c.answerIndex, e }; },
   _last(t, q) { return { t, choices: q.choices, right: q.answerIndex, e: q.explain }; },
@@ -116,8 +122,17 @@ const RelKit = {
       return q;
     },
 
+    // Le plus grand ou le plus petit de 4 nombres ; deux ont la même partie entière (−2,5 et −2,15 : piège de lecture)
+    extreme() {
+      const max = Math.random() < 0.5, n = this._p(max ? [1, 2, 3, 4, 5] : [6, 7, 8, 9]), d = this._p([3, 4, 5, 6]), e = this._p([12, 15, 18, 25]), far = -(n + d / 10), near = -(n + e / 100);
+      const rest = max ? [-(n + this._p([1, 2, 3])), -(n + this._p([4, 5, 7, 10]))] : [-this._p([1, 2, 3, 4]), this._p([1, 2, 3, 5, 7, 10, 12])], right = max ? near : far, all = [near, far, ...rest];
+      return { prompt: `Quel est le plus ${max ? 'grand' : 'petit'} de ces nombres ?`, sig: `|${[...all].sort()}`, ...this._num(right, all.filter(v => v !== right)),
+        explain: max ? `Tous ces nombres sont négatifs : le plus grand est le plus proche de 0. C’est ${this._n(right)}.` : `Le plus petit est le plus à gauche sur la droite graduée. C’est ${this._n(right)}.` };
+    },
+
     rank() {
-      const set = this._p([[-7, -3.4, -3.2, 1], [-5, -3.4, -3.15, 2.1], [-8, -2.5, 0, 4], [-6, -1.5, -1.25, 3], [-12, -9, -2, 5], [-4.5, -4.2, -0.5, 0.5]]);
+      // deux négatifs de même partie entière, un négatif plus éloigné de 0, puis 0 ou un positif
+      const n = this._p([1, 2, 3, 4, 5]), set = [-(n + this._p([1, 2, 3, 5])), -(n + this._p([3, 4, 5]) / 10), -(n + this._p([12, 15, 25]) / 100), this._p([0, 0.5, 1, 2.1, 3, 4])];
       const up = Math.random() < 0.5, sorted = [...set].sort((a, b) => (up ? a - b : b - a)), sep = up ? ' < ' : ' > ';
       const w = l => l.map(v => this._n(v)).join(sep);
       const byDist = [...set].sort((a, b) => (up ? Math.abs(a) - Math.abs(b) : Math.abs(b) - Math.abs(a)));
@@ -133,8 +148,8 @@ const RelKit = {
         figure: { m: 'draw', plane: { r: 5, pts: [{ x, y, l: 'M' }] } }, ...this._choices(right, wrongs),
         explain: `On lit d’abord l’abscisse (axe horizontal) : ${this._n(x)}. Puis l’ordonnée (axe vertical) : ${this._n(y)}.` };
       const V = v => this._n(v), others = v => [-v, v + 1, v - 1, -v + 1].map(t => V(t || 0));
-      q.subs = [this._sub('Quelle est l’abscisse de M (axe horizontal) ?', V(x), [V(y), ...others(x)], `L’abscisse de M est ${V(x)}.`),
-        this._sub('Quelle est l’ordonnée de M (axe vertical) ?', V(y), [V(x), ...others(y)], `L’ordonnée de M est ${V(y)}.`)];
+      q.subs = [this._sub('Quelle est l’abscisse de M (axe horizontal) ?', V(x), [V(y), ...others(x), V(x + 2)], `L’abscisse de M est ${V(x)}.`),
+        this._sub('Quelle est l’ordonnée de M (axe vertical) ?', V(y), [V(x), ...others(y), V(y + 2)], `L’ordonnée de M est ${V(y)}.`)];
       return q;
     },
 
@@ -160,14 +175,14 @@ const RelKit = {
       const R = this._r(a + b), big = this._r(Math.abs(a) + Math.abs(b)), gap = this._r(Math.abs(Math.abs(a) - Math.abs(b))), sg = R < 0 ? -1 : 1;
       const way = this._p(['calc', 'calc', 'game', 'temp']);
       const prompt = way === 'calc' ? `Calcule : ${this._par(a)} + ${this._par(b)}.`
-        : way === 'game' ? `Un joueur fait ${this._s(a)} points, puis ${this._s(b)} points. Quel est son bilan ?`
+        : way === 'game' ? `Un joueur fait ${this._s(a)} ${this._unit(a, 'points')}, puis ${this._s(b)} ${this._unit(b, 'points')}. Quel est son bilan ?`
           : `Il fait ${this._n(a)} °C. La température varie ensuite de ${this._s(b)} °C. Quelle est la nouvelle température ?`;
       const unit = way === 'temp' ? '°C' : way === 'game' ? 'points' : '';
       const wrongs = same ? [-R, -gap, gap] : [-R, sg * big, -sg * big];
       const q = { prompt, ...this._num(R, wrongs, unit),
         explain: same ? `Même signe : on garde le signe et on additionne les distances à zéro. On obtient ${this._n(R)}.`
           : `Signes contraires : on garde le signe de la plus grande distance à zéro et on soustrait les distances à zéro. On obtient ${this._n(R)}.` };
-      q.subs = [this._sub('Quel sera le signe du résultat ?', R < 0 ? 'Négatif (−)' : 'Positif (+)', [R < 0 ? 'Positif (+)' : 'Négatif (−)'], `Le résultat est ${R < 0 ? 'négatif' : 'positif'}.`), this._last('Quel est le résultat ?', q)];
+      q.subs = [this._sub('Quel sera le signe du résultat ?', R < 0 ? 'Négatif (−)' : 'Positif (+)', [R < 0 ? 'Positif (+)' : 'Négatif (−)'], same ? `Même signe : on garde ce signe. Le résultat est ${R < 0 ? 'négatif' : 'positif'}.` : `Signes contraires : ${this._n(Math.abs(a) > Math.abs(b) ? a : b)} a la plus grande distance à zéro. Le résultat est ${R < 0 ? 'négatif' : 'positif'}.`), this._last('Quel est le résultat ?', q)];
       return q;
     },
 
@@ -204,6 +219,14 @@ const RelKit = {
       const V = [2, 3, 4, 5, 6, 7, 8], a = this._p(V); let b; do { b = this._p([2, 3, 4, 5, 6, 7, 9]); } while (b === a);
       const need = () => this._p([`${a} + (−${b})`, `${a} − (−${b})`, `${a} − (+${b})`, `−(−${b})`]);
       const free = () => this._mix([`(−${a}) + ${b}`, `(+${a}) − ${b}`, `(−${a}) − ${b}`]);
+      const c = this._p([2, 3, 4, 5].filter(v => v !== a && v !== b)), A = b + c + a, SAME = 'Non : sans elles, le résultat est le même.', DIFF = 'Oui : sans elles, le résultat change.';
+      if (Math.random() < 0.3) {   // parenthèses autour d'un calcul : a − (b + c), a − (b − c), a + (b + c)
+        const minus = Math.random() < 0.65, [hi, lo] = b > c ? [b, c] : [c, b], [expr, no] = !minus ? [`${A} + (${b} + ${c})`, `${A} + ${b} + ${c}`] : Math.random() < 0.5 ? [`${A} − (${b} + ${c})`, `${A} − ${b} + ${c}`] : [`${A} − (${hi} − ${lo})`, `${A} − ${hi} − ${lo}`];
+        const v = !minus ? A + b + c : expr.includes('+') ? A - b - c : A - hi + lo, w = !minus ? v : expr.includes('+') ? A - b + c : A - hi - lo;
+        return { prompt: `Dans ${expr}, les parenthèses sont-elles indispensables ?`,
+          ...this._choices(minus ? DIFF : SAME, [minus ? SAME : DIFF, 'Oui : elles séparent deux signes qui se suivent.', 'Non : on peut toujours supprimer des parenthèses.']),
+          explain: `Avec les parenthèses : ${expr} = ${v}. Sans elles : ${no} = ${w}.` };
+      }
       if (Math.random() < 0.35) {
         const right = need(), others = free();
         return { prompt: 'Dans quelle expression les parenthèses sont-elles indispensables ?', sig: `|${right}|${others[0]}`, ...this._choices(right, others),
@@ -265,7 +288,7 @@ const RelKit = {
           unit = 'ans'; prompt = `Un savant est né en ${-a} avant J.-C. et mort en ${-b} avant J.-C. Combien d’années a-t-il vécu ?`;
         }
         const R = b - a, q = { prompt, ...this._num(R, [Math.abs(a + b), a - b, Math.abs(Math.abs(b) - Math.abs(a)), Math.abs(a) + Math.abs(b), R + 2, R - 2], unit),
-          explain: `Un écart se calcule par « arrivée − départ » : ${this._par(b)} − ${this._par(a)} = ${this._n(R)}.` };
+          explain: `On soustrait la valeur de départ à la valeur d’arrivée : ${this._par(b)} − ${this._par(a)} = ${this._n(R)}.` };
         q.subs = [this._calc('Quel calcul donne le résultat ?', `${this._par(b)} − ${this._par(a)}`, [`${this._par(b)} + ${this._par(a)}`, `${this._par(a)} − ${this._par(b)}`], `On soustrait la valeur de départ : ${this._par(b)} − ${this._par(a)}.`), this._last('Quel est le résultat ?', q)];
         return q;
       }
@@ -273,7 +296,7 @@ const RelKit = {
       else if (way === 'endE') { a = this._p([-4, -3, -2, -1]); b = this._p([5, 6, 7, 8, 9]); unit = ''; prompt = `Un ascenseur part du niveau ${this._n(a)} et monte de ${b} étages. À quel niveau arrive-t-il ?`; }
       else { a = this._p([-45, -35, -25, -15]); b = this._p([20, 30, 40, 60]); unit = '€'; prompt = `Un compte affiche ${this._n(a)} €. On y dépose ${b} €. Quel est le nouveau solde ?`; }
       const R = a + b, q = { prompt, ...this._num(R, [a - b, -R, b - a, Math.abs(a) + Math.abs(b), R + 2, R - 2], unit),
-        explain: `Valeur finale = départ + variation : ${this._par(a)} + ${this._par(b)} = ${this._n(R)}.` };
+        explain: `On ajoute la variation à la valeur de départ : ${this._par(a)} + ${this._par(b)} = ${this._n(R)}.` };
       q.subs = [this._calc('Quel calcul donne le résultat ?', `${this._par(a)} + ${this._par(b)}`, [`${this._par(a)} − ${this._par(b)}`, `${this._par(b)} − ${this._par(a)}`], `On ajoute la variation au départ : ${this._par(a)} + ${this._par(b)}.`), this._last('Quel est le résultat ?', q)];
       return q;
     }
@@ -281,6 +304,12 @@ const RelKit = {
 
   _calc(...args) { return { ...this._sub(...args), as: 'calc' }; },   // réponse écrite : un calcul
 
+  tied(kind, opts) {
+    const q = this.question(kind, opts);
+    for (const k of ['prompt', 'explain']) q[k] = this.tie(q[k]);
+    for (const s of q.subs || []) { s.t = this.tie(s.t); s.e = this.tie(s.e); }
+    return q;
+  },
   question(kind, opts) {
     const q = this._build[kind].call(this, opts);
     return { ref: { rel: kind }, key: `R:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}`, difficulty: 'medium', cat: 'relatif', isReview: false, ...q };
@@ -289,4 +318,4 @@ const RelKit = {
 
 // Les modèles rejoignent les séries mélangées et la compétence « Nombres relatifs » à partir de la 5e (ajoutés À LA FIN)
 for (const [diff, kind] of [['easy', 'translate'], ['easy', 'sign'], ['easy', 'opposite'], ['medium', 'read'], ['medium', 'place'], ['medium', 'compare'], ['medium', 'rank'], ['medium', 'coords'], ['medium', 'point'], ['medium', 'add'], ['medium', 'sub'], ['medium', 'paren'], ['hard', 'simplify'], ['hard', 'chain'], ['hard', 'problem']])
-  ExerciseGenerators.KINDS[diff].push({ grade: 2, cat: 'relatif', make() { return RelKit.question(kind); } });
+  ExerciseGenerators.KINDS[diff].push({ grade: 2, cat: 'relatif', make() { return RelKit.tied(kind); } });

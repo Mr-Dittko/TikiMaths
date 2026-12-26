@@ -890,6 +890,34 @@ const relDone = bk.then(() => {
       for (const q of [c, s]) if (new Set(q.choices.map(x => Math.abs(num(x)))).size < 3) bad = q;
     }
     check('relatifs 3e : calculs justes, jamais deux paires opposées', !bad, JSON.stringify(bad)); }
+  // Audit du 26/12/2026 : défauts corrigés, à ne pas voir revenir
+  { let bad = null; const seen = { small: 0, big: 0, diff: 0, same: 0 }, lists = new Set(), dist = v => Math.abs(num(v)), ev = e => Function('return ' + e.replace(/−/g, '-').replace(/- ?-/g, '- -'))();
+    for (let i = 0; i < 4000 && !bad; i++) {
+      for (const k of ['add', 'chain']) { const q = RK.question(k); if ([q.prompt, ...q.choices].some(t => (t.includes('marque') ? false : /(^|[^\d,])[01](,\d+)? points/.test(t)))) bad = q; }
+      const m = RK.question('mult', { int: true }), v = dist(m.choices[m.answerIndex]); if (m.choices.some(c => dist(c) > v)) seen.big++;
+      const x = RK.question('extreme'), all = x.choices.map(num), r = all[x.answerIndex]; if (r !== (x.prompt.includes('grand') ? Math.max(...all) : Math.min(...all))) bad = x;
+      const l = RK.question('rank'), up = / croissant/.test(l.prompt), vals = l.choices[l.answerIndex].split(/ [<>] /).map(num); lists.add(l.key); if (!vals.every((a, j) => !j || (up ? vals[j - 1] < a : vals[j - 1] > a))) bad = l;
+      const p = RK.question('paren'), e = /^Dans (\d+ [−+] \(\d+ [−+] \d+\)),/.exec(p.prompt);
+      if (e) { const change = ev(e[1]) !== ev(e[1].replace(/[()]/g, '')); if (p.choices[p.answerIndex] !== (change ? 'Oui : sans elles, le résultat change.' : 'Non : sans elles, le résultat est le même.')) bad = p; seen[change ? 'diff' : 'same']++; }
+      for (const k of ['add', 'mult', 'product', 'quotient']) { const s = (RK.question(k).subs || []).find(y => /signe du|le signe/.test(y.t)); if (s && !/[Mm]ême signe|[Ss]ignes contraires|pair/.test(s.e)) bad = s; }
+    }
+    check('relatifs : accords, signe expliqué, plus grand et plus petit, rangement, parenthèses autour d’un calcul', !bad, JSON.stringify(bad));
+    check('relatifs : produit d’entiers non devinable, listes à ranger variées', seen.big > 800 && lists.size > 300 && seen.diff > 200 && seen.same > 100, JSON.stringify([seen, lists.size]));
+    check('relatifs : espaces insécables', RK.tie('Donc −4 > −9 ?') === 'Donc −4\u00a0>\u00a0−9\u00a0?' && RK.tie('5 − (−3)') === '5 −\u00a0(−3)');
+    const refs = [...CH.eval, ...CH.evalByGrade[3], ...CH.evalByGrade[4]].flatMap(s => [].concat(s.rel)); check('relatifs : chaque modèle d’évaluation renvoie à une leçon', refs.every(k => C.lessonOf({ rel: k })) && C.lessonOf({ rel: 'extreme' }).L.id === 'r4');
+    const l3 = CH.evalByGrade[4].flatMap(s => [].concat(s.rel)); check('relatifs : l’évaluation de 3e contient repère et programmes', ['coords', 'program'].every(k => l3.includes(k))); }
+  // Leçon de brevet r18 : réponses des sujets, puis tout recalculé à partir de l'énoncé
+  { const run = q => { let x = num(/nombre (−?\d+)/.exec(q.prompt)[1]); const x0 = x, vals = [];
+      for (const s of /Programme : (.*?)\. Quel/.exec(q.prompt)[1].split(/, puis |, /)) { const n = num((/(−?\d+)$/.exec(s) || [0, 'NaN'])[1]);
+        x = /carré/.test(s) ? x * x : /départ/.test(s) ? x - x0 : /multiplier/.test(s) ? x * n : /diviser/.test(s) ? x / n : /ajouter/.test(s) ? x + n : x - n; vals.push(x); } return vals; };
+    let bad = null; const keys = {};
+    for (const k of ['progLin', 'progSq', 'progSelf']) { keys[k] = new Set();
+      for (let i = 0; i < 2000 && !bad; i++) { const q = RK.question(k), v = run(q); keys[k].add(q.key); if (v[v.length - 1] !== num(q.choices[q.answerIndex]) || q.subs.length !== v.length || q.subs.some((s, j) => num(s.choices[s.right]) !== v[j]) || !q.prompt.startsWith('Type brevet.')) bad = q; } }
+    check('brevet r18 : résultat et étapes justes', !bad, JSON.stringify(bad));
+    { const s = RK.question('progSelf', { exam: true }).subs; check('brevet r18 : une étape se lit sans l’énoncé', s[3].t.includes('on a 3,') && s[3].t.includes('départ (−2)')); }
+    check('brevet r18 : au moins 20 tirages par modèle', Object.values(keys).every(s => s.size >= 20));
+    check('brevet r18 : réponses des sujets (32, 40, 5)', [['progLin', 32], ['progSq', 40], ['progSelf', 5]].every(([k, r]) => { const q = RK.question(k, { exam: true }); return num(q.choices[q.answerIndex]) === r && run(q).pop() === r; }));
+    check('brevet r18 : série « Type brevet »', C.series('rel', ['r18']).every(q => q.prompt.startsWith('Type brevet.'))); }
   // les quatre manipulations : une erreur ne compte pas, cinq réussites valident
   { const G = T.RelGames, btn = t => fakeRoot.find(n => n.tagName === 'button').find(b => b.text.trim() === t), M = () => st.chapters.rel.manip;
     st.chapters.rel.manip = {}; st.settings.grade = 4; UI.go('manip', 'rel'); check('menu relatifs : 4 jeux', CH.manip.length === 4 && CH.manip.every(m => fakeRoot.text.includes(m.title)));
@@ -915,10 +943,10 @@ const relDone = bk.then(() => {
     if (ch.prompt.startsWith('Calcule')) { const v = ch.prompt.slice(10, -1).replace(/([−+]) /g, '$1').split(' ').reduce((a, t) => a + num(t), 0); if (Math.abs(v - num(ch.choices[ch.answerIndex])) > 1e-9) wrong = ch; }
   }
   check('relatifs : bonnes réponses recalculées', !wrong, JSON.stringify(wrong));
-  check('relatifs : 17 leçons (5e, 4e, 3e) avec exercices, puis la fiche mémo', RL.length === 18 && RL[17].id === 'rm' && RL.slice(0, 17).every((L, i) => L.id === 'r' + (i + 1) && L.level === (i < 10 ? '5e' : i < 15 ? '4e' : '3e')) && C.seriesLessons('rel').length === 17);
-  check('relatifs : la fiche mémo a une ligne courte par leçon', RL[17].pages.flatMap(p => p.parts).map(x => x.lid).join() === RL.slice(0, 17).map(L => L.id).join() && RL[17].pages.every(p => p.parts.every(x => x.html.length <= 80)));
-  check('relatifs : séries de 10 questions', RL.slice(0, 17).every(L => C.series('rel', [L.id]).length === 10));
-  for (const L of RL.slice(0, 17)) {
+  check('relatifs : 18 leçons (5e, 4e, 3e) avec exercices, puis la fiche mémo', RL.length === 19 && RL[18].id === 'rm' && RL.slice(0, 18).every((L, i) => L.id === 'r' + (i + 1) && L.level === (i < 10 ? '5e' : i < 15 ? '4e' : '3e')) && C.seriesLessons('rel').length === 18);
+  check('relatifs : la fiche mémo a une ligne courte par leçon', RL[18].pages.flatMap(p => p.parts).map(x => x.lid).join() === RL.slice(0, 18).map(L => L.id).join() && RL[18].pages.every(p => p.parts.every(x => x.html.length <= 80)));
+  check('relatifs : séries de 10 questions', RL.slice(0, 18).every(L => C.series('rel', [L.id]).length === 10));
+  for (const L of RL.slice(0, 18)) {
     check(`${L.id} : objectif, piège, texte à trous, bilan, vérification`, L.pages[0].k === 'goal' && ['cloze', 'cahier'].every(t => L.pages.some(p => p.t === t)) && L.pages.some(p => p.k === 'trap') && L.pages[L.pages.length - 1].title === 'Je vérifie');
     L.pages.forEach((pg, i) => {
       if (pg.t === 'cloze') check(`${L.id} p${i + 1} : texte à trous cohérent`, pg.parts.every(x => x.ex && Object.entries(x.blanks).every(([k, w]) => x.text.includes(`{{${k}}}`) && !x.distract.includes(w))));
@@ -926,7 +954,7 @@ const relDone = bk.then(() => {
       st.chapters.rel.pos = {}; UI.go('courseLesson', 'rel', L.id, i); check(`${L.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page'), fakeRoot.text.slice(0, 80));
     });
   }
-  for (let g = 1; g <= 4; g++) { st.settings.grade = g; const e = T.Evaluation.start('rel'); check('relatifs : évaluation de la classe, 10 questions (classe ' + g + ')', e.qs.length === 10 && e.qs.every(q => q.ref.rel) && e.qs.some(q => q.ref.rel === 'mult') === (g >= 3) && e.qs.some(q => q.ref.rel === 'subst') === (g === 4)); }
+  for (let g = 1; g <= 4; g++) { st.settings.grade = g; const e = T.Evaluation.start('rel'); check('relatifs : évaluation de la classe, 10 questions (classe ' + g + ')', e.qs.length === 10 && e.qs.every(q => q.ref.rel) && e.qs.some(q => q.ref.rel === 'quotient') === (g >= 3) && e.qs.some(q => q.ref.rel === 'subst') === (g === 4)); }
   T.Evaluation.cur = null; st.settings.grade = 4; st.chapters.rel.pos = {};
   for (const v of ['chapter', 'cours', 'manip', 'serie', 'cahier']) { UI.go(v, 'rel'); check('relatifs : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
   const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.rel.course = { r1: true, r10: true }; base.chapters.rel.cahier = { r2: true };
@@ -974,13 +1002,13 @@ const relDone = bk.then(() => {
   const bad = cases.filter(([s, m, t, want]) => S(s, m, t) !== want);
   check('réponse écrite : calcul, écriture simplifiée, facteurs premiers', !bad.length, JSON.stringify(bad.map(c => [...c, S(c[0], c[1], c[2])])));
   let ko = null; const done = new Set();
-  for (const [ch, id] of [['rel', 'r5'], ['rel', 'r8'], ['rel', 'r10'], ['rel', 'r15'], ['prop', 'p18'], ['frac', 'f16']]) for (const p of T.CHAPTERS[ch].course.find(l => l.id === id).pages.filter(p => p.write)) for (let i = 0; i < 300 && !ko; i++) {
+  for (const [ch, id] of [['rel', 'r8'], ['rel', 'r10'], ['rel', 'r15'], ['prop', 'p18'], ['frac', 'f16']]) for (const p of T.CHAPTERS[ch].course.find(l => l.id === id).pages.filter(p => p.write)) for (let i = 0; i < 300 && !ko; i++) {
     const q = W.numbers(T.Chapters.make(p.spec)), specs = [p.stepQ && q.subs ? null : q.write, ...(p.stepQ && q.subs ? q.subs.map(s => s.write) : [])].filter(Boolean);
     if (!specs.length) continue; done.add(id);
     const { keys } = W.keys(q);
     for (const w of specs) { const typed = w.target.replace(/\s/g, ''); if (W.check(typed, w).state !== 'ok' || ![...typed].every(k => keys.includes(k))) ko = [id, w, keys, W.check(typed, w)]; }
   }
-  check('réponse écrite : lots B et C, bonne réponse acceptée et tapable', !ko && done.size === 6, JSON.stringify(ko || [...done])); }
+  check('réponse écrite : lots B et C, bonne réponse acceptée et tapable', !ko && done.size === 5, JSON.stringify(ko || [...done])); }
 // Calcul littéral : modèles (4 choix différents en VALEUR), leçons, évaluations, code de reprise
 { const K = T.LitKit, C = T.Chapters, CH = T.CHAPTERS.lit, L = CH.course, bad = [];
   // valeur d'une expression en x (ou a, n…), pour repérer deux choix égaux écrits différemment

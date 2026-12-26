@@ -87,7 +87,7 @@ const Chapters = {
   // La question garde sa description (`ref`) : elle permet de la « repasser » avec d'autres nombres.
   make(spec) {
     const G = ExerciseGenerators; let q;
-    if (spec.rel) { const k = Array.isArray(spec.rel) ? G._pick(spec.rel) : spec.rel; q = RelKit.question(k, spec.o); q.ref = { rel: k, o: spec.o }; }
+    if (spec.rel) { const k = Array.isArray(spec.rel) ? G._pick(spec.rel) : spec.rel; q = RelKit.tied(k, spec.o); q.ref = { rel: k, o: spec.o }; }
     else if (spec.prop) { const k = Array.isArray(spec.prop) ? G._pick(spec.prop) : spec.prop; q = PropKit.question(k, spec.o); q.ref = spec.o ? { prop: k, o: spec.o } : { prop: k }; }   // une liste : un modèle au hasard
     else if (spec.lit) { q = LitKit.question(spec.lit, spec.o); q.ref = { lit: spec.lit, o: spec.o }; }
     else if (spec.frac) { q = FracKit.question(spec.frac, spec.o); q.ref = spec.o ? { frac: spec.frac, o: spec.o } : { frac: spec.frac }; }

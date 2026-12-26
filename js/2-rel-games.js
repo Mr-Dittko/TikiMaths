@@ -40,6 +40,11 @@ const RelGames = {
     }, prev);
   },
 
+  // Message après une erreur : le double, ou le signe
+  squareWhy(t, v) {
+    if (Math.abs(v) === 2 * t.a) return `${this._n(v)} vient du double de ${t.a}. Un carré, c’est ${t.a} × ${t.a}. ${t.why}`;
+    return `${t.inside ? 'Les parenthèses mettent tout le nombre au carré.' : 'Sans parenthèses, le carré ne porte pas sur le signe.'} ${t.why}`;
+  },
   // Carrés : avec ou sans parenthèses
   square(prev) {
     return this._not(() => {

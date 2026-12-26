@@ -65,8 +65,8 @@ const CHAPTERS = {
       { type: 'relSquare', title: 'Carré et parenthèses', text: '(−3)² ou −3² : ne te fais pas piéger.' }
     ],
     // Évaluation : 10 modèles (E5-1 à E5-10) ; une liste = un des modèles tiré au hasard
-    eval: [{ rel: ['translate', 'sign'] }, { rel: ['read', 'place'], o: { fine: true } }, { rel: 'opposite', o: { noDouble: true } }, { rel: 'compare' }, { rel: ['coords', 'point'] },
-      { rel: 'add' }, { rel: 'sub' }, { rel: ['paren', 'simplify'] }, { rel: 'chain' }, { rel: 'problem', o: { temp: true } }],
+    eval: [{ rel: ['translate', 'sign'] }, { rel: ['read', 'place'], o: { fine: true } }, { rel: 'opposite', o: { noDouble: true } }, { rel: 'extreme' }, { rel: ['coords', 'point'] },
+      { rel: 'add' }, { rel: 'sub' }, { rel: ['paren', 'simplify'] }, { rel: 'chain' }, { rel: 'problem' }],
     evalByGrade: {}
   },
 
@@ -92,10 +92,10 @@ CHAPTERS.lit.evalByGrade[3] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ lit: '
 CHAPTERS.lit.evalByGrade[4] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ lit: 'e3', o: { k } }));
 // Évaluation de 4e (E4-1 à E4-10)
 CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }, { rel: 'mult', o: { int: true } }, { rel: 'mult', o: { dec: true } }, { rel: 'product' },
-  { rel: 'quotient', o: { int: true } }, { rel: 'quotient', o: { frac: true } }, { rel: 'priority', o: { s: [1, 2] } }, { rel: 'priority', o: { s: [3, 4] } }, { rel: ['program', 'nature'] }];
+  { rel: 'quotient', o: { int: true } }, { rel: 'quotient', o: { frac: true } }, { rel: 'priority', o: { s: [1, 2] } }, { rel: 'priority', o: { s: [3, 4] } }, { rel: ['program', 'translate4', 'nature'] }];
 // Évaluation de 3e (E3-1 à E3-10)
-CHAPTERS.rel.evalByGrade[4] = [{ rel: 'compare', o: { dec: true } }, { rel: 'chain' }, { rel: 'mult', o: { e3: true } }, { rel: 'product' }, { rel: 'quotient' },
-  { rel: 'priority' }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
+CHAPTERS.rel.evalByGrade[4] = [{ rel: ['coords', 'point'] }, { rel: 'chain' }, { rel: ['mult', 'product'], o: { e3: true } }, { rel: 'quotient' }, { rel: 'priority' },
+  { rel: ['program', 'translate4'] }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
 const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit'];
 const CHAPTERS_SOON = ['Équations', 'Géométrie'];
@@ -103,6 +103,7 @@ const CHAPTERS_SOON = ['Équations', 'Géométrie'];
 // Leçon à revoir après une erreur, pour les modèles qui ne sont pas ceux d'une page « À toi » (évaluations). Clé : « famille:modèle » ; liste = un identifiant par `o.k`
 CHAPTERS.pct.revise = { 'mk:chain': 'l4', 'mk:rep': 'l2' };
 CHAPTERS.frac.revise = { 'frac:ev1': 'f1', 'frac:ev2': 'f3', 'frac:ev3': 'f4', 'frac:ev4': 'f7', 'frac:ev5': 'f5', 'frac:ev6': 'f10', 'frac:ev7': 'f12', 'frac:ev8': 'f14', 'frac:ev9': 'f15', 'frac:ev10': 'f17' };
+CHAPTERS.rel.revise = { 'rel:extreme': 'r4' };
 CHAPTERS.lit.revise = { 'lit:e6': Array(10).fill('c1'),
   'lit:e4': ['c12', 'c12', 'c13', 'c13', 'c14', 'c14', 'c15', 'c15', 'c16', 'c16'],
   'lit:e3': ['c17', 'c17', 'c19', 'c19', 'c20', 'c20', 'c21', 'c21', 'c22', 'c22'] };

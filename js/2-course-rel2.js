@@ -6,6 +6,7 @@ CHAPTERS.rel.course.push(
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Que vaut (−5) + (−5) + (−5) ?', c: ['−15', '15', '−8', '−10'], a: 0, e: 'Trois nombres égaux à −5 font −15.' },
       { p: 'Quel est le produit de 2,5 par 4 ?', c: ['10', '8,5', '6,5', '100'], a: 0, e: 'Quatre fois 2,5 vaut 10.' }] },
+    { t: 'text', k: 'discover', title: 'Observe la suite', html: 'Quand le second facteur diminue de 1, le produit augmente de 3 :<br>(−3) × 2 = −6<br>(−3) × 1 = −3<br>(−3) × 0 = 0<br>On continue de la même façon :<br>(−3) × (−1) = 3<br>(−3) × (−2) = 6<br>Le produit de deux négatifs est positif ! La démonstration vient plus loin.' },
     { t: 'text', k: 'discover', title: 'La règle des signes', html: 'On trouve le signe, puis on multiplie les distances à zéro.<br>① Même signe : le produit est <strong>positif</strong>.<br>(−3) × (−4) = 12<br>② Signes contraires : le produit est <strong>négatif</strong>.<br>(−3) × (+4) = −12<br>③ Multiplier par −1 donne l’opposé.<br>(−1) × (−4,5) = 4,5' },
     { t: 'steps', title: 'Deux produits', intro: 'On calcule A = (−2,5) × (+4) et B = (−6) × (−0,5).', steps: [
       'A : les facteurs sont de signes contraires, donc le produit est négatif.',
@@ -101,7 +102,7 @@ CHAPTERS.rel.course.push(
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Dans 10 − 3 × 2, quelle opération effectue-t-on en premier ?', c: ['La multiplication', 'La soustraction', 'Au choix', 'Aucune des deux'], a: 0, e: 'La multiplication est prioritaire.' },
       { p: 'Que vaut (−3) × (−4) ?', c: ['12', '−12', '−7', '7'], a: 0, e: 'Deux facteurs négatifs donnent un produit positif.' }] },
-    { t: 'text', k: 'discover', title: 'Les priorités', html: 'Elles ne changent pas avec les relatifs.<br>① D’abord les parenthèses.<br>② Puis les multiplications et les divisions, de gauche à droite.<br>③ Enfin les additions et les soustractions.<br>A = 5 + (−3) × 4<br>A = 5 + (−12) = −7' },
+    { t: 'text', k: 'discover', title: 'Les priorités', html: 'Elles ne changent pas avec les relatifs.<br>① D’abord les calculs entre parenthèses.<br>② Puis les multiplications et les divisions, de gauche à droite.<br>③ Enfin les additions et les soustractions.<br>A = 5 + (−3) × 4<br>A = 5 + (−12) = −7' },
     { t: 'steps', title: 'Deux calculs', intro: 'On calcule B = 10 − 3 × (−4) et C = (−6 + 2) × (−2,5).', steps: [
       'B : la multiplication est prioritaire, 3 × (−4) = −12.',
       'On termine : B = 10 − (−12) = 22.',
@@ -109,6 +110,7 @@ CHAPTERS.rel.course.push(
       'On multiplie ensuite : C = (−4) × (−2,5) = 10.'] },
     { t: 'try', spec: { rel: 'priority' }, stepQ: true, label: 'À toi : les priorités' },
     { t: 'text', k: 'proof', title: 'Une convention', html: '<em>Règle admise : c’est une convention.</em><br>On fixe un ordre pour que chacun trouve le même résultat.<br>4 + (−2) × 5 = 4 + (−10) = −6<br>Calculer de gauche à droite donnerait un autre nombre.' },
+    { t: 'text', k: 'trap', title: 'Un nombre ou un calcul ?', html: 'Dans 5 + (−3) × 4, il n’y a rien à calculer dans (−3) : c’est un <strong>nombre</strong>. On commence par la multiplication.<br>5 + (−3) × 4 = 5 + (−12) = −7<br>Dans (5 − 3) × 4, il y a un <strong>calcul</strong> : on commence par lui.<br>(5 − 3) × 4 = 2 × 4 = 8' },
     { t: 'text', k: 'trap', html: 'Attention au signe « − » devant une multiplication !<br>8 − 2 × (−5) = 8 − (−10)<br>8 − (−10) = 8 + 10 = 18<br>Le résultat −2 est faux.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
       { text: 'On calcule en premier les expressions entre {{a}}.', blanks: { a: 'parenthèses' }, distract: ['crochets', 'virgules', 'barres'], ex: 'Ex. : (−6 + 2) × 3 = −12.' },

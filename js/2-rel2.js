@@ -5,7 +5,8 @@
 Object.assign(RelKit, {
   _sg(v) { return v < 0 ? -1 : 1; },
   _word(v) { return v < 0 ? 'Négatif (−)' : 'Positif (+)'; },
-  _signSub(v, what) { return this._sub(`Quel est le signe ${what} ?`, this._word(v), [this._word(-v)], `Le résultat est ${v < 0 ? 'négatif' : 'positif'}.`); },
+  _signSub(v, what, why) { return this._sub(`Quel est le signe ${what} ?`, this._word(v), [this._word(-v)], `${why} : le signe ${what} est ${v < 0 ? '« − »' : '« + »'}.`); },
+  _same(a, b) { return a * b > 0 ? 'Même signe' : 'Signes contraires'; },
   _int(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); },
   _DEC: [[0.5, 6], [0.5, 8], [0.5, 12], [1.5, 4], [1.5, 6], [2.5, 4], [2.5, 6], [2.5, 8], [0.2, 15], [0.4, 5], [3.5, 4], [4.5, 2]],
   _QDEC: [[6, 4], [7, 2], [9, 2], [10, 4], [15, 2], [18, 4], [4.5, 3], [7.5, 3], [8.4, 4], [6.5, 5], [3.6, 2], [9.6, 4]]
@@ -25,10 +26,10 @@ Object.assign(RelKit._build, {
     const P = this._r(a * b), S = this._r(a + b);
     const temp = way === 'int' && a > 0 && b < 0 && !o.int && Math.random() < 0.5;
     const prompt = temp ? `Pendant ${a} heures, la température varie de ${this._n(b)} °C chaque heure. Quelle est la variation totale ?` : `Calcule le produit : ${this._par(a)} × ${this._par(b)}.`;
-    const d = this._p([-2, 2]), wrongs = o.e3 && way === 'one' && Math.abs(P + d) !== Math.abs(P) ? [-P, P + d, -(P + d)] : [-P, S, -S];
+    const d = this._p([-2, 2]), wrongs = o.e3 && way === 'one' && Math.abs(P + d) !== Math.abs(P) ? [-P, P + d, -(P + d)] : way === 'int' ? [-P, this._sg(P) * (Math.abs(P) + this._p([-1, 1]) * Math.abs(this._p([a, b]))), S, -S] : [-P, S, -S];   // entiers : une erreur de table
     const q = { prompt, ...this._num(P, wrongs, temp ? '°C' : ''),
       explain: `Les deux facteurs sont ${a * b > 0 ? 'de même signe, donc le produit est positif' : 'de signes contraires, donc le produit est négatif'} : ${this._par(a)} × ${this._par(b)} = ${this._n(P)}.` };
-    q.subs = [this._signSub(P, 'du produit'), this._last('Quel est le produit ?', q)];
+    q.subs = [this._signSub(P, 'du produit', this._same(a, b)), this._last('Quel est le produit ?', q)];
     return q;
   },
 
@@ -53,7 +54,7 @@ Object.assign(RelKit._build, {
     const q = { prompt, ...this._num(P, [-P, s * M, -s * M]),
       explain: `Il y a ${K} facteur${K > 1 ? 's' : ''} strictement négatif${K > 1 ? 's' : ''} (nombre ${K % 2 ? 'impair' : 'pair'}), donc le produit est ${P < 0 ? 'négatif' : 'positif'} : ${this._n(P)}.` };
     q.subs = [this._sub('Combien y a-t-il de facteurs strictement négatifs ?', String(K), [0, 1, 2, 3, 4, 5].filter(v => v !== K && Math.abs(v - K) <= 2).map(String), `Il y en a ${K}.`),
-      this._signSub(P, 'du produit'), this._last('Quel est le produit ?', q)];
+      this._signSub(P, 'du produit', `Le nombre de facteurs strictement négatifs est ${K % 2 ? 'impair' : 'pair'}`), this._last('Quel est le produit ?', q)];
     return q;
   },
 
@@ -77,7 +78,7 @@ Object.assign(RelKit._build, {
       : `Calcule le quotient : ${frac ? `⟦${this._n(a)}|${this._n(b)}⟧` : `${this._par(a)} ÷ ${this._par(b)}`}.`;
     const q = { prompt, ...this._num(Q, [-Q, s * M, -s * M], temp ? '°C' : ''),
       explain: `Les deux nombres sont ${Q > 0 ? 'de même signe, donc le quotient est positif' : 'de signes contraires, donc le quotient est négatif'} : on obtient ${this._n(Q)}.` };
-    q.subs = [this._signSub(Q, 'du quotient'), this._last('Quel est le quotient ?', q)];
+    q.subs = [this._signSub(Q, 'du quotient', this._same(a, b)), this._last('Quel est le quotient ?', q)];
     return q;
   },
 
@@ -162,4 +163,4 @@ Object.assign(RelKit._build, {
 });
 
 for (const [diff, kind] of [['medium', 'mult'], ['medium', 'product'], ['medium', 'quotient'], ['hard', 'priority'], ['hard', 'program'], ['medium', 'translate4'], ['medium', 'nature']])
-  ExerciseGenerators.KINDS[diff].push({ grade: 3, cat: 'relatif', make() { return RelKit.question(kind); } });
+  ExerciseGenerators.KINDS[diff].push({ grade: 3, cat: 'relatif', make() { return RelKit.tied(kind); } });
