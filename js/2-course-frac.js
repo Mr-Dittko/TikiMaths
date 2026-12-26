@@ -41,7 +41,7 @@ CHAPTERS.frac.course = [
       { p: 'On partage une bande de 1 m en 5 parts égales. Quelle fraction de mètre mesure une part ?', c: ['1/5', '5/1', '1/4', '1/6'], a: 0, e: 'Une part sur 5 parts égales mesure un cinquième de mètre, soit 1/5.' },
       { p: 'On partage une ficelle de 3 m en 4 morceaux égaux. Quelle fraction de mètre mesure un morceau ?', c: ['3/4', '4/3', '1/4', '3/7'], a: 0, e: 'Un morceau représente 1/4 de la ficelle, mais on demande sa longueur en mètres : 3 ÷ 4 = 3/4 m. On peut couper chaque mètre en 4 : un morceau reçoit 3 quarts de mètre.' }] },
     { t: 'text', k: 'discover', title: 'Placer 7/4', html: '① Le dénominateur est 4 : on partage chaque unité en 4 intervalles égaux.<br>② Chaque intervalle vaut 1/4 (un quart d’unité).<br>③ Le numérateur est 7 : on avance de 7 intervalles à partir de 0.', bar: { m: 'frac', line: { den: 4, max: 2, mark: 7, arcs: 7 } } },
-    { t: 'steps', title: 'Lire une abscisse', intro: 'Lis la fraction repérée par le point M, placé <strong>2 intervalles après 1</strong> quand l’unité vaut 5 intervalles.', steps: [
+    { t: 'steps', title: 'Lire une abscisse', intro: 'Lis la fraction repérée par le point M, placé <strong>2 graduations après 1</strong> quand l’unité vaut 5 intervalles.', steps: [
       'Entre 0 et 1, on compte 5 intervalles égaux : le dénominateur est 5.',
       'De 0 à 1, il y a déjà 5 intervalles : le nombre 1 correspond à 5/5.',
       'Le point M est 2 intervalles plus loin : 5 + 2 = 7 intervalles depuis 0.',
