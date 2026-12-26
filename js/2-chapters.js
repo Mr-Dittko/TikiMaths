@@ -37,8 +37,7 @@ const CHAPTERS = {
       2: ['ev1', 'ev2', 'ev3', 'ev4', 'ev4', 'ev5', 'ev5', 'half', 'rest', 'total'].map(frac => ({ frac })),
       3: ['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'total'].map(frac => ({ frac }))
     },
-    eval: ['irred', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'ev10'].map(frac => ({ frac })),   // 3e
-    trainTip: true   // après le dernier « À toi » d’une leçon : rappel de la section « S’entraîner »
+    eval: ['irred', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'ev10'].map(frac => ({ frac }))   // 3e
   },
 
   // Proportionnalité : 6e (5e à 3e à venir) ; leçons, jeux et évaluation

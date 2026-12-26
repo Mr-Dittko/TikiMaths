@@ -615,8 +615,8 @@ const bk = (async () => {
       });
     }
     { const tipOf = () => fakeRoot.find(n => n.className === 'traintip'), go = (ch, L, i) => { st.chapters[ch].pos = {}; UI.go('courseLesson', ch, L.id, i); };
-      check('rappel « S’entraîner » : une seule page par leçon de fractions, la dernière « À toi »', FR.filter(L => L.level).every(L => { const at = L.pages.map((p, i) => { go('frac', L, i); return tipOf().length ? i : -1; }).filter(i => i >= 0); return at.length === 1 && at[0] === L.pages.map(p => p.t).lastIndexOf('try'); }));
-      const PL = CHAPTERS.prop.course[0]; check('rappel « S’entraîner » : pas encore dans les autres chapitres', PL.pages.every((p, i) => { go('prop', PL, i); return !tipOf().length; })); st.chapters.prop.pos = {}; }
+      for (const ch of Object.keys(CHAPTERS)) { const bad = CHAPTERS[ch].course.filter(L => { const at = L.pages.map((p, i) => { go(ch, L, i); return tipOf().length ? i : -1; }).filter(i => i >= 0), last = L.pages.map(p => p.t).lastIndexOf('try'); return at.join() !== (last < 0 ? '' : String(last)) || (last >= 0 && !T.Chapters.lessonSpecs(L).length); });
+        check(`rappel « S’entraîner » (${ch}) : seulement sur le dernier « À toi », et la leçon a une série`, !bad.length, bad.map(L => L.id)); st.chapters[ch].pos = {}; } }
     st.chapters.frac.pos = {}; UI.go('courseLesson', 'frac', 'f5', FR.find(l => l.id === 'f5').pages.findIndex(p => p.t === 'try'));
     const next = () => fakeRoot.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0];
     const blocked = next().disabled; fakeRoot.find(n => n.tagName === 'button' && n.className === 'choice')[0].onclick();

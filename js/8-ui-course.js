@@ -41,8 +41,8 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? '✅ Terminer la leçon' : 'Suivant ➜', onclick: () => {
     if (sub < nChunks - 1) UI.go('courseLesson', id, lid, i, sub + 1);
     else if (last) { Chapters.markCourse(id, lid); UI.toast('Leçon terminée ✅'); UI.go('cours', id); } else UI.go('courseLesson', id, lid, i + 1); } });
-  // Dernier « À toi » de la leçon réussi ou corrigé : rappel de « S’entraîner » (chapitres avec `trainTip`)
-  const tip = c.trainTip && pg.t === 'try' && !pages.slice(i + 1).some(p => p.t === 'try') ? h('p', { class: 'traintip', role: 'status', hidden: true, text: '💪 Pour t’exercer encore : S’entraîner, puis choisis cette leçon.' }) : null;
+  // Dernier « À toi » de la leçon réussi ou corrigé : rappel de « S’entraîner » (tous les chapitres)
+  const tip = pg.t === 'try' && !pages.slice(i + 1).some(p => p.t === 'try') ? h('p', { class: 'traintip', role: 'status', hidden: true, text: '💪 Pour t’exercer encore : clique sur « S’entraîner » dans le menu du chapitre.' }) : null;
   let count = null;
   const showTip = () => { if (!tip.parentNode) return; tip.hidden = false;   // écran plein : on retire le numéro de page, puis on serre le texte, puis on retire le titre du bloc
     if (!UI.fits()) count.hidden = true;
