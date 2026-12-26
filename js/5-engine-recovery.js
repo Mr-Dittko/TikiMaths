@@ -15,9 +15,9 @@ const Recovery = {
     cahier: ['l1', 'l2', 'l3', 'l9', 'l7', 'l4', 'l5', 'l10', 'l11', 'l12', 'l8', 'l6', '', '', '', ''],   // 16 cases : bilans écrits
     lessons: ['part', 'whole', 'chain', 'rep'],                                   // 4 cases : leçons du Carnet
     manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },                  // 8 cases : manipulations
-    frac: { since: 2,   // bloc ajouté par la version 2 (20 cases : 17 leçons prévues et un peu de marge)
-      course: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13', 'f14', 'f15', 'f16', 'f17', 'f1b', 'fm', ''],
-      cahier: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13', 'f14', 'f15', 'f16', 'f17', 'f1b', 'fm', ''],
+    frac: { since: 2,   // bloc ajouté par la version 2 (20 cases, toutes prises : une leçon de plus demanderait un nouveau bloc)
+      course: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13', 'f14', 'f15', 'f16', 'f17', 'f1b', 'fm', 'f18'],
+      cahier: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'f13', 'f14', 'f15', 'f16', 'f17', 'f1b', 'fm', 'f18'],
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
     prop: { since: 3,   // bloc ajouté par la version 3 (24 cases : 19 leçons prévues, la fiche mémo et un peu de marge)

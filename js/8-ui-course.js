@@ -41,7 +41,14 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? '✅ Terminer la leçon' : 'Suivant ➜', onclick: () => {
     if (sub < nChunks - 1) UI.go('courseLesson', id, lid, i, sub + 1);
     else if (last) { Chapters.markCourse(id, lid); UI.toast('Leçon terminée ✅'); UI.go('cours', id); } else UI.go('courseLesson', id, lid, i + 1); } });
-  const unlock = () => { nextBtn.disabled = false; };
+  // Dernier « À toi » de la leçon réussi ou corrigé : rappel de « S’entraîner » (chapitres avec `trainTip`)
+  const tip = c.trainTip && pg.t === 'try' && !pages.slice(i + 1).some(p => p.t === 'try') ? h('p', { class: 'traintip', role: 'status', hidden: true, text: '💪 Pour t’exercer encore : S’entraîner, puis choisis cette leçon.' }) : null;
+  let count = null;
+  const showTip = () => { if (!tip.parentNode) return; tip.hidden = false;   // écran plein : on retire le numéro de page, puis on serre le texte, puis on retire le titre du bloc
+    if (!UI.fits()) count.hidden = true;
+    if (!UI.fits()) tip.parentNode.className = 'lp dense';
+    const head = !UI.fits() && document.querySelector('.lp .blk-h'); if (head) head.hidden = true; };
+  const unlock = () => { nextBtn.disabled = false; if (count && tip) { showTip(); if (typeof requestAnimationFrame === 'function') requestAnimationFrame(showTip); } };   // 2e mesure : la correction peut encore s’allonger
   if (seen) unlock();
   const block = (k, title, nodes, extra) => { const [ic, def] = BLOCKS[k] || ['📌', '']; return h('section', { class: 'blk ' + k + (extra ? ' ' + extra : '') }, h('h2', { class: 'blk-h' }, h('span', { 'aria-hidden': 'true', text: ic }), h('span', { text: ' ' + (title || def) })), nodes); };
   const body = [];
@@ -197,11 +204,11 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     };
     body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();
   }
-  UI.show(h('div', { class: 'lp' },
+  UI.show(h('div', { class: 'lp' + (L.dense ? ' dense' : '') },
     h('header', { class: 'top' }, h('h1', { text: L.title }), h('button', { class: 'icon-btn', 'aria-label': 'Quitter la leçon', text: '✕', onclick: () => UI.go('cours', id) })),
     h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': pages.length, 'aria-valuenow': i + 1, 'aria-label': `Page ${i + 1} sur ${pages.length}` }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * (i + 1) / pages.length) + '%' } })),
-    h('p', { class: 'count', text: `Page ${i + 1} / ${pages.length}` }),
-    body,
+    count = h('p', { class: 'count', text: `Page ${i + 1} / ${pages.length}` }),
+    body, tip,
     h('div', { class: 'pagefoot' },
       h('div', { class: 'row' }, i > 0 || sub > 0 ? h('button', { class: 'btn alt', text: '← Précédent', onclick: () => (sub > 0 ? UI.go('courseLesson', id, lid, i, sub - 1) : UI.go('courseLesson', id, lid, i - 1)) }) : h('button', { class: 'btn alt', text: 'Je connais déjà', onclick: () => { if (confirm('Valider cette leçon sans la faire ?')) { Chapters.markCourse(id, lid); UI.go('cours', id); } } })),
       nextBtn)));

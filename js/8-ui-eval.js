@@ -83,6 +83,7 @@ UI.screens.evalReview = function (id, i, k = 0, fresh) {
     h('div', { class: 'pagefoot' }, h('div', { class: 'row' },
       k > 0 ? h('button', { class: 'btn alt', text: '← Précédente', onclick: () => UI.go('evalReview', id, i, k - 1, fresh) }) : h('button', { class: 'btn alt', text: 'Résultat', onclick: () => UI.go('evalDetail', id, i, fresh) }),
       k < n - 1 ? h('button', { class: 'btn big', text: 'Suivante ➜', onclick: () => UI.go('evalReview', id, i, k + 1, fresh) }) : h('button', { class: 'btn big', text: 'Terminer', onclick: () => UI.go('evalDetail', id, i, fresh) })))));
+  if (!UI.fits()) document.querySelector('.lp').className += ' dense';
 };
 
 // Onglet Évaluations : historique de tous les chapitres

@@ -98,7 +98,10 @@ G.cats = null;
     ev6: q => calc(/égale à (.*) \?/.exec(q.prompt)[1]),
     ev7: q => after(q, ': '), ev8: q => after(q, ': '), ev9: q => after(q, ': '),
     ev10: q => { const [[a, b], [c, d]] = fr(q.prompt), v = nums(q.prompt.replace(/\d+\/\d+/g, ''))[0]; return v / ((1 - a / b) * (1 - c / d)); },
-    chain: q => { if (q.prompt.startsWith('Calcule')) return after(q, ': '); const [[a, b], [c, d], [e, f]] = fr(q.prompt); return q.prompt.startsWith('On ajoute') ? a / b + c / d * e / f : e / f - a / b * c / d; }
+    chain: q => { if (q.prompt.startsWith('Calcule')) return after(q, ': '); const [[a, b], [c, d], [e, f]] = fr(q.prompt); return q.prompt.startsWith('On ajoute') ? a / b + c / d * e / f : a / b - c / d * e / f; },
+    land: q => { const [[a, b], [c, d]] = fr(q.prompt), T1 = nums(q.prompt)[0]; return T1 * (1 - a / b) * (1 - c / d); },
+    ocean: q => { const [[a, b]] = fr(q.prompt), V = +/soit (\d+) km²/.exec(q.prompt)[1]; return V / ((1 - a / b) / (/la moitié/.test(q.prompt) ? 2 : 3)); },
+    pay: q => { const [[a, b]] = fr(q.prompt), n = ['deux', 'trois', 'quatre', 'cinq'].findIndex(w => q.prompt.includes(`en ${w} `)) + 2; return (1 - a / b) / n; }
   };
   { let trap = 0; const N = 4000; for (let i = 0; i < N; i++) { const q = FK.question('prop'), [a, b, c, d] = nums(q.prompt); if (a === c || (a > c) !== (a / b > c / d)) trap++; }
     check('fractions : au moins une comparaison sur deux piège celui qui ne compare que les numérateurs', trap > 0.55 * N, trap / N); }
@@ -131,7 +134,7 @@ G.cats = null;
         if (!q.subs.every(s => (s.choices ? s.right >= 0 && s.right < s.choices.length : s.answer ? (s.answer.signed ? s.answer.n !== 0 : s.answer.n > 0) && s.answer.d > 0 : Number.isInteger(s.v) && s.v > 0) && !/NaN|undefined/.test(s.t + s.e))) bad = q;
         if (q.answer) { const A = q.answer, typed = { s: A.n < 0 ? '−' : '', w: String(A.w), n: String(Math.abs(A.n)), d: String(A.d) }, last = q.subs[q.subs.length - 1].answer;
           if (!near((A.w || 0) + A.n / A.d, val(right)) || !T.Answer.frac(typed, A).ok || (T.Answer.frac(typed, A).note && kind !== 'mixed') || !last || last.n !== A.n || last.d !== A.d) bad = q; }   // la fraction attendue = le bon choix = la dernière étape
-        else if (!['equal', 'of', 'total', 'brevet'].includes(kind)) bad = q;
+        else if (!['equal', 'of', 'total', 'brevet', 'land', 'ocean'].includes(kind)) bad = q;
       }
       if (kind === 'brevet') { const [[a, b], [c, d]] = fr(q.prompt), first = a * q.val / b; if (!Number.isInteger(first) || !Number.isInteger(c * (q.val - first) / d) || q.val < 40 || q.val > 300) bad = q; }   // quantités entières à chaque étape
       if ((kind === 'div' || kind === 'chain') && q.answer.d === 1) bad = q;   // jamais de résultat entier
@@ -141,6 +144,13 @@ G.cats = null;
     }
     check('fractions : générateur ' + kind, !bad, JSON.stringify(bad));
   }
+  // f18 : énoncés exacts des sujets (réponses recalculées à la main)
+  { const X = k => FK.question(k, { exam: true }), L = X('land'), O = X('ocean'), P = X('pay');
+    check('brevet f18 : Nouvelle-Calédonie 2008 (1/2, 20 ha)', valid(L) && L.val === 20 && L.subs[1].answer.n === 1 && L.subs[1].answer.d === 2);
+    check('brevet f18 : Polynésie 2016 (6/17, 510 millions de km²)', valid(O) && O.val === 510 && O.subs[1].answer.n === 6 && O.subs[1].answer.d === 17);
+    check('brevet f18 : Centres étrangers 2024 (4/15, choix du sujet)', valid(P) && P.choices[P.answerIndex] === '4/15' && [...P.choices].sort().join() === '1/15,12/5,3/5,4/15'); }
+  { let ok = true; for (let i = 0; i < 1500; i++) { const q = FK.question('mult'), g = (a, b) => (b ? g(b, a % b) : a), n = nums(q.prompt), [A, B, C2, D] = q.prompt.startsWith('Calcule') ? n : fr(q.prompt).flat(); if (q.subs[1].v !== g(A * C2, B * D) || !/plus grand/.test(q.subs[1].t)) ok = false; }
+    check('fractions f12 : l’étape 2 a une seule bonne réponse (le plus grand facteur)', ok); }
   { const seen = new Set(); G.cats = ['fraction']; let kept = true; for (let i = 0; i < 1500; i++) { const q = G.forCat('fraction'); if (/demi-droite|point M|Quel point|piste graduée|règle/.test(q.prompt)) { kept = kept && !!q.figure; seen.add(q.key); } } G.cats = null; check('fractions : le dessin suit la question (et la clé distingue les dessins)', kept && seen.size > 10, seen.size); }
   G.cats = ['fraction']; let only = true; for (let i = 0; i < 100; i++) { const q = G.generate('medium'); only = only && q.cat === 'fraction' && valid(q); }
   const f1 = G.forCat('fraction'); G.cats = null;
@@ -589,13 +599,13 @@ const bk = (async () => {
   check('migration : leçons inconnues ignorées', Object.keys(T.Storage.migrate({ chapters: { pct: { course: { l1: true, zz: true } } } }).chapters.pct.course).join() === 'l1,l2,l3,l9,l7,l4,l5,l10,l11,l12,l8,l6');
   // --- Chapitre Fractions : cours (lot 1, 6e) ---
   { const FR = CHAPTERS.frac.course, st = T.getState();
-    check('fractions : 6e f1, f1b, f2 à f6, 5e f7 à f9, 4e f10 à f15, 3e f16 et f17, puis la fiche mémo', FR.map(l => l.id).join() === 'f1,f1b,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,f16,f17,fm' && FR.every(l => l.level === (l.id === 'fm' ? undefined : /f1[67]/.test(l.id) ? '3e' : /f1[0-5]/.test(l.id) ? '4e' : /f[789]/.test(l.id) ? '5e' : '6e')));
+    check('fractions : 6e f1, f1b, f2 à f6, 5e f7 à f9, 4e f10 à f15, 3e f16 à f18, puis la fiche mémo', FR.map(l => l.id).join() === 'f1,f1b,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,f16,f17,f18,fm' && FR.every(l => l.level === (l.id === 'fm' ? undefined : /f1[678]/.test(l.id) ? '3e' : /f1[0-5]/.test(l.id) ? '4e' : /f[789]/.test(l.id) ? '5e' : '6e')));
     check('fiche mémo : une ligne par leçon, dans l’ordre du cours', FR[FR.length - 1].pages.flatMap(p => p.parts.map(x => x.lid)).join() === FR.slice(0, -1).map(l => l.id).join());
     { const num = t => { const neg = t.startsWith('−'), x = neg ? t.slice(1) : t, f = /^(\d+)\/(\d+)$/.exec(x), v = f ? f[1] / f[2] : /^\d+(,\d+)?$/.test(x) ? +x.replace(',', '.') : NaN; return neg ? -v : v; };
       const dup = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').flatMap(p => p.qs)).filter(q => { const v = q.c.map(num).filter(x => !Number.isNaN(x)); return !Array.isArray(q.a) && new Set(v).size !== v.length && !/irréductible/.test(q.p); });   // sauf « forme irréductible » : les pièges sont égaux mais encore simplifiables
       check('quiz des cours : jamais deux choix de même valeur', !dup.length, dup.map(q => q.p)); }
     for (const L of FR.filter(l => l.level)) {
-      check(`leçon ${L.id} : objectif, démonstration avec statut, piège, texte à trous, bilan, vérification`, L.pages[0].k === 'goal' && L.pages.some(p => p.k === 'proof' && /<em>[^<]*(admise|démontrée|vérifiée)/.test(p.html)) && ['cloze', 'cahier'].every(t => L.pages.some(p => p.t === t)) && L.pages.some(p => p.k === 'trap') && L.pages[L.pages.length - 1].title === 'Je vérifie');
+      check(`leçon ${L.id} : objectif, démonstration avec statut, piège, texte à trous, bilan, vérification`, L.pages[0].k === 'goal' && (L.id === 'f18' || L.pages.some(p => p.k === 'proof' && /<em>[^<]*(admise|démontrée|vérifiée)/.test(p.html))) && ['cloze', 'cahier'].every(t => L.pages.some(p => p.t === t)) && L.pages.some(p => p.k === 'trap') && L.pages[L.pages.length - 1].title === 'Je vérifie');
       L.pages.forEach((pg, i) => {
         if (pg.t === 'quiz') check(`${L.id} p${i + 1} : quiz à 4 choix distincts`, pg.qs.every(q => q.c.length === 4 && new Set(q.c).size === 4 && (Array.isArray(q.a) || q.a === 0) && q.e));
         if (pg.t === 'cloze') check(`${L.id} p${i + 1} : texte à trous (trous définis, mots pièges différents, exemple)`, pg.parts.every(x => x.ex && Object.keys(x.blanks).every(k => x.text.includes(`{{${k}}}`)) && x.distract.every(d => !Object.values(x.blanks).includes(d))));
@@ -604,11 +614,14 @@ const bk = (async () => {
         st.chapters.frac.pos = {}; UI.go('courseLesson', 'frac', L.id, i); check(`${L.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page'), fakeRoot.text.slice(0, 80));
       });
     }
+    { const tipOf = () => fakeRoot.find(n => n.className === 'traintip'), go = (ch, L, i) => { st.chapters[ch].pos = {}; UI.go('courseLesson', ch, L.id, i); };
+      check('rappel « S’entraîner » : une seule page par leçon de fractions, la dernière « À toi »', FR.filter(L => L.level).every(L => { const at = L.pages.map((p, i) => { go('frac', L, i); return tipOf().length ? i : -1; }).filter(i => i >= 0); return at.length === 1 && at[0] === L.pages.map(p => p.t).lastIndexOf('try'); }));
+      const PL = CHAPTERS.prop.course[0]; check('rappel « S’entraîner » : pas encore dans les autres chapitres', PL.pages.every((p, i) => { go('prop', PL, i); return !tipOf().length; })); st.chapters.prop.pos = {}; }
     st.chapters.frac.pos = {}; UI.go('courseLesson', 'frac', 'f5', FR.find(l => l.id === 'f5').pages.findIndex(p => p.t === 'try'));
     const next = () => fakeRoot.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0];
     const blocked = next().disabled; fakeRoot.find(n => n.tagName === 'button' && n.className === 'choice')[0].onclick();
     check('fractions : comparaison en 4 choix, Suivant débloqué après réponse', blocked && !next().disabled);
-    check('fractions : série par leçons (10 questions distinctes)', T.Chapters.seriesLessons('frac').every(L => T.Chapters.series('frac', [L.id]).length === 10) && T.Chapters.seriesLessons('frac').length === 18);
+    check('fractions : série par leçons (10 questions distinctes)', T.Chapters.seriesLessons('frac').every(L => T.Chapters.series('frac', [L.id]).length === 10) && T.Chapters.seriesLessons('frac').length === 19 && T.Chapters.series('frac', ['f18']).every(q => q.prompt.startsWith('Type brevet.')));
     check('fractions : série enregistrée sous la compétence (étape « S’entraîner »)', (() => { st.sessions = []; UI.launch({ serie: { id: 'frac', lids: ['f1'] } }); for (let k = 0; k < 10; k++) { T.Session.answer(0); T.Session.next(); } return st.sessions.length === 1 && st.sessions[0].cat === 'fraction' && T.Chapters.steps('frac')[1].done; })());
     check('fractions : cours, entraînement et évaluation', T.Chapters.steps('frac').map(x => x.key).join() === 'cours,train,eval');
     UI.go('chapters'); check('liste des chapitres : pourcentages et fractions', fakeRoot.text.includes('Les pourcentages') && fakeRoot.text.includes('Les fractions'));
@@ -617,11 +630,11 @@ const bk = (async () => {
     UI.go('cours', 'frac'); check('cours fractions : liste sans NaN', fakeRoot.text.includes('La fraction comme quotient') && !/NaN|undefined/.test(fakeRoot.text));
     UI.go('manip', 'frac'); check('entraînement fractions : série, pas de jeux', fakeRoot.text.includes('Série d’exercices') && !fakeRoot.text.includes('Coloriage'));
     UI.go('serie', 'frac'); const rows = () => fakeRoot.find(n => n.tagName === 'button' && n.className.includes('serow')).length, tab = x => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice') && n.text.startsWith(x) && !n.className.includes('serow'))[0];
-    const seen = ['6e', '5e', '4e', '3e'].map(x => { tab(x).onclick(); return rows(); }); check('série fractions : un onglet par classe (7, 3, 6 et 2 leçons)', seen.join() === '7,3,6,2', seen);
-    UI.go('cahier', 'frac'); check('cahier fractions : 18 bilans, onglets des chapitres', fakeRoot.text.includes('0 / 18 bilans') && fakeRoot.text.includes('Pourcentages'));
+    const seen = ['6e', '5e', '4e', '3e'].map(x => { tab(x).onclick(); return rows(); }); check('série fractions : un onglet par classe (7, 3, 6 et 3 leçons)', seen.join() === '7,3,6,3', seen);
+    UI.go('cahier', 'frac'); check('cahier fractions : 19 bilans, onglets des chapitres', fakeRoot.text.includes('0 / 19 bilans') && fakeRoot.text.includes('Pourcentages'));
     check('migration : dernier chapitre', T.Storage.migrate({ lastChapter: 'zz' }).lastChapter === 'pct' && T.Storage.migrate({ lastChapter: 'frac' }).lastChapter === 'frac' && T.Storage.migrate({ version: 11 }).chapters.frac.evals.length === 0);
     { T.Review._cache = null; const it = T.Review.inGroup('frac'); check('relecture : pages du cours fractions', it.some(x => x.id === 'chap.cours.f1.p1') && it.every(x => x.title.startsWith('Fractions · ')) && T.Review.inGroup('chap').some(x => x.id === 'chap.cours.l1.p1')); }
-    { const lvl = { quotient: 1, ev1: 1, ev2: 1, ev3: 1, compare: 1, addsub: 1, ev4: 2, ev5: 2, half: 2, rest: 2, total: 2, ev6: 3, ev7: 3, ev8: 3, ev9: 3, ev10: 4 }, keep = st.settings.grade; let ok = true, detail = '';
+    { const lvl = { quotient: 1, ev1: 1, ev2: 1, ev3: 1, compare: 1, addsub: 1, read: 1, place: 1, equal: 1, simplify: 1, irred: 4, ev4: 2, ev5: 2, half: 2, rest: 2, total: 2, ev6: 3, ev7: 3, ev8: 3, ev9: 3, ev10: 4 }, keep = st.settings.grade; let ok = true, detail = '';
       for (let g = 1; g <= 4; g++) { st.settings.grade = g; for (let t = 0; t < 60; t++) { const specs = T.Chapters.evalSpecs('frac'), e = T.Evaluation.start('frac'), sigs = new Set(e.qs.map(q => q.prompt)); if (specs.length !== 10 || e.qs.length !== 10 || specs.some(s => !(lvl[s.frac] <= g)) || sigs.size !== 10) { ok = false; detail = g + ' ' + sigs.size; } } }
       check('évaluation fractions : 10 questions distinctes, jamais au-dessus de la classe de l’élève', ok, detail);
       st.settings.grade = 1; const before = st.chapters.frac.evals.length; T.Evaluation.start('frac'); for (let i = 0; i < 10; i++) { T.Evaluation.pick(T.Evaluation.question().answerIndex); T.Evaluation.next(); } const att = T.Evaluation.finish(); check('évaluation fractions : réussie en 6e, elle compte pour la validation', att.passed && st.chapters.frac.evals.length === before + 1 && st.chapters.frac.passDays.length === 1);

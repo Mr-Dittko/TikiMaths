@@ -33,11 +33,12 @@ const CHAPTERS = {
     ],
     // Évaluation : chaque élève n'a que des questions de sa classe et des classes inférieures (1 = 6e … 4 = 3e)
     evalByGrade: {
-      1: ['ev1', 'ev1', 'ev2', 'ev2', 'ev3', 'ev3', 'compare', 'compare', 'addsub', 'addsub'].map(frac => ({ frac })),
+      1: ['ev1', 'ev2', 'read', 'place', 'equal', 'simplify', 'ev3', 'compare', 'addsub', 'addsub'].map(frac => ({ frac })),
       2: ['ev1', 'ev2', 'ev3', 'ev4', 'ev4', 'ev5', 'ev5', 'half', 'rest', 'total'].map(frac => ({ frac })),
       3: ['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'total'].map(frac => ({ frac }))
     },
-    eval: ['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'ev10'].map(frac => ({ frac }))   // 3e : les 10 modèles
+    eval: ['irred', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6', 'ev7', 'ev8', 'ev9', 'ev10'].map(frac => ({ frac })),   // 3e
+    trainTip: true   // après le dernier « À toi » d’une leçon : rappel de la section « S’entraîner »
   },
 
   // Proportionnalité : 6e (5e à 3e à venir) ; leçons, jeux et évaluation

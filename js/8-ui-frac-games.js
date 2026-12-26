@@ -19,15 +19,15 @@ UI.screens.manipSight = function (id, idx) {
   const check = () => {
     if (!cut) { msg = 'Choisis d’abord en combien couper l’unité.'; return draw(); }
     const r = G.sightCheck(t, cut, pos); tries++; ok = r.ok;
-    if (r.ok) { solved++; over = true; msg = `✅ Exactement sur ${t.n}/${t.d} : ${pos} pas de ⟦1|${cut}⟧ depuis 0.`; }
-    else if (tries >= C.SIGHT_TRIES) { over = true; cut = t.d; pos = t.n; msg = `La bonne place : on coupe en ${t.d}, puis on avance de ${t.n} pas depuis 0.`; }
-    else msg = r.why === 'cut' ? `En coupant en ${cut}, on ne peut pas tomber exactement sur ${t.n}/${t.d}. Choisis une autre graduation.` : `Pas encore : compte les pas depuis 0. Chaque pas vaut ⟦1|${cut}⟧.`;
+    if (r.ok) { solved++; over = true; msg = `✅ Exactement sur ${t.n}/${t.d} : on a avancé de ${pos} intervalle${pos > 1 ? 's' : ''} de ⟦1|${cut}⟧ depuis 0.`; }
+    else if (tries >= C.SIGHT_TRIES) { over = true; cut = t.d; pos = t.n; msg = `La bonne place : on coupe en ${t.d}, puis on avance de ${t.n} intervalle${t.n > 1 ? 's' : ''} depuis 0.`; }
+    else msg = r.why === 'cut' ? `En coupant en ${cut}, on ne peut pas tomber exactement sur ${t.n}/${t.d}. Choisis un autre découpage.` : `Pas encore : compte les intervalles depuis 0. Chaque intervalle vaut ⟦1|${cut}⟧.`;
     draw();
   };
   const move = k => { if (over || !cut) return; pos = Math.max(0, Math.min(C.SIGHT_MAX * cut, pos + k)); msg = ''; draw(); };
   const draw = () => {
     const steps = C.SIGHT_MAX * (cut || 1), at = i => (100 * i / steps) + '%';
-    const line = h('div', { class: 'sline', role: 'img', 'aria-label': cut ? `Demi-droite de 0 à ${C.SIGHT_MAX}, chaque unité coupée en ${cut}. Tiki est au trait ${pos}.` : `Demi-droite de 0 à ${C.SIGHT_MAX}` },
+    const line = h('div', { class: 'sline', role: 'img', 'aria-label': cut ? `Demi-droite de 0 à ${C.SIGHT_MAX}, chaque unité coupée en ${cut}. Tiki est sur la graduation numéro ${pos} après 0.` : `Demi-droite de 0 à ${C.SIGHT_MAX}` },
       h('div', { class: 'sline-in' },
         Array.from({ length: steps + 1 }, (_, i) => { const unit = i % (cut || 1) === 0; return h('i', { class: 'stick' + (unit ? ' unit' : ''), style: { left: at(i) } }); }),
         Array.from({ length: C.SIGHT_MAX + 1 }, (_, u) => h('span', { class: 'slab', style: { left: (100 * u / C.SIGHT_MAX) + '%' }, text: String(u) })),
@@ -38,7 +38,7 @@ UI.screens.manipSight = function (id, idx) {
       h('p', { class: 'muted small', text: 'Coupe l’unité en…' }),
       h('div', { class: 'g-row six', role: 'group', 'aria-label': 'Couper l’unité en' }, G.CUTS.map(k => h('button', { class: 'choice' + (cut === k ? ' selected' : ''), 'aria-pressed': String(cut === k), disabled: over, text: String(k), onclick: () => { cut = k; pos = 0; msg = ''; draw(); } }))),
       line,
-      h('div', { class: 'g-row four' }, [[-(cut || 1), '−1', 'Reculer d’une unité'], [-1, '◀', 'Reculer d’un pas'], [1, '▶', 'Avancer d’un pas'], [cut || 1, '+1', 'Avancer d’une unité']].map(([k, label, aria]) => h('button', { class: 'btn alt', 'aria-label': aria, text: label, disabled: over || !cut, onclick: () => move(k) }))),
+      h('div', { class: 'g-row four' }, [[-(cut || 1), '−1', 'Reculer d’une unité'], [-1, '◀', 'Reculer d’un intervalle'], [1, '▶', 'Avancer d’un intervalle'], [cut || 1, '+1', 'Avancer d’une unité']].map(([k, label, aria]) => h('button', { class: 'btn alt', 'aria-label': aria, text: label, disabled: over || !cut, onclick: () => move(k) }))),
       h('p', { class: 'msg ' + (ok ? 'ok' : 'ko'), role: 'status', text: msg }),
       over ? h('button', { class: 'btn big', text: solved >= C.SIGHT_ROUNDS ? 'Terminer' : 'Fraction suivante', onclick: () => (solved >= C.SIGHT_ROUNDS ? game.win('Tu vises juste !') : next()) })
         : h('button', { class: 'btn big', text: 'Placer ici', onclick: check })));

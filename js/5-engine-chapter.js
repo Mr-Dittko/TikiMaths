@@ -90,7 +90,7 @@ const Chapters = {
     if (spec.rel) { const k = Array.isArray(spec.rel) ? G._pick(spec.rel) : spec.rel; q = RelKit.question(k, spec.o); q.ref = { rel: k, o: spec.o }; }
     else if (spec.prop) { const k = Array.isArray(spec.prop) ? G._pick(spec.prop) : spec.prop; q = PropKit.question(k); q.ref = { prop: k }; }   // une liste : un modèle au hasard
     else if (spec.lit) { q = LitKit.question(spec.lit, spec.o); q.ref = { lit: spec.lit, o: spec.o }; }
-    else if (spec.frac) { q = FracKit.question(spec.frac); q.ref = { frac: spec.frac }; }
+    else if (spec.frac) { q = FracKit.question(spec.frac, spec.o); q.ref = spec.o ? { frac: spec.frac, o: spec.o } : { frac: spec.frac }; }
     else if (spec.coef) { q = CoefKit.question(spec.coef); q.ref = { coef: spec.coef }; }
     else if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }
     else { const m = spec.g || G.pickModel(spec.gen, spec.d); q = G.fromModel(m[0], m[1]); q.ref = { g: m }; }
@@ -102,8 +102,8 @@ const Chapters = {
   minGrade(L) { const i = CONFIG.GRADE_LABELS.indexOf(L.level); return i < 0 ? 1 : i + 1; },
   // Place d'une leçon pour un élève de classe g : -1 rappel (niveau inférieur), 0 son niveau (ou bilan sans niveau), 1 à venir
   relOf(L, g) { if (!L.level) return 0; const m = this.minGrade(L); return m < g ? -1 : m === g ? 0 : 1; },
-  // Descriptions de questions d'une leçon (celles de ses pages « À toi »), sans doublon
-  lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const k = JSON.stringify(p.spec); if (!seen.has(k)) { seen.add(k); out.push(p.spec); } } return out; },
+  // Descriptions de questions d'une leçon (celles de ses pages « À toi », ou `serie` si la page a un énoncé fixe), sans doublon
+  lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const s = p.serie || p.spec, k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out; },
   // Leçons proposées dans le menu des séries (celles qui ont des exercices)
   seriesLessons(id) { return CHAPTERS[id].course.filter(L => this.lessonSpecs(L).length); },
   // Série de n questions tirées des leçons choisies (tour à tour, sans doublon d'énoncé)
