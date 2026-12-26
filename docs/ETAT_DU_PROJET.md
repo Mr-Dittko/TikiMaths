@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 101 (26/12/2026). Tests : `node tests/run.js` → OK (2829 vérifications).
+Dernière mise à jour : build 102 (26/12/2026). Tests : `node tests/run.js` → OK (2832 vérifications).
 
 **Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral. **À venir** : Équations, Géométrie.
 
@@ -9,8 +9,9 @@ Dernière mise à jour : build 101 (26/12/2026). Tests : `node tests/run.js` →
 - **Audit** : leçons, quiz (à plusieurs réponses compris), exercices et sous-questions, évaluation, jeux : bonne réponse, 4 choix distincts, réponse au clavier, vocabulaire (§ 5), écran 360 × 740. Un sondage antérieur n’a cherché que les choix égaux en valeur.
 - **Problème de brevet** : chaque chapitre se termine par une leçon de niveau 3e. **Fractions : fait** (`f18`, sources dans `docs/contenu/fractions_brevet.md` ; les annales de l'APMEP suffisent pour citer l'année et le centre). Ailleurs : à proposer à partir des sujets officiels, partie concernée seulement si elle se comprend seule ; année et centre seulement si le sujet officiel a été lu, sinon « type brevet ».
 - **Liste des problèmes et énoncés proposés d’abord, accord du propriétaire ensuite.**
-- **Rappel « S'entraîner »** après le dernier « À toi » de chaque leçon : `trainTip: true` dans `js/2-chapters.js`. Fractions seulement pour l'instant ; le propriétaire pense le généraliser ensuite.
-- Code de reprise : les 20 cases des fractions sont toutes prises ; une leçon de plus demanderait un nouveau bloc.
+- **Prompt d'audit** : `docs/PROMPT_AUDIT.md` (audit complet, puis accord du propriétaire avant toute modification). Fractions : fait ; restent proportionnalité, relatifs, pourcentages, calcul littéral.
+- **Rappel « S'entraîner »** après le dernier « À toi » de chaque leçon, dans tous les chapitres (`js/8-ui-course.js`, build 102).
+- Code de reprise, places libres : fractions 0, relatifs 2, calcul littéral 1, proportionnalité 4, pourcentages 4.
 - En attente : relecture du clavier sur téléphone.
 
 **Historique récent** : calcul littéral, découpage et corrections dans `docs/contenu/calcul_litteral_*.md` (builds 89 à 93 ; préférences : `docs/BRIEF_GEMINI.md` § 10 ; tandem : `contenu/PROMPT_GEMINI_tandem.md`). Clavier de l’app : builds 95 à 98 (§ 5). Builds 99 et 100 : « graduation » et « intervalle ».
