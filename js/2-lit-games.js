@@ -57,10 +57,10 @@ const LitGames = {
     const shown = inner.map((x, n) => (x.s < 0 ? ' − ' : n ? ' + ' : '') + x.t).join('');
     return { round, kind: 'signs', text: `Enlève les parenthèses : ${a}x ${plus ? '+' : '−'} (${shown}). Règle chaque signe.`, head: `${a}x`, terms: inner.map(x => x.t), start: inner.map(x => x.s), target: inner.map(x => (plus ? x.s : -x.s)), plus };
   },
-  detectPick(t, main) { return { ok: main, why: main ? `C’est la dernière opération : l’expression est ${t.nature}.` : `Calcule pour x = 3 : à la fin, il reste ${t.last}. Cherche ce signe.` }; },
+  detectPick(t, main) { return { ok: main, why: main ? `C’est la dernière opération : l’expression est ${t.nature}.` : `Pour x = 3, le dernier calcul est ${t.last} : l’expression est ${t.nature}.` }; },
   detectCheck(t, s) {
     const ok = t.target.every((v, n) => s.signs[n] === v);
-    return { ok, why: ok ? (t.plus ? 'Après un signe plus, les signes sont gardés.' : 'Après un signe moins, chaque terme change de signe.') : (t.plus ? 'Un signe plus précède la parenthèse : que deviennent les signes ?' : 'Un signe moins précède la parenthèse : chaque terme est concerné.') };
+    return { ok, why: ok ? (t.plus ? 'Après un signe plus, les signes sont gardés.' : 'Après un signe moins, chaque terme change de signe.') : (t.plus ? 'Un signe plus précède la parenthèse : les signes sont gardés. Regarde la correction.' : 'Un signe moins précède la parenthèse : chaque terme change de signe. Regarde la correction.') };
   },
 
   // ---------- La grille de double distributivité ----------

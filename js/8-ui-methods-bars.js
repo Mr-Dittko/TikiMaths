@@ -22,11 +22,20 @@ Object.assign(UI, {
       return `Demi-droite graduée de 0 à ${l.max}, chaque unité partagée en ${l.den} parts égales.${pts}`;
     }
     if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
+    if (bar.motif) { const m = bar.motif; return `Motif dessiné : ${[1, 2, 3].map(n => `étape ${n}, ${m.a * n + m.b} ${m.obj}`).join(' ; ')}.`; }
     if (bar.guide) return `Guide-âne : ${bar.guide.parts + 1} droites parallèles numérotées de 0 à ${bar.guide.parts}. Le segment [AB] de ${bar.guide.total} va de la droite 0 à la droite ${bar.guide.parts}.`;
     if (bar.cross) { const [a, b, c, d] = bar.cross; return `Produits en croix des fractions ${a} sur ${b} et ${c} sur ${d} : ${a} fois ${d} égale ${a * d}, et ${b} fois ${c} égale ${b * c}.`; }
     if (bar.squares) { const s = bar.squares; return `Carré coupé en ${s.cols} colonnes et ${s.rows} lignes : ${s.col} colonnes colorées, ${s.row} lignes hachurées, ${s.col * s.row} cases sur ${s.cols * s.rows} sont les deux à la fois.`; }
     if (bar.chart) return `Diagramme en barres, ${bar.n} barres : ${L.join(', ')}.${bar.chart.line ? ` Repère : ${bar.chart.line.label}.` : ''}`;
     return `Schéma en barre de ${bar.n} parties${bar.top ? ` (${String(bar.top).replace(/<[^>]*>/g, '')})` : ''} : ${L.join(', ')}. ${bar.lit.length} partie${bar.lit.length > 1 ? 's' : ''} colorée${bar.lit.length > 1 ? 's' : ''}.${bar.lit2 && bar.lit2.length ? ` ${bar.lit2.length} autre${bar.lit2.length > 1 ? 's' : ''} d’une seconde couleur.` : ''}`;
+  },
+
+  // Trois étapes d'un motif : une colonne fixe de b éléments, puis une colonne de a éléments par étape
+  methodMotifHtml(bar) {
+    const { a, b, square } = bar.motif, rows = Math.max(a, b);
+    const one = (c, r) => (square ? `<rect x="${12 * c + 1}" y="${12 * (rows - 1 - r) + 1}" width="10" height="10"/>` : `<circle cx="${12 * c + 6}" cy="${12 * (rows - 1 - r) + 6}" r="4.5"/>`);
+    const step = n => { let o = ''; for (let r = 0; r < b; r++) o += one(0, r); for (let c = 1; c <= n; c++) for (let r = 0; r < a; r++) o += one(c, r); return `<div><svg viewBox="0 0 ${12 * (n + 1)} ${12 * rows}" aria-hidden="true">${o}</svg><span>Étape ${n}</span></div>`; };
+    return `<div class="mmotif">${[1, 2, 3].map(step).join('')}</div>`;
   },
 
   // Dessin qui fait partie d'un énoncé (question de fractions)
@@ -49,6 +58,7 @@ Object.assign(UI, {
     if (bar.plane) return this.methodPlaneHtml(bar);
     if (bar.line) return this.methodLineHtml(bar);
     if (bar.seg) return this.methodSegHtml(bar);
+    if (bar.motif) return this.methodMotifHtml(bar);
     if (bar.guide) return this.methodGuideHtml(bar);
     if (bar.cross) return this.methodCrossHtml(bar);
     if (bar.squares) return this.methodSquaresHtml(bar);

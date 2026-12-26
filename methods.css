@@ -467,3 +467,8 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .lp .btn.traintip { margin:4px 0 0; min-height:44px; padding:6px; } .lp .btn.backbtn { width:auto; margin:0; padding:4px 10px; min-height:44px; } .lp .link.revise { min-height:44px; margin:0; padding:0; }
 .lp.dense .prompt, .lp.dense .blk p, .lp.dense .ex-steps, .lp.dense .ev-item p { font-size:1rem; line-height:1.4; }
 .lp.dense .ev-item { margin:6px 0; padding:4px 10px; } .lp.dense .ev-item p { margin:3px 0; } .lp.dense .explain { padding:4px 10px; } .lp.dense .choices { gap:6px; } .lp.dense .choice { padding-top:6px; padding-bottom:6px; }
+/* Calcul littéral : trois étapes d'un motif (leçon c1), rectangles d'aires (c8, c17) */
+.mmotif { display:flex; justify-content:space-around; align-items:flex-end; text-align:center; }
+.mmotif svg { display:block; height:64px; max-width:100%; margin:0 auto 2px; fill:var(--accent); }
+.mmotif span { font-size:0.889rem; }
+.wfig .mmotif svg { height:44px; }

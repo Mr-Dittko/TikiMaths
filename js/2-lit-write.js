@@ -128,7 +128,7 @@ const LitWrite = {
   // ---------- quelles questions s’écrivent ---------- (c5, c6, c10 : on choisit un jugement, pas de clavier)
   KINDS: { m1a: 'num', m1b: 'num', p2a: 'equal', p2b: 'equal', s3a: 'short', s3b: 'short', v4a: 'num', v4b: 'num', r7a: 'expand', r7b: 'expand', d8a: 'expand', d8b: 'expand', f9a: 'strict', f9b: 'max', g11a: 'strict', g11b: 'expand',
     w12a: 'expand', w12b: 'expand', w13a: 'expand', w13b: 'expand', w14a: 'expand', w14b: 'expand', w15a: 'max', w15b: 'strict', w16a: 'expand', w16b: 'strict',
-    y17a: 'expand', y17b: 'expand', y18a: 'expand', y18b: 'expand', y19a: 'expand', y19b: 'num', y20a: 'expand', y20b: 'expand', y21a: 'product', y21b: 'product', y22a: 'num', y22b: 'simple' },
+    y17a: 'expand', y17b: 'expand', y18a: 'expand', y18b: 'expand', y19a: 'expand', y19b: 'num', y20a: 'expand', y20b: 'expand', y21a: 'product', y21b: 'product', y22a: 'num', y22b: 'simple', z23a: 'expand', z23b: 'expand', z23c: 'expand' },
   _spec(mode, target) {
     const t = this.parse(target);
     if (!t) return null;                                   // « Vraie… », « multiple de 3 » : on garde les choix
@@ -146,7 +146,7 @@ const LitWrite = {
     if (top) q.write = mode === 'simple' ? { mode, target: String(right) } : top;
     for (const s of q.subs || []) {
       const t = String(s.choices[s.right]);
-      s.write = t === String(right) && q.write ? q.write : this._spec(mode, t);
+      s.write = s.as ? { mode: s.as, target: t } : t === String(right) && q.write ? q.write : this._spec(mode, t);   // s.as : mode imposé par le générateur
       if (s.write && s.t.includes('est le carré de')) s.write = { ...s.write, sign: true };   // −3 est aussi une réponse juste
     }
     return q;

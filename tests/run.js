@@ -977,11 +977,11 @@ const relDone = bk.then(() => {
   let ko = null; const kinds = Object.keys(W.KINDS);
   for (const kind of kinds) for (let i = 0; i < 600 && !ko; i++) {
     const q = T.LitKit.question(kind), specs = [q.write, ...(q.subs || []).map(s => s.write)].filter(Boolean), { keys } = W.keys(q);
-    if ((!q.write && kind !== 'w16b') || (q.write && q.write.target !== String(q.choices[q.answerIndex]))) ko = [kind, q];
+    if ((!q.write && !['w16b', 'z23c'].includes(kind)) || (q.write && q.write.target !== String(q.choices[q.answerIndex]))) ko = [kind, q];
     for (const w of specs) { const typed = w.target.replace(/\s/g, ''), tok = typed.match(/[a-z]²|./g);
       if (W.check(w.target, w).state !== 'ok' || !tok.every(k => keys.includes(k) || (k.length === 2 && keys.includes(k[0]) && keys.includes('²')))) ko = [kind, w, keys, W.check(w.target, w)]; }
   }
-  check('réponse écrite : la bonne réponse est acceptée et peut se taper (19 leçons)', !ko, JSON.stringify(ko));
+  check('réponse écrite : la bonne réponse est acceptée et peut se taper (20 leçons)', !ko, JSON.stringify(ko));
   check('réponse écrite : les deux « À toi » de 19 leçons', T.CHAPTERS.lit.course.filter(l => l.pages.filter(p => p.write).length === 2).length === 19); }
 // Réponse écrite en nombres relatifs : la bonne réponse est acceptée et se tape au pavé + et −
 { const W = T.LitWrite; let ko = null; const done = new Set();
@@ -1014,8 +1014,8 @@ const relDone = bk.then(() => {
   // valeur d'une expression en x (ou a, n…), pour repérer deux choix égaux écrits différemment
   const val = s => { if (!/^[0-9xyabmn ²³()+−×,]+$/.test(s)) return s; const js = s.replace(/,/g, '.').replace(/−/g, '-').replace(/×/g, '*').replace(/²/g, '**2').replace(/³/g, '**3').replace(/(\d|[xyabmn]|\))(?=\s*[xyabmn(])/g, '$1*');
     try { const f = Function('x', 'y', 'a', 'b', 'm', 'n', 'return ' + js); return [f(1.7, 2.9, 3.1, 4.3, 5.9, 7.1), f(2.3, 5.3, 1.9, 6.7, 3.7, 4.1)].map(v => v.toFixed(6)).join(); } catch (e) { return s; } };
-  const L2 = L.slice(0, 22);
-  const kinds = ['m1a', 'm1b', 'p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b', 'w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b', 'w15a', 'w15b', 'w16a', 'w16b', 'y17a', 'y17b', 'y18a', 'y18b', 'y19a', 'y19b', 'y20a', 'y20b', 'y21a', 'y21b', 'y22a', 'y22b'];
+  const L2 = L.slice(0, 23);
+  const kinds = ['m1a', 'm1b', 'p2a', 'p2b', 's3a', 's3b', 'v4a', 'v4b', 't5a', 't5b', 'nature', 'steps', 'r7a', 'r7b', 'd8a', 'd8b', 'f9a', 'f9b', 'k10a', 'k10b', 'g11a', 'g11b', 'w12a', 'w12b', 'w13a', 'w13b', 'w14a', 'w14b', 'w15a', 'w15b', 'w16a', 'w16b', 'y17a', 'y17b', 'y18a', 'y18b', 'y19a', 'y19b', 'y20a', 'y20b', 'y21a', 'y21b', 'y22a', 'y22b', 'z23a', 'z23b', 'z23c'];
   const specs = [...kinds.map(k => ({ lit: k })), ...CH.eval, ...CH.evalByGrade[1], ...CH.evalByGrade[3], ...CH.evalByGrade[4], { lit: 'steps' }];
   for (const sp of specs) { const seen = new Set();
     for (let i = 0; i < 1500; i++) { const q = K.question(sp.lit, sp.o), groups = [q.choices, ...(q.subs || []).map(x => x.choices)];
@@ -1023,8 +1023,8 @@ const relDone = bk.then(() => {
       if (q.choices.length !== 4 || groups.some(c => new Set(c.map(['nature', 'steps'].includes(sp.lit) ? String : val)).size !== c.length || c.some(x => /NaN|undefined/.test(x))) || /NaN|undefined/.test(q.prompt + q.explain) || (q.subs && q.subs.some(x => !(x.right >= 0 && x.right < x.choices.length)))) { bad.push([sp, q.prompt, q.choices]); break; } }
     if (sp.lit !== 'k10a' && seen.size < 15) bad.push(['variété', sp, seen.size]); }
   check('calcul littéral : choix différents en valeur, pas de NaN, au moins 15 questions par modèle', !bad.length, JSON.stringify(bad.slice(0, 3)));
-  check('calcul littéral : 22 leçons (c1 à c22) avec exercices, séries de 10', L2.map(l => l.id).join() === 'c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22' && L2.every(l => C.series('lit', [l.id]).length === 10));
-  check('calcul littéral : fiche mémo, une ligne par leçon', L.length === 23 && L[22].id === 'cm' && L[22].pages.flatMap(p => p.parts.map(x => x.lid)).join() === L2.map(l => l.id).join());
+  check('calcul littéral : 23 leçons (c1 à c23) avec exercices, séries de 10', L2.map(l => l.id).join() === 'c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23' && L2.every(l => C.series('lit', [l.id]).length === 10));
+  check('calcul littéral : fiche mémo, une ligne par leçon', L.length === 24 && L[23].id === 'cm' && L[23].pages.flatMap(p => p.parts.map(x => x.lid)).join() === L2.map(l => l.id).join());
   { const G = T.LitGames; let ko = null; let a, b, c;
     for (let i = 0; i < 3000 && !ko; i++) {
       a = G.tiles(a); b = G.detect(b); c = G.grid(c);
@@ -1037,9 +1037,22 @@ const relDone = bk.then(() => {
     check('calcul littéral : missions des 3 jeux faisables, une seule bonne réponse', CH.manip.length === 3 && !ko, JSON.stringify(ko)); }
   check('calcul littéral : quiz à 4 choix différents et expliqués', L.every(l => l.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
   check('calcul littéral : évaluations 6e à 3e de 10 modèles', CH.evalByGrade[4].length === 10 && C.evalSpecs('lit', 4) === CH.evalByGrade[4] && CH.evalByGrade[3].length === 10 && C.evalSpecs('lit', 3) === CH.evalByGrade[3] && CH.eval.length === 10 && CH.evalByGrade[1].length === 10 && C.evalSpecs('lit', 1) === CH.evalByGrade[1] && C.evalSpecs('lit', 2) === CH.eval);
-  const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.lit.course = { c1: true, c11: true }; base.chapters.lit.cahier = { c2: true };
+  // Audit du chapitre (build 106)
+  { const G = (k, o, n = 400) => Array.from({ length: n }, () => K.question(k, o)), ans = q => q.choices[q.answerIndex], flat = s => String(s).replace(/\u00a0/g, ' ');
+    const ex = ['z23a', 'z23b', 'z23c'].map(k => ans(K.question(k, { exam: true })));
+    check('audit littéral : réponses des sujets de brevet (c23)', ex.join(' | ') === '6x + 10 | 2x − 8 | Égaux : x² + 6x pour les deux', ex.join(' | '));
+    const s22 = G('y22a'), z = s22.filter(q => ans(q) === '0').length;
+    check('audit littéral : c22 demande la forme utile, réponse 0 au plus 6 fois sur 10', s22.every(q => q.subs.length === 2 && q.subs[0].choices.length === 2 && (q.subs[0].right === 0) === / x = 0 \?/.test(flat(q.prompt))) && z > 120 && z < 240, z);
+    check('audit littéral : c22, plus d’étape en double', G('y22b').every(q => q.subs.length === 2));
+    const yes = G('e6', { k: 9 }).filter(q => /^Oui/.test(ans(q))).length; check('audit littéral : évaluation 6e n° 9, « Oui » et « Non »', yes > 120 && yes < 280, yes);
+    check('audit littéral : pas de (3n), x(x) ni « 13 et 13 »', G('w16b').every(q => !/\(\d*n\)/.test(q.prompt)) && G('w15a').every(q => !/x\(x\)/.test(q.choices.join())) && !/x\(x\)'|Fausse : 13 et 13/.test(JSON.stringify(L.flatMap(l => l.pages.flatMap(p => (p.qs || []).map(q => q.c))))));
+    check('audit littéral : c1, dessin du motif conforme à l’énoncé', ['m1a', 'm1b'].every(k => G(k, undefined, 200).every(q => { const m = q.figure && q.figure.motif; return m && [1, 2, 3].every(n => new RegExp(`(^|\\D)${m.a * n + m.b}(\\D|$)`).test(q.prompt)); })));
+    const src = k => T.CHAPTERS.lit.revise[k];
+    check('audit littéral : évaluations 3e et 4e, leçons à revoir', src('lit:e3').join() === 'c17,c17,c19,c23,c20,c23,c15,c21,c22,c22' && src('lit:e4').join() === 'c12,c4,c13,c6,c14,c14,c15,c15,c16,c16');
+  }
+  const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.lit.course = { c1: true, c11: true, c23: true }; base.chapters.lit.cahier = { c2: true };
   const code = R.encode(base), back = R.parse(code);
-  check('code court : calcul littéral gardé (version 5)', back.ok && back.state.chapters.lit.course.c11 && back.state.chapters.lit.cahier.c2 && !back.state.chapters.lit.course.c2 && R.isShort(code), code); }
+  check('code court : calcul littéral gardé (version 5)', back.ok && back.state.chapters.lit.course.c11 && back.state.chapters.lit.course.c23 && back.state.chapters.lit.cahier.c2 && !back.state.chapters.lit.course.c2 && R.isShort(code), code); }
 relDone.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);
 process.exit(fails ? 1 : 0);

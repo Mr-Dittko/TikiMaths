@@ -31,8 +31,8 @@ UI.screens.manipLitTiles = function (id, idx) {
 
 UI.screens.manipLitDetect = function (id, idx) {
   const h = UI.h, G = LitGames, game = UI.fracGame(id, idx), N = CONFIG.REL_GAMES.ROUNDS;
-  let solved = 0, t = G.detect(), signs = t.start, msg = '', over = false;
-  const answer = r => { if (r.ok) { solved++; over = true; } msg = (r.ok ? '✅ ' : '❌ ') + r.why; draw(); };
+  let solved = 0, t = G.detect(), signs = t.start, msg = '', over = false, right = false;
+  const answer = r => { right = r.ok; over = true; if (r.ok) solved++; else if (t.kind === 'signs') signs = t.target; msg = (r.ok ? '✅ ' : '❌ ') + r.why; draw(); };
   const draw = () => {
     const body = t.kind === 'last'
       ? h('div', { class: 'lexpr' }, t.tokens.map(k => typeof k === 'string' ? h('span', { text: k }) : h('button', { class: 'choice lop', text: k.op, disabled: over, onclick: () => answer(G.detectPick(t, k.main)) })))
@@ -42,8 +42,8 @@ UI.screens.manipLitDetect = function (id, idx) {
     UI.refresh(h('div', { class: 'lp' }, game.head(),
       h('p', { class: 'count', text: `Missions réussies : ${solved} / ${N}` }),
       h('p', { class: 'prompt', text: t.text }), body,
-      msg ? h('p', { class: 'msg ' + (over ? 'ok' : 'ko'), role: 'status', text: msg }) : null,
-      over ? h('button', { class: 'btn big', text: solved >= N ? 'Terminer' : 'Mission suivante', onclick: () => { if (solved >= N) return game.win('Tu repères les opérations et les signes !'); t = G.detect(t); signs = t.start; msg = ''; over = false; draw(); } })
+      msg ? h('p', { class: 'msg ' + (right ? 'ok' : 'ko'), role: 'status', text: msg }) : null,
+      over ? h('button', { class: 'btn big', text: !right ? 'Nouvelle question' : solved >= N ? 'Terminer' : 'Mission suivante', onclick: () => { if (solved >= N) return game.win('Tu repères les opérations et les signes !'); t = G.detect(t); signs = t.start; msg = ''; over = false; draw(); } })
         : t.kind === 'signs' ? h('button', { class: 'btn big', text: 'Valider', onclick: () => answer(G.detectCheck(t, { signs })) }) : null));
   };
   draw();
@@ -52,18 +52,17 @@ UI.screens.manipLitDetect = function (id, idx) {
 UI.screens.manipLitGrid = function (id, idx) {
   const h = UI.h, G = LitGames;
   UI.relGame(id, idx, {
-    done: 'La double distributivité n’a plus de secret !',
-    make: prev => G.grid(prev), start: () => ({ k: 0, err: false }),
+    done: 'La double distributivité n’a plus de secret !', once: true,
+    make: prev => G.grid(prev), start: () => ({ k: 0 }),
     body: (t, s, over, set, pick) => {
       const cell = n => (t.kind === 'back' ? (over ? '' : t.cells[n]) || t.cells[n] : n < s.k || over ? t.steps[n].right : n === s.k ? '?' : '');
       const grid = h('div', { class: 'lgrid' }, h('span', { text: '×' }), t.cols.map(v => h('b', { text: v })),
         [0, 1].flatMap(r => [h('b', { text: t.rows[r] }), ...[0, 1].map(k => h('span', { class: 'lcell' + (t.kind === 'fill' && s.k === 2 * r + k && !over ? ' now' : ''), text: cell(2 * r + k) }))]));
       if (over) return [grid];
       if (t.kind === 'back') return [grid, UI.litChoices(t.choices, v => pick(v))];
-      if (s.k < 4) return [grid, UI.litChoices(t.steps[s.k].choices, v => set(v === t.steps[s.k].right ? { k: s.k + 1, err: false } : { err: true })),
-        s.err ? h('p', { class: 'msg ko', role: 'status', text: '❌ Multiplie l’en-tête de la ligne par celui de la colonne, avec les signes.' }) : null];
+      if (s.k < 4) return [grid, UI.litChoices(t.steps[s.k].choices, v => (v === t.steps[s.k].right ? set({ k: s.k + 1 }) : pick(null)))];
       return [grid, h('p', { class: 'gname', text: 'Réduis la grille :' }), UI.litChoices(t.reduce.choices, v => pick(v))];
     },
-    pick: (t, v) => { const right = t.kind === 'back' ? t.right : t.reduce.right; return { ok: v === right, why: v === right ? t.why : 'Pas encore : développe de tête pour vérifier.' }; }
+    pick: (t, v) => { const right = t.kind === 'back' ? t.right : t.reduce.right; return { ok: v === right, why: v === right ? t.why : v === null ? `On multiplie l’en-tête de la ligne par celui de la colonne, avec les signes. ${t.why}` : `Pas encore. ${t.why}` }; }
   });
 };

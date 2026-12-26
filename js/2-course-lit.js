@@ -1,4 +1,4 @@
-/* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : 6e (c1), 5e (c2 à c11) et 4e (c12 à c16) et 3e (c17 à c22, c18 facultative). Texte de Gemini corrigé (docs/contenu/calcul_litteral_lot1_corrections.md) ;
+/* ===== 2 · DATA COURS « CALCUL LITTÉRAL » : 6e (c1), 5e (c2 à c11) et 4e (c12 à c16) et 3e (c17 à c23, c18 facultative ; c23 : brevet). Texte de Gemini corrigé (docs/contenu/calcul_litteral_lot1_corrections.md) ;
    c6 : fusion des versions Claude et Gemini, choisie par l'enseignant. */
 // Une leçon au format habituel : objectif, rappel, découverte, pas à pas, deux exercices, (démonstration), piège, texte à trous, bilan, quiz.
 // Réponse écrite au clavier de l’app sur les deux « À toi » (c5, c6, c10 : on choisit un jugement ou une nature)
@@ -6,6 +6,7 @@ const litWriting = id => (['c5', 'c6', 'c10'].includes(id) ? {} : { write: true 
 const LitLesson = (id, level, title, goal, d) => ({ id, level, title, goal, ...(d.optional ? { optional: true } : {}), pages: [
   { t: 'text', k: 'goal', html: d.aim },
   { t: 'quiz', title: 'Rappel', grid: true, qs: d.recall.map(([p, c, e]) => ({ p, c, a: 0, e })) },
+  ...(d.draw ? [{ t: 'text', k: 'discover', title: d.draw[0], html: d.draw[1] }] : []),
   { t: 'text', k: 'discover', title: d.see[0], html: d.see[1] },
   ...[d.walk, d.walk2].filter(Boolean).map(w => ({ t: 'steps', title: w[0], intro: w[1], steps: w[2] })),
   { t: 'try', spec: { lit: d.kinds[0] }, grid: true, label: 'À toi', ...litWriting(id) },
@@ -16,11 +17,19 @@ const LitLesson = (id, level, title, goal, d) => ({ id, level, title, goal, ...(
   { t: 'cahier', title: 'Bilan : ' + d.note[0], lines: d.note[1] },
   { t: 'quiz', title: 'Je vérifie', grid: true, qs: d.check.map(([p, c, e, a]) => ({ p, c, a: a || 0, e })) }
 ] });
-// Petits dessins (suites de motifs)
+// Petits dessins (suites de motifs, rectangles d'aires)
 const LitDraw = {
   svg(w, body) { return `<svg viewBox="0 0 ${w} 40" width="100%" style="max-height:64px" role="img" aria-label="Trois étapes du motif" fill="none" stroke="currentColor" stroke-width="2">${body}</svg>`; },
   squares() { let x = 6, o = ''; for (let n = 1; n <= 3; n++) { for (let k = 0; k < n; k++) o += `<rect x="${x + 20 * k}" y="10" width="20" height="20"/>`; x += 20 * n + 26; } return this.svg(184, o); },
-  tables() { let x = 8, o = ''; for (let n = 1; n <= 3; n++) { o += `<rect x="${x}" y="13" width="${22 * n}" height="14"/><circle cx="${x - 4}" cy="20" r="3"/><circle cx="${x + 22 * n + 4}" cy="20" r="3"/>`; for (let k = 0; k < n; k++) for (const [dx, y] of [[6, 7], [16, 7], [6, 33], [16, 33]]) o += `<circle cx="${x + 22 * k + dx}" cy="${y}" r="3"/>`; x += 22 * n + 30; } return this.svg(218, o); }
+  tables() { let x = 8, o = ''; for (let n = 1; n <= 3; n++) { o += `<rect x="${x}" y="13" width="${22 * n}" height="14"/><circle cx="${x - 4}" cy="20" r="3"/><circle cx="${x + 22 * n + 4}" cy="20" r="3"/>`; for (let k = 0; k < n; k++) for (const [dx, y] of [[6, 7], [16, 7], [6, 33], [16, 33]]) o += `<circle cx="${x + 22 * k + dx}" cy="${y}" r="3"/>`; x += 22 * n + 30; } return this.svg(218, o); },
+  // Rectangle découpé : largeurs [[nom, taille]], hauteurs [[nom, taille]], aire écrite dans chaque morceau
+  area(cols, rows, cells, alt) {
+    let o = '', y = 20; const txt = (x, yy, s, b) => `<text x="${x}" y="${yy}" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="currentColor"${b ? ' font-weight="700"' : ''}>${s}</text>`;
+    rows.forEach(([rn, h], r) => { let x = 30; o += txt(15, y + h / 2, rn);
+      cols.forEach(([cn, w], c) => { if (!r) o += txt(x + w / 2, 10, cn); o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--accent)" fill-opacity="${(r + c) % 2 ? 0.1 : 0.25}" stroke="currentColor" stroke-width="2"/>` + txt(x + w / 2, y + h / 2, cells[r][c], true); x += w; }); y += h; });
+    const W = 31 + cols.reduce((s, c) => s + c[1], 0), H = y + 1;
+    return `<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;max-width:280px;margin:0 auto" role="img" aria-label="${alt}">${o}</svg>`;
+  }
 };
 CHAPTERS.lit.courseIntro = 'Des leçons courtes : une idée par page.';
 CHAPTERS.lit.course = [
@@ -55,16 +64,16 @@ LitLesson('c2', '5e', 'Produire une expression littérale', 'choisir x, puis éc
     ['Choisir x, soustraire 3, puis multiplier par 5 :', ['5 × (x − 3)', '3 × (x − 5)', '5 × x − 3', 'x − 3 × 5'], 'La soustraction passe avant grâce aux parenthèses.']]
 }),
 LitLesson('c3', '5e', 'Simplifier une écriture littérale', 'x² et x³', {
-  aim: 'Tu sauras supprimer le signe × quand c’est permis, et utiliser x² et x³.',
+  aim: 'Tu sauras supprimer le signe de multiplication quand c’est permis, et utiliser x² et x³.',
   recall: [['Calcule 1 × 7.', ['7', '1', '8', '17'], 'Multiplier par 1 ne change rien.'], ['Calcule 5 × 5.', ['25', '10', '55', '15'], 'Le carré de 5 vaut 25.']],
-  see: ['Alléger', 'Écrire plus simplement a × 5 + 1 × b.<br>① Le nombre se place devant : 5a.<br>② 1 × b s’écrit b.<br>③ Le signe + reste : 5a + b.'],
-  walk: ['Parenthèse et carré', 'Simplifie 3 × (x + 2) + y × y.', ['Devant la parenthèse, on supprime × : 3(x + 2).', 'y × y s’écrit y².', 'Le signe + reste.', 'On obtient 3(x + 2) + y².']],
+  see: ['Alléger', 'Écrire plus simplement a × 5 + 1 × b.<br>① Le nombre se place devant : 5a.<br>② 1 × b s’écrit b.<br>③ Le signe plus reste : 5a + b.'],
+  walk: ['Parenthèse et carré', 'Simplifie 3 × (x + 2) + y × y.', ['Devant la parenthèse, on supprime le signe de multiplication : 3(x + 2).', 'y × y s’écrit y².', 'Le signe plus reste.', 'On obtient 3(x + 2) + y².']],
   kinds: ['s3a', 's3b'],
-  trap: 'Ne confonds pas x² et 2x !<br>Pour x = 5 :<br>x² = 25<br>2x = 10<br>Entre deux nombres, on garde × : 2 × 3 n’est pas 23.',
-  cloze: [['On peut supprimer le signe × devant une {{a}}.', { a: 'lettre' }, ['virgule', 'somme', 'division'], 'Ex. : 5 × a s’écrit 5a.'],
+  trap: 'Ne confonds pas x² et 2x !<br>Pour x = 5 :<br>x² = 25<br>2x = 10<br>Entre deux nombres, on garde le signe : 2 × 3 n’est pas 23.',
+  cloze: [['On peut supprimer le signe de multiplication devant une {{a}}.', { a: 'lettre' }, ['virgule', 'somme', 'division'], 'Ex. : 5 × a s’écrit 5a.'],
     ['x × x s’écrit {{a}} et x × x × x s’écrit {{b}}.', { a: 'x²', b: 'x³' }, ['2x', '3x', 'x + 2'], 'Ex. : pour x = 3, on trouve 9 puis 27.'],
     ['Dans un produit, le {{a}} s’écrit avant la lettre.', { a: 'nombre' }, ['signe', 'carré', 'reste'], 'Ex. : a × 7 s’écrit 7a.']],
-  note: ['écriture simplifiée', ['<strong>Titre :</strong> Simplifier une écriture littérale.', 'On supprime × devant une [[lettre]] ou une [[parenthèse]].', 'Le [[nombre]] s’écrit devant : a × 4 = 4a.', '1 × x = x et 0 × x = 0.', 'x × x = [[x²]] et x × x × x = [[x³]].', 'Entre deux nombres, on garde × : 2 × 5 = 10.']],
+  note: ['écriture simplifiée', ['<strong>Titre :</strong> Simplifier une écriture littérale.', 'On supprime le signe de multiplication devant une [[lettre]] ou une [[parenthèse]].', 'Le [[nombre]] s’écrit devant : a × 4 = 4a.', '1 × x = x et 0 × x = 0.', 'x × x = [[x²]] et x × x × x = [[x³]].', 'Entre deux nombres, on garde ce signe : 2 × 5 = 10.']],
   check: [['Écriture simplifiée de c × c × c ?', ['c³', 'c²', '3c', 'c + 3'], 'Trois facteurs égaux à c : c³.'],
     ['Écriture simplifiée de x × 6 + 1 × y ?', ['6x + y', 'x + 6y', '6xy', '6x + 6y'], '6 se place devant x, et 1 × y s’écrit y.'],
     ['Quelles égalités sont vraies pour tout x ?', ['x × 4 = 4x', 'x × x = x²', '0 × x = 0', 'x + x = x²'], 'x + x vaut 2x, pas x².', [0, 1, 2]]]
@@ -133,7 +142,7 @@ LitLesson('c7', '5e', 'Réduire une expression', 'ax + bx', {
   see: ['Regrouper les x', 'A = 3x + 5x<br>① Trois fois x, puis cinq fois x.<br>② Cela fait huit fois x.<br>③ A = 8x.'],
   walk: ['Avec des nombres seuls', 'B = 4x + 7 + 2x + 3', ['On regroupe : 4x + 2x + 7 + 3.', 'Les termes en x : 4x + 2x = 6x.', 'Les nombres seuls : 7 + 3 = 10.', 'B = 6x + 10, et on s’arrête là.']],
   kinds: ['r7a', 'r7b'],
-  proof: 'Statut : <strong>démontrée</strong> (distributivité).<br>ax + bx = a × x + b × x<br>On met x en facteur : (a + b) × x.<br>Ex. : 5,2x + 3,4x = 8,6x.',
+  proof: 'Statut : <strong>admise</strong>, expliquée sur un exemple.<br>3x + 5x : 3 fois x et 5 fois x, donc 8 fois x.<br>On vérifie pour x = 2 : 6 + 10 = 16 et 8 × 2 = 16.<br>De même : ax + bx = (a + b)x.',
   trap: 'On n’ajoute pas un terme en x et un nombre seul !<br>Pour x = 2 :<br>3x + 5 = 11<br>8x = 16<br>Et 3x + 2x = 5x, pas 5x².',
   cloze: [['Pour réduire ax + bx, on {{a}} a et b, puis on garde x.', { a: 'additionne' }, ['multiplie', 'divise', 'supprime'], 'Ex. : 4x + 3x = 7x.'],
     ['Le terme x seul s’écrit aussi {{a}}.', { a: '1x' }, ['0x', 'x²', '2x'], 'Ex. : 5x + x = 6x.']],
@@ -144,10 +153,11 @@ LitLesson('c7', '5e', 'Réduire une expression', 'ax + bx', {
 LitLesson('c8', '5e', 'Développer k(a ± b)', '3(x + 5) = ?', {
   aim: 'Développer, c’est transformer un produit en somme ou en différence. Tu sauras distribuer un facteur.',
   recall: [['Calcule 4 × 3x.', ['12x', '7x', '12x²', '43x'], '4 × 3 = 12.'], ['Nature de 4(x + 3) ?', ['Un produit', 'Une somme', 'Une différence', 'Un quotient'], 'On multiplie par 4 en dernier.']],
+  draw: ['Un rectangle coupé en deux', LitDraw.area([['x', 130], ['5', 80]], [['3', 60]], [['3 × x', '3 × 5']], 'Rectangle de hauteur 3, coupé en deux morceaux de largeurs x et 5') + 'Le grand rectangle a pour côtés 3 et x + 5.<br>Son aire : 3 × (x + 5).<br>Les deux morceaux : 3 × x et 3 × 5.<br>Donc 3(x + 5) = 3x + 15.'],
   see: ['Distribuer', 'A = 3(x + 5)<br>① 3 multiplie x : 3x.<br>② 3 multiplie 5 : 15.<br>③ A = 3x + 15.'],
-  walk: ['Avec une différence', 'B = 4(2x − 3)', ['Le facteur devant la parenthèse est 4.', '4 × 2x = 8x.', 'Le signe − reste, et 4 × 3 = 12.', 'B = 8x − 12.']],
+  walk: ['Avec une différence', 'B = 4(2x − 3)', ['Le facteur devant la parenthèse est 4.', '4 × 2x = 8x.', 'Le signe moins reste, et 4 × 3 = 12.', 'B = 8x − 12.']],
   kinds: ['d8a', 'd8b'],
-  proof: 'Statut : <strong>justifiée par les aires</strong>.<br>Un rectangle de côtés k et a + b a pour aire k(a + b).<br>Coupé en deux, son aire vaut ka + kb.<br>Donc k(a + b) = ka + kb.',
+  proof: 'Statut : <strong>justifiée par les aires</strong>.<br>' + LitDraw.area([['a', 130], ['b', 80]], [['k', 60]], [['ka', 'kb']], 'Rectangle de hauteur k, coupé en deux morceaux de largeurs a et b') + 'Aire du grand rectangle : k(a + b).<br>Aire des deux morceaux : ka + kb.<br>Donc k(a + b) = ka + kb.',
   trap: 'N’oublie pas le <strong>second</strong> terme !<br>5(x + 3) = 5x + 15, pas 5x + 3.<br>Pour x = 2 :<br>5 × (2 + 3) = 25<br>5 × 2 + 3 = 13',
   cloze: [['Développer, c’est transformer un {{a}} en une {{b}} ou une différence.', { a: 'produit', b: 'somme' }, ['quotient', 'carré', 'nombre'], 'Ex. : 3(x + 4) = 3x + 12.'],
     ['Pour développer k(a + b), on distribue k sur {{a}} terme.', { a: 'chaque' }, ['le premier', 'le second', 'un seul'], 'Ex. : 4(2x − 3) = 8x − 12.']],
@@ -179,7 +189,7 @@ LitLesson('c10', '5e', 'Réfuter avec un contre-exemple', 'une valeur suffit', {
     ['Deux exemples vrais ne {{a}} pas qu’une égalité est toujours vraie.', { a: 'prouvent' }, ['réfutent', 'calculent', 'réduisent'], 'Ex. : x = 0 et x = 2 pour x² = 2x.']],
   note: ['contre-exemple', ['<strong>Titre :</strong> Réfuter avec un contre-exemple.', 'Un [[contre-exemple]] rend l’affirmation [[fausse]].', 'Un seul suffit pour [[réfuter]].', 'Des exemples vrais ne suffisent pas pour [[prouver]].', 'On calcule les deux membres séparément.', 'Ex. : pour x = 3, x² = 9 et 2x = 6.']],
   check: [['Contre-exemple à « n² + 1 est impair » ?', ['n = 1', 'n = 0', 'n = 2', 'n = 4'], '1² + 1 = 2, qui est pair.'],
-    ['Test de 2(x + 3) = 2x + 3 pour x = 5 :', ['Fausse : 16 et 13', 'Fausse : 13 et 13', 'Vraie : 16 et 16', 'Vraie : 13 et 13'], 'À gauche 2 × 8, à droite 10 + 3.']]
+    ['Test de 2(x + 3) = 2x + 3 pour x = 5 :', ['Fausse : 16 et 13', 'Fausse : 16 et 10', 'Vraie : 16 et 16', 'Vraie : 13 et 13'], 'À gauche 2 × 8, à droite 10 + 3.']]
 }),
 LitLesson('c11', '5e', 'Démontrer une propriété générale', 'avec une lettre', {
   aim: 'Des exemples ne suffisent pas. Tu sauras prouver une propriété pour tous les nombres avec une lettre.',
@@ -251,7 +261,7 @@ LitLesson('c15', '4e', 'Factoriser : facteur en x ou négatif', 'x(x − 1), −
     ['On cherche un {{a}} commun à tous les termes.', { a: 'facteur' }, ['reste', 'exposant', 'signe'], 'Ex. : dans 4x² − 6x, on met 2x devant.'],
     ['Pour vérifier une factorisation, on peut {{a}} le résultat.', { a: 'développer' }, ['soustraire', 'diviser', 'encadrer'], 'Ex. : x(x − 1) redonne x² − x.']],
   note: ['factoriser', ['<strong>Titre :</strong> Factoriser par un facteur commun.', '[[Factoriser]] : écrire sous forme de [[produit]].', 'Le [[facteur commun]] peut contenir x.', 'Il peut être négatif : les signes changent.', 'Terme égal au facteur : il reste [[1]].', 'Ex. : x² − x = x(x − 1).', 'Ex. : −6x + 9 = −3(2x − 3).']],
-  check: [['Factorise 4x² + 5x.', ['x(4x + 5)', 'x(4x + 5x)', '4x(x + 5)', 'x(4 + 5)'], 'x × 4x + x × 5.'], ['Factorise x² − x.', ['x(x − 1)', 'x(x + 1)', 'x(x)', 'x(1 − x)'], 'x × x − x × 1.'],
+  check: [['Factorise 4x² + 5x.', ['x(4x + 5)', 'x(4x + 5x)', '4x(x + 5)', 'x(4 + 5)'], 'x × 4x + x × 5.'], ['Factorise x² − x.', ['x(x − 1)', 'x(x + 1)', 'x²(1 − x)', 'x(1 − x)'], 'x × x − x × 1.'],
     ['Quelles sont des formes factorisées de −4x − 8 ?', ['−4(x + 2)', '4(−x − 2)', '−4(x − 2)', '−4(x + 8)'], 'En développant, les deux premières redonnent −4x − 8.', [0, 1]]]
 }),
 LitLesson('c16', '4e', 'Démontrer avec des relatifs', 'toujours égal, multiple de…', {
@@ -271,6 +281,7 @@ LitLesson('c16', '4e', 'Démontrer avec des relatifs', 'toujours égal, multiple
 LitLesson('c17', '3e', 'La double distributivité', '(a + b)(c + d)', {
   aim: 'Tu sauras développer le produit de deux parenthèses, puis réduire le résultat.',
   recall: [['Calcule (−2) × (−4).', ['8', '−8', '−6', '10'], 'Le produit de deux nombres négatifs est positif.'], ['Développe 3x(x − 2).', ['3x² − 6x', '3x² − 2', '3x − 6x', '3x² + 6x'], '3x × x − 3x × 2.']],
+  draw: ['Un rectangle coupé en quatre', LitDraw.area([['x', 120], ['5', 80]], [['x', 70], ['2', 40]], [['x²', '5x'], ['2x', '10']], 'Rectangle coupé en quatre morceaux : largeurs x et 5, hauteurs x et 2') + 'Les côtés : x + 2 et x + 5.<br>L’aire : (x + 2)(x + 5).<br>Les quatre morceaux : x² + 5x + 2x + 10.'],
   see: ['Quatre produits', '(x + 2)(x + 5)<br>① On distribue x : x² + 5x.<br>② On distribue 2 : 2x + 10.<br>③ On réduit : x² + 7x + 10.'],
   walk: ['Avec un signe moins', '(2x − 3)(x + 4)', ['On distribue 2x : 2x² + 8x.', 'On distribue −3 : −3x − 12.', 'On regroupe : 2x² + 8x − 3x − 12.', 'On réduit : 2x² + 5x − 12.']],
   kinds: ['y17a', 'y17b'],
@@ -339,7 +350,7 @@ LitLesson('c22', '3e', 'Choisir la bonne forme', 'développée ou factorisée', 
   aim: 'Une expression a une forme développée et parfois une forme factorisée.<br>Tu sauras choisir la plus utile pour calculer ou prouver.',
   recall: [['Calcule 0 × 17.', ['0', '17', '1', '−17'], 'Un produit par 0 vaut 0.'], ['Valeur de x² − 5x + 6 pour x = 0 ?', ['6', '0', '−5', '1'], 'Les termes en x valent 0.']],
   see: ['Deux formes', 'A = (x − 3)(x + 2)<br>A = x² − x − 6<br>① Pour x = 0, la forme développée donne −6.<br>② Pour x = 3, la forme factorisée donne 0.'],
-  walk: ['Un programme de calcul', 'Ajouter 2, mettre au carré, soustraire 4.', ['On écrit (x + 2)² − 4.', 'On factorise : (x + 2 − 2)(x + 2 + 2).', 'On réduit : x(x + 4).', 'Le résultat est nul pour x = 0 ou x = −4.']],
+  walk: ['Un programme de calcul', 'Ajouter 2, mettre au carré, soustraire 4.', ['On écrit (x + 2)(x + 2) − 4.', 'On développe : x² + 2x + 2x + 4 − 4.', 'On réduit : x² + 4x.', 'On factorise : x(x + 4). Le résultat est nul pour x = 0 ou x = −4.']],
   kinds: ['y22a', 'y22b'],
   trap: 'Attention au signe des valeurs qui annulent !<br>A = (x − 3)(x + 2)<br>A vaut 0 pour x = 3 et x = −2.<br>Pour x = −3, A = 6.',
   cloze: [['Pour x = 0, la forme {{a}} donne directement le résultat.', { a: 'développée' }, ['factorisée', 'négative', 'nulle'], 'Ex. : x² − x − 6 donne −6.'],
@@ -347,6 +358,38 @@ LitLesson('c22', '3e', 'Choisir la bonne forme', 'développée ou factorisée', 
   note: ['choisir la forme', ['<strong>Titre :</strong> Choisir la bonne forme.', 'Pour x = 0 : [[forme développée]].', 'Pour savoir quand on obtient 0 : [[forme factorisée]].', 'Pour prouver : on transforme avec la lettre.', 'Ex. : pour x = 0, x² − x − 6 = −6.', 'Ex. : pour x = 3, (x − 3)(x + 2) = 0.']],
   check: [['A = (x − 4)(x + 1) = x² − 3x − 4. Que vaut A pour x = 4 ?', ['0', '−4', '5', '4'], 'Un facteur vaut 0.'], ['B = (x + 2)(x − 5) = x² − 3x − 10. Que vaut B pour x = 0 ?', ['−10', '0', '−3', '10'], 'La forme développée donne −10.']]
 }),
+
+{ id: 'c23', level: '3e', title: 'Problèmes de brevet', goal: 'De vrais sujets', dense: true, pages: [
+    { t: 'text', k: 'goal', html: 'Voici des questions de <strong>vrais sujets de brevet</strong>. Tu connais déjà tous les outils !<br>Tu sauras traduire un <strong>programme de calcul</strong>, puis prouver ce qu’il donne toujours.' },
+    { t: 'quiz', title: 'Rappel', grid: true, qs: [
+      { p: 'Quelle est la forme factorisée de 5x + 5 ?<br><em>(D’après Brevet, Centres étrangers, juin 2026)</em>', c: ['5(x + 1)', '5(x + 5)', '10x', '5x(1 + 1)'], a: 0, e: '5 × x + 5 × 1 = 5(x + 1).' },
+      { p: 'Développer et réduire a(3a − 2).<br><em>(D’après Brevet, Polynésie, sept. 2026)</em>', c: ['3a² − 2a', '3a² − 2', '3a − 2a', '4a − 2a'], a: 0, e: 'a × 3a = 3a² et a × 2 = 2a.' }] },
+    { t: 'text', k: 'discover', title: 'Ma méthode', html: '① J’appelle <strong>x</strong> le nombre de départ.<br>② Je traduis chaque étape, avec des <strong>parenthèses</strong> si une somme est multipliée.<br>③ Je <strong>développe</strong>, puis je <strong>réduis</strong>.<br>④ Je <strong>conclus</strong> par une phrase.' },
+    { t: 'steps', title: 'Toujours le double ?', intro: 'Choisir un nombre, soustraire 4, multiplier par 2, ajouter 8. Obtient-on toujours le double du nombre de départ ?<br><em>(D’après Brevet, Métropole, juin 2025)</em>', steps: [
+      'On part de x, on soustrait 4 : x − 4.',
+      'On multiplie par 2, puis on ajoute 8 : 2(x − 4) + 8.',
+      'On développe : 2x − 8 + 8 = 2x.',
+      'Oui : 2x est le double de x, quel que soit x.'] },
+    { t: 'try', spec: { lit: 'z23a', o: { exam: true } }, serie: { lit: 'z23a' }, write: true, stepQ: true, compact: true, grid: true, label: 'À toi : je traduis' },
+    { t: 'try', spec: { lit: 'z23b', o: { exam: true } }, serie: { lit: 'z23b' }, write: true, stepQ: true, compact: true, grid: true, label: 'À toi : deux côtés' },
+    { t: 'try', spec: { lit: 'z23c', o: { exam: true } }, serie: { lit: 'z23c' }, write: true, stepQ: true, compact: true, grid: true, label: 'À toi : A et B' },
+    { t: 'text', k: 'trap', html: 'Des essais ne prouvent pas « toujours » !<br>Pour x = 0, les programmes x² et 2x donnent 0.<br>Pour x = 2, ils donnent 4.<br>Mais pour x = 3 : 9 et 6.<br>Pour prouver, on calcule avec <strong>la lettre x</strong>.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'On appelle x le nombre de {{a}}.', blanks: { a: 'départ' }, distract: ['fin', 'côtés', 'signes'], ex: 'Ex. : soustraire 4 donne x − 4.' },
+      { text: 'Pour multiplier toute une somme, on l’écrit entre {{a}}.', blanks: { a: 'parenthèses' }, distract: ['guillemets', 'virgules', 'barres'], ex: 'Ex. : ajouter 5, puis multiplier par 2 : 2(x + 5).' },
+      { text: 'Pour prouver que deux programmes sont égaux, on compare leurs formes {{a}}.', blanks: { a: 'réduites' }, distract: ['négatives', 'entières', 'paires'], ex: 'Ex. : (x + 3)² − 9 et x(x + 6) donnent x² + 6x.' }] },
+    { t: 'cahier', title: 'Bilan : problèmes de brevet', lines: [
+      '<strong>Titre :</strong> Calcul littéral au brevet.',
+      'J’appelle [[x]] le nombre de départ.',
+      'Je traduis chaque étape, avec des [[parenthèses]] si besoin.',
+      'Je [[développe]], puis je [[réduis]].',
+      'Je conclus par une [[phrase]].',
+      'Ex. : 2(x − 4) + 8 = 2x − 8 + 8 = [[2x]].',
+      'On obtient toujours le double du nombre de départ.'] },
+    { t: 'quiz', title: 'Je vérifie', grid: true, qs: [
+      { p: 'Développer et réduire (2x + 3)(x − 4).<br><em>(D’après Brevet, Métropole, juin 2025)</em>', c: ['2x² − 5x − 12', '2x² − 12', '2x² + 5x − 12', '2x² − 5x + 12'], a: 0, e: '2x² − 8x + 3x − 12 = 2x² − 5x − 12.' },
+      { p: 'Factoriser 4x² − 25.<br><em>(D’après Brevet, Métropole, sept. 2025)</em>', c: ['(2x − 5)(2x + 5)', '(4x − 5)(4x + 5)', '(2x − 5)²', '(4x − 25)(x + 1)'], a: 0, e: '4x² est le carré de 2x et 25 est le carré de 5.' }] }
+  ] },
 
 { id: 'cm', title: 'Fiche mémo', goal: 'Une ligne par leçon', pages: [
     { t: 'text', k: 'retain', title: 'Fiche mémo — 6e', parts: [
@@ -365,7 +408,7 @@ LitLesson('c22', '3e', 'Choisir la bonne forme', 'développée ou factorisée', 
       { lid: 'c11', html: '• Prouver « toujours » : avec une lettre. n entier : pair 2n, impair 2n + 1.' }] },
     { t: 'text', k: 'retain', title: 'Fiche mémo — 4e', parts: [
       { lid: 'c12', html: '• Réduire par familles : x², x, nombres ; chacun garde son signe.' },
-      { lid: 'c13', html: '• Après « − », chaque terme de la parenthèse change de signe.' },
+      { lid: 'c13', html: '• Après un signe moins, chaque terme de la parenthèse change de signe.' },
       { lid: 'c14', html: '• −3(2x − 5) = −6x + 15 : la règle des signes à chaque terme.' },
       { lid: 'c15', html: '• Facteur commun : x² − x = x(x − 1) ; −6x + 9 = −3(2x − 3).' },
       { lid: 'c16', html: '• Même forme réduite : égaux. n entier : k(n + 1) est un multiple de k.' }] },
@@ -374,8 +417,12 @@ LitLesson('c22', '3e', 'Choisir la bonne forme', 'développée ou factorisée', 
       { lid: 'c18', html: '• (a + b)² = a² + 2ab + b² ; (a − b)² = a² − 2ab + b².' },
       { lid: 'c19', html: '• (a + b)(a − b) = a² − b².' }] },
     { t: 'text', k: 'retain', title: 'Fiche mémo — 3e, partie 2', parts: [
-      { lid: 'c20', html: '• Après « − » devant un produit : développer entre parenthèses.' },
+      { lid: 'c20', html: '• Signe moins devant un produit : développer entre parenthèses.' },
       { lid: 'c21', html: '• a² − b² = (a − b)(a + b) : il faut une différence.' },
-      { lid: 'c22', html: '• x = 0 : forme développée ; résultat nul : forme factorisée.' }] }
+      { lid: 'c22', html: '• x = 0 : forme développée ; résultat nul : forme factorisée.' },
+      { lid: 'c23', html: '• Programme de calcul : partir de x, traduire, développer, réduire, conclure.' }] }
   ] }
 ];
+// Espaces insécables dans tous les textes du cours (LitKit.tie), sauf les réponses et les mots à placer
+{ const T = s => LitKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
+  for (const l of CHAPTERS.lit.course) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => on(q, ['p', 'e'])); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } }

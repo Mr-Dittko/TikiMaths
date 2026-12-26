@@ -105,5 +105,5 @@ CHAPTERS.pct.revise = { 'mk:chain': 'l4', 'mk:rep': 'l2' };
 CHAPTERS.frac.revise = { 'frac:ev1': 'f1', 'frac:ev2': 'f3', 'frac:ev3': 'f4', 'frac:ev4': 'f7', 'frac:ev5': 'f5', 'frac:ev6': 'f10', 'frac:ev7': 'f12', 'frac:ev8': 'f14', 'frac:ev9': 'f15', 'frac:ev10': 'f17' };
 CHAPTERS.rel.revise = { 'rel:extreme': 'r4' };
 CHAPTERS.lit.revise = { 'lit:e6': Array(10).fill('c1'),
-  'lit:e4': ['c12', 'c12', 'c13', 'c13', 'c14', 'c14', 'c15', 'c15', 'c16', 'c16'],
-  'lit:e3': ['c17', 'c17', 'c19', 'c19', 'c20', 'c20', 'c21', 'c21', 'c22', 'c22'] };
+  'lit:e4': ['c12', 'c4', 'c13', 'c6', 'c14', 'c14', 'c15', 'c15', 'c16', 'c16'],
+  'lit:e3': ['c17', 'c17', 'c19', 'c23', 'c20', 'c23', 'c15', 'c21', 'c22', 'c22'] };
