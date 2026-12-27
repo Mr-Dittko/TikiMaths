@@ -4,7 +4,7 @@ Dernière mise à jour : build 106 (26/12/2026). Tests : `node tests/run.js` →
 
 **Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral. **À venir** : Équations, Géométrie.
 
-**En cours : Équations** (27/12/2026). Découpage validé (18 leçons) : `docs/contenu/equations_decoupage.md`. Lot 1 (e1 à e5) corrigé, pas encore codé : `docs/contenu/equations_lot1_6e_5e.md`. Mini-plan à valider par le propriétaire avant de coder.
+**En cours : Équations** (27/12/2026). Découpage validé (18 leçons) : `docs/contenu/equations_decoupage.md`. Lot 1 (e1 à e5) corrigé, pas encore codé : `docs/contenu/equations_lot1_6e_5e.md`. Mini-plan à valider par le propriétaire avant de coder. Brief Gemini pour le lot 2 (e6 à e9) : `docs/contenu/PROMPT_GEMINI_equations.md`.
 
 ## 0. REPRISE : audit des chapitres, avant tout nouveau chapitre (décision du 26/12/2026)
 - **Un chapitre par nouvelle session** (Claude Opus conseillé). Ordre : celui que les élèves utiliseront le plus tôt ; à défaut fractions, proportionnalité, relatifs, pourcentages, puis calcul littéral.
