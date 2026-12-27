@@ -10,10 +10,10 @@ const click=(t,k=0)=>p.evaluate(([t,k])=>{const x=[...document.querySelectorAll(
 const pad=(k,t)=>p.evaluate(([k,t])=>{const x=[...document.querySelectorAll('.eqpad')[k].querySelectorAll('button')].find(b=>b.textContent===t);if(x)x.click();return !!x},[k,t]);
 await p.evaluate(()=>UI.go('manipEqBalance','eq',1));await look('menu');
 let done=false;await click('1.');
-for(let m=0;m<14&&!done;m++){const lv=await p.evaluate(()=>_t.level),T=await p.evaluate(()=>_t.sides);await look('n'+lv+'-debut');
- if(lv===1){const B=T[0].a?T[0].b:T[1].b;if(m===0){await pad(0,'+ x');await look('n1-ajout');await pad(1,'+ x');await look('n1-ajout2');await click('↺')}for(let i=0;i<B;i++){await pad(0,'− 1');await look('n1-penche');await pad(1,'− 1');await look('n1-suite')}}
+for(let m=0;m<18&&!done;m++){const lv=await p.evaluate(()=>_t.level),T=await p.evaluate(()=>_t.sides);await look('n'+lv+'-debut');
+ if(lv===1){const g=T[0].a>T[1].a?T[0]:T[1],B=g.b,X=Math.min(T[0].a,T[1].a);if(m===0){await pad(0,'+ x');await look('n1-ajout');await pad(1,'+ x');await look('n1-ajout2');await click('↺')}for(let i=0;i<X;i++){await pad(0,'− x');await look('n1-penche-x');await pad(1,'− x');await look('n1-suite-x')}for(let i=0;i<B;i++){await pad(0,'− 1');await look('n1-penche');await pad(1,'− 1');await look('n1-suite')}}
  else{if(m%3===1){await p.evaluate(()=>document.querySelectorAll('.eqpad')[0].querySelectorAll('button')[0].click());await look('n'+lv+'-un-choix');await click('Effectuer');await look('n'+lv+'-faux');await click('↩');}
-  if(m===12)for(let i=0;i<4;i++){await p.evaluate(()=>document.querySelectorAll('.eqpad')[0]&&document.querySelectorAll('.eqpad')[0].querySelectorAll('button')[0].click());await click('Effectuer');await click('↩')}
+  if(m===16)for(let i=0;i<4;i++){await p.evaluate(()=>document.querySelectorAll('.eqpad')[0]&&document.querySelectorAll('.eqpad')[0].querySelectorAll('button')[0].click());await click('Effectuer');await click('↩')}
   let s=T;for(let i=0;i<3;i++){const o=await p.evaluate(s=>{const o=EqBalance.best(s);if(!o)return null;return {t:EqBalance.opText(o),s:s.map(u=>EqBalance.apply(u,o,false).side)}},s);if(!o||!await p.evaluate(()=>!!document.querySelector('.eqpad')))break;await pad(0,o.t);await pad(1,o.t);await look('n'+lv+'-choix');await click('Effectuer');await look('n'+lv+'-coup');s=o.s}}
  if(await click('Nouvelle mission')){await look('perdu');continue}
  const r=await p.evaluate(()=>EqBalance.verify(_t).right);await p.evaluate(r=>{const c=[...document.querySelectorAll('.choices .choice')];const w=c.find(x=>x.textContent!==r);w&&w.click()},r);await look('verif-faux');

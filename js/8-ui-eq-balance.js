@@ -55,12 +55,12 @@ UI.screens.manipEqBalance = function (id, idx) {
     const acts = phase === 'play' ? h('div', {}, pads(), h('div', { class: 'row' }, h('button', { class: 'btn alt', text: '↺ Recommencer', disabled: lines.length === 1 && !tilt, onclick: () => { const e = err; reset(); err = e; } }), level > 1 ? h('button', { class: 'btn', text: 'Effectuer', disabled: !pick[0] && !pick[1], onclick: play }) : null)) : null, rows = phase === 'lost' ? null : UI.eqLines(lines, tilt ? G.line(sides, '≠') : '');
     UI.refresh(h('div', { class: 'lp eqbal' }, game.head(),
       h('p', { class: 'count', text: `Niveau ${level} · ${G.LEVELS[level - 1].name} · ${solved} / ${C.ROUNDS}` }),
-      phase === 'play' || phase === 'tilt' ? h('p', { class: 'prompt', text: level === 1 ? 'Laisse la boîte x seule sur un plateau, sans perdre l’équilibre.' : level === 2 ? 'Choisis une opération pour chaque plateau.' : 'Choisis une opération pour chaque membre.' }) : null,
+      phase === 'play' || phase === 'tilt' ? h('p', { class: 'prompt', text: level === 1 ? 'Laisse une seule boîte x, seule sur son plateau, sans perdre l’équilibre.' : level === 2 ? 'Choisis une opération pour chaque plateau.' : 'Choisis une opération pour chaque membre.' }) : null,
       phase === 'lost' ? null : pan, ...(level < 3 ? [acts, rows] : [rows, acts]),   // boutons fixes sous la balance : on peut toucher plusieurs fois de suite
       msg ? h('p', { class: 'msg ' + (good ? 'ok' : 'ko'), role: 'status', text: msg }) : null, lostTxt,
       phase === 'tilt' ? h('button', { class: 'btn big', text: '↩ Annuler ce coup', onclick: undo }) : null,
       phase === 'check' ? h('p', { class: 'prompt', text: `x est seul ! Vérifie : remplace x par ${EqKit._R(t.x)} dans ${check.expr.replace(/ /g, '\u00a0')}. Combien trouves-tu ?` }) : null,
-      phase === 'check' ? UI.litChoices(check.choices, v => { if (v === check.right) { phase = 'won'; solved++; say(`✅ ${check.calc} = ${check.right} : la solution est ${EqKit._R(t.x)}.`, true); } else say(`Refais le calcul : ${check.calc}`, false); draw(); }) : null,
+      phase === 'check' ? UI.litChoices(check.choices, v => { if (v === check.right) { phase = 'won'; solved++; say(`✅ ${check.calc} = ${check.right}${check.other ? ` et ${check.other}` : ''} : la solution est ${EqKit._R(t.x)}.`, true); } else say(`Refais le calcul : ${check.calc}`, false); draw(); }) : null,
       phase === 'won' || phase === 'lost' ? h('button', { class: 'btn big', text: phase === 'lost' ? 'Nouvelle mission' : solved < C.ROUNDS ? 'Mission suivante' : level < G.LEVELS.length ? 'Niveau suivant' : 'Terminer', onclick: phase === 'lost' ? fresh : next }) : null));
   };
   menu();

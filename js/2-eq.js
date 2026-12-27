@@ -7,6 +7,8 @@ const EqKit = {
   _gcd(a, b) { return b ? this._gcd(b, a % b) : a; },
   // Un calcul court ne se coupe pas en fin de ligne (×, ÷, =, et « x … » compris)
   tie(s) { return LitKit.tie(s).replace(/(?<=[\dx…])[ \u00a0]([÷×=])[ \u00a0](?=[\dx…])/g, '\u00a0$1\u00a0'); },
+  // Une équation proposée au choix ne se coupe qu'après le signe égal
+  tieEq(s) { return / = /.test(s) && !/[<«]/.test(s) ? s.replace(/ /g, '\u00a0').replace('\u00a0=\u00a0', '\u00a0= ') : s; },
   _S(s) { return s.charAt(0).toUpperCase() + s.slice(1); },
 
   // ---------- dessins ----------
@@ -184,7 +186,8 @@ const EqKit = {
     const q = this[kind](o || {}), tie = s => this.tie(s);
     q.key = `Q:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}`;
     for (const k of ['prompt', 'explain']) q[k] = tie(q[k]);
-    for (const s of q.subs || []) { s.t = tie(s.t); s.e = tie(s.e); }
+    q.choices = q.choices.map(t => this.tieEq(t));
+    for (const s of q.subs || []) { if (s.choices) s.choices = s.choices.map(t => this.tieEq(t)); s.t = tie(s.t); s.e = tie(s.e); }
     return q;
   }
 };

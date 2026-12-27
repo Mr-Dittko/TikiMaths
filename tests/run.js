@@ -1055,8 +1055,8 @@ const relDone = bk.then(() => {
   check('code court : calcul littéral gardé (version 5)', back.ok && back.state.chapters.lit.course.c11 && back.state.chapters.lit.course.c23 && back.state.chapters.lit.cahier.c2 && !back.state.chapters.lit.course.c2 && R.isShort(code), code); }
 // Équations (build 107) : modèles, leçons, évaluations, jeu, balance, code de reprise
 { const K = T.EqKit, C = T.Chapters, CH = T.CHAPTERS.eq, L = CH.course.slice(0, -1), W = T.LitWrite, bad = [], flat = s => String(s).replace(/\u00a0/g, ' ');
-  const num = s => { const m = /^(−?\d+(?:,\d+)?)(?:\/(\d+))?(?: (?:kg|€|km|cm|points|cartes))?$/.exec(flat(s)); return m ? String(+(m[1].replace('−', '-').replace(',', '.') / (m[2] || 1)).toFixed(6)) : flat(s); };
-  const kinds = ['a1', 'b1', 'w1', 'd1', 'a2', 'b2', 'w2', 'f2', 'a3', 'b3', 'w3', 'q3', 'a4', 'b4', 'w4', 'a5', 'b5', 'a6', 'b6', 'q6', 'a7', 'b7', 'w7', 'q7', 'a8', 'b8', 'w8', 'a9', 'b9', 'o9', 'r9', 'q9'];
+  const num = s => { const m = /^(−?\d+(?:,\d+)?)(?:\/(\d+))?(?: (?:kg|€|km|cm|points|cartes|entrées|séances|heures))?$/.exec(flat(s)); return m ? String(+(m[1].replace('−', '-').replace(',', '.') / (m[2] || 1)).toFixed(6)) : flat(s); };
+  const kinds = ['a1', 'b1', 'w1', 'd1', 'a2', 'b2', 'w2', 'f2', 'a3', 'b3', 'w3', 'q3', 'a4', 'b4', 'w4', 'a5', 'b5', 'a6', 'b6', 'q6', 'a7', 'b7', 'w7', 'q7', 'a8', 'b8', 'w8', 'a9', 'b9', 'o9', 'r9', 'q9', 'a10', 'b10', 'w10', 'q10', 'a11', 'b11', 'o11', 'r11', 'q11', 'a12', 'b12', 'q12'];
   const specs = [...kinds.map(k => ({ eq: k })), ...CH.eval, ...CH.evalByGrade[1], ...CH.evalByGrade[3]];
   for (const sp of specs) { const seen = new Set();
     for (let i = 0; i < 400; i++) { const q = C.make(sp), groups = [q.choices, ...(q.subs || []).map(x => x.choices).filter(Boolean)], all = q.prompt + q.explain + JSON.stringify([groups, q.subs, q.figure]);
@@ -1074,23 +1074,32 @@ const relDone = bk.then(() => {
       { const q = K.question('b5'), v = val(q), e = flat(q.subs[0].choices[q.subs[0].right]), m = /^(?:x ([+−]) (\d+)|(\d+)x) = (\d+)$/.exec(e); if (!m || !near(m[3] ? m[3] * v : v + (m[1] === '+' ? 1 : -1) * m[2], +m[4])) ko = [e, v]; } }
     check('équations : la bonne réponse vérifie l’énoncé', !ko, JSON.stringify(ko)); }
   // 4e : on remplace x par la réponse dans l'équation écrite (les deux membres, ou les deux plateaux)
-  { let ko = null; const mem = (e, x) => { const js = e.trim().replace(/−/g, '-').replace(/,/g, '.').replace(/(\d)x/g, '$1*x').replace(/-x/g, '-1*x'); return Function('x', 'return ' + js)(x); };
+  { let ko = null; const mem = (e, x) => { const js = e.trim().replace(/−/g, '-').replace(/,/g, '.').replace(/(\d)x/g, '$1*x').replace(/-x/g, '-1*x').replace(/(\d)\(/g, '$1*('); return Function('x', 'return ' + js)(x); };
     const eqOf = q => flat(q.prompt).split('<br>').find(t => /=/.test(t)).split('='), val = q => +num(q.choices[q.answerIndex]), near = (a, b) => Math.abs(a - b) < 1e-3;
     for (let i = 0; i < 400 && !ko; i++) {
-      for (const k of ['q6', 'a7', 'b7', 'a8', 'b8', 'a9', 'b9']) { const q = K.question(k), e = eqOf(q); q.choices.forEach((c, n) => { const x = +num(c); if (near(mem(e[0], x), mem(e[1], x)) !== (n === q.answerIndex)) ko = [k, e, q.choices]; }); if (q.answer && !near(q.answer.n / q.answer.d, val(q))) ko = [k, q.answer]; const last = q.subs && q.subs[q.subs.length - 1]; if (last && last.write && +num(last.write.target) !== val(q)) ko = [k, last]; }
+      for (const k of ['q6', 'a7', 'b7', 'a8', 'b8', 'a9', 'b9', 'a10', 'b10', 'a11', 'b11']) { const q = K.question(k), e = eqOf(q); q.choices.forEach((c, n) => { const x = +num(c); if (near(mem(e[0], x), mem(e[1], x)) !== (n === q.answerIndex)) ko = [k, e, q.choices]; }); if (q.answer && !near(q.answer.n / q.answer.d, val(q))) ko = [k, q.answer]; const last = q.subs && q.subs[q.subs.length - 1]; if (last && last.write && +num(last.write.target) !== val(q)) ko = [k, last]; }
       for (const k of ['a6', 'b6']) { const q = K.question(k), e = eqOf(q), n = +num(/nombre (−?\d+) est/.exec(flat(q.prompt))[1]), a = mem(e[0], n), b = mem(e[1], n), t = s => String(s).replace('-', '−'); if (q.choices[q.answerIndex] !== `${a === b ? 'Oui' : 'Non'} : ${t(a)} et ${t(b)}`) ko = [k, e, n, q.choices[q.answerIndex]]; }
-      for (const k of ['w7', 'w8']) { const q = K.question(k), s = q.figure.scale2; if (s.l.n * val(q) + s.l.w !== s.r.n * val(q) + s.r.w) ko = [k, s]; }
-      { const q = K.question('r9'), m = /par (\d+)\. (J’ajoute|Je soustrais) (\d+)\. Je trouve (−?\d+)/.exec(flat(q.prompt)); if (m[1] * val(q) + (m[2] === 'J’ajoute' ? 1 : -1) * m[3] !== +num(m[4])) ko = [q.prompt, val(q)]; } }
+      for (const k of ['w7', 'w8', 'w10']) { const q = K.question(k), s = q.figure.scale2; if (s.l.n * val(q) + s.l.w !== s.r.n * val(q) + s.r.w) ko = [k, s]; }
+      { const q = K.question('r9'), m = /par (\d+)\. (J’ajoute|Je soustrais) (\d+)\. Je trouve (−?\d+)/.exec(flat(q.prompt)); if (m[1] * val(q) + (m[2] === 'J’ajoute' ? 1 : -1) * m[3] !== +num(m[4])) ko = [q.prompt, val(q)]; }
+      { const q = K.question('r11'), m = /J’ajoute (\d+)\. Je multiplie le résultat par (\d+)\. Je trouve (\d+)/.exec(flat(q.prompt)); if ((val(q) + +m[1]) * m[2] !== +m[3]) ko = [q.prompt, val(q)]; }
+      { const q = K.question('q10'), s = q.figure.scale2, e = flat(q.choices[q.answerIndex]).split('='); for (const v of [0, 3, 7]) if (mem(e[0], v) !== s.l.n * v + s.l.w || mem(e[1], v) !== s.r.n * v + s.r.w) ko = ['q10', s, e]; }
+      for (const k of ['b11', 'o11']) { const q = K.question(k), e = eqOf(q), c = k === 'b11' ? q.subs[0].choices : q.choices.map(z => z.split('=')[0]), n = k === 'b11' ? q.subs[0].right : q.answerIndex; c.forEach((z, j) => { if ([2, 5].every(v => mem(flat(z), v) === mem(e[0], v)) !== (j === n)) ko = [k, e, c]; }); }
+      for (const k of ['b10', 'b11']) { const q = K.question(k), p = q.subs[q.subs.length - 3], x = val(q); p.choices.forEach((z, j) => { const e = flat(z).split('='); if (near(mem(e[0], x), mem(e[1], x)) !== (j === p.right)) ko = [k, q.prompt, p.choices]; }); }
+      // problèmes : la réponse est vérifiée dans l'énoncé, l'équation juste a cette solution, les autres non
+      for (const k of ['a12', 'b12', 'q12']) { const q = K.question(k), t = flat(q.prompt), n = (t.match(/\d+/g) || []).map(Number), v = +num(q.choices[q.answerIndex]), es = k === 'q12' ? [q.choices, q.answerIndex] : k === 'b12' ? [q.subs[1].choices, q.subs[1].right] : [[/Équation : ([^.]+)\./.exec(flat(q.explain))[1]], 0];
+        const x = /périmètre/.test(t) ? (n[0] - 2 * n[1]) / (/rectangle/.test(t) ? 4 : 3) : /tarifs/.test(t) ? n[1] / (n[0] - n[2]) : /même nombre/.test(t) ? (n[3] - n[1]) / (n[0] - n[2]) : n[2] / n[1] - n[0];
+        es[0].forEach((z, j) => { const e = flat(z).split('='); if (near(mem(e[0], x), mem(e[1], x)) !== (j === es[1])) ko = [k, t, z, x]; });
+        if (k !== 'q12' && v !== (/sa longueur|mesure un des deux/.test(t) ? x + n[1] : x)) ko = [k, t, v, x]; } }
     check('équations 4e : la bonne réponse, et elle seule, vérifie l’équation', !ko, JSON.stringify(ko)); }
   { let ko = null, n = 0;   // réponse écrite
     for (const k of kinds) for (let i = 0; i < 100 && !ko; i++) { const q = K.question(k), ws = [q.write, ...(q.subs || []).map(s => s.write)].filter(Boolean), { keys } = W.keys(q);
       for (const w of ws) { n++; if (W.check(w.target, w).state !== 'ok' || ![...w.target].every(c => keys.includes(c)) || W.check('9999', w).state === 'ok') ko = [k, w, W.check(w.target, w)]; } }
     check('équations : bonne réponse acceptée et tapable au clavier', !ko && n > 500, JSON.stringify(ko)); }
-  check('équations : 9 leçons (6e à 4e) avec séries de 10, puis la fiche mémo', L.map(l => l.id + l.level).join() === 'e16e,e26e,e35e,e45e,e55e,e64e,e74e,e84e,e94e' && L.every(l => C.series('eq', [l.id]).length === 10) && CH.course[9].id === 'em' && CH.course[9].pages.flatMap(p => p.parts.map(x => x.lid)).join() === 'e1,e2,e3,e4,e5,e6,e7,e8,e9');
+  check('équations : 12 leçons (6e à 4e) avec séries de 10, puis la fiche mémo', L.map(l => l.id + l.level).join() === 'e16e,e26e,e35e,e45e,e55e,e64e,e74e,e84e,e94e,e104e,e114e,e124e' && L.every(l => C.series('eq', [l.id]).length === 10) && CH.course[12].id === 'em' && CH.course[12].pages.flatMap(p => p.parts.map(x => x.lid)).join() === 'e1,e2,e3,e4,e5,e6,e7,e8,e9,e10,e11,e12');
   check('équations : quiz à 4 choix différents et expliqués', L.every(l => l.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c.map(num)).size === 4 && q.e))));
   check('équations : textes à trous cohérents, bilans de 7 lignes au plus', L.every(l => l.pages.filter(p => p.t === 'cloze').every(p => p.parts.every(x => x.text.includes('{{a}}') && !x.distract.includes(x.blanks.a))) && l.pages.find(p => p.t === 'cahier').lines.length <= 7));
   check('équations : ni « deux membres » (4e) ni « change de côté » en 6e et 5e', !/membre/i.test(JSON.stringify(L.slice(0, 5))) && !/change de (côté|signe)|ça marche|tombe juste/i.test(JSON.stringify(CH.course)));
-  check('équations : évaluations 6e, 5e et 4e de 10 modèles ; 3e fait celle de 4e', CH.evalByGrade[1].length === 10 && CH.eval.length === 10 && C.evalSpecs('eq', 1) === CH.evalByGrade[1] && C.evalSpecs('eq', 2) === CH.eval && CH.evalByGrade[3].length === 10 && [3, 4].every(g => C.evalSpecs('eq', g) === CH.evalByGrade[3]) && [1, 2, 3].every(g => C.evalSpecs('eq', g).every(sp => [].concat(sp.eq).every(k => +k[1] <= [0, 2, 5, 9][g] && (g < 3 || +k[1] > 5)))));
+  check('équations : évaluations 6e, 5e et 4e de 10 modèles ; 3e fait celle de 4e', CH.evalByGrade[1].length === 10 && CH.eval.length === 10 && C.evalSpecs('eq', 1) === CH.evalByGrade[1] && C.evalSpecs('eq', 2) === CH.eval && CH.evalByGrade[3].length === 10 && [3, 4].every(g => C.evalSpecs('eq', g) === CH.evalByGrade[3]) && [1, 2, 3].every(g => C.evalSpecs('eq', g).every(sp => [].concat(sp.eq).every(k => +k.slice(1) <= [0, 2, 5, 12][g] && (g < 3 || +k.slice(1) > 5)))));
   { const G = T.EqGames; let ko = null, t;
     for (let i = 0; i < 2000 && !ko; i++) { t = G.secret(t); const b = G.buttons(t);
       if (t.values.some(v => v < 2 || !Number.isInteger(v)) || b.length !== 4 || new Set(b.map(x => x.s + x.n)).size !== 4) ko = [t, b];
@@ -1098,21 +1107,21 @@ const relDone = bk.then(() => {
     check('équations : jeu, une seule bonne opération à chaque étape, nombres entiers', CH.manip.length === 2 && !ko, JSON.stringify(ko)); }
   // La balance de Tiki : missions faisables, équilibre exact, coups autorisés = égalité toujours vraie
   { const G = T.EqBalance; let ko = null, tilts = 0;
-    for (let i = 0; i < 1500 && !ko; i++) for (const lv of [1, 2, 3]) for (const k of [0, 1, 2]) {
+    for (let i = 0; i < 1500 && !ko; i++) for (const lv of [1, 2, 3]) for (const k of [0, 1, 2, 3]) {
       const t = G.mission(lv, k), ok = s => G.val(s[0], t.x) === G.val(s[1], t.x); let s = t.sides, n = 0;
       if (!ok(s) || G.solved(s) || (lv < 3 && s.some(u => u.a < 0 || u.b < 0))) ko = ['mission', t];
       while (!G.solved(s) && n++ < 4) { const o = G.options(s), b = G.best(s); if (o.length !== 4 || !o.some(p => G.same(p, b))) { ko = ['choix', t, s, o]; break; } s = G.move(t, s, [b, b]).sides; }
-      if (ko || !G.solved(s) || n > 2) { ko = ko || ['chemin', t, s, n]; break; }
+      if (ko || !G.solved(s) || n > (k === 3 ? 3 : 2)) { ko = ko || ['chemin', t, s, n]; break; }
       s = t.sides; for (let j = 0; j < 6; j++) { const o = G.options(s), p = o[j % 4], q = o[(j * 3 + i) % 4], r = G.move(t, s, [p, q]); if (o.length !== 4) ko = ['choix 2', s, o];
         if (r.ok && r.tilt) { tilts++; if (lv === 3 || G.val(r.sides[1], t.x) > G.val(r.sides[0], t.x) !== r.tilt > 0) ko = ['penche', t, r]; }
         if (r.ok && !r.tilt) { if (!ok(r.sides) || r.sides.some(u => !Number.isInteger(u.a) || !Number.isInteger(u.b) || (lv < 3 && (u.a < 0 || u.b < 0)))) ko = ['faux', t, r]; if (G.solved(r.sides)) break; s = r.sides; } }
       if (lv === 2) { const b = G.best(t.sides), r = G.move(t, t.sides, [b, null]); if (!r.bad || !r.tilt && r.ok) ko = ['un seul plateau accepté', t, r]; }
       const v = G.verify(t); if (v.choices.length !== 4 || new Set(v.choices).size !== 4 || !v.choices.includes(v.right) || /NaN|\d-|-\d/.test(JSON.stringify([v, G.line(t.sides), G.solution(t).map(z => G.line(z.sides) + z.op)]))) ko = ['vérification', t, v]; }
     let l = [{ sides: [{ a: 1, b: 4 }, { a: 0, b: 9 }] }]; for (let b = 3; b >= 0; b--) l = G.addLine(l, [{ a: 1, b }, { a: 0, b: b + 5 }]);
-    check('balance de Tiki : missions faisables en 2 coups au plus, équilibre exact, 4 opérations', !ko && tilts > 500, JSON.stringify(ko));
+    check('balance de Tiki : missions faisables en 2 coups au plus (3 si x est des deux côtés), équilibre exact, 4 opérations', !ko && tilts > 500, JSON.stringify(ko));
     check('balance de Tiki : les retraits d’une unité se regroupent sur une ligne', l.length === 2 && l[1].op === '− 4', JSON.stringify(l)); }
   { const st = T.getState(), figs = L.flatMap(l => l.pages.flatMap(p => [p.fig, ...(p.qs || []).map(q => q.fig)])).filter(Boolean);
-    check('équations : chaque dessin a sa description', figs.length === 19 && figs.every(f => /^(Balance|Schéma)/.test(K.figText(f)) && !/undefined|NaN/.test(K.figText(f) + T.UI._methodBarInner(f))), figs.length);
+    check('équations : chaque dessin a sa description', figs.length === 22 && figs.every(f => /^(Balance|Schéma)/.test(K.figText(f)) && !/undefined|NaN/.test(K.figText(f) + T.UI._methodBarInner(f))), figs.length);
     for (const l of L) l.pages.forEach((p, i) => { st.chapters.eq.pos = {}; T.UI.go('courseLesson', 'eq', l.id, i); check(`${l.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page')); }); st.chapters.eq.pos = {}; }
   const R = T.Recovery, base = T.Storage.migrate({ version: 13 }); check('migration : chapitre Équations ajouté aux anciennes sauvegardes', base.chapters.eq.evals.length === 0);
   base.chapters.eq.course = { e1: true, e5: true }; base.chapters.eq.cahier = { e2: true }; base.chapters.eq.manip = { m0: true };

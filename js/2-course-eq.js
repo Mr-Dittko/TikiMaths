@@ -1,4 +1,4 @@
-/* ===== 2 · DATA COURS « ÉQUATIONS » : 6e (e1, e2) et 5e (e3 à e5) ; 4e dans 2-course-eq4.js. Texte de Gemini corrigé : docs/contenu/equations_lot1_6e_5e.md ===== */
+/* ===== 2 · DATA COURS « ÉQUATIONS » : 6e (e1, e2) et 5e (e3 à e5) ; 4e dans 2-course-eq4.js et 2-course-eq4b.js. Texte de Gemini corrigé : docs/contenu/equations_lot1_6e_5e.md ===== */
 // Format : objectif, rappel, (balance ou énigmes), découverte, pas à pas, deux exercices, (cas particulier), (démonstration), piège, texte à trous, bilan, quiz.
 // `more` : questions sur balance ajoutées à la série d’exercices de la leçon
 const EqLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig]) => ({ p, c, a: a || 0, e, ...(fig ? { fig } : {}) }); return { id, level, title, goal, pages: [

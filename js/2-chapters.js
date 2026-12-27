@@ -88,7 +88,7 @@ const CHAPTERS = {
     ],
     eval: [{ eq: ['a2', 'b2'] }, { eq: 'a3', o: { plus: true } }, { eq: 'a3', o: { plus: false } }, { eq: 'b3' }, { eq: ['w3', 'w4', 'q3'] }, { eq: 'a4', o: { dec: true } }, { eq: 'b4' }, { eq: 'a5', o: { k: ['+', '−'] } }, { eq: 'a5', o: { k: ['×'] } }, { eq: 'b5' }],
     evalByGrade: { 1: [{ eq: 'w1' }, { eq: 'd1' }, { eq: 'a1', o: { dec: false } }, { eq: 'a1', o: { dec: true } }, { eq: 'b1' }, { eq: 'f2' }, { eq: 'w2' }, { eq: 'a2' }, { eq: 'b2', o: { big: false } }, { eq: 'b2', o: { big: true } }],
-      3: [{ eq: 'a6' }, { eq: 'b6' }, { eq: 'q7' }, { eq: 'a7', o: { plus: true } }, { eq: 'a7', o: { plus: false } }, { eq: 'a8' }, { eq: 'b8' }, { eq: 'o9' }, { eq: 'a9' }, { eq: ['r9', 'q9'] }] } }
+      3: [{ eq: 'b6' }, { eq: 'a7' }, { eq: 'a8' }, { eq: 'b8' }, { eq: 'a9' }, { eq: ['w10', 'q10'] }, { eq: 'a10' }, { eq: 'a11' }, { eq: 'b11' }, { eq: 'b12' }] } }
 };
 CHAPTERS.eq.evalByGrade[4] = CHAPTERS.eq.evalByGrade[3];
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
