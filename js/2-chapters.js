@@ -78,7 +78,15 @@ const CHAPTERS = {
       { type: 'litGrid', title: 'La grille des produits', text: '3e : double distributivité, a² − b².' }
     ],
     eval: [{ lit: 'p2b', o: { v: 1 } }, { lit: 's3a', o: { e: true } }, { lit: 'v4b' }, { lit: 't5a' }, { lit: 'nature' }, { lit: 'r7b' }, { lit: 'd8b', o: { v: 2 } }, { lit: 'f9a' }, { lit: 'k10a', o: { v: 1 } }, { lit: 'g11b' }],
-    evalByGrade: {} }
+    evalByGrade: {} },
+
+  // Équations : 6e et 5e (4e et 3e à venir). Évaluation de 5e, passée aussi en 4e et 3e en attendant ; la 6e a la sienne.
+  eq: { id: 'eq', icon: '🟰', title: 'Les équations', tagline: 'Balance, nombre secret, problèmes', grade: 1, skill: 'equation', lessons: [],
+    manip: [
+      { type: 'eqSecret', title: 'Le nombre secret de Tiki', text: '6e, 5e : remonte l’énigme avec les opérations inverses.' }
+    ],
+    eval: [{ eq: ['a2', 'b2'] }, { eq: 'a3', o: { plus: true } }, { eq: 'a3', o: { plus: false } }, { eq: 'b3' }, { eq: ['w3', 'w4', 'q3'] }, { eq: 'a4', o: { dec: true } }, { eq: 'b4' }, { eq: 'a5', o: { k: ['+', '−'] } }, { eq: 'a5', o: { k: ['×'] } }, { eq: 'b5' }],
+    evalByGrade: { 1: [{ eq: 'w1' }, { eq: 'd1' }, { eq: 'a1', o: { dec: false } }, { eq: 'a1', o: { dec: true } }, { eq: 'b1' }, { eq: 'f2' }, { eq: 'w2' }, { eq: 'a2' }, { eq: 'b2', o: { big: false } }, { eq: 'b2', o: { big: true } }] } }
 };
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
   const E = CHAPTERS.prop.evalByGrade;
@@ -97,8 +105,8 @@ CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }
 CHAPTERS.rel.evalByGrade[4] = [{ rel: ['coords', 'point'] }, { rel: 'chain' }, { rel: ['mult', 'product'], o: { e3: true } }, { rel: 'quotient' }, { rel: 'priority' },
   { rel: ['program', 'translate4'] }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
-const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit'];
-const CHAPTERS_SOON = ['Équations', 'Géométrie'];
+const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq'];
+const CHAPTERS_SOON = ['Géométrie'];
 
 // Leçon à revoir après une erreur, pour les modèles qui ne sont pas ceux d'une page « À toi » (évaluations). Clé : « famille:modèle » ; liste = un identifiant par `o.k`
 CHAPTERS.pct.revise = { 'mk:chain': 'l4', 'mk:rep': 'l2' };

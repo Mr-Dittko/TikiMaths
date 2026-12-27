@@ -1,6 +1,6 @@
 # Équations, lot 1 : 6e et 5e (e1 à e5), version corrigée du 27/12/2026
 
-Texte de Gemini, corrigé et complété. **Statut : à intégrer après accord du propriétaire.** ✔ = bonne réponse. Une fraction 7/3 s'affichera numérateur au-dessus du dénominateur.
+Texte de Gemini, corrigé et complété. **Statut : intégré (build 107).** ✔ = bonne réponse. Une fraction 7/3 s'affichera numérateur au-dessus du dénominateur.
 
 ## Corrections apportées
 1. e3, e4 : résolution par l'opération inverse (BO 5e), plus d'action sur les deux membres (4e).

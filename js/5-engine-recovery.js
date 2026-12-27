@@ -3,10 +3,10 @@
    jours de réussite, meilleure note d'évaluation, étoiles des méthodes. PERDU (le fichier .tikimaths garde tout) : questions à revoir, historique des séries,
    position exacte dans une leçon, détail des évaluations, pseudo-notes de relecture.
    Format (bits) : version 4 · clé de contrôle 15 · champs fixes (voir fields). Alphabet « Crockford » (sans I, L, O, U ; O→0, I/L→1 acceptés).
-   Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral. La plus petite version suffisante est utilisée (le code reste court).
+   Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral, version 6 les Équations. La plus petite version suffisante est utilisée (le code reste court).
    ÉVOLUTION : les listes ci-dessous ne font que GROSSIR (ajouter À LA FIN, sans dépasser la largeur réservée) ; un test le vérifie. Changer un champ = nouvelle VERSION. */
 const Recovery = {
-  VERSION: 5,
+  VERSION: 6,
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
@@ -33,6 +33,11 @@ const Recovery = {
     lit: { since: 5,   // bloc ajouté par la version 5 (24 cases : 22 leçons prévues, la fiche mémo et un peu de marge)
       course: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20', 'c21', 'c22', 'cm', 'c23'],
       cahier: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20', 'c21', 'c22', 'cm', 'c23'],
+      lessons: [],
+      manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
+    eq: { since: 6,   // bloc ajouté par la version 6 (24 cases : 18 leçons prévues, la fiche mémo et un peu de marge)
+      course: ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e10', 'e11', 'e12', 'e13', 'e14', 'e15', 'e16', 'e17', 'e18', 'em', '', '', '', '', ''],
+      cahier: ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e10', 'e11', 'e12', 'e13', 'e14', 'e15', 'e16', 'e17', 'e18', 'em', '', '', '', '', ''],
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
   // Champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.

@@ -28,7 +28,7 @@ UI.screens.cours = function (id) {
 
 // Question de quiz : statique { p, c[4], a, e } (choix mélangés) ou description générée
 UI.quizItem = it => {
-  if (it.p) { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); const many = Array.isArray(it.a); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: many ? -1 : order.indexOf(it.a), answers: many ? it.a.map(x => order.indexOf(x)) : null, explain: it.e }; }
+  if (it.p) { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); const many = Array.isArray(it.a); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: many ? -1 : order.indexOf(it.a), answers: many ? it.a.map(x => order.indexOf(x)) : null, explain: it.e, figure: it.fig || null }; }
   return Chapters.make(it);
 };
 
@@ -60,10 +60,10 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     // Page « bilan » à morceaux : seules les leçons terminées en entier y figurent
     const rd = Chapters.rec(id).course, mine = pg.parts ? pg.parts.filter(x => rd[x.lid]) : null;
     const src = cah ? pg.lines.map(l => l.replace(/\[\[([^\]]+)\]\]/g, '<strong>$1</strong>')).join('<br>') : mine ? (mine.length ? mine.map(x => x.html).join('<br>') + (mine.length < pg.parts.length ? '<br><em>La suite s’ajoute quand tu termines d’autres leçons.</em>' : '') : '<em>Termine une leçon : son résumé s’ajoute ici.</em>') : pg.html;
-    const tp = { lines: String(src).split(/(?<=<br\s*\/?>)|(?=<table)|(?<=<\/table>)/i), p: h('p', { html: src }), barEl: pg.bar ? UI.barBox(pg.bar, 'full') : null }; textPage = tp;
+    const tp = { lines: String(src).split(/(?<=<br\s*\/?>)|(?=<table)|(?<=<\/table>)/i), p: h('p', { html: src }), barEl: pg.bar ? UI.barBox(pg.bar, 'full') : pg.fig ? UI.figure(pg.fig) : null }; textPage = tp;
     if (cah) {
       cahBtns = h('div', { class: 'row cah-row' }, h('button', { class: 'btn' + (written ? ' alt' : ''), text: written ? '✅ Déjà écrit' : '✅ C’est écrit', onclick: () => { Chapters.markCahier(id, lid); UI.toast('Bien joué ✍️'); UI.go('courseLesson', id, lid, i, sub); } }));
-      body.push(block('retain', '✍️ Au cahier', [h('p', { class: 'muted small', text: 'Prends ton cahier : écris le titre, puis recopie ce bilan en entier.' }), tp.p, cahBtns]));
+      body.push(block('retain', '✍️ Au cahier', [h('p', { class: 'muted small', text: 'Prends ton cahier : écris le titre, puis recopie ce bilan en entier.' }), tp.p, pg.fig ? tp.barEl : null, cahBtns]));
       if (written) unlock();
     } else {
       body.push(block(pg.k, pg.title, [tp.p, tp.barEl]));
@@ -79,7 +79,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     };
     // si ça ne tient plus à l'écran, les premières étapes se replient (on garde les dernières)
     const draw = () => { all = false; paint(); while (!UI.fits() && from < shown - 1) { from++; paint(); } if (shown >= pg.steps.length) unlock(); };
-    body.push(block('discover', '✍️ ' + pg.title, [pg.intro ? h('p', { html: pg.intro }) : null, pg.bar ? UI.barBox(pg.bar, 'full') : null, box])); draw();
+    body.push(block('discover', '✍️ ' + pg.title, [pg.intro ? h('p', { html: pg.intro }) : null, pg.bar ? UI.barBox(pg.bar, 'full') : pg.fig ? UI.figure(pg.fig) : null, box])); draw();
   } else if (pg.t === 'lesson') {
     body.push(block('discover', pg.title, [h('p', { html: pg.html }), h('button', { class: 'btn', text: '▶ Lancer la manipulation', onclick: () => UI.go('lesson', MethodKit.sample(pg.k), c.method, done => { if (done) Chapters.markLesson(id, pg.k); UI.go('courseLesson', id, lid, done ? i + 1 : i); }) })]));
     unlock();
@@ -90,7 +90,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
     const subs = pg.stepQ ? UI.stepSubs(q) : null; let si = 0;
-    if (pg.write && !pg.spec.lit) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
+    if (pg.write && !pg.spec.lit && !pg.spec.eq) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
     if (pg.write && (q.write || (subs && subs.some(x => x.write)))) {   // l'élève écrit sa réponse avec le clavier de l'app
       body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), UI.writeExo(q, subs, unlock), q.figure ? 'hasfig' : ''));
     } else if (!subs && q.val === undefined) {   // pas de nombre à taper (comparaison de fractions) : 4 choix
@@ -198,11 +198,13 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
         fb.replaceChildren(h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? '✅ Exact !' : '❌ Pas tout à fait' }), h('p', { class: 'explain', html: q.explain }),
           k + 1 < qs.length ? h('button', { class: 'btn alt', text: 'Question suivante', onclick: () => { k++; draw(); } }) : h('p', { class: 'muted', text: `${good} / ${qs.length} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''}.` }));
         if (!UI.fits()) btns.forEach((b, m) => { b.hidden = !picked.has(m) && !isRight(m); });
+        if (figEl && !UI.fits()) figEl.className += ' wfig';
         UI.squeeze([...btns.filter((b, m) => !isRight(m)), countEl]);
         if (k + 1 >= qs.length) unlock(); };
       countEl = h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` });
+      const figEl = q.figure ? UI.figure(q.figure) : null;   // dessin de l’énoncé (balance)
       const short = pg.grid || (q.answers || q.prompt.length > 80) && q.choices.every(t => t.length <= (q.answers ? 12 : 6));   // longue question, réponses courtes : 2 colonnes
-      box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), ...[many ? h('p', { class: 'muted small multi-hint', text: 'Coche toutes les bonnes réponses.' }) : null, h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), valider, fb].filter(Boolean));
+      box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), ...[figEl, many ? h('p', { class: 'muted small multi-hint', text: 'Coche toutes les bonnes réponses.' }) : null, h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), valider, fb].filter(Boolean));
     };
     body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();
   }

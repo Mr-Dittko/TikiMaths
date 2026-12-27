@@ -1,10 +1,10 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 106 (26/12/2026). Tests : `node tests/run.js` → OK (2929 vérifications).
+Dernière mise à jour : build 107 (27/12/2026). Tests : `node tests/run.js` → OK (3016 vérifications).
 
-**Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral. **À venir** : Équations, Géométrie.
+**Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral. **Commencé** : équations (6e, 5e). **À venir** : Géométrie.
 
-**En cours : Équations** (27/12/2026). Découpage validé (18 leçons) : `docs/contenu/equations_decoupage.md`. Lot 1 (e1 à e5) corrigé, pas encore codé : `docs/contenu/equations_lot1_6e_5e.md`. Mini-plan à valider par le propriétaire avant de coder. Brief Gemini pour le lot 2 (e6 à e9) : `docs/contenu/PROMPT_GEMINI_equations.md`.
+**En cours : Équations** (27/12/2026). Découpage validé (18 leçons) : `docs/contenu/equations_decoupage.md`. **En ligne : e1 à e5 (6e, 5e)**, fiche mémo, évaluations de 6e et de 5e (celle de 5e sert aussi en 4e et 3e en attendant), jeu « Le nombre secret de Tiki ». Fichiers : `js/2-eq.js` (EqKit : questions, dessins `scale1` = balance et `strips` = barres), `js/2-course-eq.js`, `js/2-eq-games.js`, `js/8-ui-eq-games.js`. Code de reprise : version 6 (e1 à e18 et `em` réservés). Une page de quiz peut porter un dessin (`fig`). Contrôle des écrans : `node outils/verif/eq.js`. **À venir** : lot 2 (e6 à e9), écrit par Gemini d’après `docs/contenu/PROMPT_GEMINI_equations.md`, puis e10 à e18 et « La balance de Tiki » (deux plateaux, 4e).
 
 ## 0. REPRISE : audit des chapitres, avant tout nouveau chapitre (décision du 26/12/2026)
 - **Un chapitre par nouvelle session** (Claude Opus conseillé). Ordre : celui que les élèves utiliseront le plus tôt ; à défaut fractions, proportionnalité, relatifs, pourcentages, puis calcul littéral.

@@ -15,7 +15,7 @@ const Review = {
       const id = `chap.cours.${L.id}.p${pi + 1}`, tt = `${pre}Leçon ${li + 1} · p.${pi + 1}`;
       if (pg.t === 'text') add(group, id, `${tt} · ${BL[pg.k]}${pg.title ? ' : ' + pg.title : ''}`, { text: pg.html });
       else if (pg.t === 'steps') add(group, id, `${tt} · Exemple : ${pg.title}`, { text: (pg.intro ? pg.intro + '<br>' : '') + pg.steps.map((x, n) => `${n + 1}. ${x}`).join('<br>') });
-      else if (pg.t === 'quiz') pg.qs.forEach((q, n) => { if (q.p) add(group, `${id}.q${n + 1}`, `${tt} · ${pg.title} ${n + 1}`, { text: `${q.p}<br>${q.c.map((x, m) => ([].concat(q.a).includes(m) ? '✓ ' : '• ') + x).join('<br>')}<br><em>${q.e}</em>` }); });
+      else if (pg.t === 'quiz') pg.qs.forEach((q, n) => { if (q.p) add(group, `${id}.q${n + 1}`, `${tt} · ${pg.title} ${n + 1}`, { text: `${q.fig ? `[${EqKit.figText(q.fig)}]<br>` : ''}${q.p}<br>${q.c.map((x, m) => ([].concat(q.a).includes(m) ? '✓ ' : '• ') + x).join('<br>')}<br><em>${q.e}</em>` }); });
       else if (pg.t === 'lesson') add(group, id, `${tt} · Manipulation`, { text: pg.html });
     }));
   },
@@ -36,6 +36,8 @@ const Review = {
     CHAPTERS.rel.manip.forEach((m, i) => add('rel', `chap.manip.rel.${i + 1}`, `Nombres relatifs · Manipulation : ${m.title}`, { text: m.text }));
     [...CHAPTERS.rel.eval, ...CHAPTERS.rel.evalByGrade[3], ...CHAPTERS.rel.evalByGrade[4]].forEach(sp => [].concat(sp.rel).forEach(k => { const key = k + (sp.o ? '.' + Object.entries(sp.o).join('').replace(/,/g, '') : ''); if (rk.has(key)) return; rk.add(key); add('rel', `chap.eval.rel.${key}`, `Nombres relatifs · Évaluation : modèle ${key}`, { q: () => Chapters.make({ rel: k, o: sp.o }) }); }));
     [...CHAPTERS.lit.evalByGrade[1], ...CHAPTERS.lit.eval, ...CHAPTERS.lit.evalByGrade[3], ...CHAPTERS.lit.evalByGrade[4]].forEach((sp, i) => add('lit', `chap.eval.lit.${i}`, `Calcul littéral · Évaluation : modèle E${[6, 5, 4, 3][Math.floor(i / 10)]}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
+    CHAPTERS.eq.manip.forEach((m, i) => add('eq', `chap.manip.eq.${i + 1}`, `Équations · Manipulation : ${m.title}`, { text: m.text }));
+    [...CHAPTERS.eq.evalByGrade[1], ...CHAPTERS.eq.eval].forEach((sp, i) => add('eq', `chap.eval.eq.${i}`, `Équations · Évaluation : modèle E${i < 10 ? 6 : 5}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     const seen = new Set();
     c.eval.forEach(sp => { const k = sp.mk ? `mk.${sp.mk}.${sp.op || ''}` : `gen.${sp.gen}.${sp.d}`; if (seen.has(k)) return; seen.add(k); add('chap', `chap.eval.${k}`, `Évaluation : ${sp.mk ? `modèle ${sp.mk}${sp.op ? ' (' + sp.op + ')' : ''}` : `${sp.gen} ${sp.d}`}`, { q: () => Chapters.make(sp) }); });
     for (const id of Object.keys(METHODS).filter(x => x !== 'pct')) METHODS[id].recap.forEach((t, i) => add('meth', `meth.${id}.${i + 1}`, `${METHODS[id].name} — à retenir ${i + 1}/${METHODS[id].recap.length}`, { text: t }));

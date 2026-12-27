@@ -90,6 +90,7 @@ const Chapters = {
     if (spec.rel) { const k = Array.isArray(spec.rel) ? G._pick(spec.rel) : spec.rel; q = RelKit.tied(k, spec.o); q.ref = { rel: k, o: spec.o }; }
     else if (spec.prop) { const k = Array.isArray(spec.prop) ? G._pick(spec.prop) : spec.prop; q = PropKit.question(k, spec.o); q.ref = spec.o ? { prop: k, o: spec.o } : { prop: k }; }   // une liste : un modèle au hasard
     else if (spec.lit) { q = LitKit.question(spec.lit, spec.o); q.ref = { lit: spec.lit, o: spec.o }; }
+    else if (spec.eq) { const k = Array.isArray(spec.eq) ? G._pick(spec.eq) : spec.eq; q = EqKit.question(k, spec.o); q.ref = spec.o ? { eq: k, o: spec.o } : { eq: k }; }
     else if (spec.frac) { q = FracKit.question(spec.frac, spec.o); q.ref = spec.o ? { frac: spec.frac, o: spec.o } : { frac: spec.frac }; }
     else if (spec.coef) { q = CoefKit.question(spec.coef); q.ref = { coef: spec.coef }; }
     else if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }
@@ -106,7 +107,7 @@ const Chapters = {
   lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const s = p.serie || p.spec, k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out; },
   // Leçon à revoir pour une question (d'après sa description `ref`) : { id: chapitre, L: leçon } ou null
   lessonOf(ref) {
-    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
+    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
     const key = keys(ref)[0];
     if (!key) return null;
     const id = KIT[key.split(':')[0]], c = CHAPTERS[id], fixed = c.revise && c.revise[key];
@@ -121,7 +122,7 @@ const Chapters = {
     qs.forEach(q => { delete q.input; });   // test rapide : 4 choix
     if (qs.length < n) {
       const all = L.pages.filter(p => p.t === 'quiz' && p.title !== 'Rappel').flatMap(p => p.qs).filter(q => q.p && !Array.isArray(q.a));
-      qs = all.sort(() => Math.random() - 0.5).slice(0, n).map(it => { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: order.indexOf(it.a), explain: it.e }; });
+      qs = all.sort(() => Math.random() - 0.5).slice(0, n).map(it => { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: order.indexOf(it.a), explain: it.e, figure: it.fig || null }; });
     }
     return qs.length < n ? [] : qs;
   },

@@ -22,6 +22,7 @@ Object.assign(UI, {
       return `Demi-droite graduée de 0 à ${l.max}, chaque unité partagée en ${l.den} parts égales.${pts}`;
     }
     if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
+    if (bar.scale1 || bar.strips) return EqKit.figText(bar);
     if (bar.motif) { const m = bar.motif; return `Motif dessiné : ${[1, 2, 3].map(n => `étape ${n}, ${m.a * n + m.b} ${m.obj}`).join(' ; ')}.`; }
     if (bar.guide) return `Guide-âne : ${bar.guide.parts + 1} droites parallèles numérotées de 0 à ${bar.guide.parts}. Le segment [AB] de ${bar.guide.total} va de la droite 0 à la droite ${bar.guide.parts}.`;
     if (bar.cross) { const [a, b, c, d] = bar.cross; return `Produits en croix des fractions ${a} sur ${b} et ${c} sur ${d} : ${a} fois ${d} égale ${a * d}, et ${b} fois ${c} égale ${b * c}.`; }
@@ -36,6 +37,24 @@ Object.assign(UI, {
     const one = (c, r) => (square ? `<rect x="${12 * c + 1}" y="${12 * (rows - 1 - r) + 1}" width="10" height="10"/>` : `<circle cx="${12 * c + 6}" cy="${12 * (rows - 1 - r) + 6}" r="4.5"/>`);
     const step = n => { let o = ''; for (let r = 0; r < b; r++) o += one(0, r); for (let c = 1; c <= n; c++) for (let r = 0; r < a; r++) o += one(c, r); return `<div><svg viewBox="0 0 ${12 * (n + 1)} ${12 * rows}" aria-hidden="true">${o}</svg><span>Étape ${n}</span></div>`; };
     return `<div class="mmotif">${[1, 2, 3].map(step).join('')}</div>`;
+  },
+
+  // Balance à un plateau : des caisses empilées (« ? » ou x), un poids rond facultatif, la masse totale sur l'écran
+  methodScale1Html(s) {
+    const per = s.n > 4 ? 3 : s.n > 2 ? 2 : s.n, rows = Math.ceil(s.n / per), B = 32, H = rows * B, top = Math.max(H, s.w ? 40 : 0) + 4, wide = per * B + (s.w ? 50 : 0), x0 = 110 - wide / 2;
+    let o = '';
+    for (let k = 0; k < s.n; k++) { const r = Math.floor(k / per), x = x0 + (k % per) * B, y = top - (r + 1) * B;
+      o += `<rect class="ebox" x="${x + 1}" y="${y + 1}" width="${B - 2}" height="${B - 2}" rx="4"/><path class="eband" d="M${x + 1} ${y + 7}h${B - 2}M${x + 1} ${y + B - 7}h${B - 2}"/><text class="ebt" x="${x + B / 2}" y="${y + B / 2 + 5}">${s.name}</text>`; }
+    if (s.w) { const cx = x0 + per * B + 28; o += `<circle class="ewt" cx="${cx}" cy="${top - 19}" r="18"/><text class="ewn" x="${cx}" y="${top - 14}">${String(s.w).replace('.', ',')}</text>`; }
+    o += `<rect class="epl" x="36" y="${top}" width="148" height="7" rx="3.5"/><path class="ebody" d="M92 ${top + 7}h36v6h30a8 8 0 0 1 8 8v20h-112v-20a8 8 0 0 1 8 -8h30z"/><rect class="escr" x="68" y="${top + 17}" width="84" height="20" rx="4"/><text class="esn" x="110" y="${top + 32}">${s.total} kg</text>`;
+    return `<svg class="escale" viewBox="30 0 160 ${top + 42}" aria-hidden="true">${o}</svg>`;
+  },
+  // Schéma en barres : une ligne par quantité ([texte, largeur, connu]), puis le total
+  methodStripsHtml(s) {
+    const names = s.rows.some(r => r.n), left = names ? 74 : 4, max = Math.max(...s.rows.map(r => r.c.reduce((a, c) => a + c[1], 0))), u = (296 - left) / max; let o = '', y = 2;
+    for (const r of s.rows) { let x = left; if (r.n) o += `<text class="est" x="0" y="${y + 21}">${r.n}</text>`;
+      for (const [t, w, known] of r.c) { o += `<rect class="${known ? 'esk' : 'esu'}" x="${x}" y="${y}" width="${w * u}" height="30" rx="3"/><text class="est mid" x="${x + w * u / 2}" y="${y + 21}">${t}</text>`; x += w * u; } y += 36; }
+    return `<svg class="estrips" viewBox="0 0 300 ${y + 20}" aria-hidden="true">${o}<text class="est mid" x="150" y="${y + 14}">Total : ${s.total}</text></svg>`;
   },
 
   // Dessin qui fait partie d'un énoncé (question de fractions)
@@ -59,6 +78,8 @@ Object.assign(UI, {
     if (bar.line) return this.methodLineHtml(bar);
     if (bar.seg) return this.methodSegHtml(bar);
     if (bar.motif) return this.methodMotifHtml(bar);
+    if (bar.scale1) return this.methodScale1Html(bar.scale1);
+    if (bar.strips) return this.methodStripsHtml(bar.strips);
     if (bar.guide) return this.methodGuideHtml(bar);
     if (bar.cross) return this.methodCrossHtml(bar);
     if (bar.squares) return this.methodSquaresHtml(bar);

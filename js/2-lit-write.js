@@ -94,7 +94,7 @@ const LitWrite = {
     if (['calc', 'bare', 'primes'].includes(w.mode)) return this._form(got, want, w);
     const equal = this.same(got, want) || (!!w.sign && this.same(got, want, -1)), has = p => (list => list.some(t => t.f.some(f => (f.v && f.p === p) || (f.g && has(p)(f.g)))));
     if (!equal) {
-      if (w.mode === 'num') return say('wrong', w.plus ? 'Ce n’est pas ça : vérifie le nombre et son signe.' : 'Refais le calcul, en respectant les priorités.');
+      if (w.mode === 'num') return say('wrong', w.note ? w.note : w.plus ? 'Ce n’est pas ça : vérifie le nombre et son signe.' : 'Refais le calcul, en respectant les priorités.');
       if (['max', 'strict', 'product'].includes(w.mode)) return say('wrong', 'Développe ta réponse : retrouves-tu l’expression de départ ?');
       if (w.a !== undefined) {   // c7 : indices sur les erreurs habituelles
         const x = this.value(got, () => 1);
