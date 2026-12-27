@@ -83,7 +83,8 @@ const CHAPTERS = {
   // Équations : 6e et 5e (3e à venir). `eval` : celle de 5e ; la 6e et la 4e ont la leur, la 3e passe celle de 4e en attendant.
   eq: { id: 'eq', icon: '🟰', title: 'Les équations', tagline: 'Balance, nombre secret, problèmes', grade: 1, skill: 'equation', lessons: [],
     manip: [
-      { type: 'eqSecret', title: 'Le nombre secret de Tiki', text: '6e, 5e : remonte l’énigme avec les opérations inverses.' }
+      { type: 'eqSecret', title: 'Le nombre secret de Tiki', text: '6e, 5e : remonte l’énigme avec les opérations inverses.' },
+      { type: 'eqBalance', title: 'La balance de Tiki', text: '4e : isole x en gardant l’équilibre.' }
     ],
     eval: [{ eq: ['a2', 'b2'] }, { eq: 'a3', o: { plus: true } }, { eq: 'a3', o: { plus: false } }, { eq: 'b3' }, { eq: ['w3', 'w4', 'q3'] }, { eq: 'a4', o: { dec: true } }, { eq: 'b4' }, { eq: 'a5', o: { k: ['+', '−'] } }, { eq: 'a5', o: { k: ['×'] } }, { eq: 'b5' }],
     evalByGrade: { 1: [{ eq: 'w1' }, { eq: 'd1' }, { eq: 'a1', o: { dec: false } }, { eq: 'a1', o: { dec: true } }, { eq: 'b1' }, { eq: 'f2' }, { eq: 'w2' }, { eq: 'a2' }, { eq: 'b2', o: { big: false } }, { eq: 'b2', o: { big: true } }],

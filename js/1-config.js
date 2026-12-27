@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 108,
+  BUILD: 109,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -35,6 +35,7 @@ const CONFIG = {
   WRITE_TRIES: 2,                              // réponses fausses avant d'afficher la correction (réponse écrite)
   REL_GAMES: { ROUNDS: 5 },                    // missions à réussir par manipulation (nombres relatifs)
   EQ_GAMES: { ROUNDS: 5 },                     // énigmes à réussir (équations)
+  EQ_BALANCE: { ROUNDS: 3, TRIES: 3, LINES: 3, MAX: 90, BOXES: 6 },   // balance de Tiki : missions par niveau, erreurs avant la solution, lignes affichées, plus grand nombre, boîtes
   FRAC_GAMES: { SIGHT_MAX: 3, SIGHT_ROUNDS: 5, SIGHT_TRIES: 2, CUT_ROUNDS: 4, CUT_BONUS_TAPS: 3, BLADE_STREAK: 5, MIRROR_STREAK: 10, MIRROR_SECONDS: 45 },
   SESSION_MIX: ['easy', 'easy', 'easy', 'medium', 'medium', 'medium', 'medium', 'hard', 'hard', 'medium'], // difficulté par position (série mélangée)
   SESSION_REVIEW_CHANCE: 0.25,                 // chance qu'une question ratée plus tôt revienne dans une série

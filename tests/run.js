@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, LitWrite, FracGames, PropGames, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, LitWrite, FracGames, PropGames, Games, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -1095,7 +1095,22 @@ const relDone = bk.then(() => {
     for (let i = 0; i < 2000 && !ko; i++) { t = G.secret(t); const b = G.buttons(t);
       if (t.values.some(v => v < 2 || !Number.isInteger(v)) || b.length !== 4 || new Set(b.map(x => x.s + x.n)).size !== 4) ko = [t, b];
       for (let l = t.ops.length; l; l--) if (b.filter(x => G.pick(t, l, x).ok).length !== 1) ko = [t, l]; }
-    check('équations : jeu, une seule bonne opération à chaque étape, nombres entiers', CH.manip.length === 1 && !ko, JSON.stringify(ko)); }
+    check('équations : jeu, une seule bonne opération à chaque étape, nombres entiers', CH.manip.length === 2 && !ko, JSON.stringify(ko)); }
+  // La balance de Tiki : missions faisables, équilibre exact, coups autorisés = égalité toujours vraie
+  { const G = T.EqBalance; let ko = null, tilts = 0;
+    for (let i = 0; i < 1500 && !ko; i++) for (const lv of [1, 2, 3]) for (const k of [0, 1, 2]) {
+      const t = G.mission(lv, k), ok = s => G.val(s[0], t.x) === G.val(s[1], t.x); let s = t.sides, n = 0;
+      if (!ok(s) || G.solved(s) || (lv < 3 && s.some(u => u.a < 0 || u.b < 0))) ko = ['mission', t];
+      while (!G.solved(s) && n++ < 4) { const o = G.options(s), b = G.best(s); if (o.length !== 4 || !o.some(p => G.same(p, b))) { ko = ['choix', t, s, o]; break; } s = G.move(t, s, [b, b]).sides; }
+      if (ko || !G.solved(s) || n > 2) { ko = ko || ['chemin', t, s, n]; break; }
+      s = t.sides; for (let j = 0; j < 6; j++) { const o = G.options(s), p = o[j % 4], q = o[(j * 3 + i) % 4], r = G.move(t, s, [p, q]); if (o.length !== 4) ko = ['choix 2', s, o];
+        if (r.ok && r.tilt) { tilts++; if (lv === 3 || G.val(r.sides[1], t.x) > G.val(r.sides[0], t.x) !== r.tilt > 0) ko = ['penche', t, r]; }
+        if (r.ok && !r.tilt) { if (!ok(r.sides) || r.sides.some(u => !Number.isInteger(u.a) || !Number.isInteger(u.b) || (lv < 3 && (u.a < 0 || u.b < 0)))) ko = ['faux', t, r]; if (G.solved(r.sides)) break; s = r.sides; } }
+      if (lv === 2) { const b = G.best(t.sides), r = G.move(t, t.sides, [b, null]); if (!r.bad || !r.tilt && r.ok) ko = ['un seul plateau accepté', t, r]; }
+      const v = G.verify(t); if (v.choices.length !== 4 || new Set(v.choices).size !== 4 || !v.choices.includes(v.right) || /NaN|\d-|-\d/.test(JSON.stringify([v, G.line(t.sides), G.solution(t).map(z => G.line(z.sides) + z.op)]))) ko = ['vérification', t, v]; }
+    let l = [{ sides: [{ a: 1, b: 4 }, { a: 0, b: 9 }] }]; for (let b = 3; b >= 0; b--) l = G.addLine(l, [{ a: 1, b }, { a: 0, b: b + 5 }]);
+    check('balance de Tiki : missions faisables en 2 coups au plus, équilibre exact, 4 opérations', !ko && tilts > 500, JSON.stringify(ko));
+    check('balance de Tiki : les retraits d’une unité se regroupent sur une ligne', l.length === 2 && l[1].op === '− 4', JSON.stringify(l)); }
   { const st = T.getState(), figs = L.flatMap(l => l.pages.flatMap(p => [p.fig, ...(p.qs || []).map(q => q.fig)])).filter(Boolean);
     check('équations : chaque dessin a sa description', figs.length === 19 && figs.every(f => /^(Balance|Schéma)/.test(K.figText(f)) && !/undefined|NaN/.test(K.figText(f) + T.UI._methodBarInner(f))), figs.length);
     for (const l of L) l.pages.forEach((p, i) => { st.chapters.eq.pos = {}; T.UI.go('courseLesson', 'eq', l.id, i); check(`${l.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page')); }); st.chapters.eq.pos = {}; }

@@ -1,10 +1,10 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 108 (27/12/2026). Tests : `node tests/run.js` → OK (3069 vérifications).
+Dernière mise à jour : build 109 (27/12/2026). Tests : `node tests/run.js` → OK (3077 vérifications).
 
 **Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral. **Commencé** : équations (6e, 5e, début de 4e). **À venir** : Géométrie.
 
-**En cours : Équations** (27/12/2026). Découpage validé (18 leçons) : `docs/contenu/equations_decoupage.md`. **En ligne : e1 à e9 (6e, 5e, début de 4e)**, fiche mémo, évaluations de 6e, 5e et 4e (celle de 4e sert aussi en 3e en attendant), jeu « Le nombre secret de Tiki ». Fichiers : `js/2-eq.js` (EqKit : questions, dessins `scale1` = balance et `strips` = barres), `js/2-eq4.js` (4e : relatifs, dessin `scale2` = balance à deux plateaux), `js/2-course-eq.js`, `js/2-course-eq4.js`, `js/2-eq-games.js`, `js/8-ui-eq-games.js`. Code de reprise : version 6 (e1 à e18 et `em` réservés). Une page de quiz peut porter un dessin (`fig`). Contrôle des écrans : `node outils/verif/eq.js`. **À venir** : lot 3 (e10 à e12), puis e13 à e18 (3e) ; jeu « La balance de Tiki » : à discuter avec le propriétaire avant de coder.
+**En cours : Équations** (27/12/2026). Découpage validé (18 leçons) : `docs/contenu/equations_decoupage.md`. **En ligne : e1 à e9 (6e, 5e, début de 4e)**, fiche mémo, évaluations de 6e, 5e et 4e (celle de 4e sert aussi en 3e en attendant), jeu « Le nombre secret de Tiki ». Fichiers : `js/2-eq.js` (EqKit : questions, dessins `scale1` = balance et `strips` = barres), `js/2-eq4.js` (4e : relatifs, dessin `scale2` = balance à deux plateaux), `js/2-course-eq.js`, `js/2-course-eq4.js`, `js/2-eq-games.js`, `js/8-ui-eq-games.js`. Code de reprise : version 6 (e1 à e18 et `em` réservés). Une page de quiz peut porter un dessin (`fig`). Contrôle des écrans : `node outils/verif/eq.js`. **À venir** : lot 3 (e10 à e12), puis e13 à e18 (3e). Avec e10, ajouter x des deux côtés au jeu « La balance de Tiki » (en ligne, 4e, trois niveaux : `js/2-eq-balance.js`, `js/8-ui-eq-balance.js`, réglages `CONFIG.EQ_BALANCE`, contrôle `outils/verif/eq-balance.js`).
 
 ## 0. REPRISE : audit des chapitres, avant tout nouveau chapitre (décision du 26/12/2026)
 - **Un chapitre par nouvelle session** (Claude Opus conseillé). Ordre : celui que les élèves utiliseront le plus tôt ; à défaut fractions, proportionnalité, relatifs, pourcentages, puis calcul littéral.
