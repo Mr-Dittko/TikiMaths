@@ -4,6 +4,8 @@ Dernière mise à jour : build 106 (26/12/2026). Tests : `node tests/run.js` →
 
 **Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral. **À venir** : Équations, Géométrie.
 
+**En cours : Équations** (27/12/2026). Découpage validé (18 leçons) : `docs/contenu/equations_decoupage.md`. Lot 1 (e1 à e5) corrigé, pas encore codé : `docs/contenu/equations_lot1_6e_5e.md`. Mini-plan à valider par le propriétaire avant de coder.
+
 ## 0. REPRISE : audit des chapitres, avant tout nouveau chapitre (décision du 26/12/2026)
 - **Un chapitre par nouvelle session** (Claude Opus conseillé). Ordre : celui que les élèves utiliseront le plus tôt ; à défaut fractions, proportionnalité, relatifs, pourcentages, puis calcul littéral.
 - **Audit** : leçons, quiz (à plusieurs réponses compris), exercices et sous-questions, évaluation, jeux : bonne réponse, 4 choix distincts, réponse au clavier, vocabulaire (§ 5), écran 360 × 740. Un sondage antérieur n’a cherché que les choix égaux en valeur.
