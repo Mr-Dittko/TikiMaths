@@ -14,6 +14,7 @@ const EqKit = {
   stripFig(rows, total) { return { m: 'draw', strips: { rows, total: String(total) } }; },
   // Description du dessin (lecteur d'écran et mode relecture)
   figText(f) {
+    if (f.scale2) { const side = s => [s.n ? `${s.n} boîte${s.n > 1 ? 's' : ''} marquée${s.n > 1 ? 's' : ''} x` : '', s.w ? `un poids de ${this._v(s.w)}` : ''].filter(Boolean).join(' et '); return `Balance en équilibre. À gauche : ${side(f.scale2.l)}. À droite : ${side(f.scale2.r)}.`; }
     if (f.scale1) { const s = f.scale1; return `Balance : ${s.n} boîte${s.n > 1 ? 's' : ''}${s.name === '?' ? '' : ` marquée${s.n > 1 ? 's' : ''} ${s.name}`}${s.w ? ` et un poids de ${this._v(s.w)} kg` : ''}. L’écran affiche ${s.total} kg.`; }
     const s = f.strips; return `Schéma en barres. ${s.rows.map(r => `${r.n ? r.n + ' : ' : ''}${r.c.map(c => (c[0] === '?' ? 'une part inconnue' : c[0])).join(', ')}`).join('. ')}. Total : ${s.total}.`;
   },

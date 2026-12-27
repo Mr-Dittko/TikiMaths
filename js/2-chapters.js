@@ -80,14 +80,16 @@ const CHAPTERS = {
     eval: [{ lit: 'p2b', o: { v: 1 } }, { lit: 's3a', o: { e: true } }, { lit: 'v4b' }, { lit: 't5a' }, { lit: 'nature' }, { lit: 'r7b' }, { lit: 'd8b', o: { v: 2 } }, { lit: 'f9a' }, { lit: 'k10a', o: { v: 1 } }, { lit: 'g11b' }],
     evalByGrade: {} },
 
-  // Équations : 6e et 5e (4e et 3e à venir). Évaluation de 5e, passée aussi en 4e et 3e en attendant ; la 6e a la sienne.
+  // Équations : 6e et 5e (3e à venir). `eval` : celle de 5e ; la 6e et la 4e ont la leur, la 3e passe celle de 4e en attendant.
   eq: { id: 'eq', icon: '🟰', title: 'Les équations', tagline: 'Balance, nombre secret, problèmes', grade: 1, skill: 'equation', lessons: [],
     manip: [
       { type: 'eqSecret', title: 'Le nombre secret de Tiki', text: '6e, 5e : remonte l’énigme avec les opérations inverses.' }
     ],
     eval: [{ eq: ['a2', 'b2'] }, { eq: 'a3', o: { plus: true } }, { eq: 'a3', o: { plus: false } }, { eq: 'b3' }, { eq: ['w3', 'w4', 'q3'] }, { eq: 'a4', o: { dec: true } }, { eq: 'b4' }, { eq: 'a5', o: { k: ['+', '−'] } }, { eq: 'a5', o: { k: ['×'] } }, { eq: 'b5' }],
-    evalByGrade: { 1: [{ eq: 'w1' }, { eq: 'd1' }, { eq: 'a1', o: { dec: false } }, { eq: 'a1', o: { dec: true } }, { eq: 'b1' }, { eq: 'f2' }, { eq: 'w2' }, { eq: 'a2' }, { eq: 'b2', o: { big: false } }, { eq: 'b2', o: { big: true } }] } }
+    evalByGrade: { 1: [{ eq: 'w1' }, { eq: 'd1' }, { eq: 'a1', o: { dec: false } }, { eq: 'a1', o: { dec: true } }, { eq: 'b1' }, { eq: 'f2' }, { eq: 'w2' }, { eq: 'a2' }, { eq: 'b2', o: { big: false } }, { eq: 'b2', o: { big: true } }],
+      3: [{ eq: 'a6' }, { eq: 'b6' }, { eq: 'q7' }, { eq: 'a7', o: { plus: true } }, { eq: 'a7', o: { plus: false } }, { eq: 'a8' }, { eq: 'b8' }, { eq: 'o9' }, { eq: 'a9' }, { eq: ['r9', 'q9'] }] } }
 };
+CHAPTERS.eq.evalByGrade[4] = CHAPTERS.eq.evalByGrade[3];
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
   const E = CHAPTERS.prop.evalByGrade;
   E[1] = P(['identify', 'mult', 'add', 'unit', 'table', 'scale', 'mult unit', 'add table', 'identify scale', 'table mult']);

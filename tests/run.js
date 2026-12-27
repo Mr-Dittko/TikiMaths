@@ -1055,13 +1055,13 @@ const relDone = bk.then(() => {
   check('code court : calcul littéral gardé (version 5)', back.ok && back.state.chapters.lit.course.c11 && back.state.chapters.lit.course.c23 && back.state.chapters.lit.cahier.c2 && !back.state.chapters.lit.course.c2 && R.isShort(code), code); }
 // Équations (build 107) : modèles, leçons, évaluations, jeu, balance, code de reprise
 { const K = T.EqKit, C = T.Chapters, CH = T.CHAPTERS.eq, L = CH.course.slice(0, -1), W = T.LitWrite, bad = [], flat = s => String(s).replace(/\u00a0/g, ' ');
-  const num = s => { const m = /^(\d+(?:,\d+)?)(?:\/(\d+))?(?: (?:kg|€|km|cm|points|cartes))?$/.exec(flat(s)); return m ? String(+(m[1].replace(',', '.') / (m[2] || 1)).toFixed(6)) : flat(s); };
-  const kinds = ['a1', 'b1', 'w1', 'd1', 'a2', 'b2', 'w2', 'f2', 'a3', 'b3', 'w3', 'q3', 'a4', 'b4', 'w4', 'a5', 'b5'];
-  const specs = [...kinds.map(k => ({ eq: k })), ...CH.eval, ...CH.evalByGrade[1]];
+  const num = s => { const m = /^(−?\d+(?:,\d+)?)(?:\/(\d+))?(?: (?:kg|€|km|cm|points|cartes))?$/.exec(flat(s)); return m ? String(+(m[1].replace('−', '-').replace(',', '.') / (m[2] || 1)).toFixed(6)) : flat(s); };
+  const kinds = ['a1', 'b1', 'w1', 'd1', 'a2', 'b2', 'w2', 'f2', 'a3', 'b3', 'w3', 'q3', 'a4', 'b4', 'w4', 'a5', 'b5', 'a6', 'b6', 'q6', 'a7', 'b7', 'w7', 'q7', 'a8', 'b8', 'w8', 'a9', 'b9', 'o9', 'r9', 'q9'];
+  const specs = [...kinds.map(k => ({ eq: k })), ...CH.eval, ...CH.evalByGrade[1], ...CH.evalByGrade[3]];
   for (const sp of specs) { const seen = new Set();
-    for (let i = 0; i < 600; i++) { const q = C.make(sp), groups = [q.choices, ...(q.subs || []).map(x => x.choices).filter(Boolean)], all = q.prompt + q.explain + JSON.stringify([groups, q.subs, q.figure]);
+    for (let i = 0; i < 400; i++) { const q = C.make(sp), groups = [q.choices, ...(q.subs || []).map(x => x.choices).filter(Boolean)], all = q.prompt + q.explain + JSON.stringify([groups, q.subs, q.figure]);
       seen.add(q.key);
-      if (groups.some(c => c.length !== 4 || new Set(c.map(num)).size !== 4) || !(q.answerIndex >= 0) || /NaN|undefined|Infinity/.test(all) || /que [AI]|qu’[HTN]/.test(all) || (q.subs || []).some(x => x.choices && !(x.right >= 0 && x.right < 4))) { bad.push([sp, q.prompt, groups]); break; } }
+      if (q.choices.length !== 4 || groups.some(c => (c.length !== 4 && c.join() !== 'Oui,Non') || new Set(c.map(num)).size !== c.length) || /-\d|\+ −|− −|×\s−/.test(flat([q.prompt, q.explain, groups].join())) || !(q.answerIndex >= 0) || /NaN|undefined|Infinity/.test(all) || /que [AI]|qu’[HTN]/.test(all) || (q.subs || []).some(x => x.choices && !(x.right >= 0 && x.right < 4))) { bad.push([sp, q.prompt, groups]); break; } }
     if (seen.size < 15) bad.push(['variété', sp, seen.size]); }
   check('équations : 4 choix différents en valeur, pas de NaN, au moins 15 questions par modèle', !bad.length, JSON.stringify(bad.slice(0, 3)));
   // la bonne réponse vérifie vraiment l'énoncé (calcul refait ici, à partir du texte ou du dessin)
@@ -1073,22 +1073,31 @@ const relDone = bk.then(() => {
       { const q = K.question('a2'), r = q.figure.strips; if (!near(r.rows[0].c.reduce((s, c) => s + (c[0] === '?' ? val(q) : +c[0]), 0), +r.total)) ko = ['a2', r]; }
       { const q = K.question('b5'), v = val(q), e = flat(q.subs[0].choices[q.subs[0].right]), m = /^(?:x ([+−]) (\d+)|(\d+)x) = (\d+)$/.exec(e); if (!m || !near(m[3] ? m[3] * v : v + (m[1] === '+' ? 1 : -1) * m[2], +m[4])) ko = [e, v]; } }
     check('équations : la bonne réponse vérifie l’énoncé', !ko, JSON.stringify(ko)); }
+  // 4e : on remplace x par la réponse dans l'équation écrite (les deux membres, ou les deux plateaux)
+  { let ko = null; const mem = (e, x) => { const js = e.trim().replace(/−/g, '-').replace(/,/g, '.').replace(/(\d)x/g, '$1*x').replace(/-x/g, '-1*x'); return Function('x', 'return ' + js)(x); };
+    const eqOf = q => flat(q.prompt).split('<br>').find(t => /=/.test(t)).split('='), val = q => +num(q.choices[q.answerIndex]), near = (a, b) => Math.abs(a - b) < 1e-3;
+    for (let i = 0; i < 400 && !ko; i++) {
+      for (const k of ['q6', 'a7', 'b7', 'a8', 'b8', 'a9', 'b9']) { const q = K.question(k), e = eqOf(q); q.choices.forEach((c, n) => { const x = +num(c); if (near(mem(e[0], x), mem(e[1], x)) !== (n === q.answerIndex)) ko = [k, e, q.choices]; }); if (q.answer && !near(q.answer.n / q.answer.d, val(q))) ko = [k, q.answer]; const last = q.subs && q.subs[q.subs.length - 1]; if (last && last.write && +num(last.write.target) !== val(q)) ko = [k, last]; }
+      for (const k of ['a6', 'b6']) { const q = K.question(k), e = eqOf(q), n = +num(/nombre (−?\d+) est/.exec(flat(q.prompt))[1]), a = mem(e[0], n), b = mem(e[1], n), t = s => String(s).replace('-', '−'); if (q.choices[q.answerIndex] !== `${a === b ? 'Oui' : 'Non'} : ${t(a)} et ${t(b)}`) ko = [k, e, n, q.choices[q.answerIndex]]; }
+      for (const k of ['w7', 'w8']) { const q = K.question(k), s = q.figure.scale2; if (s.l.n * val(q) + s.l.w !== s.r.n * val(q) + s.r.w) ko = [k, s]; }
+      { const q = K.question('r9'), m = /par (\d+)\. (J’ajoute|Je soustrais) (\d+)\. Je trouve (−?\d+)/.exec(flat(q.prompt)); if (m[1] * val(q) + (m[2] === 'J’ajoute' ? 1 : -1) * m[3] !== +num(m[4])) ko = [q.prompt, val(q)]; } }
+    check('équations 4e : la bonne réponse, et elle seule, vérifie l’équation', !ko, JSON.stringify(ko)); }
   { let ko = null, n = 0;   // réponse écrite
     for (const k of kinds) for (let i = 0; i < 100 && !ko; i++) { const q = K.question(k), ws = [q.write, ...(q.subs || []).map(s => s.write)].filter(Boolean), { keys } = W.keys(q);
       for (const w of ws) { n++; if (W.check(w.target, w).state !== 'ok' || ![...w.target].every(c => keys.includes(c)) || W.check('9999', w).state === 'ok') ko = [k, w, W.check(w.target, w)]; } }
     check('équations : bonne réponse acceptée et tapable au clavier', !ko && n > 500, JSON.stringify(ko)); }
-  check('équations : 5 leçons (6e, 5e) avec séries de 10, puis la fiche mémo', L.map(l => l.id + l.level).join() === 'e16e,e26e,e35e,e45e,e55e' && L.every(l => C.series('eq', [l.id]).length === 10) && CH.course[5].id === 'em' && CH.course[5].pages.flatMap(p => p.parts.map(x => x.lid)).join() === 'e1,e2,e3,e4,e5');
+  check('équations : 9 leçons (6e à 4e) avec séries de 10, puis la fiche mémo', L.map(l => l.id + l.level).join() === 'e16e,e26e,e35e,e45e,e55e,e64e,e74e,e84e,e94e' && L.every(l => C.series('eq', [l.id]).length === 10) && CH.course[9].id === 'em' && CH.course[9].pages.flatMap(p => p.parts.map(x => x.lid)).join() === 'e1,e2,e3,e4,e5,e6,e7,e8,e9');
   check('équations : quiz à 4 choix différents et expliqués', L.every(l => l.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c.map(num)).size === 4 && q.e))));
   check('équations : textes à trous cohérents, bilans de 7 lignes au plus', L.every(l => l.pages.filter(p => p.t === 'cloze').every(p => p.parts.every(x => x.text.includes('{{a}}') && !x.distract.includes(x.blanks.a))) && l.pages.find(p => p.t === 'cahier').lines.length <= 7));
-  check('équations : ni « deux membres » (4e) ni « change de côté » en 6e et 5e', !/membre|change de (côté|signe)|ça marche|tombe juste/i.test(JSON.stringify(CH.course)));
-  check('équations : évaluations 6e et 5e de 10 modèles ; 4e et 3e font celle de 5e', CH.evalByGrade[1].length === 10 && CH.eval.length === 10 && C.evalSpecs('eq', 1) === CH.evalByGrade[1] && [2, 3, 4].every(g => C.evalSpecs('eq', g) === CH.eval) && [1, 2].every(g => C.evalSpecs('eq', g).every(sp => [].concat(sp.eq).every(k => +k[1] <= (g === 1 ? 2 : 5)))));
+  check('équations : ni « deux membres » (4e) ni « change de côté » en 6e et 5e', !/membre/i.test(JSON.stringify(L.slice(0, 5))) && !/change de (côté|signe)|ça marche|tombe juste/i.test(JSON.stringify(CH.course)));
+  check('équations : évaluations 6e, 5e et 4e de 10 modèles ; 3e fait celle de 4e', CH.evalByGrade[1].length === 10 && CH.eval.length === 10 && C.evalSpecs('eq', 1) === CH.evalByGrade[1] && C.evalSpecs('eq', 2) === CH.eval && CH.evalByGrade[3].length === 10 && [3, 4].every(g => C.evalSpecs('eq', g) === CH.evalByGrade[3]) && [1, 2, 3].every(g => C.evalSpecs('eq', g).every(sp => [].concat(sp.eq).every(k => +k[1] <= [0, 2, 5, 9][g] && (g < 3 || +k[1] > 5)))));
   { const G = T.EqGames; let ko = null, t;
     for (let i = 0; i < 2000 && !ko; i++) { t = G.secret(t); const b = G.buttons(t);
       if (t.values.some(v => v < 2 || !Number.isInteger(v)) || b.length !== 4 || new Set(b.map(x => x.s + x.n)).size !== 4) ko = [t, b];
       for (let l = t.ops.length; l; l--) if (b.filter(x => G.pick(t, l, x).ok).length !== 1) ko = [t, l]; }
     check('équations : jeu, une seule bonne opération à chaque étape, nombres entiers', CH.manip.length === 1 && !ko, JSON.stringify(ko)); }
   { const st = T.getState(), figs = L.flatMap(l => l.pages.flatMap(p => [p.fig, ...(p.qs || []).map(q => q.fig)])).filter(Boolean);
-    check('équations : chaque dessin a sa description', figs.length === 13 && figs.every(f => /^(Balance|Schéma)/.test(K.figText(f)) && !/undefined|NaN/.test(K.figText(f) + T.UI._methodBarInner(f))), figs.length);
+    check('équations : chaque dessin a sa description', figs.length === 19 && figs.every(f => /^(Balance|Schéma)/.test(K.figText(f)) && !/undefined|NaN/.test(K.figText(f) + T.UI._methodBarInner(f))), figs.length);
     for (const l of L) l.pages.forEach((p, i) => { st.chapters.eq.pos = {}; T.UI.go('courseLesson', 'eq', l.id, i); check(`${l.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page')); }); st.chapters.eq.pos = {}; }
   const R = T.Recovery, base = T.Storage.migrate({ version: 13 }); check('migration : chapitre Équations ajouté aux anciennes sauvegardes', base.chapters.eq.evals.length === 0);
   base.chapters.eq.course = { e1: true, e5: true }; base.chapters.eq.cahier = { e2: true }; base.chapters.eq.manip = { m0: true };

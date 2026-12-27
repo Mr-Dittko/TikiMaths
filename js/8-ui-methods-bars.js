@@ -22,7 +22,7 @@ Object.assign(UI, {
       return `Demi-droite graduée de 0 à ${l.max}, chaque unité partagée en ${l.den} parts égales.${pts}`;
     }
     if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
-    if (bar.scale1 || bar.strips) return EqKit.figText(bar);
+    if (bar.scale1 || bar.scale2 || bar.strips) return EqKit.figText(bar);
     if (bar.motif) { const m = bar.motif; return `Motif dessiné : ${[1, 2, 3].map(n => `étape ${n}, ${m.a * n + m.b} ${m.obj}`).join(' ; ')}.`; }
     if (bar.guide) return `Guide-âne : ${bar.guide.parts + 1} droites parallèles numérotées de 0 à ${bar.guide.parts}. Le segment [AB] de ${bar.guide.total} va de la droite 0 à la droite ${bar.guide.parts}.`;
     if (bar.cross) { const [a, b, c, d] = bar.cross; return `Produits en croix des fractions ${a} sur ${b} et ${c} sur ${d} : ${a} fois ${d} égale ${a * d}, et ${b} fois ${c} égale ${b * c}.`; }
@@ -48,6 +48,18 @@ Object.assign(UI, {
     if (s.w) { const cx = x0 + per * B + 28; o += `<circle class="ewt" cx="${cx}" cy="${top - 19}" r="18"/><text class="ewn" x="${cx}" y="${top - 14}">${String(s.w).replace('.', ',')}</text>`; }
     o += `<rect class="epl" x="36" y="${top}" width="148" height="7" rx="3.5"/><path class="ebody" d="M92 ${top + 7}h36v6h30a8 8 0 0 1 8 8v20h-112v-20a8 8 0 0 1 8 -8h30z"/><rect class="escr" x="68" y="${top + 17}" width="84" height="20" rx="4"/><text class="esn" x="110" y="${top + 32}">${s.total} kg</text>`;
     return `<svg class="escale" viewBox="30 0 160 ${top + 42}" aria-hidden="true">${o}</svg>`;
+  },
+  // Balance à deux plateaux en équilibre : boîtes x et poids de chaque côté du fléau
+  methodScale2Html(s) {
+    const B = 27, T = 86; let o = '';
+    const side = (p, cx) => { const per = p.n > 3 ? 3 : p.n, wide = per * B + (p.w ? 38 : 0), x0 = cx - wide / 2;
+      for (let k = 0; k < p.n; k++) { const x = x0 + (k % per) * B, y = T - (Math.floor(k / per) + 1) * B;
+        o += `<rect class="ebox" x="${x + 1}" y="${y + 1}" width="${B - 2}" height="${B - 2}" rx="4"/><path class="eband" d="M${x + 1} ${y + 6}h${B - 2}M${x + 1} ${y + B - 6}h${B - 2}"/><text class="ebt" x="${x + B / 2}" y="${y + B / 2 + 5}">x</text>`; }
+      if (p.w) { const x = x0 + per * B + 19; o += `<circle class="ewt" cx="${x}" cy="${T - 18}" r="17"/><text class="ewn" x="${x}" y="${T - 13}">${p.w}</text>`; }
+      o += `<rect class="epl" x="${cx - 62}" y="${T}" width="124" height="6" rx="3"/><path class="ebody" d="M${cx - 3} ${T + 6}h6v12h-6z"/>`; };
+    side(s.l, 66); side(s.r, 214);
+    o += `<rect class="epl" x="60" y="${T + 16}" width="160" height="6" rx="3"/><path class="ebody" d="M140 ${T + 14}l16 28h-32z"/>`;
+    return `<svg class="escale two" viewBox="0 ${s.l.n > 3 || s.r.n > 3 ? 28 : 44} 280 ${T + 42 - (s.l.n > 3 || s.r.n > 3 ? 28 : 44)}" aria-hidden="true">${o}</svg>`;
   },
   // Schéma en barres : une ligne par quantité ([texte, largeur, connu]), puis le total
   methodStripsHtml(s) {
@@ -79,6 +91,7 @@ Object.assign(UI, {
     if (bar.seg) return this.methodSegHtml(bar);
     if (bar.motif) return this.methodMotifHtml(bar);
     if (bar.scale1) return this.methodScale1Html(bar.scale1);
+    if (bar.scale2) return this.methodScale2Html(bar.scale2);
     if (bar.strips) return this.methodStripsHtml(bar.strips);
     if (bar.guide) return this.methodGuideHtml(bar);
     if (bar.cross) return this.methodCrossHtml(bar);

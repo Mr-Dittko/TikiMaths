@@ -293,7 +293,7 @@ UI.writeExo = function (q, subs, unlock) {
     const done = (right, note) => {
       inputs.hidden = true;
       fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }),
-        right ? (note ? h('p', { text: note }) : null) : h('p', { text: `Bonne réponse : ${w ? w.show || w.target : cur.choices ? cur.choices[cur.right] : `${cur.answer.n}/${cur.answer.d}`}` }),
+        right ? (note ? h('p', { text: note }) : null) : h('p', { text: `Bonne réponse : ${w ? w.show || w.target : cur.choices ? cur.choices[cur.right] : `${cur.answer.n < 0 ? '−' : ''}${Math.abs(cur.answer.n)}/${cur.answer.d}`}` }),
         h('p', { class: 'explain', html: cur.e }),
         more ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { si++; show(); } }) : null].filter(Boolean));
       fit();

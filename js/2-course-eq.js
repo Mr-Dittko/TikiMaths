@@ -1,10 +1,10 @@
-/* ===== 2 · DATA COURS « ÉQUATIONS » : 6e (e1, e2) et 5e (e3 à e5). Texte de Gemini corrigé : docs/contenu/equations_lot1_6e_5e.md ===== */
+/* ===== 2 · DATA COURS « ÉQUATIONS » : 6e (e1, e2) et 5e (e3 à e5) ; 4e dans 2-course-eq4.js. Texte de Gemini corrigé : docs/contenu/equations_lot1_6e_5e.md ===== */
 // Format : objectif, rappel, (balance ou énigmes), découverte, pas à pas, deux exercices, (cas particulier), (démonstration), piège, texte à trous, bilan, quiz.
 // `more` : questions sur balance ajoutées à la série d’exercices de la leçon
 const EqLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig]) => ({ p, c, a: a || 0, e, ...(fig ? { fig } : {}) }); return { id, level, title, goal, pages: [
   { t: 'text', k: 'goal', html: d.aim },
   { t: 'quiz', title: 'Rappel', grid: true, qs: d.recall.map(Q) },
-  { t: 'quiz', title: d.scale[0], grid: true, qs: d.scale[1].map(Q) },
+  ...(d.scale ? [{ t: 'quiz', title: d.scale[0], grid: true, qs: d.scale[1].map(Q) }] : []),
   { t: 'text', k: 'discover', title: d.see[0], html: d.see[1], ...(d.see[2] ? { fig: d.see[2] } : {}) },
   { t: 'steps', title: d.walk[0], intro: d.walk[1], steps: d.walk[2], ...(d.walk[3] ? { fig: d.walk[3] } : {}) },
   { t: 'try', spec: { eq: d.kinds[0] }, ...(d.more ? { serie: { eq: [d.kinds[0], ...d.more] } } : {}), grid: true, label: 'À toi', write: id !== 'e5' },
@@ -107,6 +107,7 @@ EqLesson('e5', '5e', 'Mettre un problème en équation', 'inconnue, équation, c
 ];
 }
 // Espaces insécables dans tous les textes du cours (EqKit.tie), sauf les réponses et les mots à placer
-{ const T = s => EqKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
-  for (const l of CHAPTERS.eq.course) l.title = l.title.replace(/x ([+−]) b = c/g, 'x\u00a0$1\u00a0b\u00a0=\u00a0c');
-  for (const l of CHAPTERS.eq.course) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => on(q, ['p', 'e'])); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } }
+function eqTidy(lessons) { const T = s => EqKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
+  for (const l of lessons) l.title = l.title.replace(/[a-z]*x(?: [+−] [a-z])? = [a-z]/g, m => m.replace(/ /g, '\u00a0'));
+  for (const l of lessons) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => on(q, ['p', 'e'])); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } }
+eqTidy(CHAPTERS.eq.course);
