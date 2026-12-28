@@ -2,7 +2,7 @@
 
 Dernière mise à jour : build 113 (28/12/2026). Tests : `node tests/run.js` → OK (3313 vérifications).
 
-**Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral, équations. **À venir** : Géométrie.
+**Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral, équations. **À venir** : Géométrie, coupée en chapitres courts en commençant par la 4e et la 3e : Pythagore d'abord, puis Thalès, Trigonométrie (ordre proposé au propriétaire ; brief : `docs/contenu/PROMPT_GEMINI_pythagore.md`).
 
 **Équations, complet** (28/12/2026). Découpage validé (18 leçons) : `docs/contenu/equations_decoupage.md`. **En ligne : e1 à e18** (e17, inéquations, facultative jusqu'en 2028), fiche mémo, une évaluation par classe, jeu « Le nombre secret de Tiki ». Fichiers : `js/2-eq.js` (EqKit : questions, dessins `scale1` = balance et `strips` = barres), `js/2-eq4.js` (e6 à e9 : relatifs, dessin `scale2` = balance à deux plateaux), `js/2-eq4b.js` (e10 à e12), `js/2-eq3.js` (e13 à e18, dessin `ray` = solutions d'une inéquation), `js/2-course-eq.js`, `js/2-course-eq4.js`, `js/2-course-eq4b.js`, `js/2-course-eq3.js`, `js/2-eq-games.js`, `js/8-ui-eq-games.js`. Code de reprise : version 6 (e1 à e18 et `em` réservés). Une page de quiz peut porter un dessin (`fig`). Contrôle des écrans : `node outils/verif/eq.js`. Jeu « La balance de Tiki » (4e, trois niveaux, 4 missions ; la dernière a x des deux côtés : `js/2-eq-balance.js`, `js/8-ui-eq-balance.js`, réglages `CONFIG.EQ_BALANCE`, contrôle `outils/verif/eq-balance.js`).
 
