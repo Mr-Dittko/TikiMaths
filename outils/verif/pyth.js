@@ -12,7 +12,7 @@ const look=async name=>{n++;await p.waitForTimeout(15);const m=await p.evaluate(
  if(out&&(ko||!seen.has(name))){seen.add(name);await p.screenshot({path:path.join(out,name.replace(/[^\w-]/g,'_')+(ko?'_KO':'')+'.png')})}};
 const click=async t=>p.evaluate(t=>{const x=[...document.querySelectorAll('#app button')].find(b=>!b.disabled&&!b.hidden&&b.offsetHeight&&b.textContent.trim().startsWith(t));if(x)x.click();return !!x},t);
 const choose=async ok=>p.evaluate(ok=>{const l=[...document.querySelectorAll('#app .choices .choice, #app .answer-row .choice')].filter(b=>!b.disabled&&b.offsetHeight);if(!l.length)return false;l[ok%l.length].click();return true},ok);
-const L=[['py1',''],['py2',''],['py3','']].filter((_,i)=>!lot||lot==='l'+(i+1));
+const L=[['py1',''],['py2',''],['py3',''],['py4',''],['py5',''],['py6','']].filter((_,i)=>!lot||lot==='l'+(i+1));
 for(const [l] of (lot&&lot[0]!=='l')?[]:L){const N=await p.evaluate(l=>CHAPTERS.pyth.course.find(x=>x.id===l).pages.length,l);
  for(let i=0;i<N;i++){const t=await p.evaluate(([l,i])=>CHAPTERS.pyth.course.find(x=>x.id===l).pages[i].t,[l,i]);
   for(let rep=0;rep<(t==='try'?12:1);rep++){
@@ -28,7 +28,7 @@ for(const [l] of (lot&&lot[0]!=='l')?[]:L){const N=await p.evaluate(l=>CHAPTERS.
      if(!did)break}
   }}}
 if(!lot||lot[0]==='x'){
- for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','pyth'],'chapitre'],[['cours','pyth'],'cours'],[['manip','pyth'],'manip'],[['courseLesson','pyth','pym',0],'memo'],[['serie','pyth'],'serie'],[['train'],'reviser'],[['home'],'accueil']]){await p.evaluate(a=>{state.chapters.pyth.course={py1:true,py2:true,py3:true};UI.go(...a)},a);await look(nm)}
+ for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','pyth'],'chapitre'],[['cours','pyth'],'cours'],[['manip','pyth'],'manip'],[['courseLesson','pyth','pym',0],'memo'],[['serie','pyth'],'serie'],[['train'],'reviser'],[['home'],'accueil']]){await p.evaluate(a=>{state.chapters.pyth.course={py1:true,py2:true,py3:true,py4:true,py5:true,py6:true};UI.go(...a)},a);await look(nm)}
  // jeu : le doigt touche le vrai dessin (milieu d'un côté), une erreur de temps en temps, puis 10 réussites
  let wrongTouch=0;await p.evaluate(()=>UI.go('manipPythHyp','pyth',0));await look('jeu');
  for(let s=0;s<22;s++){const side=s%4===1&&s<9?1:0;
@@ -36,7 +36,7 @@ if(!lot||lot[0]==='x'){
   await p.mouse.click(q[0],q[1]);await look('jeu-'+(side?'faux':'juste'));const cls=await p.evaluate(()=>(document.querySelector('.msg')||{}).className||'');if(!cls.includes(side?'ko':'ok'))wrongTouch++;
   if(await click('Terminer')){await look('jeu-fin');break}if(!await click('Triangle suivant')){bad.push('jeu bloqué');break}}
  if(wrongTouch)bad.push('jeu : toucher mal reconnu ×'+wrongTouch);if(!await p.evaluate(()=>state.chapters.pyth.manip.m0))bad.push('jeu non gagné');
- for(let r=0;r<4;r++){await p.evaluate(()=>{state.settings.grade=3;UI.launch({serie:{id:'pyth',lids:['py1','py2','py3']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
- for(const l of ['py1','py2','py3'])for(let r=0;r<3;r++){await p.evaluate(l=>UI.go('placement','pyth',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
+ for(let r=0;r<4;r++){await p.evaluate(()=>{state.settings.grade=3;UI.launch({serie:{id:'pyth',lids:['py1','py2','py3','py4','py5','py6']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
+ for(const l of ['py1','py2','py3','py4','py5','py6'])for(let r=0;r<3;r++){await p.evaluate(l=>UI.go('placement','pyth',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
 }
 console.log(`${lot||'tout'} : ${n} écrans, ${bad.length} défaut(s)`,[...new Set(bad)].slice(0,25),errs.slice(0,3));await b.close();srv.close()})();

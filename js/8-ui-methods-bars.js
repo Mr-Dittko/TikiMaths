@@ -23,7 +23,7 @@ Object.assign(UI, {
     }
     if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
     if (bar.scale1 || bar.scale2 || bar.strips || bar.ray) return EqKit.figText(bar);
-    if (bar.tri || bar.sq) return PythKit.figText(bar);
+    if (bar.tri || bar.sq || bar.sides || bar.puz) return PythKit.figText(bar);
     if (bar.motif) { const m = bar.motif; return `Motif dessiné : ${[1, 2, 3].map(n => `étape ${n}, ${m.a * n + m.b} ${m.obj}`).join(' ; ')}.`; }
     if (bar.guide) return `Guide-âne : ${bar.guide.parts + 1} droites parallèles numérotées de 0 à ${bar.guide.parts}. Le segment [AB] de ${bar.guide.total} va de la droite 0 à la droite ${bar.guide.parts}.`;
     if (bar.cross) { const [a, b, c, d] = bar.cross; return `Produits en croix des fractions ${a} sur ${b} et ${c} sur ${d} : ${a} fois ${d} égale ${a * d}, et ${b} fois ${c} égale ${b * c}.`; }
@@ -77,8 +77,32 @@ Object.assign(UI, {
     if (t.code) { const c = 13, u = unit(P[0] - R[0], P[1] - R[1]), v = unit(Q[0] - R[0], Q[1] - R[1]), at = (i, j) => `${f(R[0] + c * (i * u[0] + j * v[0]))} ${f(R[1] + c * (i * u[1] + j * v[1]))}`; o += `<path class="pyc" d="M${at(1, 0)}L${at(1, 1)}L${at(0, 1)}"/>`; }
     if (t.arrow) { const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], a = [R[0] + 0.3 * (m[0] - R[0]), R[1] + 0.3 * (m[1] - R[1])], b = [R[0] + 0.9 * (m[0] - R[0]), R[1] + 0.9 * (m[1] - R[1])], u = unit(b[0] - a[0], b[1] - a[1]), w = s => `${f(b[0] - 9 * u[0] - s * 6 * u[1])} ${f(b[1] - 9 * u[1] + s * 6 * u[0])}`; o += line(a, b, 'pya') + `<path class="pya" d="M${w(1)}L${f(b[0])} ${f(b[1])}L${w(-1)}"/>`; }
     p.forEach((q, i) => { const [x, y] = unit(q[0] - g[0], q[1] - g[1]); o += `<text class="pyn" x="${f(q[0] + 13 * x)}" y="${f(q[1] + 13 * y + 5)}">${t.n[i]}</text>`; });
-    for (const [a, b, k] of sides) if (t.len && t.len[k]) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let [x, y] = unit(b[1] - a[1], a[0] - b[0]); if (x * (g[0] - m[0]) + y * (g[1] - m[1]) > 0) { x = -x; y = -y; } const d = 11 + 14 * Math.abs(x); o += `<text class="pyl" x="${f(m[0] + d * x)}" y="${f(m[1] + d * y + 5)}">${t.len[k]}</text>`; }
+    for (const [a, b, k] of sides) if (t.len && t.len[k]) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let [x, y] = unit(b[1] - a[1], a[0] - b[0]); if (x * (g[0] - m[0]) + y * (g[1] - m[1]) > 0) { x = -x; y = -y; } const d = 11 + (t.len[k] === '?' ? 2 : 14) * Math.abs(x); o += `<text class="pyl" x="${f(m[0] + d * x)}" y="${f(m[1] + d * y + 5)}">${t.len[k]}</text>`; }
     return `<svg class="ptri" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`;
+  },
+  // Triangle rectangle et carrés construits sur ses côtés, quadrillés en cm²
+  methodSidesHtml(t) {
+    const { p, sq } = PythKit.squares(t), f = v => Math.round(v * 10) / 10, pt = q => q.map(f).join(' '), mid = l => [0, 1].map(i => l.reduce((s, q) => s + q[i], 0) / l.length), mix = (A, B, k) => [0, 1].map(i => A[i] + (B[i] - A[i]) * k);
+    const n = [Math.hypot(t.a, t.b), t.a, t.b].map(Math.round); let o = '';
+    sq.forEach(([A, B, C, D], k) => { let d = ''; for (let i = 1; i < n[k]; i++) d += `M${pt(mix(A, B, i / n[k]))}L${pt(mix(D, C, i / n[k]))}M${pt(mix(A, D, i / n[k]))}L${pt(mix(B, C, i / n[k]))}`;
+      const m = mid([A, B, C, D]), w = n[k] ** 2 > 9 ? 52 : 44; o += `<path class="${k ? 'pys1' : 'pys0'}" d="M${[A, B, C, D].map(pt).join('L')}Z"/><path class="pyg" d="${d}"/><rect class="pyb" x="${f(m[0] - w / 2)}" y="${f(m[1] - 12)}" width="${w}" height="24" rx="6"/><text class="pyl" x="${f(m[0])}" y="${f(m[1] + 5)}">${n[k] ** 2} cm²</text>`; });
+    o += `<path class="pyw" d="M${p.map(pt).join('L')}Z"/>`; const c = 8, u = mix(p[0], p[1], c / Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1])), v = mix(p[0], p[2], c / Math.hypot(p[2][0] - p[0][0], p[2][1] - p[0][1]));
+    o += `<path class="pyc" d="M${pt(u)}L${pt([u[0] + v[0] - p[0][0], u[1] + v[1] - p[0][1]])}L${pt(v)}"/>`;
+    p.forEach((q, i) => { const [A, B] = p.filter(z => z !== q).map(z => mix(q, z, 1 / Math.hypot(z[0] - q[0], z[1] - q[1]))), e = [2 * q[0] - A[0] - B[0], 2 * q[1] - A[1] - B[1]], s = mix(q, [q[0] + e[0], q[1] + e[1]], 14 / Math.hypot(...e)); o += `<text class="pyn" x="${f(s[0])}" y="${f(s[1] + 5)}">${t.n[i]}</text>`; });
+    return `<svg class="psides" viewBox="0 0 300 210" aria-hidden="true">${o}</svg>`;
+  },
+  // Démonstration de Pythagore par les aires : corners (départ), angles (angle plat), move (trois triangles glissent), end (arrivée)
+  methodPuzHtml(step) {
+    const { a, b } = PythKit.PUZ, { S, tris, move } = PythKit.puzzle(), moved = step === 'move' || step === 'end', txt = (x, y, t, c = 'pyn') => `<text class="${c}" x="${x}" y="${y + 5}">${t}</text>`;
+    const arc = (x, y, d0, d1, c, r = 24) => { const q = d => `${(x + r * Math.cos(d)).toFixed(1)} ${(y + r * Math.sin(d)).toFixed(1)}`; return `<path class="${c}" d="M${x} ${y}L${q(d0)}A${r} ${r} 0 0 1 ${q(d1)}Z"/>`; }, al = Math.atan2(a, b);
+    let o = `<rect class="pyfree" x="0" y="0" width="${S}" height="${S}"/>`;
+    if (moved) o += `<path class="pyg late" d="M${a} 0V${S}M0 ${b}H${S}"/>${txt(a / 2, b + a / 2, 'a²', 'pyn late')}${txt(a + b / 2, b / 2, 'b²', 'pyn late')}`;
+    if (step === 'corners' || step === 'move') o += txt(S / 2, S / 2, step === 'move' ? 'c²' : '', 'pyn gone');
+    tris.forEach((t, i) => { o += `<path class="pyp p${i}" style="--dx:${moved ? move[i][0] : 0}px;--dy:${moved ? move[i][1] : 0}px" d="M${t.map(q => q.join(' ')).join('L')}Z"/>`; });
+    if (step === 'angles') o += arc(a, 0, Math.PI - (Math.PI / 2 - al), Math.PI, 'pya1') + arc(a, 0, 0, al, 'pya2') + arc(0, b, -Math.PI / 2, -Math.PI / 2 + Math.PI / 2 - (Math.PI / 2 - al), 'pya2') + txt(a + 8, 24, '?') + txt(S / 2, S / 2 + 8, 'c²');
+    if (step === 'corners') o += [[a / 2 + 12, b / 2 + 12], [a + b / 2 - 8, a / 2 + 14], [S - a / 2 - 10, S - b / 2 - 12], [b / 2 + 8, S - a / 2 - 14]].map(([x, y]) => txt(x, y, 'c')).join('');
+    const side = moved ? [[a / 2, -11, 'a'], [a + b / 2, -11, 'b'], [-11, b / 2, 'b'], [-11, b + a / 2, 'a']] : [[a / 2, -11, 'a'], [a + b / 2, -11, 'b'], [-11, b / 2, 'b'], [-11, b + a / 2, 'a'], [S + 11, a / 2, 'a'], [S + 11, a + b / 2, 'b'], [b / 2, S + 11, 'b'], [b + a / 2, S + 11, 'a']];
+    return `<svg class="ppuz${step === 'move' ? ' anim' : ''}" viewBox="-22 -22 ${S + 44} ${S + 44}" aria-hidden="true">${o}${side.map(x => txt(...x)).join('')}</svg>`;
   },
   // Carrés d'aire donnée : l'aire au centre, la longueur du côté dessous, les sommets si le carré est seul
   methodSqHtml(list) {
@@ -98,7 +122,11 @@ Object.assign(UI, {
   },
 
   // Dessin qui fait partie d'un énoncé (question de fractions)
-  figure(fig) { return UI.h('div', { class: 'mbox qfig', html: UI.methodBarHtml(fig.m === 'draw' ? fig : MethodKit.fracBar(fig)) }); },
+  figure(fig) {
+    const html = UI.methodBarHtml(fig.m === 'draw' ? fig : MethodKit.fracBar(fig)), box = UI.h('div', { class: 'mbox qfig', html });
+    if (fig.puz !== 'move') return box;
+    return UI.h('div', {}, box, UI.h('button', { class: 'btn alt small replay', text: '↻ Revoir l’animation', onclick: () => { box.innerHTML = html; } }));   // démonstration animée
+  },
 
   methodBarHtml(bar, opts = {}) {
     const html = this._methodBarInner(bar, opts), alt = this.methodBarAlt(bar).replace(/"/g, '&quot;');
@@ -123,6 +151,8 @@ Object.assign(UI, {
     if (bar.strips) return this.methodStripsHtml(bar.strips);
     if (bar.ray) return this.methodRayHtml(bar.ray);
     if (bar.tri) return this.methodTriHtml(bar.tri);
+    if (bar.sides) return this.methodSidesHtml(bar.sides);
+    if (bar.puz) return this.methodPuzHtml(bar.puz);
     if (bar.sq) return this.methodSqHtml(bar.sq);
     if (bar.guide) return this.methodGuideHtml(bar);
     if (bar.cross) return this.methodCrossHtml(bar);
