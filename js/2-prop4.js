@@ -47,14 +47,14 @@ Object.assign(PropKit._build, {
       { unit: '€', labels: ['Longueur (en m)', 'Prix (en €)'], prompt: `${A} m de câble électrique coûtent ${B} €. Le prix est proportionnel à la longueur. Combien coûtent ${C} m ?` },
       { unit: '€', labels: ['Masse (en kg)', 'Prix (en €)'], prompt: `${A} kg de poires coûtent ${B} €. Le prix est proportionnel à la masse. Combien coûtent ${C} kg ?` },
       { unit: 'L', labels: ['Durée (en min)', 'Eau (en L)'], prompt: `Une pompe à débit constant verse ${B} L d’eau en ${A} min. Quel volume verse-t-elle en ${C} min ?` }]);
-    const first = this._choices(`${B} × ${C}`, [`${A} × ${B}`, `${A} × ${C}`, `${B} + ${C}`]);
+    const first = this._choices(`${B} × ${C} ÷ ${A}`, [`${A} × ${B} ÷ ${C}`, `${A} × ${C} ÷ ${B}`, `${B} + ${C} − ${A}`]);
     return {
       prompt: c.prompt,
       figure: this._table(c.labels, [A, C], [B, '?']),
       ...this._num(R, [B + C - A, B * C, this._nice(A * B / C) ? A * B / C : A * C / B > 1 && this._nice(A * C / B) ? A * C / B : B * C / 2], c.unit),
-      explain: `Produits en croix : ${A} × x = ${B} × ${C}, donc x = ${B * C} ÷ ${A} = ${this._n(R)}.`,
-      subs: [{ t: 'Quel calcul fais-tu d’abord ?', choices: first.choices, right: first.answerIndex, e: `${B} et ${C} sont sur la même diagonale : ${B} × ${C} = ${B * C}.` },
-        { t: 'Quelle est la valeur cherchée ?', v: R, e: `On divise par ${A} : ${B * C} ÷ ${A} = ${this._n(R)}.` }]
+      explain: `Produit en croix : ${B} × ${C} ÷ ${A} = ${this._n(R)}.`,
+      subs: [{ t: 'Quel calcul donne la valeur cherchée ?', choices: first.choices, right: first.answerIndex, e: `${B} et ${C} sont sur la même diagonale. On divise leur produit par ${A}.` },
+        { t: 'Quelle est la valeur cherchée ?', v: R, e: `${B} × ${C} ÷ ${A} = ${this._n(R)}.` }]
     };
   },
 

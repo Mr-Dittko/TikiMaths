@@ -3,28 +3,28 @@
    Dessins : { m: 'draw', table | barre (n, labels, lit, lit2) | sim }. ===== */
 CHAPTERS.prop.programme += ' Niveau 4e : quatrième proportionnelle, ratio et partage, formules et grandeurs quotients, agrandissement et réduction. Source : BO cycle 4 (2020).';
 CHAPTERS.prop.course.push(
-  { id: 'p12', level: '4e', title: 'La quatrième proportionnelle', goal: 'Les produits en croix', pages: [
-    { t: 'text', k: 'goal', html: 'Tu sauras calculer une valeur manquante dans un tableau de proportionnalité avec les <strong>produits en croix</strong>.' },
+  { id: 'p12', level: '4e', title: 'La quatrième proportionnelle', goal: '15 × 10 ÷ 6 = 25', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras calculer une valeur manquante dans un tableau de proportionnalité avec un <strong>produit en croix</strong>, en un seul calcul.' },
     { t: 'quiz', title: 'Rappel', qs: [
       { p: 'Les fractions a/b et c/d (b et d non nuls) sont égales si et seulement si :', c: ['a × d = b × c', 'a + d = b + c', 'a × b = c × d', 'a − d = b − c'], a: 0, e: 'C’est l’égalité des produits en croix.' },
-      { p: 'Résous l’équation 6 × x = 42.', c: ['x = 7', 'x = 36', 'x = 48', 'x = 252'], a: 0, e: '42 ÷ 6 = 7.' }] },
-    { t: 'text', k: 'discover', title: 'Des pommes', html: '6 kg coûtent 15 €. Combien coûtent 10 kg ?<br>① Produits en croix : 6 × x = 15 × 10.<br>② 15 × 10 = 150.<br>③ x = 150 ÷ 6 = 25. Les 10 kg coûtent <strong>25 €</strong>.', bar: { m: 'draw', n: 4, labels: ['6', '10', '15', '?'], lit: [], table: { labels: ['Masse (en kg)', 'Prix (en €)'], c: 2, gaps: [], labw: 92 } } },
+      { p: 'Que vaut 14 × 3 ÷ 6 ?', c: ['7', '28', '42', '11'], a: 0, e: '14 × 3 = 42, puis 42 ÷ 6 = 7.' }] },
+    { t: 'text', k: 'discover', title: 'Des pommes', html: '6 kg coûtent 15 €. Combien coûtent 10 kg ?<br>① On multiplie les deux nombres connus en diagonale : 15 et 10.<br>② On divise par le troisième : 6.<br>③ Un seul calcul :<br>15 × 10 ÷ 6 = 25<br>Les 10 kg coûtent <strong>25 €</strong>.', bar: { m: 'draw', n: 4, labels: ['6', '10', '15', '?'], lit: [], table: { labels: ['Masse (en kg)', 'Prix (en €)'], c: 2, gaps: [], labw: 92 } } },
     { t: 'steps', title: 'Du tissu', intro: '8 m de tissu coûtent 18 €. Combien coûtent 12 m ?', bar: { m: 'draw', n: 4, labels: ['8', '12', '18', '?'], lit: [], table: { labels: ['Longueur (en m)', 'Prix (en €)'], c: 2, gaps: [], labw: 92 } }, steps: [
-      'J’écris les produits en croix : 8 × x = 18 × 12.',
-      '18 × 12 = 216, puis x = 216 ÷ 8 = 27.',
+      'Les deux nombres connus en diagonale sont 18 et 12. Le troisième est 8.',
+      'J’écris un seul calcul :<br>18 × 12 ÷ 8 = 27',
       'Les 12 m coûtent <strong>27 €</strong>.'] },
-    { t: 'try', spec: { prop: 'cross' }, stepQ: true, label: 'À toi : produits en croix' },
-    { t: 'text', k: 'proof', title: 'Pourquoi c’est vrai', html: '<em>Propriété démontrée à partir de l’égalité des quotients.</em><br>Les quotients des colonnes sont égaux : b/a = x/c (a et c non nuls).<br>On multiplie par a × c : b × c = a × x, donc x = b × c ÷ a.<br>Ex. : 4 kg → 10 €, 6 kg → x : 4 × x = 60, x = 15 €.' },
+    { t: 'try', spec: { prop: 'cross' }, stepQ: true, label: 'À toi : produit en croix' },
+    { t: 'text', k: 'proof', title: 'Pourquoi c’est vrai', html: '<em>Propriété démontrée à partir de l’égalité des quotients.</em><br>Les quotients des colonnes sont égaux : x/c = b/a (a et c non nuls).<br>On multiplie les deux membres par c :<br>x = b × c ÷ a<br>Ex. : 4 kg → 10 € et 6 kg → x :<br>x = 10 × 6 ÷ 4 = 15' },
     { t: 'text', k: 'trap', html: 'Ne multiplie pas les mauvais nombres !<br>On multiplie les deux nombres d’une <strong>même diagonale</strong>, puis on divise par le nombre <strong>en diagonale de x</strong>.<br>6 → 15 et 10 → x : calculer 6 × 15 ÷ 10 = 9 € est FAUX, 10 kg coûtent plus que 6 kg.' },
     { t: 'cloze', title: 'Je prépare mon bilan', parts: [
-      { text: 'Dans un tableau de proportionnalité à 4 cases, les produits en {{a}} sont {{b}}.', blanks: { a: 'croix', b: 'égaux' }, distract: ['ligne', 'inverses', 'différents'], ex: 'Ex. : 6 × x = 15 × 10.' },
+      { text: 'Dans un tableau de proportionnalité à 4 cases, les produits en {{a}} sont {{b}}.', blanks: { a: 'croix', b: 'égaux' }, distract: ['ligne', 'inverses', 'différents'], ex: 'Ex. : 6 × 25 = 15 × 10.' },
       { text: 'On multiplie les deux nombres connus en {{a}}, puis on {{b}} par le troisième.', blanks: { a: 'diagonale', b: 'divise' }, distract: ['colonne', 'soustrait', 'additionne'], ex: 'Ex. : x = 15 × 10 ÷ 6 = 25.' }] },
-    { t: 'cahier', title: 'Bilan : produits en croix', lines: [
+    { t: 'cahier', title: 'Bilan : produit en croix', lines: [
       '<strong>Titre :</strong> Quatrième proportionnelle.',
       'Dans un tableau de proportionnalité, les [[produits en croix]] sont égaux.',
       'On multiplie les deux nombres connus en [[diagonale]].',
       'On [[divise]] ensuite par le troisième nombre.',
-      'Ex. : 6 kg → 15 € et 10 kg → x : x = 15 × 10 ÷ 6 = [[25]] €.'] },
+      'Ex. : 6 kg → 15 € et 10 kg → x :<br>x = 15 × 10 ÷ 6 = [[25]]'] },
     { t: 'quiz', title: 'Je vérifie', qs: [
       { p: '4 m coûtent 14 €. Quels calculs donnent le prix de 6 m ?', c: ['14 × 6 ÷ 4', '14 ÷ 4 × 6', '14 + 2', '4 × 6 ÷ 14'], a: [0, 1], e: 'Produit en croix, ou prix d’1 m puis × 6 : on trouve 21 €.' },
       { p: 'Une imprimante imprime 20 pages en 8 s. Combien en 14 s ?', c: ['35 pages', '26 pages', '280 pages', '11,4 pages'], a: 0, e: '20 × 14 ÷ 8 = 35 pages.' },
