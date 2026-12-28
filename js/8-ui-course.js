@@ -91,18 +91,20 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
     const subs = pg.stepQ ? UI.stepSubs(q) : null; let si = 0;
-    if (pg.write && !pg.spec.lit && !pg.spec.eq && !pg.spec.pyth) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
+    if (pg.write && !pg.spec.lit && !pg.spec.eq && !pg.spec.pyth && !pg.spec.thal) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
     if (pg.write && (q.write || (subs && subs.some(x => x.write)))) {   // l'élève écrit sa réponse avec le clavier de l'app
       body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), UI.writeExo(q, subs, unlock), q.figure ? 'hasfig' : ''));
     } else if (!subs && q.val === undefined) {   // pas de nombre à taper (comparaison de fractions) : 4 choix
-      const btns = q.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => {
+      const figEl = q.figure ? UI.figure(q.figure) : null, btns = q.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => {
         if (done) return; done = true; const ok = n === q.answerIndex;
         btns.forEach((b, m) => { b.disabled = true; if (m === q.answerIndex) b.className = 'choice correct'; else if (m === n) b.className = 'choice wrong'; });
         fb.replaceChildren(h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? '✅ Bravo !' : '❌ Pas tout à fait' }), h('p', { class: 'explain', html: q.explain }));
         if (!UI.fits()) btns.forEach((b, m) => { b.hidden = m !== n && m !== q.answerIndex; });
         UI.squeeze(btns.filter((b, m) => m !== q.answerIndex));
+        if (figEl && !UI.fits()) figEl.className += ' wfig';
+        UI.tighten();
         unlock(); } }));
-      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), q.figure ? UI.figure(q.figure) : null, h('div', { class: 'choices' + (pg.grid ? ' short' : ''), role: 'group' }, btns), fb].filter(Boolean), q.figure ? 'hasfig' : ''));
+      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), figEl, h('div', { class: 'choices' + (pg.grid ? ' short' : ''), role: 'group' }, btns), fb].filter(Boolean), q.figure ? 'hasfig' : ''));
     } else {
     if (subs) bar = false;   // le schéma est une aide à la demande (il donnerait déjà la réponse de l'étape 1)
     const paint = () => barBox.replaceChildren(...(bar && q.schema ? [UI.barBox(q.schema, pg.scaffold === 'full' ? 'full' : 'half')] : []));
@@ -200,12 +202,13 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
           k + 1 < qs.length ? h('button', { class: 'btn alt', text: 'Question suivante', onclick: () => { k++; draw(); } }) : h('p', { class: 'muted', text: `${good} / ${qs.length} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''}.` }));
         if (!UI.fits()) btns.forEach((b, m) => { b.hidden = !picked.has(m) && !isRight(m); });
         if (figEl && !UI.fits()) figEl.className += ' wfig';
-        UI.squeeze([...btns.filter((b, m) => !isRight(m)), countEl]);
+        UI.squeeze([...btns.filter((b, m) => !isRight(m)), countEl]); UI.tighten();
         if (k + 1 >= qs.length) unlock(); };
       countEl = h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` });
       const figEl = q.figure ? UI.figure(q.figure) : null;   // dessin de l’énoncé (balance)
       const short = pg.grid || (q.answers || q.prompt.length > 80) && q.choices.every(t => t.length <= (q.answers ? 12 : 6));   // longue question, réponses courtes : 2 colonnes
       box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), ...[figEl, many ? h('p', { class: 'muted small multi-hint', text: 'Coche toutes les bonnes réponses.' }) : null, h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), valider, fb].filter(Boolean));
+      if (k) { if (figEl && !UI.fits()) figEl.className += ' wfig'; UI.tighten(); UI.squeeze([countEl]); }   // question suivante : la page est déjà affichée, on peut mesurer
     };
     body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();
   }
@@ -261,6 +264,7 @@ UI.screens.placement = function (id, lid) {
     UI.show(h('div', { class: 'lp' },
       h('header', { class: 'top' }, h('h1', { text: L.title }), h('button', { class: 'icon-btn', 'aria-label': 'Quitter le test', text: '✕', onclick: () => UI.go('cours', id) })),
       count, prompt, fig, h('div', { class: 'choices', role: 'group' }, btns), fb));
+    UI.tighten();
   };
   draw();
 };

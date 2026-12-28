@@ -8,5 +8,6 @@ const SKILLS = {
   relatif: { icon: '±', skill: 'Nombres relatifs' },
   litteral: { icon: '𝑥', skill: 'Calcul littéral' },
   equation: { icon: '⚖', skill: 'Équations' },
-  pythagore: { icon: '📐', skill: 'Pythagore' }
+  pythagore: { icon: '📐', skill: 'Pythagore' },
+  thales: { icon: '🔺', skill: 'Thalès' }
 };

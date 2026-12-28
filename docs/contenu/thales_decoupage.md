@@ -3,6 +3,14 @@
 > **Statut** : découpage validé par le professeur le 28/12/2026. Les corrections sont déjà appliquées dans ce texte.
 > **Fil conducteur** : Le théorème de Thalès est d'abord une situation de proportionnalité entre les longueurs de deux triangles. On part du tableau de proportionnalité, on justifie le produit en croix, puis on passe progressivement à l'écriture en fractions.
 
+## Rédaction choisie par le propriétaire (28/12/2026)
+**Jamais « droites sécantes ».** Partout (exemples, bilans, corrections, première étape des exercices) :
+- **Je sais que** : les points A, M, B sont alignés. Les points A, N, C sont alignés. Les droites (MN) et (BC) sont parallèles.
+- **J'utilise** : d'après le théorème de Thalès, ce tableau est un tableau de proportionnalité. À partir de th4 : d'après le théorème de Thalès, AM/AB = AN/AC = MN/BC.
+- **Je conclus** : BC = 9 × 6,5 ÷ 5 = 11,7. La longueur BC est 11,7 cm.
+- **Papillon (3e)** : les points B, A, E sont alignés. Les points C, A, D sont alignés. Les droites (BC) et (ED) sont parallèles.
+- **Réciproque** : les points A, M, B et A, N, C sont alignés dans le même ordre. Les produits en croix sont égaux. D'après la réciproque du théorème de Thalès, les droites (MN) et (BC) sont parallèles.
+
 ## Corrections appliquées au texte de Gemini (validées le 28/12/2026)
 1. **th4, écran 4** : le signe « = » vient du parallélisme (théorème), pas d'un calcul sur deux colonnes. Ce calcul est un contrôle.
 2. **th4** : la figure porte les lettres et les couleurs, les nombres sont dans le tableau. Écran 8 : numérateur et dénominateur pour les fractions.
@@ -30,7 +38,7 @@
   - Démontrer que deux droites sont parallèles (réciproque) ou ne sont pas parallèles (contraposée, mot facultatif) en comparant des produits en croix exacts.
   - Résoudre des problèmes concrets (mesure indirecte d'une hauteur, d'une ombre, d'une largeur).
 - **En 3e (configuration du papillon et synthèse)** :
-  - Reconnaître la configuration du papillon et associer les côtés correspondants en suivant les deux droites sécantes au sommet commun.
+  - Reconnaître la configuration du papillon et associer les côtés correspondants en suivant les points alignés de chaque côté du sommet commun.
   - Calculer une longueur et tester le parallélisme dans un papillon en écrivant directement les fractions (le tableau reste une aide de vérification).
   - Mobiliser Thalès et sa réciproque dans des problèmes de type brevet, éventuellement combinés avec le théorème de Pythagore.
 
@@ -153,19 +161,19 @@
 - **Démonstration prévue** : aucune (modélisation ; rappel que deux droites perpendiculaires à une même droite sont parallèles).
 
 ### `th9` — La configuration du papillon (3e)
-- **Figure principale** : [droites (BD) et (CE) sécantes en A, orientées horizontalement ; (BC) // (DE) ; aucune longueur, codage couleur suivant chaque droite passant par A, doublé d'un autre repère (trait plein, tirets, pointillés)]
+- **Figure principale** : [points B, A, D alignés et points C, A, E alignés, orientées horizontalement ; (BC) // (DE) ; aucune longueur, codage couleur suivant chaque droite passant par A, doublé d'un autre repère (trait plein, tirets, pointillés)]
 - **Écriture utilisée** : fractions seules (le tableau est proposé en aide de vérification).
 - **Erreur d'élève la plus fréquente** : associer les côtés d'après leur position visuelle (gauche avec gauche, droite avec droite) au lieu de suivre chaque droite passant par A.
 - **Démonstration prévue** : démontrée par symétrie centrale de centre A (voir section E).
 
 ### `th10` — Calculer une longueur dans un papillon (3e)
-- **Figure principale** : [droites (UR) et (VS) sécantes en O ; (UV) // (RS) ; OU = 5 cm ; OR = 8 cm ; OV = 6 cm ; OS cherché]
+- **Figure principale** : [points U, O, R alignés et points V, O, S alignés ; (UV) // (RS) ; OU = 5 cm ; OR = 8 cm ; OV = 6 cm ; OS cherché]
 - **Écriture utilisée** : fractions seules (rédaction en trois temps).
 - **Erreur d'élève la plus fréquente** : inverser un rapport ou confondre les deux segments d'une même droite.
 - **Démonstration prévue** : aucune (application du théorème dans le papillon).
 
 ### `th11` — Tester le parallélisme dans un papillon (3e)
-- **Figure principale** : [droites (GI) et (HJ) sécantes en F ; FG = 4,2 cm ; FI = 6 cm ; FH = 5,6 cm ; FJ = 8 cm ; question : (GH) // (IJ) ?]
+- **Figure principale** : [points G, F, I alignés et points H, F, J alignés ; FG = 4,2 cm ; FI = 6 cm ; FH = 5,6 cm ; FJ = 8 cm ; question : (GH) // (IJ) ?]
 - **Écriture utilisée** : fractions seules (produits en croix exacts).
 - **Erreur d'élève la plus fréquente** : oublier la condition d'ordre des points alignés (`G, F, I` et `H, F, J` dans le même ordre).
 - **Démonstration prévue** : réciproque admise dans le papillon (lien par symétrie centrale avec la réciproque en 4e).
@@ -212,7 +220,7 @@
 ### 2. Configuration du papillon : symétrie centrale autour de A
 
 - **Oui, un demi-tour autour de A (symétrie centrale de centre A) suffit.**
-- Si les droites `(BM)` et `(CN)` sont sécantes en `A` avec `(MN) // (BC)`, on construit `M'` et `N'`, symétriques respectifs de `M` et `N` par rapport à `A`.
+- Si les points `B`, `A`, `M` et `C`, `A`, `N` sont alignés avec `(MN) // (BC)`, on construit `M'` et `N'`, symétriques respectifs de `M` et `N` par rapport à `A`.
 - La symétrie centrale conserve les longueurs (`AM' = AM`, `AN' = AN`, `M'N' = MN`), l'alignement (`M'` sur `(AB)`, `N'` sur `(AC)`) et le parallélisme (`(M'N') // (MN) // (BC)`).
 - On se retrouve exactement dans la configuration des triangles emboîtés `AM'N'` et `ABC`, d'où l'égalité des trois rapports. Cette justification est courte, visuelle et tout à fait accessible en 3e.
 

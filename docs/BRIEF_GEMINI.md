@@ -52,6 +52,8 @@
     **Thalès** : même principe, le produit en croix s'écrit directement en un seul calcul (BC = 10 × 5 ÷ 4), sans l'étape 4 × BC = 10 × 5. Pour tester le parallélisme, on calcule séparément les deux produits, puis on compare (décision du 28/12/2026).
 14. **Géométrie** : on écrit « figure » (et « figure codée »), pas « dessin », sauf pour dire qu'un dessin ne prouve rien. Question sans figure : proposer une figure à main levée (relecture du 28/12/2026).
 
+15. **Thalès** : on écrit « Les points A, M, B sont alignés. Les points A, N, C sont alignés. Les droites (MN) et (BC) sont parallèles. D'après le théorème de Thalès… ». Jamais « droites sécantes ». Présentation : je sais que, j'utilise, je conclus. Le calcul s'écrit en une ligne (BC = 9 × 6,5 ÷ 5), jamais d'équation (décision du 28/12/2026).
+
 ## 5. Format de livraison d'une leçon (à respecter à la lettre)
 
 ```

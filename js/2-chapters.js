@@ -97,7 +97,12 @@ const CHAPTERS = {
     evalGrade: 3,
     eval: ['a1', ['a2', 'b2'], ['a3', 'd3'], 'a4', 'a5', 'a6', 'c5', ['a7', 'b8'], 'c8', ['a9', 'b9', 'c9']].map(k => ({ pyth: k })),
     // 3e : trois rappels de 4e (additionner, soustraire, tester un angle droit), puis py10 et py11
-    evalByGrade: { 4: [{ pyth: ['a5', 'c5'] }, { pyth: ['a6', 'c6'] }, { pyth: ['a7', 'b8'] }, { pyth: 'c10' }, { pyth: 'a10' }, { pyth: 'b10' }, { pyth: 'd10' }, { pyth: 'a11' }, { pyth: 'b11', o: { v: 1 } }, { pyth: 'c11' }] } }
+    evalByGrade: { 4: [{ pyth: ['a5', 'c5'] }, { pyth: ['a6', 'c6'] }, { pyth: ['a7', 'b8'] }, { pyth: 'c10' }, { pyth: 'a10' }, { pyth: 'b10' }, { pyth: 'd10' }, { pyth: 'a11' }, { pyth: 'b11', o: { v: 1 } }, { pyth: 'c11' }] } },
+
+  // Thalès : 4e (th1 à th4 en ligne ; la suite et l'évaluation arrivent avec les lots 2 et 3). `eval` vide = étape masquée
+  thales: { id: 'thales', icon: '🔺', title: 'Thalès', tagline: 'Triangles emboîtés et proportionnalité', grade: 3, skill: 'thales', lessons: [],
+    manip: [{ type: 'thalTrio', title: 'Trio Thalès', text: '4e : relie la figure, le tableau et les fractions.' }],
+    eval: [] }
 };
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
@@ -117,8 +122,8 @@ CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }
 CHAPTERS.rel.evalByGrade[4] = [{ rel: ['coords', 'point'] }, { rel: 'chain' }, { rel: ['mult', 'product'], o: { e3: true } }, { rel: 'quotient' }, { rel: 'priority' },
   { rel: ['program', 'translate4'] }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
-const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth'];
-const CHAPTERS_SOON = ['Thalès', 'Trigonométrie'];
+const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales'];
+const CHAPTERS_SOON = ['Trigonométrie'];
 
 // Leçon à revoir après une erreur, pour les modèles qui ne sont pas ceux d'une page « À toi » (évaluations). Clé : « famille:modèle » ; liste = un identifiant par `o.k`
 CHAPTERS.pct.revise = { 'mk:chain': 'l4', 'mk:rep': 'l2' };

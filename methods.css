@@ -522,3 +522,15 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .lp .hasfig:has(.ptri) .choices .choice { padding:4px 2px; font-size:.889rem; min-height:44px; line-height:1.25; }
 .pyt.py2t { fill:#f2a33a; fill-opacity:.28; } .pyground { stroke:var(--muted); stroke-width:6; stroke-linecap:square; } .pyladder { stroke:var(--accent); stroke-width:6; stroke-linecap:round; } .pydash { stroke:currentColor; stroke-width:2; stroke-dasharray:6 5; }
 .pycard { background:var(--card); border:2px solid var(--line); border-radius:14px; padding:10px 14px; margin:6px 0 10px; } .pysort { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .pysort .choice { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:64px; padding:6px; } .pysort small { font-size:.889rem; } .pysort strong { white-space:pre-line; } .pycalc { white-space:nowrap; margin-top:2px; }
+
+/* Thalès : triangles emboîtés (c1 = bleu plein, c2 = vert tirets, c3 = orange pointillés), tableau et jeu */
+:root { --th1:#1d4ed8; --th2:#15803d; --th3:#b45309; } :root[data-theme="dark"] { --th1:#93c5fd; --th2:#86efac; --th3:#fdba74; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --th1:#93c5fd; --th2:#86efac; --th3:#fdba74; } }
+.c1 { color:var(--th1); } .c2 { color:var(--th2); } .c3 { color:var(--th3); } span.c1, span.c2, span.c3 { font-weight:700; }
+.ths { stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; } .ths1 { stroke:var(--th1); stroke-width:4; } .ths2 { stroke:var(--th2); stroke-width:4; stroke-dasharray:11 7; } .ths3 { stroke:var(--th3); stroke-width:4; stroke-dasharray:0.1 7; }
+.tha { fill:var(--accent); fill-opacity:.14; } .thb { fill:#f2a33a; fill-opacity:.35; } .thd { stroke:var(--muted); stroke-width:1.3; } .thl { paint-order:stroke; stroke:var(--card); stroke-width:5px; stroke-linejoin:round; }
+.thtab { border-collapse:collapse; margin:8px auto; font-size:.944rem; } .thtab th, .thtab td { border:2px solid var(--line); padding:5px 8px; text-align:center; white-space:nowrap; } .thtab th { font-weight:600; } .thtab td { font-weight:700; } .thtab .hit { background:var(--okbg); }
+.thtab th { white-space:normal; } .lp .thtab { margin:4px auto; } .ex-steps .thtab, .thtab:has(td:nth-of-type(3)) { font-size:.833rem; } .ex-steps .thtab :is(th, td), .thtab:has(td:nth-of-type(3)) :is(th, td) { padding:4px 5px; } .lp .choice { white-space:pre-line; }
+.thgrid { display:grid; grid-template-columns:auto 1fr 1fr; gap:6px; align-items:center; margin:6px 0; } .thgrid .choice { margin:0; min-height:44px; padding:4px; text-align:center; } .thcell.empty { border-style:dashed; }
+.thtiles { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:8px 0; } .thtiles .choice { margin:0; min-height:48px; padding:4px 2px; text-align:center; } .thopts .choice { min-height:52px; margin:6px 0; text-align:center; }
+.prompt .thtab { margin:2px auto; } .prompt .thtab :is(th, td) { padding:2px 6px; } .prompt .thtab th { white-space:nowrap; font-size:.833rem; }

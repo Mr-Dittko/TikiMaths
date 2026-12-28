@@ -118,6 +118,8 @@ UI.splitLines = function (tp) {
 };
 // Cache, un par un, les éléments (du moins utile au plus utile) jusqu'à ce que tout tienne dans la fenêtre
 UI.squeeze = function (els) { for (const e of els) { if (UI.fits()) return; if (e) e.hidden = true; } };
+// Encore trop long : textes et marges serrés (classe `dense`)
+UI.tighten = function () { if (UI.fits()) return; const e = document.querySelector('.lp'); if (e && !/ dense/.test(e.className)) e.className += ' dense'; };
 UI._chunks = {};
 UI.joinLines = ls => UI.fracs(ls.join('').replace(/(<br\s*\/?>)+$/i, ''));   // fractions empilées aussi quand le texte est coupé en écrans
 

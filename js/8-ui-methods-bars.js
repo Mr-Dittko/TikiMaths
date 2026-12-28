@@ -23,6 +23,7 @@ Object.assign(UI, {
     }
     if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
     if (bar.scale1 || bar.scale2 || bar.strips || bar.ray) return EqKit.figText(bar);
+    if (bar.thal || bar.areas) return ThalKit.figText(bar);
     if (bar.tri || bar.sq || bar.sides || bar.puz) return PythKit.figText(bar);
     if (bar.motif) { const m = bar.motif; return `Motif dessiné : ${[1, 2, 3].map(n => `étape ${n}, ${m.a * n + m.b} ${m.obj}`).join(' ; ')}.`; }
     if (bar.guide) return `Guide-âne : ${bar.guide.parts + 1} droites parallèles numérotées de 0 à ${bar.guide.parts}. Le segment [AB] de ${bar.guide.total} va de la droite 0 à la droite ${bar.guide.parts}.`;
@@ -69,6 +70,22 @@ Object.assign(UI, {
     return `<svg class="eray" viewBox="0 0 316 58" aria-hidden="true">${o}<path class="erg" d="M160 ${Y}H${right ? 304 : 4}"/><path class="erb" d="M${160 + 8 * s} ${Y - 14}H160V${Y + 14}H${160 + 8 * s}"/></svg>`;
   },
   // Triangle rectangle (Pythagore) : angle droit codé, noms, longueurs ; `pick` = côté touché dans le jeu, `arrow` = flèche de l'angle droit vers l'hypoténuse
+  // Triangles emboîtés : c1 trait plein, c2 tirets, c3 pointillés = paires de côtés correspondants ; longueur d'un grand côté sur une cote
+  methodThalHtml(t) {
+    const r = ThalKit.layout(t), f = v => Math.round(v * 10) / 10, [S, A, B, C, D] = r.p, ln = (p, q, c) => `<line class="${c}" x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"/>`, k = i => 'ths' + (t.mark ? ' ths' + i : ''), txt = (c, at, s) => `<text class="${c}" x="${f(at[0])}" y="${f(at[1] + 5)}">${s}</text>`;
+    const dims = r.dims.map(([p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, n = [-(q[1] - p[1]) / l * 4, (q[0] - p[0]) / l * 4], tick = e => ln([e[0] - n[0], e[1] - n[1]], [e[0] + n[0], e[1] + n[1]], 'thd'); return ln(p, q, 'thd') + tick(p) + tick(q); }).join('');
+    return `<svg class="ptri pthal" viewBox="0 0 ${r.W} ${r.H}" aria-hidden="true"><path class="tha" d="M${[S, A, B].map(q => q.map(f).join(' ')).join('L')}Z"/>${ln(S, C, k(1))}${ln(S, D, k(2))}${ln(A, B, k(3))}${ln(C, D, k(3))}${dims}${r.texts.map(x => txt('pyl thl', x.at, x.s)).join('')}${r.names.map(x => txt('pyn', x.at, t.n[x.i])).join('')}</svg>`;
+  },
+  // Démonstration par les aires : 1 = triangles BMN et CMN, 2 = hauteurs issues de N et de M, 3 = triangles ABN et ACM
+  methodAreasHtml(v) {
+    const P = { A: [130, 20], B: [58, 150], C: [226, 150] }, at = (p, q, k) => p.map((x, i) => x + (q[i] - x) * k), M = at(P.A, P.B, 0.58), N = at(P.A, P.C, 0.58), f = q => q.map(x => Math.round(x * 10) / 10).join(' '), poly = (l, c) => `<path class="${c}" d="M${l.map(f).join('L')}Z"/>`;
+    const foot = (p, q, r) => { const d = [r[0] - q[0], r[1] - q[1]], k = ((p[0] - q[0]) * d[0] + (p[1] - q[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2); return at(q, r, k); };
+    const high = (p, q, r) => { const h = foot(p, q, r), u = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l * 9, (b[1] - a[1]) / l * 9]; }, a = u(h, r), b = u(h, p), s = (x, y) => [h[0] + x[0] + y[0], h[1] + x[1] + y[1]]; return `<path class="pydash" fill="none" d="M${f(p)}L${f(h)}"/><path class="pyc" d="M${f(s(a, [0, 0]))}L${f(s(a, b))}L${f(s(b, [0, 0]))}"/>`; };
+    const fill = v === 1 ? poly([P.B, M, N], 'tha') + poly([P.C, M, N], 'tha thb') : v === 3 ? poly([P.A, P.B, N], 'tha') + poly([P.A, P.C, M], 'tha thb') : poly([P.A, M, N], 'tha');
+    const lines = [[P.A, P.B, P.C, P.A], [M, N], [P.B, N], [P.C, M]].map(l => `<path class="ths" fill="none" d="M${l.map(f).join('L')}"/>`).join('');
+    const names = [['A', P.A[0], 8], ['B', 46, 156], ['C', 240, 156], ['M', M[0] - 14, M[1] + 2], ['N', N[0] + 14, N[1] + 2]].map(([n, x, y]) => `<text class="pyn" x="${Math.round(x)}" y="${Math.round(y + 5)}">${n}</text>`).join('');
+    return `<svg class="ptri pthal" viewBox="0 0 300 170" aria-hidden="true">${fill}${lines}${v === 2 ? high(N, P.A, P.B) + high(M, P.A, P.C) : ''}${names}</svg>`;
+  },
   methodTriHtml(t) {
     const { W } = PythKit.VIEW, H = t.h || PythKit.VIEW.H, { p, g } = PythKit.layout(t), f = v => Math.round(v * 10) / 10, unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
     const [R, P, Q, X] = p, sides = [[P, Q, 'PQ'], [R, P, 'RP'], [R, Q, 'RQ']], line = (a, b, c) => `<line class="${c}" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
@@ -158,6 +175,8 @@ Object.assign(UI, {
     if (bar.scale2) return this.methodScale2Html(bar.scale2);
     if (bar.strips) return this.methodStripsHtml(bar.strips);
     if (bar.ray) return this.methodRayHtml(bar.ray);
+    if (bar.thal) return this.methodThalHtml(bar.thal);
+    if (bar.areas) return this.methodAreasHtml(bar.areas);
     if (bar.tri) return this.methodTriHtml(bar.tri);
     if (bar.sides) return this.methodSidesHtml(bar.sides);
     if (bar.puz) return this.methodPuzHtml(bar.puz);
