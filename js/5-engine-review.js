@@ -39,6 +39,7 @@ const Review = {
     CHAPTERS.eq.manip.forEach((m, i) => add('eq', `chap.manip.eq.${i + 1}`, `Équations · Manipulation : ${m.title}`, { text: m.text }));
     [...CHAPTERS.eq.evalByGrade[1], ...CHAPTERS.eq.eval, ...CHAPTERS.eq.evalByGrade[3], ...CHAPTERS.eq.evalByGrade[4]].forEach((sp, i) => add('eq', `chap.eval.eq.${i}`, `Équations · Évaluation : modèle E${6 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.pyth.manip.forEach((m, i) => add('pyth', `chap.manip.pyth.${i + 1}`, `Pythagore · Manipulation : ${m.title}`, { text: m.text }));
+    [...CHAPTERS.pyth.eval, ...CHAPTERS.pyth.evalByGrade[4]].forEach((sp, i) => add('pyth', `chap.eval.pyth.${i}`, `Pythagore · Évaluation : modèle E${4 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     const seen = new Set();
     c.eval.forEach(sp => { const k = sp.mk ? `mk.${sp.mk}.${sp.op || ''}` : `gen.${sp.gen}.${sp.d}`; if (seen.has(k)) return; seen.add(k); add('chap', `chap.eval.${k}`, `Évaluation : ${sp.mk ? `modèle ${sp.mk}${sp.op ? ' (' + sp.op + ')' : ''}` : `${sp.gen} ${sp.d}`}`, { q: () => Chapters.make(sp) }); });
     for (const id of Object.keys(METHODS).filter(x => x !== 'pct')) METHODS[id].recap.forEach((t, i) => add('meth', `meth.${id}.${i + 1}`, `${METHODS[id].name} — à retenir ${i + 1}/${METHODS[id].recap.length}`, { text: t }));

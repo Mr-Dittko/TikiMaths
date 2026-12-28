@@ -27,6 +27,11 @@ for(const [l] of (lot&&!/^l\d/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAP
      if(await click('Question suivante')||await click('Étape suivante')){await look(`${l}-p${i+1}-${t}-r${s}c`);did=true}
      if(!did)break}
   }}}
+// évaluations : une fois tout faux (corrections longues), puis tout juste
+if(!lot||lot==='ev')for(const g of [2,3,4])for(let r=0;r<(g===2?1:5);r++){await p.evaluate(g=>{state.settings.grade=g;state.chapters.pyth.evals=[];UI.go('evalIntro','pyth')},g);await look('ev'+g+'-intro');await click('Commencer');
+ for(let s=0;s<10;s++){await look(`ev${g}-q${s+1}`);await p.evaluate(r=>{const a=Evaluation.question().answerIndex,b=[...document.querySelectorAll('.choices .choice')];b[r===4?a:(a+1+r%3)%4].click()},r);await look(`ev${g}-q${s+1}-r`);if(!(await click('Suivant')||await click('Terminer'))){bad.push('évaluation bloquée');break}}
+ await look(`ev${g}-note${r===4?'-juste':''}`);const e=await p.evaluate(()=>state.chapters.pyth.evals.map(x=>[x.ok,x.total,x.passed])[0]);if(!e||e[1]!==10||e[0]!==(r===4?10:0)||e[2]!==(r===4))bad.push('note '+JSON.stringify(e));
+ for(let k=0;k<10;k++){await p.evaluate(k=>UI.go('evalReview','pyth',0,k,true),k);await look(`ev${g}-corr${k+1}${r===4?'-juste':''}`)}}
 if(!lot||lot==='lex')for(const w of await p.evaluate(()=>LEXICON.filter(c=>c.l.startsWith('py')).map(c=>c.w))){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lex-'+w)}
 if(!lot||lot==='lex'){await p.evaluate(()=>UI.go('lexique',{theme:LEXICON_THEMES.length-1}));await look('lex-theme');await p.evaluate(()=>UI.go('lexique',{}));await look('lex-accueil')}
 if(!lot||lot[0]==='x'){

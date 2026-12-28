@@ -90,10 +90,13 @@ const CHAPTERS = {
     evalByGrade: { 1: [{ eq: 'w1' }, { eq: 'd1' }, { eq: 'a1', o: { dec: false } }, { eq: 'a1', o: { dec: true } }, { eq: 'b1' }, { eq: 'f2' }, { eq: 'w2' }, { eq: 'a2' }, { eq: 'b2', o: { big: false } }, { eq: 'b2', o: { big: true } }],
       3: [{ eq: 'b6' }, { eq: 'a7' }, { eq: 'a8' }, { eq: 'b8' }, { eq: 'a9' }, { eq: ['w10', 'q10'] }, { eq: 'a10' }, { eq: 'a11' }, { eq: 'b11' }, { eq: 'b12' }] } },
 
-  // Pythagore : 4e et 3e (py1 à py9 en ligne ; l'évaluation viendra à la fin du chapitre)
+  // Pythagore : 4e (py1 à py9) et 3e (py10, py11). `eval` = évaluation de 4e, aussi pour les classes plus jeunes (`evalGrade`)
   pyth: { id: 'pyth', icon: '📐', title: 'Pythagore', tagline: 'Triangle rectangle et racine carrée', grade: 3, skill: 'pythagore', lessons: [],
     manip: [{ type: 'pythHyp', title: 'Touche l’hypoténuse !', text: '4e : repère-la dans toutes les positions.' }, { type: 'pythSort', title: 'Théorème ou Réciproque\u00a0?', text: '4e : choisis le bon outil pour chaque énoncé.' }],
-    eval: [], evalByGrade: {} }
+    evalGrade: 3,
+    eval: ['a1', ['a2', 'b2'], ['a3', 'd3'], 'a4', 'a5', 'a6', 'c5', ['a7', 'b8'], 'c8', ['a9', 'b9', 'c9']].map(k => ({ pyth: k })),
+    // 3e : trois rappels de 4e (additionner, soustraire, tester un angle droit), puis py10 et py11
+    evalByGrade: { 4: [{ pyth: ['a5', 'c5'] }, { pyth: ['a6', 'c6'] }, { pyth: ['a7', 'b8'] }, { pyth: 'c10' }, { pyth: 'a10' }, { pyth: 'b10' }, { pyth: 'd10' }, { pyth: 'a11' }, { pyth: 'b11', o: { v: 1 } }, { pyth: 'c11' }] } }
 };
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));

@@ -367,7 +367,8 @@ const PythKit = {
       this._step(`Le coin ${B} est-il droit ?`, ok ? 'Oui' : 'Non', [ok ? 'Non' : 'Oui', 'On ne sait pas'], ok ? `${N} = ${S} : d’après la réciproque du théorème de Pythagore, le coin est droit.` : `${N} ≠ ${S} : l’égalité de Pythagore n’est pas vérifiée, le coin n’est pas droit.`)];
     return q;
   },
-  b11() { return this._p([0, 1]) ? this._line() : this._corner(); },
+  // v : 1 = deux triangles et points alignés, 2 = coin à contrôler, sinon au hasard
+  b11({ v } = {}) { return (v || this._p([1, 2])) === 1 ? this._line() : this._corner(); },
   TOOLS: ['Additionner les carrés', 'Soustraire les carrés', 'Comparer deux calculs séparés', 'Rien : il manque une information'],
   c11() {
     const { name, n, hyp, l1, l2 } = this._right(), [a, b, c] = this._triple(), k = this._i(0, 3), rt = `Le triangle ${name} est rectangle en ${n[0]}`;
