@@ -1,6 +1,6 @@
 /* ===== 5 · ENGINE CODE DE REPRISE : code COURT à recopier à la main (ex. K7QM-4TZ9-WH2P-8XNB-4T). ZÉRO DOM =====
    Il garde l'ESSENTIEL : classe, personnage, collection, série de jours, par chapitre les leçons faites / bilans écrits / exercices / manipulations,
-   jours de réussite, meilleure note d'évaluation, étoiles des méthodes. PERDU (le fichier .tikimaths garde tout) : questions à revoir, historique des séries,
+   jours de réussite, meilleure note d'évaluation, étoiles des méthodes. PERDU (le fichier .tikimaths garde tout) : questions à revoir, dates de révision des leçons, historique des séries,
    position exacte dans une leçon, détail des évaluations, pseudo-notes de relecture.
    Format (bits) : version 4 · clé de contrôle 15 · champs fixes (voir fields). Alphabet « Crockford » (sans I, L, O, U ; O→0, I/L→1 acceptés).
    Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral, version 6 les Équations, version 7 Pythagore. La plus petite version suffisante est utilisée (le code reste court).

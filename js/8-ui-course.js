@@ -42,7 +42,8 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? (back ? '↩ Revenir' : '✅ Terminer la leçon') : 'Suivant ➜', onclick: () => {
     if (sub < nChunks - 1) UI.go('courseLesson', id, lid, i, sub + 1);
     else if (last && back) { Chapters.markCourse(id, lid); back(); }
-    else if (last) { Chapters.markCourse(id, lid); UI.toast('Leçon terminée ✅'); UI.go('cours', id); } else UI.go('courseLesson', id, lid, i + 1); } });
+    else if (last) { Chapters.markCourse(id, lid); Daily.learned(id, lid); Progress.touchDay(); Storage.save(); UI.toast('Leçon terminée ✅'); if (Daily.page(id, lid, i)) UI.go('daily'); else UI.go('cours', id); }
+    else if (!back && Daily.page(id, lid, i)) { Chapters.visit(id, lid, i + 1); UI.go('daily'); } else UI.go('courseLesson', id, lid, i + 1); } });
   // Dernier « À toi » de la leçon réussi ou corrigé : bouton vers la série de cette leçon (tous les chapitres) ; on revient ensuite à la page suivante
   const tip = !back && pg.t === 'try' && !pages.slice(i + 1).some(p => p.t === 'try') ? h('button', { class: 'btn alt traintip', hidden: true, text: '💪 M’entraîner sur cette leçon', onclick: () => UI.launch({ serie: { id, lids: [lid] }, back: () => UI.go('courseLesson', id, lid, i + 1) }) }) : null;
   let count = null;
@@ -253,7 +254,7 @@ UI.screens.placement = function (id, lid) {
         h('button', { class: 'btn big', text: !ok ? 'Faire la leçon' : more ? 'Question suivante' : 'Valider la leçon', onclick: () => {
           if (!ok) return UI.go('courseLesson', id, lid, 0);
           if (more) { k++; return draw(); }
-          Chapters.markCourse(id, lid); UI.toast('Leçon validée ✅'); UI.go('cours', id); } })]);
+          Chapters.markCourse(id, lid); Daily.learned(id, lid); UI.toast('Leçon validée ✅'); UI.go('cours', id); } })]);
       if (!UI.fits()) btns.forEach((b, m) => { b.hidden = m !== n && m !== q.answerIndex; });
       if (!UI.fits()) count.parentNode.className = 'lp dense';
       UI.squeeze([count, ...btns.filter((b, m) => m !== q.answerIndex), prompt, fig]); } }));

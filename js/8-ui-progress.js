@@ -18,7 +18,7 @@ UI.screens.progress = function () {
     UI._progTab = tab;
     tabs.replaceChildren(...[['mastery', '🎯 Maîtrise'], ['history', '📅 Historique']].map(([k, t]) => h('button', { class: 'choice' + (tab === k ? ' selected' : ''), 'aria-pressed': String(tab === k), text: t, onclick: () => { tab = k; paint(); } })));
     body.replaceChildren(...(tab === 'mastery' ? [h('div', { class: 'kpis' },
-        h('div', { class: 'kpi' }, h('b', { text: String(Progress.currentStreak()) }), h('small', { text: '🔥 jours de suite' })),
+        h('div', { class: 'kpi' }, h('b', { text: `${Daily.week().n} / ${Daily.week().goal}` }), h('small', { text: 'jours cette semaine' })),
         h('div', { class: 'kpi' }, h('b', { text: String(state.days.best) }), h('small', { text: 'record de jours' }))), ...rows]
       : [h('p', { class: 'muted', text: state.sessions.length ? `${state.sessions.length} série${state.sessions.length > 1 ? 's' : ''} sur ${activeDays} jour${activeDays > 1 ? 's' : ''} · ${Math.round(totalOk * 100 / Math.max(1, totalQ))} % de bonnes réponses` : 'Aucune série pour le moment.' }),
         h('div', { class: 'bars30', role: 'img', 'aria-label': `Nombre de séries par jour sur les ${days} derniers jours : ${perDay.reduce((a, d) => a + d.n, 0)} au total` },

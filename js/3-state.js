@@ -10,7 +10,9 @@ function createDefaultState() {
     settings: { asked: false, grade: CONFIG.GRADE_DEFAULT, theme: CONFIG.THEME_DEFAULT, textSize: CONFIG.TEXT_SIZE_DEFAULT },   // réglages de l'élève
     catStats: Object.fromEntries(Object.keys(SKILLS).map(k => [k, { ok: 0, total: 0, recent: [] }])),          // par compétence : { ok, total, recent: [0|1…] } (maîtrise = fenêtre glissante)
     sessions: [],          // séries terminées : { t, cat, grade, ok, total, sec }
-    days: { streak: 0, best: 0, last: '' },      // série de jours consécutifs ; last = 'AAAA-MM-JJ' (heure locale)
+    days: { streak: 0, best: 0, last: '', done: [] },      // série de jours consécutifs ; last = 'AAAA-MM-JJ' (heure locale) ; done = jours travaillés (v14)
+    daily: { day: '', step: 0, ks: [], next: null, from: 0, open: '', res: {} },   // « Mes 5 minutes » : séance du jour (v14, voir 5-engine-daily.js)
+    reviews: {},           // révision espacée : { 'chapitre:leçon': { b: palier, d: prochain jour } } (v14)
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
     lastChapter: CHAPTER_ORDER[0],   // dernier chapitre ouvert : affiché sur l’accueil
     hero: { id: '', asked: false },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé
@@ -76,6 +78,20 @@ const Storage = {
     return { got: out };
   },
 
+  // v14 : révision espacée et séance du jour
+  _migrateReviews(raw) {
+    const out = {}, src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    for (const k of Object.keys(src)) { const [id, lid] = k.split(':'), r = src[k]; if (CHAPTERS[id] && CHAPTERS[id].course.some(l => l.id === lid) && r && Number.isInteger(r.b) && /^\d{4}-\d{2}-\d{2}$/.test(r.d)) out[k] = { b: Math.max(0, Math.min(CONFIG.DAILY.STEPS.length - 1, r.b)), d: r.d }; }
+    return out;
+  },
+  _migrateDaily(raw) {
+    const blank = createDefaultState().daily, o = raw && typeof raw === 'object' ? raw : {}, known = k => { const [id, lid] = String(k).split(':'); return !!(CHAPTERS[id] && CHAPTERS[id].course.some(l => l.id === lid)); };
+    const keys = v => (Array.isArray(v) ? v : []).filter(known), open = known(o.open) ? o.open : '', N = o.next && typeof o.next === 'object' ? o.next : null;
+    const next = !N ? null : N.t === 'lesson' && known(N.k) ? { t: 'lesson', k: N.k } : N.t === 'serie' && keys(N.ks).length ? { t: 'serie', ks: keys(N.ks) } : null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(o.day) || ![0, 1, 2].includes(o.step) || (o.step === 1 && !next)) return { ...blank, open };
+    return { day: o.day, step: o.step, ks: keys(o.ks), next, from: Number.isInteger(o.from) && o.from > 0 ? o.from : 0, open, res: Object.fromEntries(Object.entries(o.res && typeof o.res === 'object' ? o.res : {}).filter(([k]) => known(k)).map(([k, v]) => [k, !!v])) };
+  },
+
   // Fusionne une sauvegarde (éventuellement ancienne ou abîmée) avec l'état par défaut : ne casse jamais
   migrate(saved) {
     const def = createDefaultState();
@@ -113,6 +129,9 @@ const Storage = {
     const hr = merged.hero && typeof merged.hero === 'object' ? merged.hero : {};   // v6 : personnage
     merged.hero = { id: CONFIG.HERO_IDS.includes(hr.id) ? hr.id : '', asked: !!hr.asked };
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
+    const dayOf = t => { const x = new Date(t), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };   // v14 : jours travaillés (anciennes sauvegardes : retrouvés dans les séries)
+    merged.days.done = [...new Set((Array.isArray(d.done) ? d.done : [...merged.sessions.map(x => dayOf(x.t)), merged.days.last]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(-CONFIG.DAILY.KEEP_DAYS);
+    merged.reviews = Storage._migrateReviews(merged.reviews); merged.daily = Storage._migrateDaily(merged.daily);
     return merged;
   },
 

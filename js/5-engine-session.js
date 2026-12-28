@@ -69,7 +69,7 @@ const Session = {
     state.sessions.push({ t: Date.now(), cat: this.cats && this.cats.length === 1 ? this.cats[0] : null, grade: state.settings.grade, ok: s.ok, total: s.total, sec: s.sec });
     const limit = Date.now() - CONFIG.SESSIONS_KEEP_DAYS * 86400000;
     state.sessions = state.sessions.filter(x => x.t >= limit).slice(-CONFIG.SESSIONS_MAX);
-    Progress.touchDay();
+    if (this.mode !== 'daily') Progress.touchDay();   // « Mes 5 minutes » : le jour compte à la fin de la séance
     Storage.save();
   },
 

@@ -11,35 +11,32 @@ UI.launch = function (opts) {   // lance une série puis affiche la première qu
 UI.ring = (pct, label) => UI.h('span', { class: 'ring', 'aria-hidden': 'true', style: { background: `conic-gradient(var(--accent) ${pct * 3.6}deg, var(--line) 0)` } }, UI.h('span', { class: 'ring-in', text: label }));
 
 UI.screens.home = function () {
-  const h = UI.h, streak = Progress.currentStreak(), nErr = Progress.dueErrors().length;
+  const h = UI.h;
   const chId = state.lastChapter, ch = CHAPTERS[chId], steps = Chapters.steps(chId), done = steps.filter(s => s.done).length;
   const banner = h('section', { class: 'herobanner', 'aria-label': 'Mon personnage' },
     Hero.chosen() ? UI.avatar('', state.hero.id, Hero.stage()) : UI.tiki('happy', 'big'),
     h('div', { class: 'banner-txt' },
       h('strong', { class: 'banner-title', text: Hero.chosen() ? `${Hero.stageName()}` : 'Bienvenue !' }),
       h('span', { text: Hero.chosen() ? `${Hero.validated()} chapitre${Hero.validated() > 1 ? 's' : ''} validé${Hero.validated() > 1 ? 's' : ''}` : 'Choisis ton personnage' }),
-      h('span', { text: `Niveau : ${UI.gradeLabel()}` + (streak ? ` · 🔥 ${streak} jour${streak > 1 ? 's' : ''}` : '') }),
+      h('span', { text: `Niveau : ${UI.gradeLabel()}` }),
       h('button', { class: 'banner-btn', text: Hero.chosen() ? 'Changer' : 'Choisir', onclick: () => UI.go('hero') })));
   const sk = Progress.overall().filter(x => x.mastery !== null), avg = sk.length ? Math.round(sk.reduce((a, x) => a + x.mastery, 0) / sk.length) : null;
-  const progressCard = h('button', { class: 'card mcard', 'aria-label': `Ma progression : ${streak} jours de suite, maîtrise ${avg === null ? 'pas encore de données' : avg + ' %'}`, onclick: () => UI.go('progress') },
-    UI.ring(avg || 0, avg === null ? '—' : avg + '%'),
-    h('span', { class: 'mc-name' }, h('strong', { text: '📈 Ma progression' }), h('small', { text: `🔥 ${streak} j de suite · record ${state.days.best} j` })),
-    h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
   const nCol = Games.PICTURES.filter(x => state.collection.got[x.id]).length;
-  const colCard = h('button', { class: 'card mcard slim', 'aria-label': `Ma collection : ${nCol} images sur ${Games.PICTURES.length}`, onclick: () => UI.go('collection') },
-    h('span', { class: 'card-icon', 'aria-hidden': 'true', text: '🖼️' }),
-    h('span', { class: 'mc-name' }, h('strong', { text: 'Ma collection' }), h('small', { text: `${nCol} / ${Games.PICTURES.length} images débloquées` })),
-    h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
+  const mini = (label, text, sub, to) => h('button', { class: 'card mini', 'aria-label': label, onclick: () => UI.go(to) }, h('strong', { text }), h('small', { text: sub }));
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: CONFIG.APP_NAME }),
       h('button', { class: 'icon-btn', 'aria-label': 'Réglages', text: '⚙️', onclick: () => UI.go('settings') })),
     banner,
-    progressCard,
-    colCard,
+    UI.dailyCard(),
     h('button', { class: 'card mcard', 'aria-label': `${ch.title}, ${done} étapes sur ${steps.length}`, onclick: () => UI.go('chapter', chId) },
       UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`),
       h('span', { class: 'mc-name' }, h('strong', { text: `Mon chapitre : ${ch.title}` }), h('small', { text: done === steps.length ? 'Toutes les étapes sont faites' : `Prochaine étape : ${(steps.find(s => !s.done) || {}).label}` }), UI.chip(chId))),
-    h('div', { class: 'row homerow' }, h('button', { class: 'btn', text: '🎯 Réviser', onclick: () => UI.go('train') }), h('button', { class: 'btn alt', text: '🔎 Demande à Tiki', onclick: () => UI.go('lexique') })));
+    h('div', { class: 'row homerow' }, h('button', { class: 'btn', text: '🎯 Réviser', onclick: () => UI.go('train') }), h('button', { class: 'btn alt', text: '🔎 Demande à Tiki', onclick: () => UI.go('lexique') })),
+    h('div', { class: 'row minis' }, mini(`Ma progression : maîtrise ${avg === null ? 'pas encore de données' : avg + ' %'}`, '📈 Ma progression', avg === null ? 'À découvrir' : `${avg} % de réussite`, 'progress'),
+      mini(`Ma collection : ${nCol} images sur ${Games.PICTURES.length}`, '🖼️ Ma collection', `${nCol} sur ${Games.PICTURES.length} images`, 'collection')));
+  const chip = document.querySelector('#app .mcard .chip-status'), hb = document.querySelector('#app .herobanner');   // petit écran : on serre
+  if (!UI.fits() && chip) chip.hidden = true;
+  if (!UI.fits() && hb) hb.className += ' tight';
 };
 
 // Réviser : série mélangée, une compétence au choix, mes erreurs, méthodes (remplace « Réviser » et « Compétences »)

@@ -65,3 +65,10 @@ textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.
 /* Arbre de calcul (leçon c6g) */
 .tree { margin: 6px auto 0; text-align: center; border-collapse: collapse; }
 .tree td { padding: 0 8px; line-height: 1.25; }
+/* « Mes 5 minutes » : carte de l'accueil, jours de la semaine, leçons révisées */
+.daily { display:flex; flex-direction:column; gap:6px; width:100%; margin:12px 0; padding:12px 16px; border:2px solid var(--accent); border-radius:16px; background:var(--accent); color:var(--onaccent); text-align:left; } .daily strong { font-size:1.222rem; } .daily small { font-size:.889rem; } .daily.ok { background:var(--card); color:var(--fg); }
+.week { display:flex; gap:6px; justify-content:space-between; max-width:300px; width:100%; margin:2px auto 0; } .wd { display:flex; align-items:center; justify-content:center; width:32px; height:32px; border:2px solid currentColor; border-radius:50%; font-size:.889rem; font-weight:700; } .wd.on { background:var(--ok); border-color:var(--ok); color:var(--card); } .daily .wd.on { box-shadow:0 0 0 2px var(--card); } .wd.now:not(.on) { border-style:dashed; }
+.dres { list-style:none; margin:12px 0; padding:0; } .dres li { display:flex; flex-direction:column; margin:8px 0; padding:8px 12px; background:var(--card); border-left:4px solid var(--accent); border-radius:8px; } .dres li.ok { border-color:var(--ok); } .dres small { color:var(--muted); font-size:.889rem; }
+.minis { align-items:stretch; } .mini { flex:1 1 0; min-width:0; min-height:56px; margin:0; padding:6px 2px; text-align:center; align-items:center; justify-content:center; } .mini strong { font-size:.889rem; } .mini small { color:var(--muted); font-size:.889rem; }
+.herobanner.tight { padding-top:8px; padding-bottom:8px; } .herobanner.tight .banner-txt { gap:0; } .herobanner.tight .banner-btn { margin-top:2px; }
+.mcard .chip-status[hidden] { display:none; } .minis { margin-top:8px; }

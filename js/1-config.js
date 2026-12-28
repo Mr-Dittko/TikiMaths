@@ -1,10 +1,10 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 120,
+  BUILD: 121,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 13,
+  SAVE_VERSION: 14,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
@@ -55,6 +55,17 @@ const CONFIG = {
     { min: 0.5, text: 'Bien joué, tu progresses.' },
     { min: 0, text: 'Courage ! Relis les corrections, la prochaine série ira mieux.' }
   ],
+
+  // « Mes 5 minutes » : leçons révisées et questions par leçon, pages de cours par jour (TAIL : s'il en reste si peu, on finit la leçon), objectif de jours par semaine
+  DAILY: { LESSONS: 2, PER_LESSON: 2, PAGES: 4, TAIL: 2, GOAL: 5, KEEP_DAYS: 70,
+    STEPS: [1, 2, 7, 21, 60],                  // révision espacée : jours avant la prochaine révision, par palier (0 = ratée)
+    LEARNED: 1, KNOWN: 2,                      // palier d'une leçon terminée dans l'app, d'une leçon vue en classe et réussie du premier coup
+    DUE_MANY: 4,                               // au-delà, le retard passe avant les leçons jamais testées
+    // Leçons déjà vues en classe (au 28/12/2026), par classe (3 = 4e, 4 = 3e) ; premiers chapitres = prioritaires. À compléter au fil de l'année.
+    SEEN: {
+      3: { eq: ['e6', 'e7', 'e8', 'e9', 'e10', 'e11', 'e12'], pyth: ['py1', 'py2', 'py3', 'py4', 'py5', 'py6'], lit: ['c12', 'c13', 'c14', 'c15', 'c16'], rel: ['r11', 'r12', 'r13', 'r14', 'r15'], prop: ['p12', 'p13', 'p14', 'p15', 'p16'] },
+      4: { eq: ['e9', 'e10', 'e11', 'e12'], pyth: ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11'], lit: ['c17', 'c19', 'c20', 'c21', 'c22', 'c23'], prop: ['p17', 'p18', 'p19', 'p20'], pct: ['l3', 'l4', 'l7', 'l10', 'l8'] }
+    } },
 
   // Chapitres, évaluations, manipulations
   COLLECTION_PAGE: 4,   // images par page dans « Ma collection »

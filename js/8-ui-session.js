@@ -1,7 +1,7 @@
 /* ===== 8 · UI SESSION : question + correction ===== */
 UI.screens.session = function () {
   const h = UI.h, S = Session, q = S.current();
-  if (!q) { UI.go('summary'); return; }
+  if (!q) { UI.go(S.mode === 'daily' ? 'daily' : 'summary'); return; }
   UI.rv && UI.rv('sq.' + Review.hash(q.key || q.prompt), `Question de série (${q.cat || ''})`, `${Review.plain(q.prompt)} → bonne réponse : ${q.choices[q.answerIndex]}. ${Review.plain(q.explain)}`);
   const pct = Math.round((S.index() - 1) * 100 / S.total);
   const fb = h('div', { class: 'feedback', 'aria-live': 'polite' }), progEl = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }, h('div', { class: 'progress-fill', style: { width: pct + '%' } }));
@@ -23,7 +23,7 @@ UI.screens.session = function () {
   const go = typed ? h('button', { class: 'btn big alt', text: 'Valider', onclick: submit }) : null;
   const row = typed ? h('div', { class: 'answer-row has-frin' }, frin.el, go) : null;
 
-  const proceed = () => { S.next(); UI.go(S.current() ? 'session' : 'summary'); };
+  const proceed = () => { S.next(); UI.go(S.current() ? 'session' : S.mode === 'daily' ? 'daily' : 'summary'); };
   function correction(r, note) {
     fb.append(...[
       h('p', { class: 'verdict ' + (r.ok ? 'ok' : 'ko'), text: r.ok ? '✅ Bravo !' : '❌ Pas tout à fait' }),
@@ -33,7 +33,7 @@ UI.screens.session = function () {
       r.offer ? UI.methodOfferBlock(q, r.offer, proceed) : null,
       !r.ok && !r.offer && q.schema ? h('button', { class: 'link', text: '💡 Voir la méthode', onclick: () => UI.go('lesson', q.schema, q.method, () => proceed()) }) : null,
       r.ok ? null : UI.reviseBtn(q.ref, proceed),
-      h('button', { class: 'btn big', text: r.last ? 'Voir le bilan' : 'Suivant', onclick: proceed })
+      h('button', { class: 'btn big', text: r.last ? (S.mode === 'daily' ? 'Continuer' : 'Voir le bilan') : 'Suivant', onclick: proceed })
     ].filter(Boolean));
   }
   function answer(i) {
@@ -55,7 +55,7 @@ UI.screens.session = function () {
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' },
       h('button', { class: 'icon-btn', 'aria-label': 'Quitter la série', text: '✕', onclick: () => { if (confirm('Quitter la série ? Tes réponses déjà données restent enregistrées.')) { if (UI.serieBack) UI.serieBack(); else UI.go('home'); } } }),
-      h('p', { class: 'count', text: `${S.index()} / ${S.total}` })),
+      h('p', { class: 'count', text: `${S.index()} / ${S.total}` + (q.les ? ` · ${CHAPTERS[q.les.split(':')[0]].title}` : '') })),
     progEl,
     promptEl,
     figEl,

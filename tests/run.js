@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -1280,6 +1280,33 @@ const relDone = bk.then(() => {
   const ask = () => fakeRoot.find(n => /Demande à Tiki/.test(n.attrs['aria-label'] || '') || /Demande à Tiki/.test(n.textContent)).length;
   T.UI.go('home'); check('lexique : bouton sur l’accueil', ask() === 1); T.UI.go('courseLesson', 'pct', 'l1', 0); check('lexique : bouton dans une leçon', ask() === 1);
   T.Evaluation.start('pct'); T.UI.go('eval'); check('lexique : absent pendant une évaluation', ask() === 0); T.Evaluation.cur = null; T.UI.go('home'); }
+// --- « Mes 5 minutes » et révision espacée
+{ const D = T.Daily, P = T.Progress, SS = T.Session, CF = T.CONFIG.DAILY, DAY = 86400000, t0 = new Date(2027, 0, 4, 18).getTime(), st0 = JSON.parse(JSON.stringify(T.getState()));
+  const fresh = g => { const st = T.Storage.reset(); st.settings.grade = g; st.settings.asked = true; st.hero.asked = true; return st; }, day = P.dayKey(t0);
+  const play = (t, ok) => { if (!D.start(t)) return 0; let n = 0; while (SS.cur) { const q = SS.cur; SS.answer(ok(q) ? q.answerIndex : (q.answerIndex + 1) % 4); SS.next(); n++; } D.record(t); return n; };
+  const all = Object.entries(CF.SEEN).flatMap(([g, o]) => Object.entries(o).flatMap(([id, ls]) => ls.map(l => [+g, `${id}:${l}`])));
+  check('5 minutes : chaque leçon « vue en classe » existe, a des exercices et n’est pas au-dessus de la classe', all.every(([g, k]) => { const x = D.lesson(k); return x && T.Chapters.lessonSpecs(x.L).length && T.Chapters.minGrade(x.L) <= g; }), all.filter(([, k]) => !D.lesson(k)));
+  check('5 minutes : en 4e, la réciproque de Pythagore n’est pas encore vue', !D.seen(3).some(k => /py[789]$/.test(k)) && D.seen(4).includes('pyth:py7') && D.seen(2).length === 0);
+  let st = fresh(3); let s0 = D.today(t0); check('5 minutes : 2 leçons déjà vues, de chapitres différents', s0.ks.length === 2 && s0.ks.every(k => D.seen().includes(k)) && s0.ks[0].split(':')[0] !== s0.ks[1].split(':')[0], s0.ks);
+  D.start(t0); check('5 minutes : 4 questions, avec leur leçon', SS.total === 4 && SS.fixed.every(q => s0.ks.includes(q.les) && new Set(q.choices).size === q.choices.length));
+  play(t0, () => true); s0 = st.daily; check('5 minutes : réussie du premier coup = revue dans 7 jours ; la journée ne compte pas encore', s0.step === 1 && s0.ks.every(k => st.reviews[k].d === D.addDays(day, 7)) && !st.days.done.length && s0.next.t === 'serie' && !s0.next.ks.some(k => s0.ks.includes(k)));
+  D.record(t0); check('5 minutes : un résultat n’est compté qu’une fois', st.daily.step === 1);
+  play(t0, () => true); check('5 minutes : séance finie, jour compté', st.daily.step === 2 && st.days.done.join() === day && st.days.streak === 1 && D.week(t0).n === 1 && D.week(t0).days[0].on);
+  st = fresh(3); s0 = D.today(t0); const bad = s0.ks[0]; play(t0, q => q.les !== bad); check('5 minutes : leçon ratée = revue demain, et proposée tout de suite', st.reviews[bad].b === 0 && st.reviews[bad].d === D.addDays(day, 1) && st.daily.next.t === 'lesson' && st.daily.next.k === bad && st.daily.open === bad);
+  { const [id, lid] = bad.split(':'); let i = 0; while (!D.page(id, lid, i, t0)) i++; check('5 minutes : la leçon s’arrête après 4 pages', i === CF.PAGES - 1 && st.daily.step === 2 && st.daily.open === bad); T.Chapters.visit(id, lid, i + 1);
+    const t1 = t0 + DAY; s0 = D.today(t1); check('5 minutes : la leçon ratée revient le lendemain', s0.step === 0 && s0.ks[0] === bad); play(t1, () => true); check('5 minutes : on reprend la leçon commencée', st.daily.next.k === bad && st.daily.from === 4 && st.reviews[bad].b === 1);
+    T.Chapters.markCourse(id, lid); D.learned(id, lid, t1); D.page(id, lid, D.lesson(bad).L.pages.length - 1, t1); check('5 minutes : leçon terminée = séance finie', st.daily.step === 2 && st.daily.open === '' && st.reviews[bad].d === D.addDays(P.dayKey(t1), 2)); }
+  st = fresh(3); { let b = []; for (let k = 0; k < 6; k++) { D.grade('eq:e7', true, st.reviews['eq:e7'] ? st.reviews['eq:e7'].d : day); b.push(st.reviews['eq:e7'].b); } check('révision espacée : 7, 21 puis 60 jours', b.join() === '2,3,4,4,4,4'); const d = st.reviews['eq:e7'].d; D.grade('eq:e7', true, day); check('révision espacée : une réussite en avance ne décale rien', st.reviews['eq:e7'].d === d); }
+  check('révision espacée : dates justes (fin de mois, année, changement d’heure)', D.addDays('2026-12-31', 1) === '2027-01-01' && D.addDays('2027-02-28', 1) === '2027-03-01' && D.addDays('2027-03-27', 2) === '2027-03-29');
+  st = fresh(1); check('5 minutes : 6e sans leçon faite = directement une leçon du chapitre ouvert', !D.start(t0) && D.advance(t0).next.k === 'pct:l1');
+  for (const g of [2, 3, 4]) { st = fresh(g); let ko = null, n = 0; for (let d = 0; d < 40 && !ko; d++) { const t = t0 + d * DAY; if (!play(t, () => Math.random() < 0.8)) D.advance(t); if (st.daily.step === 1) { if (st.daily.next.t === 'serie') play(t, () => Math.random() < 0.8); else { const x = D.lesson(st.daily.next.k); let i = T.Chapters.pos(x.id, x.lid).at; for (;;) { const last = i === x.L.pages.length - 1; if (last) { T.Chapters.markCourse(x.id, x.lid); D.learned(x.id, x.lid, t); } if (D.page(x.id, x.lid, i, t)) { if (!last) T.Chapters.visit(x.id, x.lid, i + 1); break; } T.Chapters.visit(x.id, x.lid, ++i); } } } if (st.daily.step !== 2) ko = [d, st.daily]; n++; }
+    check(`5 minutes : 40 jours de suite sans blocage (classe ${g})`, !ko && st.days.done.length === 40, JSON.stringify(ko)); }
+  const M = T.Storage.migrate, m = M({ version: 13, sessions: [{ t: t0, ok: 5, total: 10 }], days: { streak: 1, best: 1, last: day } }); check('migration v14 : jours travaillés retrouvés, révisions vides', m.days.done.join() === day && !Object.keys(m.reviews).length && m.daily.step === 0);
+  const z = M({ version: 14, reviews: { 'eq:e7': { b: 99, d: '2027-01-05' }, 'eq:zz': { b: 1, d: '2027-01-05' }, x: null }, daily: { day, step: 1, next: { t: 'lesson', k: 'eq:zz' } } }); check('migration v14 : données abîmées réparées', z.reviews['eq:e7'].b === 4 && Object.keys(z.reviews).length === 1 && z.daily.day === '');
+  st = fresh(3); T.UI.go('home'); check('accueil : « Mes 5 minutes » et la semaine', fakeRoot.text.includes('Mes 5 minutes') && /0 \/ 5 jours/.test(fakeRoot.text)); T.UI.startDaily(); let guard = 0;
+  while (SS.cur && guard++ < 9) { SS.answer(SS.cur.answerIndex); SS.next(); } T.UI.go('daily'); check('5 minutes : écran du milieu', fakeRoot.text.includes('Première partie terminée') && !/NaN|undefined|null/.test(fakeRoot.text)); T.UI.dailyNext(); while (SS.cur && guard++ < 19) { SS.answer(SS.cur.answerIndex); SS.next(); } T.UI.go('daily'); check('5 minutes : écran de fin', /C’est fait pour aujourd’hui/.test(fakeRoot.text) && /1 \/ 5 jours/.test(fakeRoot.text)); T.UI.go('home'); check('accueil : séance faite', fakeRoot.text.includes('À demain'));
+  Object.assign(T.getState(), st0); }
+
 relDone.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);
 process.exit(fails ? 1 : 0);

@@ -27,7 +27,7 @@ Principe : **la trame récompense la maîtrise, jamais l'activité.** Ce documen
 2. Carte du programme (statuts : à découvrir → en cours → validé → solide → à rafraîchir).
 3. Personnage : choix au premier lancement, accueil, évolution par paliers (3-4 stades).
 4. Récompenses cosmétiques ; (monnaie ?) ; un seul mini-jeu de calcul (Flash).
-5. Défi du jour / mission du jour (5 min : nouveau + à rafraîchir).
+5. Mission du jour : **« Mes 5 minutes »** (build 121). Objectif de 5 jours sur 7 (décision du 28/12/2026) : un jour manqué ne remet rien à zéro, l'accueil n'affiche plus la série de jours de suite.
 
 ## Parcours d'un chapitre (décidé le 18/12/2026)
 Cours (manipulations, exercices guidés et bilans dans les leçons) → S'entraîner (séries + jeux facultatifs) → Évaluation (depuis le build 47) (10 questions, 80 % sur 2 jours différents = validé, « à rafraîchir » après 28 jours).

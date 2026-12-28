@@ -38,6 +38,8 @@ const Progress = {
   dayKey(ms) { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; },
   touchDay(now = Date.now()) {
     const D = state.days, today = this.dayKey(now), y = new Date(now); y.setDate(y.getDate() - 1);
+    if (!D.done) D.done = [];
+    if (!D.done.includes(today)) D.done = [...D.done, today].slice(-CONFIG.DAILY.KEEP_DAYS);
     if (D.last === today) return D;
     D.streak = D.last === this.dayKey(y.getTime()) ? D.streak + 1 : 1;
     D.best = Math.max(D.best, D.streak);

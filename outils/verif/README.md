@@ -9,6 +9,7 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 | `cq2.js` | pages « À toi » (étapes, mauvaises réponses) de l5/l10/l11/l12 | `[]` |
 | `cl.js` | hauteur des onglets de la liste du cours | 740 partout |
 | `gr.js` | liste du cours pour les 4 classes (3 onglets) | 740 partout |
+| `daily.js` | « Mes 5 minutes » sur 12 jours, en 5e, 4e et 3e | `0 défaut(s) [] []` |
 | `sv2.js` | aller-retour du code de reprise dans un vrai navigateur | classe et leçons restaurées |
 
 Ces scripts modifient parfois `crs.png` : `git checkout crs.png` avant de commiter. Leurs chemins sont écrits pour `/home/user/TikiMaths`.
