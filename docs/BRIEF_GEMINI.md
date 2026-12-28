@@ -48,6 +48,8 @@
 
 12. **Questions à plusieurs bonnes réponses : à petites doses, seulement quand c'est pertinent** (plusieurs situations, plusieurs méthodes ou plusieurs écritures justes ; jamais pour un calcul à résultat unique). Uniquement dans le quiz « Je vérifie » (`P10`), **une au plus par leçon**, et pas forcément dans chaque leçon. 4 choix, **1 à 3 bonnes réponses** (chacune marquée ✔), sans annoncer leur nombre ; la question est juste seulement si tout est coché sans erreur. Explication d'une phrase qui couvre le piège. Ici, des écritures de même valeur sont permises (ex. `6/8` et `15/20`). Jamais dans le rappel (`P2`), les exercices `P5` ni l'évaluation.
 
+13. **Pythagore** : hypoténuse, on additionne les carrés ; côté de l'angle droit, on écrit directement la soustraction (RS² = ST² − RT²). Jamais d'équation à résoudre (décision du 28/12/2026).
+
 ## 5. Format de livraison d'une leçon (à respecter à la lettre)
 
 ```

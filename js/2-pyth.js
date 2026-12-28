@@ -1,8 +1,10 @@
-/* ===== 2 · DATA/GÉNÉRATEUR « PYTHAGORE » (4e : py1 à py9). Aucun DOM.
+/* ===== 2 · DATA/GÉNÉRATEUR « PYTHAGORE » (4e : py1 à py9 ; 3e : py10 et py11). Aucun DOM.
    Modèles : a… = exercice direct, b… = exercice en étapes, c… et d… = questions ajoutées aux séries.
-   Contenu : docs/contenu/pythagore_lot_4e.md. Outils communs : LitKit (tirages, choix), EqKit (réponse numérique, espaces insécables).
+   Contenu : docs/contenu/pythagore_lot_4e.md et pythagore_lot2_3e.md.
+   Méthode du propriétaire (28/12/2026) : hypoténuse = addition ; côté de l'angle droit = soustraction écrite directement (RS² = ST² − RT²), jamais d'équation à résoudre. Outils communs : LitKit (tirages, choix), EqKit (réponse numérique, espaces insécables).
    Dessins : { m: 'draw', tri: { n: [sommet de l'angle droit, P, Q], a, b longueurs des côtés [RP] et [RQ], r rotation en degrés, s sens (1 ou −1), len: { PQ, RP, RQ } textes, code angle droit codé,
-   ang angle en R s'il n'est pas droit, wall mur et sol, rect rectangle complété en pointillés, h hauteur du cadre } }
+   ang angle en R s'il n'est pas droit, wall mur et sol, rect rectangle complété en pointillés (texte : nom du 4e sommet), h hauteur du cadre,
+   duo: { n: D, d, qd, pd } = second triangle [PQD] rectangle en Q sur le côté [PQ], ext: { n: B, d, rb, pb } = B aligné avec Q et R, triangle [RPB] (qd, pd, rb, pb : textes des longueurs) } }
    { m: 'draw', sq: [{ k côté, a texte de l'aire, s texte du côté, n noms des sommets }] },
    { m: 'draw', sides: { n, a, b, r, s } } = triangle rectangle et les trois carrés construits sur ses côtés (quadrillés),
    { m: 'draw', puz: 'corners' | 'angles' | 'move' | 'end' } = démonstration par les aires (quatre triangles dans un grand carré ; 'move' est animé). */
@@ -35,7 +37,10 @@ const PythKit = {
   // Points du dessin dans le cadre W × H : { p: [R, P, Q], g: centre }
   layout(t) {
     const { W, PAD } = this.VIEW, H = t.h || this.VIEW.H, rad = d => d * Math.PI / 180, at = (l, d) => [l * Math.cos(rad(d)), l * Math.sin(rad(d))];
-    const raw = [[0, 0], at(t.a, t.r), at(t.b, t.r + (t.ang || 90) * t.s)], xs = raw.map(p => p[0]), ys = raw.map(p => p[1]), min = l => Math.min(...l), max = l => Math.max(...l);
+    const raw = [[0, 0], at(t.a, t.r), at(t.b, t.r + (t.ang || 90) * t.s)];
+    if (t.duo) { const [, P, Q] = raw, l = Math.hypot(P[0] - Q[0], P[1] - Q[1]); let u = [(P[1] - Q[1]) / l, (Q[0] - P[0]) / l]; if (u[0] * Q[0] + u[1] * Q[1] < 0) u = u.map(v => -v); raw.push([Q[0] + t.duo.d * u[0], Q[1] + t.duo.d * u[1]]); }
+    if (t.ext) raw.push(raw[2].map(v => -v * t.ext.d / t.b));
+    const xs = raw.map(p => p[0]), ys = raw.map(p => p[1]), min = l => Math.min(...l), max = l => Math.max(...l);
     const pad = t.len ? PAD + 12 : PAD, k = Math.min((W - 2 * pad - (t.len ? 30 : 0)) / (max(xs) - min(xs)), (H - 2 * pad) / (max(ys) - min(ys)));
     const p = raw.map(([x, y]) => [W / 2 + k * (x - (max(xs) + min(xs)) / 2), H / 2 + k * (y - (max(ys) + min(ys)) / 2)]);
     return { p, g: [(p[0][0] + p[1][0] + p[2][0]) / 3, (p[0][1] + p[1][1] + p[2][1]) / 3] };
@@ -47,9 +52,10 @@ const PythKit = {
     if (f.puz) return { corners: 'Grand carré de côté a plus b. Un triangle rectangle identique dans chaque coin, et au centre un quadrilatère de côté c.', angles: 'Même grand carré. Sur le bord du haut, trois angles se suivent : un angle aigu, l’angle du quadrilatère, puis l’autre angle aigu.',
       move: 'Trois triangles glissent dans le grand carré. L’espace libre devient deux carrés d’aires a² et b².', end: 'Grand carré avec les quatre triangles rangés en deux rectangles. L’espace libre forme deux carrés d’aires a² et b².' }[f.puz];
     if (f.tri) { const t = f.tri, l = t.len || {}, [R, P, Q] = t.n, S = { RP: R + P, RQ: R + Q, PQ: P + Q };
-      return `Triangle ${[...t.n].sort().join('')}.${t.code ? ` Le petit carré de l’angle droit est au sommet ${R}.` : ''}${Object.keys(S).filter(k => l[k]).map(k => ` ${S[k]} : ${l[k] === '?' ? 'longueur à trouver' : l[k]}.`).join('')}`; }
+      return `Triangle ${[...t.n].sort().join('')}.${t.code ? ` Le petit carré de l’angle droit est au sommet ${R}.` : ''}${Object.keys(S).filter(k => l[k]).map(k => ` ${S[k]} : ${l[k] === '?' ? 'longueur à trouver' : l[k]}.`).join('')}${t.duo ? this._more(`Triangle ${P}${Q}${t.duo.n}, rectangle en ${Q}, construit sur ${this._seg(P, Q)}.`, [[Q + t.duo.n, t.duo.qd], [P + t.duo.n, t.duo.pd]]) : ''}${t.ext ? this._more(`${Q}, ${R} et ${t.ext.n} sont alignés. Triangle ${t.ext.n}${R}${P}.`, [[R + t.ext.n, t.ext.rb], [P + t.ext.n, t.ext.pb]]) : ''}`; }
     return EqKit.figText(f);
   },
+  _more(t, l) { return ` ${t}${l.filter(x => x[1]).map(([k, v]) => ` ${k} : ${v === '?' ? 'longueur à trouver' : v}.`).join('')}`; },
   // Triangle au hasard, tourné : [R, P, Q] tirés d'un nom, proportions ni plates ni trop fines
   _tri() {
     const name = this._p(this.NAMES), n = LitKit._mix([...name]); let a, b; do { a = this._i(30, 60); b = this._i(30, 60); } while (Math.abs(a - b) < 5 || a / b > 1.7 || b / a > 1.7);
@@ -177,11 +183,11 @@ const PythKit = {
   // Deux longueurs entières ; le troisième côté a pour carré n, avec un arrondi au dixième qui n'est pas exact
   _round(make) { for (;;) { const o = make(), x = Math.sqrt(o.n), r = Math.round(x * 10) / 10, c = Math.round(x * 100) / 100, cut = Math.floor(x * 10) / 10; if (o.n > 1 && !Number.isInteger(r) && r !== c) return { ...o, r, c, other: r === cut ? LitKit._r(r + 0.1) : cut, show: (Math.floor(x * 1000) / 1000).toFixed(3).replace('.', ',') + '…' }; } },
   // Exercice en étapes commun à py5 et py6 : égalité, carré cherché, valeur exacte, valeur approchée
-  _long(T, o, find, line, wrongN, note) {
+  _long(T, o, find, line, wrongN, note, first) {
     const e = this._eqs(T), end = `La calculatrice affiche ${o.show} pour √${o.n}. Donc ${find} ≈ ${this._v(o.r)}.`;
     const q = this._num(`Le triangle ${T.name} est rectangle en ${T.n[0]}. Quelle est la longueur ${find}, arrondie au dixième ?`, o.r, [o.other, o.n, o.bad], `${line} ${end}`, 'cm', note), sq = this._num('', o.n, wrongN, '', '', note);
     q.figure = T.fig;
-    q.subs = [this._step('Quelle est l’égalité de Pythagore ?', e.right, e.bad, `L’hypoténuse est [${T.hyp}].`),
+    q.subs = [first || this._step('Quelle est l’égalité de Pythagore ?', e.right, e.bad, `L’hypoténuse est [${T.hyp}].`),
       { t: `Combien vaut ${find}² ?`, choices: sq.choices, right: sq.answerIndex, e: line, write: sq.write },
       this._step(`Quelle est la valeur exacte de ${find}, en cm ?`, `√${o.n}`, [`${o.n}`, this._v(o.r)], `On prend la racine carrée de ${o.n}.`),
       { t: `La calculatrice affiche ${o.show} Arrondis ${find} au dixième.`, choices: q.choices, right: q.answerIndex, e: `${find} ≈ ${this._v(o.r)}. On écrit le signe ≈.`, write: { ...q.write, note: 'Regarde le chiffre des centièmes, puis garde un seul chiffre après la virgule.' } }];
@@ -204,9 +210,11 @@ const PythKit = {
     q.figure = T.fig; return q;
   },
   b6() {
-    const o = this._round(() => { const c = this._i(7, 14), a = this._i(3, c - 2); return { a, c0: c, n: c * c - a * a, bad: c - a }; }), { a, c0: c, n } = o, T = this._right([a, Math.sqrt(n), c], 'RQ');
-    return this._long(T, o, T.l2, `${T.l2}² = ${c}² − ${a}² = ${c * c} − ${a * a} = ${n}.`, [c * c + a * a, c - a, (c - a) ** 2], 'L’hypoténuse est connue : soustrais les carrés, puis prends la racine carrée.');
+    const o = this._round(() => { const c = this._i(7, 14), a = this._i(3, c - 2); return { a, c0: c, n: c * c - a * a, bad: c - a }; }), { a, c0: c, n } = o, T = this._right([a, Math.sqrt(n), c], 'RQ');   // on écrit tout de suite la soustraction
+    return this._long(T, o, T.l2, `${T.l2}² = ${c}² − ${a}² = ${c * c} − ${a * a} = ${n}.`, [c * c + a * a, c - a, (c - a) ** 2], 'L’hypoténuse est connue : soustrais les carrés, puis prends la racine carrée.', this._minus(T.l2, T.hyp, T.l1));
   },
+  // Côté cherché x, hypoténuse h, autre côté y
+  _minus(x, h, y) { return this._step(`On cherche ${x}, un côté de l’angle droit. Quel calcul donne ${x}² ?`, `${h}² − ${y}²`, [`${h}² + ${y}²`, `${y}² − ${h}²`], `L’hypoténuse est [${h}] : on soustrait à son carré le carré de l’autre côté.`); },
   c6() {
     const c = this._i(9, 30), a = this._i(3, c - 2), { name, n, hyp, l1, l2 } = this._right();
     return LitKit._q(`Le triangle ${name} est rectangle en ${n[0]}, avec ${hyp} = ${c} cm et ${l1} = ${a} cm. Quel calcul donne ${l2}² ?`, `${c}² − ${a}²`, [`${c}² + ${a}²`, `${a}² − ${c}²`, `${c} − ${a}`], `[${l2}] est un côté de l’angle droit : on enlève le carré de ${a} au carré de l’hypoténuse.`);
@@ -287,6 +295,87 @@ const PythKit = {
     return this._num(`Un parc rectangulaire mesure ${b} m sur ${a} m. Léa coupe par la diagonale au lieu de longer deux côtés. Combien de mètres gagne-t-elle ?`, a + b - c, [c, a + b, b - a], `La diagonale mesure √${c * c} = ${c} m. En longeant les côtés, elle fait ${a} + ${b} = ${a + b} m. Elle gagne ${a + b} − ${c} = ${a + b - c} m.`, 'm', 'Calcule la diagonale, puis compare avec la somme des deux côtés.');
   },
 
+  // ---------- py10 : deux triangles rectangles qui ont un côté commun ----------
+  QUADS: ['ABCD', 'EFGH', 'IJKL', 'MNPQ', 'RSTU'],
+  // [AB, BC, CD, AD] : ABC rectangle en B, ACD rectangle en C ; AC n'est pas un nombre entier
+  DUOS: [[1, 2, 2, 3], [2, 3, 6, 7], [2, 4, 4, 6], [2, 6, 3, 7], [2, 6, 9, 11], [3, 6, 6, 9], [4, 4, 7, 9], [4, 6, 12, 14], [4, 7, 4, 9], [4, 8, 8, 12], [4, 12, 6, 14], [5, 10, 10, 15], [6, 6, 7, 11], [6, 7, 6, 11], [6, 10, 15, 19], [6, 12, 12, 18], [8, 9, 12, 17], [8, 12, 9, 17], [2, 5, 14, 15], [2, 10, 11, 15]],
+  // Tirage refait tant qu'un côté est trop court sur le dessin (étiquettes illisibles)
+  _duo(hide) { for (;;) { const T = this._duo1(hide), [R, P, Q] = this.layout(T.fig.tri).p; if (Math.min(Math.hypot(P[0] - R[0], P[1] - R[1]), Math.hypot(Q[0] - R[0], Q[1] - R[1])) >= 40) return T; } },
+  _duo1(hide) {
+    let [a, b, c, d] = this._p(this.DUOS); if (this._p([0, 1])) [a, b] = [b, a];
+    const [A, B, C, D] = this._p(this.QUADS), n = a * a + b * b, u = v => `${v} cm`;
+    return { A, B, C, D, a, b, c, d, n, AB: A + B, BC: B + C, AC: A + C, CD: C + D, AD: A + D, fig: this.triFig({ n: [B, A, C], a, b, r: 90 * this._i(0, 3), s: this._p([1, -1]), len: { RP: u(a), RQ: u(b) }, duo: { n: D, d: c, qd: hide === 'CD' ? '?' : u(c), pd: hide === 'AD' ? '?' : u(d) } }) };
+  },
+  _two(T) { return `Le triangle ${T.A}${T.B}${T.C} est rectangle en ${T.B}. Le triangle ${T.A}${T.C}${T.D} est rectangle en ${T.C}.`; },
+  a10() {
+    const T = this._duo('AD'), { a, b, c, d, n } = T, early = Math.round(Math.sqrt(Math.round(Math.sqrt(n)) ** 2 + c * c) * 10) / 10;
+    const q = this._num(`${this._two(T)} Combien mesure ${T.AD} ?`, d, [early, d * d, a + b + c], `${T.AC}² = ${a * a} + ${b * b} = ${n}. Puis ${T.AD}² = ${n} + ${c * c} = ${d * d}. Donc ${T.AD} = ${d}.`, 'cm', `Garde ${T.AC}² sans arrondir, puis calcule ${T.AD}².`);
+    q.figure = T.fig; return q;
+  },
+  b10() {
+    const T = this._duo('CD'), { a, b, c, d, n } = T, N = (v, w, note) => { const q = this._num('', v, w, '', '', note); return { choices: q.choices, right: q.answerIndex, write: q.write }; };
+    const q = this._num(`${this._two(T)} Combien mesure ${T.CD} ?`, c, [Math.round(Math.sqrt(d * d + n) * 10) / 10, c * c, d - a], `${T.AC}² = ${a * a} + ${b * b} = ${n}. Puis ${T.CD}² = ${d * d} − ${n} = ${c * c}. Donc ${T.CD} = ${c}.`, 'cm', 'Prends la racine carrée du nombre trouvé.');
+    q.figure = T.fig;
+    q.subs = [{ t: `[${T.AC}] est l’hypoténuse de ${T.A}${T.B}${T.C}. Combien vaut ${T.AC}² ?`, e: `${a * a} + ${b * b} = ${n}. On garde ce nombre, sans arrondir.`, ...N(n, [(a + b) ** 2, a + b, 2 * (a + b)], 'Tu cherches l’hypoténuse : additionne les carrés.') },
+      this._minus(T.CD, T.AD, T.AC),
+      { t: `Combien vaut ${T.CD}² ?`, e: `${d * d} − ${n} = ${c * c}.`, ...N(c * c, [d * d + n, Math.abs(d * d - n * n), Math.abs(d - n)], `Soustrais ${n} au carré de ${d}.`) },
+      { t: `Combien mesure ${T.CD} ?`, choices: q.choices, right: q.answerIndex, e: `√${c * c} = ${c}.`, write: q.write }];
+    return q;
+  },
+  c10() {
+    const [A, B, C, D] = this._p(this.QUADS), [n] = this._root(11), c = this._i(3, 12);
+    return this._num(`Le triangle ${A}${C}${D} est rectangle en ${C}. On sait que ${A}${C}² = ${n} et que ${C}${D} = ${c} cm. Combien vaut ${A}${D}² ?`, n + c * c, [n + c, n * n + c * c, n + 2 * c], `${A}${C}² vaut déjà ${n}. On ajoute le carré de ${c} : ${n} + ${c * c} = ${n + c * c}.`, '', `Le carré de ${A}${C} est déjà connu.`);
+  },
+  d10() {
+    const o = this._round(() => { const [m] = this._root(11), c = this._i(3, 9); return { m, c0: c, n: m + c * c }; }), early = Math.round(Math.sqrt(Math.round(Math.sqrt(o.m)) ** 2 + o.c0 ** 2) * 10) / 10, [A, , , D] = this._p(this.QUADS), f = A + D;
+    return this._num(`On trouve ${f}² = ${o.m} + ${o.c0 ** 2} = ${o.n}. La calculatrice affiche ${o.show} pour √${o.n}. Quelle est la longueur ${f}, arrondie au dixième ?`, o.r, [o.other, early, o.c], `On arrondit seulement à la fin : ${f} ≈ ${this._v(o.r)}.`, 'cm', 'Regarde le chiffre des centièmes.');
+  },
+
+  // ---------- py11 : problèmes de brevet, choisir le bon calcul ----------
+  // Rectangles [longueur, largeur, diagonale] en mètres
+  RECTS: [[7.7, 3.6, 8.5], [8, 3.9, 8.9], [7.2, 6.5, 9.7], [9.1, 6, 10.9], [5.6, 3.3, 6.5], [4.5, 2.8, 5.3], [5.5, 4.8, 7.3], [6, 1.1, 6.1]],
+  a11() {
+    const [a, b, c] = this._p(this.RECTS), v = x => this._v(x), side = this._p([0, 1]), S = x => this._sq(x);
+    const t = this._p(side ? [`Une pelouse rectangulaire a une longueur de ${v(a)} m. Sa diagonale mesure ${v(c)} m. Combien mesure sa largeur ?`, `Un terrain rectangulaire a une largeur de ${v(b)} m. Sa diagonale mesure ${v(c)} m. Combien mesure sa longueur ?`]
+      : [`Un mur de hangar rectangulaire mesure ${v(a)} m sur ${v(b)} m. Une barre le renforce en diagonale. Combien mesure cette barre ?`, `Une scène rectangulaire mesure ${v(a)} m sur ${v(b)} m. On tend une guirlande en diagonale. Combien mesure cette guirlande ?`]);
+    const [x, y, z] = side ? (/largeur de/.test(t) ? [c, b, a] : [c, a, b]) : [a, b, c], sg = side ? '−' : '+', other = Math.round(Math.sqrt(side ? S(x) + S(y) : Math.abs(S(x) - S(y))) * 10) / 10;
+    return this._num(t, z, [other, LitKit._r(side ? x - y : x + y), S(z)], `Un rectangle a des angles droits, et la diagonale est l’hypoténuse. ${v(S(x))} ${sg} ${v(S(y))} = ${v(S(z))} et √${v(S(z))} = ${v(z)}.`, 'm', side ? 'La diagonale est l’hypoténuse : soustrais les carrés.' : 'La diagonale est l’hypoténuse : additionne les carrés.');
+  },
+  // [ED, AE, AD, EB, BD] : A, E, B alignés, [ED] commun aux deux triangles rectangles en E
+  LINES: [[20, 21, 29, 48, 52], [60, 32, 68, 63, 87], [60, 32, 68, 91, 109], [60, 63, 87, 91, 109], [56, 33, 65, 90, 106], [80, 39, 89, 84, 116], [84, 35, 91, 80, 116], [40, 42, 58, 75, 85], [48, 55, 73, 90, 102]],   // ni trop fins ni trop plats : les longueurs restent lisibles
+  _line() {
+    let [h, x, c1, y, c2] = this._p(this.LINES); if (this._p([0, 1])) [x, c1, y, c2] = [y, c2, x, c1];
+    const [A, E, B, D] = this._p(this.QUADS), sd = (p, q) => [p, q].sort().join(''), u = v => `${v} cm`, AE = sd(A, E), ED = sd(E, D), AD = sd(A, D), EB = sd(E, B), BD = sd(B, D), N = c1 * c1;
+    const q = this._num(`Les points ${A}, ${E} et ${B} sont alignés. Aucun angle droit n’est donné. Combien mesure ${BD} ?`, c2, [h + y, c2 * c2, c1], `${AD}² = ${AE}² + ${ED}² = ${N} : ${AED(A, E, D)} est rectangle en ${E}, donc ${AED(B, E, D)} aussi. ${BD}² = ${y * y} + ${h * h} = ${c2 * c2} et ${BD} = ${c2}.`, 'cm', 'Prends la racine carrée du nombre trouvé.');
+    function AED(p, r, s) { return [p, r, s].sort().join(''); }
+    q.figure = this.triFig({ n: [E, D, A], a: h, b: x, r: 270, s: -1, code: false, len: { RP: u(h), RQ: u(x), PQ: u(c1) }, ext: { n: B, d: y, rb: u(y), pb: '?' } });
+    const two = this._num('', c2 * c2, [(h + y) ** 2, h + y, 2 * (h + y)], '', '', 'Tu cherches l’hypoténuse : additionne les carrés.');
+    q.subs = [this._step(`${AD}² = ${N} et ${AE}² + ${ED}² = ${x * x} + ${h * h} = ${N}. Que peut-on conclure ?`, `${AED(A, E, D)} est rectangle en ${E}`, [`${AED(A, E, D)} est rectangle en ${D}`, `${AED(A, E, D)} n’est pas rectangle`], `C’est égal : d’après la réciproque du théorème de Pythagore, l’angle droit est en face de [${AD}].`),
+      this._step(`Pourquoi ${AED(B, E, D)} est-il rectangle en ${E} ?`, `${A}, ${E} et ${B} sont alignés`, ['Cela se voit sur le dessin', `[${ED}] est le plus grand côté`], 'Un angle plat mesure 180° : 180° − 90° = 90°.'),
+      { t: `Combien vaut ${BD}² ?`, choices: two.choices, right: two.answerIndex, e: `[${BD}] est l’hypoténuse : ${y * y} + ${h * h} = ${c2 * c2}.`, write: two.write },
+      { t: `Combien mesure ${BD} ?`, choices: q.choices, right: q.answerIndex, e: `√${c2 * c2} = ${c2}.`, write: q.write }];
+    return q;
+  },
+  // Un coin à contrôler : le plus souvent, il n'est pas droit
+  _corner() {
+    const ok = this._p([0, 0, 1]) === 1, l = ok ? this._p([[6, 8, 10], [5, 12, 13], [8, 15, 17]]) : this._p([[4, 7, 8], [5, 8, 9], [6, 7, 9], [7, 9, 11], [4, 8, 9], [5, 9, 10], [6, 9, 11], [7, 11, 13]]), [a, b, c] = this._p([0, 1]) ? l : [l[1], l[0], l[2]], S = a * a + b * b, N = c * c, [A, B, C, D] = this._p(this.QUADS), thing = this._p(['Une terrasse', 'Une dalle', 'Un potager', 'Une cour']);
+    const q = LitKit._q(`${thing} a quatre coins : ${A}, ${B}, ${C} et ${D}. On mesure ${A}${B} = ${a} m, ${B}${C} = ${b} m et ${A}${C} = ${c} m. Le coin ${B} est-il un angle droit ?`, ok ? `Oui : ${N} = ${S}` : `Non : ${N} ≠ ${S}`, [ok ? `Non : ${N} ≠ ${S}` : `Oui : ${N} et ${S} sont proches`, `Oui : ${a} + ${b} > ${c}`, `Non : ${a} + ${b} ≠ ${c}`], `${A}${C}² = ${N} et ${A}${B}² + ${B}${C}² = ${a * a} + ${b * b} = ${S}. ${ok ? 'C’est égal : le coin est droit.' : 'C’est différent : le coin n’est pas droit.'}`);
+    const one = this._num('', N, [2 * c, c + 2, S + 2], '', '', 'Multiplie la longueur par elle-même.'), two = this._num('', S, [(a + b) ** 2, a + b, 2 * (a + b)], '', '', 'Calcule d’abord chaque carré, puis additionne.');
+    q.subs = [this._step('Que doit-on faire ?', 'Comparer deux calculs séparés', ['Additionner pour trouver l’hypoténuse', 'Soustraire pour trouver un côté'], 'On connaît trois longueurs et aucun angle droit n’est donné : on teste l’égalité de Pythagore.'),
+      { t: `Combien vaut ${A}${C}² ?`, choices: one.choices, right: one.answerIndex, e: `${c} × ${c} = ${N}.`, write: one.write },
+      { t: `Combien vaut ${A}${B}² + ${B}${C}² ?`, choices: two.choices, right: two.answerIndex, e: `${a * a} + ${b * b} = ${S}.`, write: two.write },
+      this._step(`Le coin ${B} est-il droit ?`, ok ? 'Oui' : 'Non', [ok ? 'Non' : 'Oui', 'On ne sait pas'], ok ? `${N} = ${S} : d’après la réciproque du théorème de Pythagore, le coin est droit.` : `${N} ≠ ${S} : l’égalité de Pythagore n’est pas vérifiée, le coin n’est pas droit.`)];
+    return q;
+  },
+  b11() { return this._p([0, 1]) ? this._line() : this._corner(); },
+  TOOLS: ['Additionner les carrés', 'Soustraire les carrés', 'Comparer deux calculs séparés', 'Rien : il manque une information'],
+  c11() {
+    const { name, n, hyp, l1, l2 } = this._right(), [a, b, c] = this._triple(), k = this._i(0, 3), rt = `Le triangle ${name} est rectangle en ${n[0]}`;
+    const t = [`${rt}, avec ${l1} = ${a} cm et ${l2} = ${b} cm. On cherche ${hyp}.`, `${rt}, avec ${hyp} = ${c} cm et ${l1} = ${a} cm. On cherche ${l2}.`, `Dans le triangle ${name}, on a ${l1} = ${a} cm, ${l2} = ${b} cm et ${hyp} = ${c} cm. Est-il rectangle ?`, `Dans le triangle ${name}, on a ${l1} = ${a} cm et ${l2} = ${b} cm. On cherche ${hyp}.`][k];
+    const e = [`[${hyp}] est l’hypoténuse : on additionne les carrés.`, `[${l2}] est un côté de l’angle droit : on soustrait les carrés.`, 'On connaît trois longueurs : on compare le carré du plus grand côté et la somme des deux autres carrés.', 'Aucun angle droit n’est donné ni prouvé : on ne peut pas utiliser le théorème de Pythagore.'][k];
+    return LitKit._q(`${t} Que fait-on ?`, this.TOOLS[k], this.TOOLS.filter((_, i) => i !== k), e);
+  },
+
   // Une longueur reste sur une seule ligne : « JK = 12 cm »
   tie(s) { return EqKit.tie(s).replace(/(\b[A-Z]{2}) =/g, '$1\u00a0=').replace(/(\d) (?=(?:cm²|cm|m)(?![a-zà-ÿ]))/g, '$1\u00a0'); },
   question(kind, o) {
@@ -294,9 +383,11 @@ const PythKit = {
     q.key = `Q:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}${/\d/.test(q.prompt) || q.figure ? '' : q.choices[q.answerIndex]}`;
     if (!/\d/.test(q.prompt) && !q.figure && !q.sig) q.sig = '|' + q.choices[q.answerIndex];
     for (const k of ['prompt', 'explain']) q[k] = tie(q[k]);
+    for (const w of [q.write, ...(q.subs || []).map(s => s.write)]) if (w && w.note) w.note = tie(w.note);
     q.choices = q.choices.map(ch);
     for (const s of q.subs || []) { s.choices = s.choices.map(ch); s.t = tie(s.t); s.e = tie(s.e); }
     return q;
   }
 };
 for (const kind of ['a1', 'b1', 'c1', 'd1', 'a2', 'b2', 'c2', 'a3', 'b3', 'c3', 'd3', 'a4', 'b4', 'c4', 'a5', 'b5', 'c5', 'a6', 'b6', 'c6', 'd6', 'a7', 'b7', 'c7', 'a8', 'b8', 'c8', 'a9', 'b9', 'c9']) ExerciseGenerators.KINDS.medium.push({ grade: 3, cat: 'pythagore', make() { return PythKit.question(kind); } });
+for (const kind of ['a10', 'b10', 'c10', 'd10', 'a11', 'b11', 'c11']) ExerciseGenerators.KINDS.medium.push({ grade: 4, cat: 'pythagore', make() { return PythKit.question(kind); } });

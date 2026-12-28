@@ -71,15 +71,21 @@ Object.assign(UI, {
   // Triangle rectangle (Pythagore) : angle droit codé, noms, longueurs ; `pick` = côté touché dans le jeu, `arrow` = flèche de l'angle droit vers l'hypoténuse
   methodTriHtml(t) {
     const { W } = PythKit.VIEW, H = t.h || PythKit.VIEW.H, { p, g } = PythKit.layout(t), f = v => Math.round(v * 10) / 10, unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
-    const [R, P, Q] = p, sides = [[P, Q, 'PQ'], [R, P, 'RP'], [R, Q, 'RQ']], line = (a, b, c) => `<line class="${c}" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
-    let o = `<path class="pyt" d="M${p.map(q => q.map(f).join(' ')).join('L')}Z"/>`;
+    const [R, P, Q, X] = p, sides = [[P, Q, 'PQ'], [R, P, 'RP'], [R, Q, 'RQ']], line = (a, b, c) => `<line class="${c}" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
+    const path = (l, c) => `<path class="${c}" d="M${l.map(q => q.map(f).join(' ')).join('L')}Z"/>`, two = t.duo || t.ext;   // X : quatrième point (second triangle)
+    let o = path([R, P, Q], 'pyt') + (two ? path(t.duo ? [P, Q, X] : [R, P, X], 'pyt py2t') : '');
     if (t.wall) o += line(R, P, 'pyground') + line(R, Q, 'pyground') + line(P, Q, 'pyladder');   // mur et sol, échelle
-    if (t.rect) { const D = [P[0] + Q[0] - R[0], P[1] + Q[1] - R[1]]; o += line(P, D, 'pydash') + line(Q, D, 'pydash'); }   // rectangle complété
+    if (t.rect) { const D = [P[0] + Q[0] - R[0], P[1] + Q[1] - R[1]]; o += line(P, D, 'pydash') + line(Q, D, 'pydash'); if (typeof t.rect === 'string') { const [x, y] = unit(D[0] - R[0], D[1] - R[1]); o += `<text class="pyn" x="${f(D[0] + 13 * x)}" y="${f(D[1] + 13 * y + 5)}">${t.rect}</text>`; } }   // rectangle complété
     if (t.pick !== undefined) { if (t.pick) o += line(...sides[t.pick].slice(0, 2), 'pyko'); o += line(P, Q, 'pyok'); }
-    if (t.code) { const c = 13, u = unit(P[0] - R[0], P[1] - R[1]), v = unit(Q[0] - R[0], Q[1] - R[1]), at = (i, j) => `${f(R[0] + c * (i * u[0] + j * v[0]))} ${f(R[1] + c * (i * u[1] + j * v[1]))}`; o += `<path class="pyc" d="M${at(1, 0)}L${at(1, 1)}L${at(0, 1)}"/>`; }
+    const mark = (R, P, Q, c = 13) => { const u = unit(P[0] - R[0], P[1] - R[1]), v = unit(Q[0] - R[0], Q[1] - R[1]), at = (i, j) => `${f(R[0] + c * (i * u[0] + j * v[0]))} ${f(R[1] + c * (i * u[1] + j * v[1]))}`; return `<path class="pyc" d="M${at(1, 0)}L${at(1, 1)}L${at(0, 1)}"/>`; };
+    if (t.code) o += mark(R, P, Q) + (t.duo ? mark(Q, P, X) : '');
     if (t.arrow) { const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], a = [R[0] + 0.3 * (m[0] - R[0]), R[1] + 0.3 * (m[1] - R[1])], b = [R[0] + 0.9 * (m[0] - R[0]), R[1] + 0.9 * (m[1] - R[1])], u = unit(b[0] - a[0], b[1] - a[1]), w = s => `${f(b[0] - 9 * u[0] - s * 6 * u[1])} ${f(b[1] - 9 * u[1] + s * 6 * u[0])}`; o += line(a, b, 'pya') + `<path class="pya" d="M${w(1)}L${f(b[0])} ${f(b[1])}L${w(-1)}"/>`; }
-    p.forEach((q, i) => { const [x, y] = unit(q[0] - g[0], q[1] - g[1]); o += `<text class="pyn" x="${f(q[0] + 13 * x)}" y="${f(q[1] + 13 * y + 5)}">${t.n[i]}</text>`; });
-    for (const [a, b, k] of sides) if (t.len && t.len[k]) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let [x, y] = unit(b[1] - a[1], a[0] - b[0]); if (x * (g[0] - m[0]) + y * (g[1] - m[1]) > 0) { x = -x; y = -y; } const d = 11 + (t.len[k] === '?' ? 2 : 14) * Math.abs(x); o += `<text class="pyl" x="${f(m[0] + d * x)}" y="${f(m[1] + d * y + 5)}">${t.len[k]}</text>`; }
+    const G = t.ext ? [0, 1].map(i => (P[i] + Q[i] + X[i]) / 3) : t.duo ? [0, 1].map(i => p.reduce((s, q) => s + q[i], 0) / 4) : g, names = [...t.n, ...(two ? [two.n] : [])];
+    p.forEach((q, i) => { const foot = t.ext && !i, [x, y] = foot ? unit(R[0] - P[0], R[1] - P[1]) : unit(q[0] - G[0], q[1] - G[1]), far = foot ? 16 : 13; o += `<text class="pyn" x="${f(q[0] + far * x)}" y="${f(q[1] + far * y + 5)}">${names[i]}</text>`; });
+    const tag = (a, b, text, g, at = 0.5) => { const m = [a[0] + (b[0] - a[0]) * at, a[1] + (b[1] - a[1]) * at]; let [x, y] = unit(b[1] - a[1], a[0] - b[0]); if (x * (g[0] - m[0]) + y * (g[1] - m[1]) > 0) { x = -x; y = -y; } const d = 11 + (text === '?' ? 2 : 14) * Math.abs(x); o += `<text class="pyl" x="${f(m[0] + d * x)}" y="${f(m[1] + d * y + 5)}">${text}</text>`; };
+    for (const [a, b, k] of sides) if (t.len && t.len[k]) { if (t.ext && k === 'RP') tag(a, b, t.len[k], t.ext.d >= t.b ? g : X, 0.35); else tag(a, b, t.len[k], g); }   // côté commun : dans le triangle le plus large
+    if (t.duo) { if (t.duo.qd) tag(Q, X, t.duo.qd, G); if (t.duo.pd) tag(P, X, t.duo.pd, G); }
+    if (t.ext) { if (t.ext.rb) tag(R, X, t.ext.rb, G); if (t.ext.pb) tag(P, X, t.ext.pb, G); }
     return `<svg class="ptri" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`;
   },
   // Triangle rectangle et carrés construits sur ses côtés, quadrillés en cm²

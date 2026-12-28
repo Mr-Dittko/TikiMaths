@@ -12,8 +12,8 @@ const look=async name=>{n++;await p.waitForTimeout(15);const m=await p.evaluate(
  if(out&&(ko||!seen.has(name))){seen.add(name);await p.screenshot({path:path.join(out,name.replace(/[^\w-]/g,'_')+(ko?'_KO':'')+'.png')})}};
 const click=async t=>p.evaluate(t=>{const x=[...document.querySelectorAll('#app button')].find(b=>!b.disabled&&!b.hidden&&b.offsetHeight&&b.textContent.trim().startsWith(t));if(x)x.click();return !!x},t);
 const choose=async ok=>p.evaluate(ok=>{const l=[...document.querySelectorAll('#app .choices .choice, #app .answer-row .choice')].filter(b=>!b.disabled&&b.offsetHeight);if(!l.length)return false;l[ok%l.length].click();return true},ok);
-const L=[['py1',''],['py2',''],['py3',''],['py4',''],['py5',''],['py6',''],['py7',''],['py8',''],['py9','']].filter((_,i)=>!lot||lot==='l'+(i+1));
-for(const [l] of (lot&&lot[0]!=='l')?[]:L){const N=await p.evaluate(l=>CHAPTERS.pyth.course.find(x=>x.id===l).pages.length,l);
+const L=[['py1',''],['py2',''],['py3',''],['py4',''],['py5',''],['py6',''],['py7',''],['py8',''],['py9',''],['py10',''],['py11','']].filter((_,i)=>!lot||lot==='l'+(i+1));
+for(const [l] of (lot&&!/^l\d/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPTERS.pyth.course.find(x=>x.id===l).pages.length,l);
  for(let i=0;i<N;i++){const t=await p.evaluate(([l,i])=>CHAPTERS.pyth.course.find(x=>x.id===l).pages[i].t,[l,i]);
   for(let rep=0;rep<(t==='try'?12:1);rep++){
    await p.evaluate(([l,i])=>{state.chapters.pyth.course={};UI.go('courseLesson','pyth',l,i)},[l,i]);await look(`${l}-p${i+1}-${t}`);
@@ -27,8 +27,10 @@ for(const [l] of (lot&&lot[0]!=='l')?[]:L){const N=await p.evaluate(l=>CHAPTERS.
      if(await click('Question suivante')||await click('Étape suivante')){await look(`${l}-p${i+1}-${t}-r${s}c`);did=true}
      if(!did)break}
   }}}
+if(!lot||lot==='lex')for(const w of await p.evaluate(()=>LEXICON.filter(c=>c.l.startsWith('py')).map(c=>c.w))){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lex-'+w)}
+if(!lot||lot==='lex'){await p.evaluate(()=>UI.go('lexique',{theme:LEXICON_THEMES.length-1}));await look('lex-theme');await p.evaluate(()=>UI.go('lexique',{}));await look('lex-accueil')}
 if(!lot||lot[0]==='x'){
- for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','pyth'],'chapitre'],[['cours','pyth'],'cours'],[['manip','pyth'],'manip'],[['courseLesson','pyth','pym',0],'memo'],[['courseLesson','pyth','pym',1],'memo2'],[['serie','pyth'],'serie'],[['train'],'reviser'],[['home'],'accueil']]){await p.evaluate(a=>{state.chapters.pyth.course={py1:true,py2:true,py3:true,py4:true,py5:true,py6:true,py7:true,py8:true,py9:true};UI.go(...a)},a);await look(nm)}
+ for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','pyth'],'chapitre'],[['cours','pyth'],'cours'],[['manip','pyth'],'manip'],[['courseLesson','pyth','pym',0],'memo'],[['courseLesson','pyth','pym',1],'memo2'],[['courseLesson','pyth','pym',2],'memo3'],[['serie','pyth'],'serie'],[['train'],'reviser'],[['home'],'accueil']]){await p.evaluate(a=>{state.chapters.pyth.course={py1:true,py2:true,py3:true,py4:true,py5:true,py6:true,py7:true,py8:true,py9:true,py10:true,py11:true};UI.go(...a)},a);await look(nm)}
  // jeu : le doigt touche le vrai dessin (milieu d'un côté), une erreur de temps en temps, puis 10 réussites
  let wrongTouch=0;await p.evaluate(()=>UI.go('manipPythHyp','pyth',0));await look('jeu');
  for(let s=0;s<22;s++){const side=s%4===1&&s<9?1:0;
@@ -38,7 +40,7 @@ if(!lot||lot[0]==='x'){
  if(wrongTouch)bad.push('jeu : toucher mal reconnu ×'+wrongTouch);if(!await p.evaluate(()=>state.chapters.pyth.manip.m0))bad.push('jeu non gagné');
  for(let r=0;r<4;r++){await p.evaluate(()=>UI.go('manipPythSort','pyth',1));for(let s=0;s<12;s++){await look('tri');const c=await p.evaluate(ok=>{const b=[...document.querySelectorAll('.pysort .choice')];if(!b.length)return 0;const three=(document.querySelector('.pycard').textContent.match(/\d+(,\d+)?\sc?m/g)||[]).length>=3;b[(three?1:0)^(ok?0:1)].click();return 1},r%2===0||s>4);if(!c)break;await look('tri-r');if(!(await click('Carte suivante')||await click('Voir le résultat')))break}await look(r%2?'tri-perdu':'tri-gagne')}
  if(!await p.evaluate(()=>state.chapters.pyth.manip.m1))bad.push('tri non gagné');
- for(let r=0;r<4;r++){await p.evaluate(()=>{state.settings.grade=3;UI.launch({serie:{id:'pyth',lids:['py1','py2','py3','py4','py5','py6','py7','py8','py9']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
- for(const l of ['py1','py2','py3','py4','py5','py6','py7','py8','py9'])for(let r=0;r<3;r++){await p.evaluate(l=>UI.go('placement','pyth',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
+ for(let r=0;r<4;r++){await p.evaluate(()=>{state.settings.grade=3;UI.launch({serie:{id:'pyth',lids:['py1','py2','py3','py4','py5','py6','py7','py8','py9','py10','py11']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
+ for(const l of ['py1','py2','py3','py4','py5','py6','py7','py8','py9','py10','py11'])for(let r=0;r<3;r++){await p.evaluate(l=>UI.go('placement','pyth',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
 }
 console.log(`${lot||'tout'} : ${n} écrans, ${bad.length} défaut(s)`,[...new Set(bad)].slice(0,25),errs.slice(0,3));await b.close();srv.close()})();

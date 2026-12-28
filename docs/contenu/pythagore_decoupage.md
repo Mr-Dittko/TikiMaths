@@ -10,7 +10,7 @@
 7. Idée pour py11 : brevet 2026, exercice 1, question 1 (triangle AED rectangle en E ; 4,8 ; 5,5 ; 7,3).
 
 ## Publications
-① py1 à py3 et « Touche l'hypoténuse » (build 114) ; ② py4 à py6 et la démonstration animée (build 115) ; ③ py7 à py9 et « Théorème ou Réciproque ? » (build 116) ; ensuite py10, py11, évaluation, fiche mémo complète.
+① py1 à py3 et « Touche l'hypoténuse » (build 114) ; ② py4 à py6 et la démonstration animée (build 115) ; ③ py7 à py9 et « Théorème ou Réciproque ? » (build 116) ; ④ py10, py11, fiche mémo de 3e et 8 fiches de lexique (build 117) ; ensuite évaluations de 4e et de 3e.
 
 ---
 

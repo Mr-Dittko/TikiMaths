@@ -13,6 +13,7 @@
 - **py7** : titre court « Prouver un angle droit » ; on dit que l'angle droit est en face du plus grand côté ; rappels variés (7² + 9²) ; pas à pas avec 4 ; 7,5 ; 8,5 ; réciproque admise.
 - **py8** : titre court « Triangle non rectangle » ; exercices tirés au hasard, avec des résultats proches mais différents ; textes à trous reformulés (« différents », « vérifiée ») ; « contraposée » seulement dans la démonstration, mot facultatif ; quiz : [AC] est le plus grand côté, 100 ≠ 94.
 - **py9** : cadre photo panoramique ; cour de 21 m sur 20 m dans les exercices ; texte à trous « opposé » ; quiz avec un mât de 12 m et un câble qui part du sommet (12,5 m).
+- **Méthode (28/12/2026, build 117)** : pour un côté de l'angle droit, soustraction écrite directement, sans équation (py6 et py9). Voir `pythagore_lot2_3e.md`.
 
 ---
 
