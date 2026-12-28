@@ -8,6 +8,8 @@ Dernière mise à jour : build 111 (28/12/2026). Tests : `node tests/run.js` →
 
 **Prochain : lexique « Demande à Tiki »** (accepté le 28/12/2026) : recherche d'un mot, hors ligne, sans IA, fautes de frappe acceptées, lien vers la leçon, désactivé pendant les évaluations ; si le mot est inconnu, l'app le dit et propose les plus proches. Brief : `docs/contenu/PROMPT_GEMINI_lexique.md` (72 mots). Proposer un mini-plan avant de coder.
 
+**Lexique à tenir à jour** (demande du propriétaire, 28/12/2026) : à chaque nouveau chapitre ou lot de leçons mis en ligne, ajouter ses mots nouveaux au lexique (fiches écrites par Gemini, vérifiées par Claude) et relier les fiches à leur leçon. Une fiche peut arriver avant sa leçon : elle s'affiche alors sans le bouton « Voir la leçon », à ajouter quand la leçon est en ligne.
+
 ## 0. REPRISE : audit des chapitres, avant tout nouveau chapitre (décision du 26/12/2026)
 - **Un chapitre par nouvelle session** (Claude Opus conseillé). Ordre : celui que les élèves utiliseront le plus tôt ; à défaut fractions, proportionnalité, relatifs, pourcentages, puis calcul littéral.
 - **Audit** : leçons, quiz (à plusieurs réponses compris), exercices et sous-questions, évaluation, jeux : bonne réponse, 4 choix distincts, réponse au clavier, vocabulaire (§ 5), écran 360 × 740. Un sondage antérieur n’a cherché que les choix égaux en valeur.
