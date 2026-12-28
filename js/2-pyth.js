@@ -1,7 +1,8 @@
-/* ===== 2 · DATA/GÉNÉRATEUR « PYTHAGORE » (4e : py1 à py6). Aucun DOM.
+/* ===== 2 · DATA/GÉNÉRATEUR « PYTHAGORE » (4e : py1 à py9). Aucun DOM.
    Modèles : a… = exercice direct, b… = exercice en étapes, c… et d… = questions ajoutées aux séries.
    Contenu : docs/contenu/pythagore_lot_4e.md. Outils communs : LitKit (tirages, choix), EqKit (réponse numérique, espaces insécables).
-   Dessins : { m: 'draw', tri: { n: [sommet de l'angle droit, P, Q], a, b longueurs des côtés [RP] et [RQ], r rotation en degrés, s sens (1 ou −1), len: { PQ, RP, RQ } textes, code angle droit codé } }
+   Dessins : { m: 'draw', tri: { n: [sommet de l'angle droit, P, Q], a, b longueurs des côtés [RP] et [RQ], r rotation en degrés, s sens (1 ou −1), len: { PQ, RP, RQ } textes, code angle droit codé,
+   ang angle en R s'il n'est pas droit, wall mur et sol, rect rectangle complété en pointillés, h hauteur du cadre } }
    { m: 'draw', sq: [{ k côté, a texte de l'aire, s texte du côté, n noms des sommets }] },
    { m: 'draw', sides: { n, a, b, r, s } } = triangle rectangle et les trois carrés construits sur ses côtés (quadrillés),
    { m: 'draw', puz: 'corners' | 'angles' | 'move' | 'end' } = démonstration par les aires (quatre triangles dans un grand carré ; 'move' est animé). */
@@ -33,8 +34,8 @@ const PythKit = {
   },
   // Points du dessin dans le cadre W × H : { p: [R, P, Q], g: centre }
   layout(t) {
-    const { W, H, PAD } = this.VIEW, rad = d => d * Math.PI / 180, at = (l, d) => [l * Math.cos(rad(d)), l * Math.sin(rad(d))];
-    const raw = [[0, 0], at(t.a, t.r), at(t.b, t.r + 90 * t.s)], xs = raw.map(p => p[0]), ys = raw.map(p => p[1]), min = l => Math.min(...l), max = l => Math.max(...l);
+    const { W, PAD } = this.VIEW, H = t.h || this.VIEW.H, rad = d => d * Math.PI / 180, at = (l, d) => [l * Math.cos(rad(d)), l * Math.sin(rad(d))];
+    const raw = [[0, 0], at(t.a, t.r), at(t.b, t.r + (t.ang || 90) * t.s)], xs = raw.map(p => p[0]), ys = raw.map(p => p[1]), min = l => Math.min(...l), max = l => Math.max(...l);
     const pad = t.len ? PAD + 12 : PAD, k = Math.min((W - 2 * pad - (t.len ? 30 : 0)) / (max(xs) - min(xs)), (H - 2 * pad) / (max(ys) - min(ys)));
     const p = raw.map(([x, y]) => [W / 2 + k * (x - (max(xs) + min(xs)) / 2), H / 2 + k * (y - (max(ys) + min(ys)) / 2)]);
     return { p, g: [(p[0][0] + p[1][0] + p[2][0]) / 3, (p[0][1] + p[1][1] + p[2][1]) / 3] };
@@ -215,8 +216,81 @@ const PythKit = {
     return LitKit._q(`L’hypoténuse d’un triangle rectangle mesure ${c} cm. Quelle longueur est impossible pour un côté de l’angle droit ?`, `${this._v(up)} cm`, low.map(v => `${v} cm`), `L’hypoténuse est le côté le plus long : un autre côté mesure moins de ${c} cm.`);
   },
 
+  // ---------- py7 et py8 : le triangle est-il rectangle ? ----------
+  _sq(v) { return LitKit._r(v * v); },
+  // Triangle dont on connaît les trois côtés [RP, RQ, PQ] ([PQ] le plus grand), dessiné à l'échelle, sans code d'angle droit
+  _three(l) {
+    const T = this._right(l), [a, b, c] = l, t = T.fig.tri; t.code = false;
+    if (this._sq(c) !== LitKit._r(this._sq(a) + this._sq(b))) t.ang = Math.acos((a * a + b * b - c * c) / (2 * a * b)) * 180 / Math.PI;
+    return { ...T, big: this._sq(c), sum: LitKit._r(this._sq(a) + this._sq(b)), calc: `${this._v(this._sq(a))} + ${this._v(this._sq(b))}` };
+  },
+  HALVES: [[4, 7.5, 8.5], [3.5, 12, 12.5], [2, 2.1, 2.9], [1.6, 3, 3.4]],
+  _exact() { const l = this._p([0, 1, 2]) ? this._triple() : this._p(this.HALVES); return this._p([0, 1]) ? l : [l[1], l[0], l[2]]; },
+  // Triangle presque rectangle : les deux résultats sont proches, mais différents
+  _near() { for (;;) { const a = this._i(4, 12), b = this._i(4, 12), c = Math.round(Math.hypot(a, b)) + this._p([-1, 0, 0, 1]), gap = Math.abs(a * a + b * b - c * c); if (a !== b && gap && gap < 25 && c > Math.max(a, b)) return [a, b, c]; } },
+  _isRight(T, ok) {
+    const [R, P, Q] = T.n, at = x => `Rectangle en ${x}`, no = 'Pas rectangle', B = this._v(T.big), S = this._v(T.sum);
+    const e = `${T.hyp}² = ${B} et ${T.l1}² + ${T.l2}² = ${T.calc} = ${S}. `;
+    const q = LitKit._q(`Voici les longueurs du triangle ${T.name}. Est-il rectangle ?`, ok ? at(R) : no, ok ? [at(P), at(Q), no] : [at(R), at(P), at(Q)], e + (ok ? `C’est égal : l’angle droit est en face de [${T.hyp}].` : 'C’est différent : pas d’angle droit.'));
+    return { ...q, figure: T.fig };
+  },
+  _test(T, ok, last) {
+    const q = this._isRight(T, ok), [a, b, c] = T.l, v = x => this._v(x), one = this._num('', T.big, [LitKit._r(2 * c), T.sum + 2, LitKit._r(c + 2)], '', '', 'Multiplie la longueur par elle-même.'), two = this._num('', T.sum, [this._sq(a + b), LitKit._r(a + b), LitKit._r(2 * (a + b))], '', '', 'Calcule d’abord chaque carré, puis additionne.');
+    q.subs = [this._step('Quel est le plus grand côté ?', `[${T.hyp}]`, [`[${T.l1}]`, `[${T.l2}]`], `${v(c)} cm est la plus grande longueur.`),
+      { t: `Combien vaut ${T.hyp}² ?`, choices: one.choices, right: one.answerIndex, e: `${v(c)} × ${v(c)} = ${v(T.big)}.`, write: one.write },
+      { t: `Combien vaut ${T.l1}² + ${T.l2}² ?`, choices: two.choices, right: two.answerIndex, e: `${T.calc} = ${v(T.sum)}.`, write: two.write }, last];
+    return q;
+  },
+  a7() { return this._isRight(this._three(this._exact()), true); },
+  b7() {
+    const l = this._exact(), T = { ...this._three(l), l }, [R, P, Q] = T.n, at = x => `Rectangle en ${x}`;
+    return this._test(T, true, this._step(`On compare : ${this._v(T.big)} = ${this._v(T.sum)}. Que peut-on conclure ?`, at(R), [at(P), at(Q), 'Pas rectangle'], `D’après la réciproque du théorème de Pythagore, l’angle droit est en face de [${T.hyp}], en ${R}.`));
+  },
+  c7() {
+    const T = this._three(this._p([0, 1]) ? this._exact() : this._near());
+    return { ...LitKit._q(`On veut savoir si le triangle ${T.name} est rectangle. Quel carré calcule-t-on seul ?`, `${T.hyp}²`, [`${T.l1}²`, `${T.l2}²`, `${T.l1}² + ${T.l2}²`], `Le plus grand côté est [${T.hyp}] : on calcule son carré seul.`), figure: T.fig };
+  },
+  a8() { const ok = this._p([0, 0, 1]) === 1; return this._isRight(this._three(ok ? this._exact() : this._near()), ok); },
+  b8() {
+    const l = this._near(), T = { ...this._three(l), l };
+    return this._test(T, false, this._step(`On compare : ${T.big} ≠ ${T.sum}. Quelle est la bonne conclusion ?`, 'L’égalité de Pythagore n’est pas vérifiée : il n’est pas rectangle.', ['D’après la réciproque, il n’est pas rectangle.', 'Les résultats sont proches : il est rectangle.'], 'Les deux résultats sont différents. On ne cite pas la réciproque.'));
+  },
+  c8() {
+    const { name, n, hyp, l1, l2 } = this._right(), N = this._i(30, 150), ok = this._p([0, 0, 1]) === 1, S = ok ? N : N + this._p([-6, -4, -3, -1, 1, 2, 5]), at = x => `${name} est rectangle en ${x}`, no = `${name} n’est pas rectangle`;
+    return LitKit._q(`Dans le triangle ${name}, [${hyp}] est le plus grand côté. On trouve ${hyp}² = ${N} et ${l1}² + ${l2}² = ${S}. Que peut-on conclure ?`, ok ? at(n[0]) : no, [ok ? no : at(n[0]), at(n[1]), 'On ne peut pas conclure'], ok ? `Les résultats sont égaux : d’après la réciproque, l’angle droit est en ${n[0]}, en face de [${hyp}].` : `${N} ≠ ${S} : l’égalité de Pythagore n’est pas vérifiée.`);
+  },
+
+  // ---------- py9 : problèmes concrets (longueurs exactes, en mètres) ----------
+  // Côtés [connu, connu, cherché] ; `hyp` = l'hypoténuse est cherchée ; sinon le premier nombre est l'hypoténuse
+  STORIES: [
+    { hyp: false, l: [[2.5, 0.7, 2.4], [3.7, 1.2, 3.5], [2.6, 1, 2.4], [4.1, 0.9, 4], [6.5, 1.6, 6.3]], t: (a, b) => `Une échelle de ${a} m est appuyée contre un mur vertical. Son pied est à ${b} m du mur. À quelle hauteur arrive-t-elle ?`, e: 'L’échelle est l’hypoténuse.' },
+    { hyp: false, l: [[65, 33, 56], [37, 12, 35], [53, 28, 45], [61, 11, 60]], t: (a, b) => `Un cerf-volant est attaché au sol par un fil tendu de ${a} m. Il vole au-dessus d’un point situé à ${b} m de l’attache. À quelle hauteur vole-t-il ?`, e: 'Le fil est l’hypoténuse.' },
+    { hyp: true, l: [[20, 21, 29], [28, 45, 53], [48, 55, 73], [33, 56, 65], [15, 8, 17]], t: (a, b) => `Une cour rectangulaire mesure ${a} m sur ${b} m. Combien mesure sa diagonale ?`, e: 'La diagonale est l’hypoténuse.' },
+    { hyp: true, l: [[12, 3.5, 12.5], [24, 7, 25], [15, 8, 17], [35, 12, 37], [12, 5, 13]], t: (a, b) => `Un mât vertical mesure ${a} m. Un câble tendu va du sommet du mât au sol, à ${b} m de son pied. Combien mesure le câble ?`, e: 'Le câble est l’hypoténuse.' }
+  ],
+  a9() {
+    const s = this._p(this.STORIES), [a, b, x] = this._p(s.l), v = z => this._v(z), S = s.hyp ? LitKit._r(a * a + b * b) : LitKit._r(a * a - b * b), other = Math.round(Math.sqrt(s.hyp ? Math.abs(a * a - b * b) : a * a + b * b) * 10) / 10;
+    return this._num(s.t(v(a), v(b)), x, [other, LitKit._r(a + b), LitKit._r(Math.abs(a - b))], `${s.e} On calcule ${v(this._sq(a))} ${s.hyp ? '+' : '−'} ${v(this._sq(b))} = ${v(S)}, puis √${v(S)} = ${v(x)}.`, 'm', s.hyp ? 'Tu cherches l’hypoténuse : additionne les carrés.' : `${s.e} Soustrais les carrés.`);
+  },
+  b9() {
+    const ok = this._p([0, 1]) === 1, l = (ok ? this._triple() : this._near()).slice().sort((x, y) => x - y), [a, b, c] = l, N = c * c, S = a * a + b * b, thing = this._p(['Une étagère triangulaire', 'Une voile triangulaire', 'Un panneau triangulaire']);
+    const q = LitKit._q(`${thing} a des côtés de ${a} cm, ${b} cm et ${c} cm. L’angle entre les deux petits côtés est-il droit ?`, ok ? `Oui : ${a}² + ${b}² = ${c}²` : `Non : ${a}² + ${b}² ≠ ${c}²`, [ok ? `Non : ${a}² + ${b}² ≠ ${c}²` : `Oui : ${a}² + ${b}² = ${c}²`, `Oui : ${a} + ${b} > ${c}`, `Non : ${a} + ${b} ≠ ${c}`], `Le carré du plus grand côté vaut ${N}. La somme des deux autres carrés est ${a * a} + ${b * b} = ${S}. ${ok ? 'Les résultats sont égaux : l’angle est droit.' : 'Les résultats sont différents : l’angle n’est pas droit.'}`);
+    const one = this._num('', N, [2 * c, c + 2, S + 2], '', '', 'Multiplie la longueur par elle-même.'), two = this._num('', S, [(a + b) ** 2, a + b, 2 * (a + b)], '', '', 'Calcule d’abord chaque carré, puis additionne.');
+    q.subs = [this._step('Que connaît-on ?', 'Trois longueurs', ['Un angle droit', 'Trois angles'], 'On connaît les trois côtés : on teste l’égalité de Pythagore.'),
+      { t: `Combien vaut ${c}² ?`, choices: one.choices, right: one.answerIndex, e: `${c} × ${c} = ${N}.`, write: one.write },
+      { t: `Combien vaut ${a}² + ${b}² ?`, choices: two.choices, right: two.answerIndex, e: `${a * a} + ${b * b} = ${S}.`, write: two.write },
+      this._step('L’angle est-il droit ?', ok ? 'Oui' : 'Non', [ok ? 'Non' : 'Oui', 'On ne sait pas'], ok ? `${N} = ${S} : d’après la réciproque du théorème de Pythagore, l’angle est droit.` : `${N} ≠ ${S} : l’égalité de Pythagore n’est pas vérifiée, l’angle n’est pas droit.`)];
+    return q;
+  },
+  c9() {
+    const [a, b, c] = this._p(this.SCALED);
+    return this._num(`Un parc rectangulaire mesure ${b} m sur ${a} m. Léa coupe par la diagonale au lieu de longer deux côtés. Combien de mètres gagne-t-elle ?`, a + b - c, [c, a + b, b - a], `La diagonale mesure √${c * c} = ${c} m. En longeant les côtés, elle fait ${a} + ${b} = ${a + b} m. Elle gagne ${a + b} − ${c} = ${a + b - c} m.`, 'm', 'Calcule la diagonale, puis compare avec la somme des deux côtés.');
+  },
+
+  // Une longueur reste sur une seule ligne : « JK = 12 cm »
+  tie(s) { return EqKit.tie(s).replace(/(\b[A-Z]{2}) =/g, '$1\u00a0=').replace(/(\d) (?=(?:cm²|cm|m)(?![a-zà-ÿ]))/g, '$1\u00a0'); },
   question(kind, o) {
-    const q = this[kind](o || {}), tie = s => EqKit.tie(s), ch = t => String(t).replace(/ (?=[<≈=÷×]|et |cm|m\b)|(?<=[<≈=÷×]) |(?<=\bet) /g, '\u00a0');
+    const q = this[kind](o || {}), tie = s => this.tie(s), ch = t => String(t).replace(/ (?=[<≈=÷×]|et |cm|m\b)|(?<=[<≈=÷×]) |(?<=\bet) /g, '\u00a0');
     q.key = `Q:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}${/\d/.test(q.prompt) || q.figure ? '' : q.choices[q.answerIndex]}`;
     if (!/\d/.test(q.prompt) && !q.figure && !q.sig) q.sig = '|' + q.choices[q.answerIndex];
     for (const k of ['prompt', 'explain']) q[k] = tie(q[k]);
@@ -225,4 +299,4 @@ const PythKit = {
     return q;
   }
 };
-for (const kind of ['a1', 'b1', 'c1', 'd1', 'a2', 'b2', 'c2', 'a3', 'b3', 'c3', 'd3', 'a4', 'b4', 'c4', 'a5', 'b5', 'c5', 'a6', 'b6', 'c6', 'd6']) ExerciseGenerators.KINDS.medium.push({ grade: 3, cat: 'pythagore', make() { return PythKit.question(kind); } });
+for (const kind of ['a1', 'b1', 'c1', 'd1', 'a2', 'b2', 'c2', 'a3', 'b3', 'c3', 'd3', 'a4', 'b4', 'c4', 'a5', 'b5', 'c5', 'a6', 'b6', 'c6', 'd6', 'a7', 'b7', 'c7', 'a8', 'b8', 'c8', 'a9', 'b9', 'c9']) ExerciseGenerators.KINDS.medium.push({ grade: 3, cat: 'pythagore', make() { return PythKit.question(kind); } });

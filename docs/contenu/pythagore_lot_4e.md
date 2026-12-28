@@ -1,8 +1,8 @@
 # Pythagore, lot 4e (py1 à py9) : texte de Gemini et corrections validées le 28/12/2026
 
-**Version finale de py1 à py6 : `js/2-course-pyth.js`** (cours) et `js/2-pyth.js` (exercices tirés au hasard), builds 114 et 115. **py7 à py9 : pas encore intégrées**, appliquer d'abord les corrections ci-dessous.
+**Version finale de py1 à py9 : `js/2-course-pyth.js`** (cours) et `js/2-pyth.js` (exercices tirés au hasard), builds 114 à 116.
 
-## Corrections déjà appliquées (py1 à py6)
+## Corrections déjà appliquées (py1 à py9)
 - **Toutes** : explication écrite pour chaque question du quiz final ; mots et calculs séparés.
 - **py1** : 5-12-13 remplacé dans le piège (28-45-53), le texte à trous (12-35-37) et le quiz (33-56-65).
 - **py2** : « Tu sauras connaître » reformulé ; √144 et l'aire 36 du quiz variées ; le bilan parle de longueur du côté.
@@ -10,12 +10,9 @@
 - **py4** : piège, l'erreur est « prendre [AB] pour l'hypoténuse », avec 20-21-29 ; démonstration en quatre écrans, dont un animé, avec la justification des angles (les deux angles aigus font 90° ensemble) ; texte à trous : « somme » au lieu de « hypoténuse », que la grammaire donnait ; quiz avec des aires de 30 et 45 cm².
 - **py5** : rappel avec 3² + 5² (6² + 8² donnait déjà la suite) ; texte à trous avec 7-24-25, « racine carrée » en entier ; quiz avec 9-40-41.
 - **py6** : ligne 169 = RS² + 25 ajoutée ; rappel avec 40 + x = 121 ; piège avec 12-35-37 ; texte à trous : « différence de deux carrés » ; quiz avec 28-45-53 et 9-40-41 ; question 3 reformulée comme validé.
-
-## Corrections à appliquer (py7 à py9)
-- **Toutes** : écrire les explications des questions P10 ; varier les nombres (5-12-13 revient dans py9 ; déjà utilisé en py6).
-- **py7** : dire que l'angle droit est en face du plus grand côté.
-- **py8** : P5 (étapes) avec 5 ; 7 ; 9 (74 ≠ 81) ; P8 : trous à reformuler ; bilan : « contraposée » n'est pas un mot-clé ; P10 Q1 : ajouter « [AC] est le plus grand côté ».
-- **py9** : P4, cadre photo panoramique au lieu de la tablette ; P5, cour de 21 m sur 20 m, diagonale 29 m ; P8 : trous à reformuler ; P10 Q1 : câble attaché « du sommet du mât ».
+- **py7** : titre court « Prouver un angle droit » ; on dit que l'angle droit est en face du plus grand côté ; rappels variés (7² + 9²) ; pas à pas avec 4 ; 7,5 ; 8,5 ; réciproque admise.
+- **py8** : titre court « Triangle non rectangle » ; exercices tirés au hasard, avec des résultats proches mais différents ; textes à trous reformulés (« différents », « vérifiée ») ; « contraposée » seulement dans la démonstration, mot facultatif ; quiz : [AC] est le plus grand côté, 100 ≠ 94.
+- **py9** : cadre photo panoramique ; cour de 21 m sur 20 m dans les exercices ; texte à trous « opposé » ; quiz avec un mât de 12 m et un câble qui part du sommet (12,5 m).
 
 ---
 

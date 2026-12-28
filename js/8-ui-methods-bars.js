@@ -70,9 +70,11 @@ Object.assign(UI, {
   },
   // Triangle rectangle (Pythagore) : angle droit codé, noms, longueurs ; `pick` = côté touché dans le jeu, `arrow` = flèche de l'angle droit vers l'hypoténuse
   methodTriHtml(t) {
-    const { W, H } = PythKit.VIEW, { p, g } = PythKit.layout(t), f = v => Math.round(v * 10) / 10, unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+    const { W } = PythKit.VIEW, H = t.h || PythKit.VIEW.H, { p, g } = PythKit.layout(t), f = v => Math.round(v * 10) / 10, unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
     const [R, P, Q] = p, sides = [[P, Q, 'PQ'], [R, P, 'RP'], [R, Q, 'RQ']], line = (a, b, c) => `<line class="${c}" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
     let o = `<path class="pyt" d="M${p.map(q => q.map(f).join(' ')).join('L')}Z"/>`;
+    if (t.wall) o += line(R, P, 'pyground') + line(R, Q, 'pyground') + line(P, Q, 'pyladder');   // mur et sol, échelle
+    if (t.rect) { const D = [P[0] + Q[0] - R[0], P[1] + Q[1] - R[1]]; o += line(P, D, 'pydash') + line(Q, D, 'pydash'); }   // rectangle complété
     if (t.pick !== undefined) { if (t.pick) o += line(...sides[t.pick].slice(0, 2), 'pyko'); o += line(P, Q, 'pyok'); }
     if (t.code) { const c = 13, u = unit(P[0] - R[0], P[1] - R[1]), v = unit(Q[0] - R[0], Q[1] - R[1]), at = (i, j) => `${f(R[0] + c * (i * u[0] + j * v[0]))} ${f(R[1] + c * (i * u[1] + j * v[1]))}`; o += `<path class="pyc" d="M${at(1, 0)}L${at(1, 1)}L${at(0, 1)}"/>`; }
     if (t.arrow) { const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], a = [R[0] + 0.3 * (m[0] - R[0]), R[1] + 0.3 * (m[1] - R[1])], b = [R[0] + 0.9 * (m[0] - R[0]), R[1] + 0.9 * (m[1] - R[1])], u = unit(b[0] - a[0], b[1] - a[1]), w = s => `${f(b[0] - 9 * u[0] - s * 6 * u[1])} ${f(b[1] - 9 * u[1] + s * 6 * u[0])}`; o += line(a, b, 'pya') + `<path class="pya" d="M${w(1)}L${f(b[0])} ${f(b[1])}L${w(-1)}"/>`; }

@@ -85,4 +85,4 @@ const LEXICON_THEMES = [
 ];
 const LEXICON = LEXICON_THEMES.flatMap(t => t.cards);
 // Mots annoncés sans fiche pour l'instant : Tiki dit que la fiche arrive, au lieu d'afficher un mot voisin (les mots de Pythagore, en attendant leurs fiches)
-const LEXICON_SOON = ['hypoténuse', 'côté de l’angle droit', 'carré parfait', 'valeur exacte', 'valeur approchée', 'théorème de Pythagore'];
+const LEXICON_SOON = ['hypoténuse', 'côté de l’angle droit', 'carré parfait', 'valeur exacte', 'valeur approchée', 'théorème de Pythagore', 'réciproque', 'contraposée'];

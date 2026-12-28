@@ -90,9 +90,9 @@ const CHAPTERS = {
     evalByGrade: { 1: [{ eq: 'w1' }, { eq: 'd1' }, { eq: 'a1', o: { dec: false } }, { eq: 'a1', o: { dec: true } }, { eq: 'b1' }, { eq: 'f2' }, { eq: 'w2' }, { eq: 'a2' }, { eq: 'b2', o: { big: false } }, { eq: 'b2', o: { big: true } }],
       3: [{ eq: 'b6' }, { eq: 'a7' }, { eq: 'a8' }, { eq: 'b8' }, { eq: 'a9' }, { eq: ['w10', 'q10'] }, { eq: 'a10' }, { eq: 'a11' }, { eq: 'b11' }, { eq: 'b12' }] } },
 
-  // Pythagore : 4e et 3e (py1 à py3 en ligne ; l'évaluation viendra à la fin du chapitre)
+  // Pythagore : 4e et 3e (py1 à py9 en ligne ; l'évaluation viendra à la fin du chapitre)
   pyth: { id: 'pyth', icon: '📐', title: 'Pythagore', tagline: 'Triangle rectangle et racine carrée', grade: 3, skill: 'pythagore', lessons: [],
-    manip: [{ type: 'pythHyp', title: 'Touche l’hypoténuse !', text: '4e : repère-la dans toutes les positions.' }],
+    manip: [{ type: 'pythHyp', title: 'Touche l’hypoténuse !', text: '4e : repère-la dans toutes les positions.' }, { type: 'pythSort', title: 'Théorème ou Réciproque\u00a0?', text: '4e : choisis le bon outil pour chaque énoncé.' }],
     eval: [], evalByGrade: {} }
 };
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)

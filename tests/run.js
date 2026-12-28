@@ -1149,9 +1149,9 @@ const relDone = bk.then(() => {
   for (const id of ['frac', 'prop', 'rel', 'lit']) base.chapters[id].course = { [T.CHAPTERS[id].course[0].id]: true };
   const code = R.encode(base), back = R.parse(code), c = back.ok && back.state.chapters;
   check('code court : équations gardées (version 6), même avec tous les chapitres', back.ok && c.eq.course.e1 && c.eq.course.e5 && !c.eq.course.e3 && c.eq.cahier.e2 && c.eq.manip.m0 && c.lit.course.c1 && R.isShort(code), code + ' ' + code.length); }
-// --- Chapitre Pythagore (4e : py1 à py6) ---
+// --- Chapitre Pythagore (4e : py1 à py9) ---
 { const K = T.PythKit, C = T.Chapters, CH = T.CHAPTERS.pyth, L = CH.course.slice(0, -1), W = T.LitWrite, G = T.PythGames, all = f => fakeRoot.find(f), flat = s => String(s).replace(/\u00a0/g, ' ').replace(/&lt;/g, '<');
-  const num = s => Number(flat(s).replace(',', '.').replace(/ (cm|m)$/, '')), kinds = ['a1', 'b1', 'c1', 'd1', 'a2', 'b2', 'c2', 'a3', 'b3', 'c3', 'd3', 'a4', 'b4', 'c4', 'a5', 'b5', 'c5', 'a6', 'b6', 'c6', 'd6'];
+  const num = s => Number(flat(s).replace(',', '.').replace(/ (cm|m)$/, '')), kinds = ['a1', 'b1', 'c1', 'd1', 'a2', 'b2', 'c2', 'a3', 'b3', 'c3', 'd3', 'a4', 'b4', 'c4', 'a5', 'b5', 'c5', 'a6', 'b6', 'c6', 'd6', 'a7', 'b7', 'c7', 'a8', 'b8', 'c8', 'a9', 'b9', 'c9'];
   // Valeur d'une réponse : deux choix ne doivent jamais dire la même chose
   const val = s => { const t = flat(s), n = num(t); return Number.isNaN(n) ? t : n; };
   for (const k of kinds) { let ko = null; const seen = new Set();
@@ -1188,10 +1188,22 @@ const relDone = bk.then(() => {
         if (k === 'd6') { const H = Number(p.match(/\d+/)[0]); if (!hit(x => num(x) > H) || c.some(x => num(x) <= 0 || num(x) === H)) ko = [k, p, c]; }
         for (const s of q.subs || []) if (/égalité de Pythagore/.test(s.t) && (s.choices.map(flat).filter(eqOk).length !== 1 || !eqOk(flat(s.choices[s.right])))) ko = ['égalité', p, s];
         if (q.figure && /NaN|undefined/.test(T.UI._methodBarInner(q.figure) + K.figText(q.figure))) ko = ['dessin', p]; }
+      if (/[789]$/.test(k)) {   // recalcul à partir du dessin ou de l'énoncé
+        const near = (x, y) => Math.abs(x - y) < 1e-9, L = t && t.len ? ['RP', 'RQ', 'PQ'].map(s => num(t.len[s])) : null, sg = (a, b) => [a, b].sort().join('');
+        const n = (p.match(/\d+(?:,\d+)?/g) || []).map(num), sb = j => { const s = q.subs[j]; return flat(s.choices[s.right]); };
+        if (L) { const [a, b, c0] = L, right = near(a * a + b * b, c0 * c0), [R, P, Q] = t.n; if (!(c0 > a && c0 > b && a + b > c0) || t.code || (t.ang ? right : !right) || /petit carré/.test(K.figText(q.figure))) ko = ['dessin', t];
+          if (k !== 'c7' && !hit(x => x === (right ? `Rectangle en ${R}` : 'Pas rectangle'))) ko = [k, p, c];
+          if (k === 'c7' && !hit(x => x === sg(P, Q) + '²')) ko = [k, p, c];
+          if (k === 'b7' && !right || k === 'b8' && right) ko = [k, 'nature'];
+          if (q.subs && (sb(0) !== `[${sg(P, Q)}]` || !near(num(sb(1)), c0 * c0) || !near(num(sb(2)), a * a + b * b) || (k === 'b7' && sb(3) !== `Rectangle en ${R}`) || (k === 'b8' && !/n’est pas vérifiée/.test(sb(3))))) ko = [k, q.subs]; }
+        if (k === 'c8') { const m = /\[(\w)(\w)\] est/.exec(p), R = [.../triangle (\w{3})/.exec(p)[1]].find(x => x !== m[1] && x !== m[2]), [x1, x2] = [/² = (\d+) et/.exec(p)[1], /² = (\d+)\. Que/.exec(p)[1]]; if (!hit(x => (x1 === x2 ? x.endsWith('est rectangle en ' + R) : /n’est pas/.test(x)))) ko = [k, p, c]; }
+        if (k === 'a9' && !hit(x => near(num(x) ** 2, /échelle|cerf-volant/.test(p) ? n[0] ** 2 - n[1] ** 2 : n[0] ** 2 + n[1] ** 2))) ko = [k, p, c];
+        if (k === 'b9') { const o = [...n].sort((x, y) => x - y), eq = o[0] ** 2 + o[1] ** 2 === o[2] ** 2; if (!hit(x => (eq ? /^Oui : .*² = / : /^Non : .*² ≠ /).test(x)) || num(sb(1)) !== o[2] ** 2 || num(sb(2)) !== o[0] ** 2 + o[1] ** 2 || sb(3) !== (eq ? 'Oui' : 'Non')) ko = [k, p, c]; }
+        if (k === 'c9' && !hit(x => num(x) === n[0] + n[1] - Math.hypot(n[0], n[1]))) ko = [k, p, c]; }
       for (const w of [q.write, ...(q.subs || []).map(s => s.write)].filter(Boolean)) if (W.check(w.target, w).state !== 'ok' || W.check('9999', w).state === 'ok' || ![...w.target].every(x => W.keys(q).keys.includes(x))) ko = ['clavier', w];
       const r = C.lessonOf({ pyth: k }); if (!r || r.L.id !== 'py' + k[1]) ko = ['leçon', k]; }
-    check(`Pythagore ${k} : une seule bonne réponse, 4 choix différents, au moins 20 tirages`.replace(/, au moins.*/, k === 'c2' ? ', 10 tirages' : ', au moins 20 tirages'), !ko && seen.size >= (k === 'c2' ? 10 : k === 'd1' ? 12 : 20), JSON.stringify(ko) + ' ' + seen.size); }
-  check('Pythagore : 6 leçons de 4e avec séries de 10, puis la fiche mémo', L.map(l => l.id + l.level).join() === 'py14e,py24e,py34e,py44e,py54e,py64e' && L.every(l => C.series('pyth', [l.id]).length === 10 && C.placement('pyth', l.id).length === 3) && CH.course[6].id === 'pym' && CH.course[6].pages[0].parts.map(x => x.lid).join() === L.map(l => l.id).join());
+    check(`Pythagore ${k} : une seule bonne réponse, 4 choix différents, au moins 20 tirages`.replace(/, au moins.*/, k === 'c2' ? ', 10 tirages' : ', au moins 20 tirages'), !ko && seen.size >= (k === 'c2' ? 10 : k === 'd1' ? 12 : k === 'c9' ? 10 : k === 'a9' ? 19 : 20), JSON.stringify(ko) + ' ' + seen.size); }
+  check('Pythagore : 9 leçons de 4e avec séries de 10, puis la fiche mémo', L.map(l => l.id + l.level).join() === 'py14e,py24e,py34e,py44e,py54e,py64e,py74e,py84e,py94e' && L.every(l => C.series('pyth', [l.id]).length === 10 && C.placement('pyth', l.id).length === 3) && CH.course[9].id === 'pym' && CH.course[9].pages.flatMap(p => p.parts).map(x => x.lid).join() === L.map(l => l.id).join());
   check('Pythagore : quiz à 4 choix différents et expliqués', L.every(l => l.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c.map(val)).size === 4 && q.e))));
   check('Pythagore : textes à trous cohérents, bilans de 6 lignes au plus', L.every(l => l.pages.filter(p => p.t === 'cloze').every(p => p.parts.every(x => x.text.includes('{{a}}') && !x.distract.includes(x.blanks.a) && !x.ex.includes(x.blanks.a) && !/[ld]’\{\{/.test(x.text))) && l.pages.find(p => p.t === 'cahier').lines.length <= 6));
   { // Calculs écrits dans le cours : tout ce qui est « juste » l'est vraiment (les erreurs citées sont après « il écrit »)
@@ -1199,8 +1211,9 @@ const relDone = bk.then(() => {
     for (const l of L) for (const p of l.pages) for (const s of [p.html, ...(p.steps || []), ...(p.lines || []), ...(p.parts || []).map(x => x.ex)].filter(Boolean)) for (const line of flat(s).split('<br>')) { const m = line.replace(/<\/?(strong|em)>/g, '').replace(/^.*: /, '').split(/ ([=<≈]) /); for (let i = 0; i + 2 < m.length; i += 2) { const a = ev(m[i]), b = ev(m[i + 2]); if (a === null || b === null) continue; n++; if (m[i + 1] === '=' ? Math.abs(a - b) > 1e-9 : m[i + 1] === '<' ? !(a < b) : Math.abs(a - b) > 0.05) ko.push(line); } }
     check('Pythagore : calculs du cours justes (une seule erreur, celle de Nolan)', n > 25 && ko.length === 1 && ko[0] === '√13 = 3,6', n + ' ' + JSON.stringify(ko)); }
   { const st = T.getState(), figs = L.flatMap(l => l.pages.flatMap(p => [p.fig, ...(p.qs || []).map(q => q.fig)])).filter(Boolean);
-    check('Pythagore : chaque dessin a sa description', figs.length === 19 && figs.every(f => /^(Triangle|Carré|Grand carré|Même grand|Trois triangles)/.test(K.figText(f)) && !/undefined|NaN/.test(K.figText(f) + T.UI._methodBarInner(f))), figs.length);
-    check('Pythagore : les longueurs affichées forment un vrai triangle rectangle', figs.filter(f => f.tri && f.tri.len).every(({ tri: t }) => { const [a, b, c] = ['RP', 'RQ', 'PQ'].map(k => parseInt(t.len[k], 10)), h = Math.hypot(t.a, t.b); return Number.isInteger(h) && [[a, t.a], [b, t.b], [c, h]].every(([x, y]) => Number.isNaN(x) || x === y); }));
+    check('Pythagore : chaque dessin a sa description', figs.length === 27 && figs.every(f => /^(Triangle|Carré|Grand carré|Même grand|Trois triangles)/.test(K.figText(f)) && !/undefined|NaN/.test(K.figText(f) + T.UI._methodBarInner(f))), figs.length);
+    check('Pythagore : les longueurs affichées forment un vrai triangle rectangle', figs.filter(f => f.tri && f.tri.len && !f.tri.ang).every(({ tri: t }) => { const [a, b, c] = ['RP', 'RQ', 'PQ'].map(k => num(t.len[k])), h = Math.hypot(t.a, t.b); return [[a, t.a], [b, t.b], [c, h]].every(([x, y]) => Number.isNaN(x) || Math.abs(x - y) < 1e-9); }));
+    { const bad = figs.filter(f => f.tri && f.tri.len && !f.tri.code && Object.values(f.tri.len).every(x => x !== '?')).filter(({ tri: t }) => { const [a, b, c] = ['RP', 'RQ', 'PQ'].map(k => num(t.len[k])), ang = Math.acos((a * a + b * b - c * c) / (2 * a * b)) * 180 / Math.PI; return Math.abs(ang - (t.ang || 90)) > 0.05; }); check('Pythagore : triangles sans code dessinés avec le bon angle', !bad.length, JSON.stringify(bad)); }
     { const { S, tris, move } = K.puzzle(), { a, b } = K.PUZ, area = l => Math.abs((l[1][0] - l[0][0]) * (l[2][1] - l[0][1]) - (l[2][0] - l[0][0]) * (l[1][1] - l[0][1])) / 2, end = tris.map((t, i) => t.map(q => [q[0] + move[i][0], q[1] + move[i][1]]));
       const inRect = (t, x0, y0, x1, y1) => t.every(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
       check('Pythagore : démonstration, quatre triangles identiques qui laissent libres a² et b²', S === a + b && tris.every(t => area(t) === a * b / 2) && inRect(end[0], 0, 0, a, b) && inRect(end[1], 0, 0, a, b) && inRect(end[2], a, b, S, S) && inRect(end[3], a, b, S, S) && S * S - 2 * a * b === a * a + b * b); }
@@ -1214,6 +1227,11 @@ const relDone = bk.then(() => {
   { const st = T.getState(); st.chapters.pyth.manip = {}; T.UI.go('manipPythHyp', 'pyth', 0); const names = () => all(b => b.tagName === 'button' && /^Côté /.test(b.attrs['aria-label'] || '')); let ok = true;
     for (let i = 0; i < 10; i++) { const m = names(); ok = ok && m.length === 3; m[1].onclick(); const nx = all(b => b.tagName === 'button' && /^(Triangle suivant|Terminer)$/.test(b.text.trim())); ok = ok && nx.length === 1; nx[0].onclick(); }
     check('Pythagore : jeu gagné après 10 réussites de suite', ok && st.chapters.pyth.manip.m0 === true); st.chapters.pyth.manip = {}; }
+  { let ko = null; for (let i = 0; i < 400 && !ko; i++) { const d = G.deck(); if (d.length !== 10 || d.filter(c => c.k === 'T').length !== 5 || d.some((c, j) => j > 2 && d.slice(j - 3, j).every(x => x.k === c.k))) ko = d.map(c => c.k);
+      for (const c of d) { const all = flat(c.t) + ' ' + (c.fig ? K.figText(c.fig) : ''), n = (all.match(/\d+(,\d+)? c?m/g) || []).length; if (n !== (c.k === 'T' ? 2 : 3) || /NaN|undefined/.test(all) || (c.k === 'T') !== /petit carré|rectangle en|rectangulaire|vertical/.test(all)) ko = [c.k, all]; } }
+    check('Pythagore : jeu de tri, un angle droit et deux longueurs, ou trois longueurs', !ko, JSON.stringify(ko));
+    const st = T.getState(), play = right => { st.chapters.pyth.manip = {}; T.UI.go('manipPythSort', 'pyth', 1); for (let i = 0; i < 10; i++) { const three = (flat(fakeRoot.text).match(/\d+(,\d+)? c?m/g) || []).length >= 3, b = all(x => x.tagName === 'button' && x.className.startsWith('choice')); b[(three ? 1 : 0) ^ (i < right ? 0 : 1)].onclick(); all(x => x.tagName === 'button' && x.className === 'btn big')[0].onclick(); } return !!st.chapters.pyth.manip.m1; };
+    check('Pythagore : tri gagné à 9 sur 10, pas à 8', play(9) && !play(8) && /Recommencer/.test(fakeRoot.text)); st.chapters.pyth.manip = {}; }
   const R = T.Recovery, base = T.Storage.migrate({ version: 13 }); check('migration : chapitre Pythagore ajouté aux anciennes sauvegardes', base.chapters.pyth.evals.length === 0);
   for (const id of T.CHAPTER_ORDER) base.chapters[id].course = { [T.CHAPTERS[id].course[0].id]: true }; base.chapters.pyth.cahier = { py2: true }; base.chapters.pyth.manip = { m0: true };
   const code = R.encode(base), back = R.parse(code), c = back.ok && back.state.chapters;
