@@ -488,3 +488,5 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .eqop { display:flex; justify-content:center; align-items:center; gap:6px; color:var(--accent); font-weight:700; line-height:1; } .eqop span:first-child, .eqop span:last-child { min-width:58px; } .eqop span:first-child { text-align:right; } .eqop span:last-child { text-align:left; } .eqop i { width:84px; }
 .eqarr svg { display:block; width:14px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
 .lp.eqbal .row .btn { margin:4px 0; min-height:46px; }
+/* Inéquations : solutions sur une droite graduée */
+.eray { display:block; width:100%; max-width:330px; margin:0 auto; fill:none; } .erl { stroke:currentColor; stroke-width:1.5; } .erg { stroke:var(--accent); stroke-width:6; opacity:.75; } .erb { stroke:var(--ko); stroke-width:3.5; } .eray .est { font-size:14px; }

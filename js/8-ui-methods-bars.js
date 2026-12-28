@@ -22,7 +22,7 @@ Object.assign(UI, {
       return `Demi-droite graduée de 0 à ${l.max}, chaque unité partagée en ${l.den} parts égales.${pts}`;
     }
     if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
-    if (bar.scale1 || bar.scale2 || bar.strips) return EqKit.figText(bar);
+    if (bar.scale1 || bar.scale2 || bar.strips || bar.ray) return EqKit.figText(bar);
     if (bar.motif) { const m = bar.motif; return `Motif dessiné : ${[1, 2, 3].map(n => `étape ${n}, ${m.a * n + m.b} ${m.obj}`).join(' ; ')}.`; }
     if (bar.guide) return `Guide-âne : ${bar.guide.parts + 1} droites parallèles numérotées de 0 à ${bar.guide.parts}. Le segment [AB] de ${bar.guide.total} va de la droite 0 à la droite ${bar.guide.parts}.`;
     if (bar.cross) { const [a, b, c, d] = bar.cross; return `Produits en croix des fractions ${a} sur ${b} et ${c} sur ${d} : ${a} fois ${d} égale ${a * d}, et ${b} fois ${c} égale ${b * c}.`; }
@@ -61,6 +61,12 @@ Object.assign(UI, {
     o += `<rect class="epl" x="60" y="${T + 16}" width="160" height="6" rx="3" transform="rotate(${6 * lean} 140 ${T + 19})"/><path class="ebody" d="M140 ${T + 14}l16 28h-32z"/>`;
     return `<svg class="escale two" viewBox="0 ${top} 280 ${T + 42 - top}" aria-hidden="true">${o}</svg>`;
   },
+  // Solutions d'une inéquation : demi-droite en couleur, crochet tourné vers les solutions
+  methodRayHtml({ v, right }) {
+    const U = 34, X = k => 160 + k * U, Y = 24, s = right ? 1 : -1; let o = `<path class="erl" d="M4 ${Y}H312M306 ${Y - 5}l7 5l-7 5"/>`;
+    for (let k = -4; k <= 4; k++) o += `<path class="erl" d="M${X(k)} ${Y - 5}v10"/><text class="est mid" x="${X(k)}" y="${Y + 28}">${String(v + k).replace('-', '−')}</text>`;
+    return `<svg class="eray" viewBox="0 0 316 58" aria-hidden="true">${o}<path class="erg" d="M160 ${Y}H${right ? 304 : 4}"/><path class="erb" d="M${160 + 8 * s} ${Y - 14}H160V${Y + 14}H${160 + 8 * s}"/></svg>`;
+  },
   // Schéma en barres : une ligne par quantité ([texte, largeur, connu]), puis le total
   methodStripsHtml(s) {
     const names = s.rows.some(r => r.n), left = names ? 74 : 4, max = Math.max(...s.rows.map(r => r.c.reduce((a, c) => a + c[1], 0))), u = (296 - left) / max; let o = '', y = 2;
@@ -93,6 +99,7 @@ Object.assign(UI, {
     if (bar.scale1) return this.methodScale1Html(bar.scale1);
     if (bar.scale2) return this.methodScale2Html(bar.scale2);
     if (bar.strips) return this.methodStripsHtml(bar.strips);
+    if (bar.ray) return this.methodRayHtml(bar.ray);
     if (bar.guide) return this.methodGuideHtml(bar);
     if (bar.cross) return this.methodCrossHtml(bar);
     if (bar.squares) return this.methodSquaresHtml(bar);

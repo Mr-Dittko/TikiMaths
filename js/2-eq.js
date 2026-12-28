@@ -8,7 +8,7 @@ const EqKit = {
   // Un calcul court ne se coupe pas en fin de ligne (×, ÷, =, et « x … » compris)
   tie(s) { return LitKit.tie(s).replace(/(?<=[\dx…])[ \u00a0]([÷×=])[ \u00a0](?=[\dx…])/g, '\u00a0$1\u00a0'); },
   // Une équation proposée au choix ne se coupe qu'après le signe égal
-  tieEq(s) { return / = /.test(s) && !/[<«]/.test(s) ? s.replace(/ /g, '\u00a0').replace('\u00a0=\u00a0', '\u00a0= ') : s; },
+  tieEq(s) { s = s.replace(/\u00a0/g, ' '); if (/ = .* ou /.test(s)) return s.replace(/ /g, '\u00a0').replace('\u00a0ou', ' ou'); return / = /.test(s) && !/[<«]/.test(s) ? s.replace(/ /g, '\u00a0').replace('\u00a0=\u00a0', '\u00a0= ') : s; },
   _S(s) { return s.charAt(0).toUpperCase() + s.slice(1); },
 
   // ---------- dessins ----------
@@ -16,6 +16,7 @@ const EqKit = {
   stripFig(rows, total) { return { m: 'draw', strips: { rows, total: String(total) } }; },
   // Description du dessin (lecteur d'écran et mode relecture)
   figText(f) {
+    if (f.ray) return `Droite graduée. Les solutions sont ${this._v(f.ray.v).replace('-', '−')} et tous les nombres à ${f.ray.right ? 'droite' : 'gauche'}. Le crochet est tourné vers la ${f.ray.right ? 'droite' : 'gauche'}.`;
     if (f.scale2) { const side = s => [s.n ? `${s.n} boîte${s.n > 1 ? 's' : ''} marquée${s.n > 1 ? 's' : ''} x` : '', s.w ? `un poids de ${this._v(s.w)}` : ''].filter(Boolean).join(' et '); return `Balance en équilibre. À gauche : ${side(f.scale2.l)}. À droite : ${side(f.scale2.r)}.`; }
     if (f.scale1) { const s = f.scale1; return `Balance : ${s.n} boîte${s.n > 1 ? 's' : ''}${s.name === '?' ? '' : ` marquée${s.n > 1 ? 's' : ''} ${s.name}`}${s.w ? ` et un poids de ${this._v(s.w)} kg` : ''}. L’écran affiche ${s.total} kg.`; }
     const s = f.strips; return `Schéma en barres. ${s.rows.map(r => `${r.n ? r.n + ' : ' : ''}${r.c.map(c => (c[0] === '?' ? 'une part inconnue' : c[0])).join(', ')}`).join('. ')}. Total : ${s.total}.`;
@@ -184,8 +185,8 @@ const EqKit = {
 
   question(kind, o) {
     const q = this[kind](o || {}), tie = s => this.tie(s);
-    q.key = `Q:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}`;
-    for (const k of ['prompt', 'explain']) q[k] = tie(q[k]);
+    q.key = `Q:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${/<br>|\d/.test(q.prompt) || q.figure ? '' : q.choices[q.answerIndex]}`;   // énoncé fixe : la bonne réponse distingue les questions
+    for (const k of q.tied ? ['explain'] : ['prompt', 'explain']) q[k] = tie(q[k]);
     q.choices = q.choices.map(t => this.tieEq(t));
     for (const s of q.subs || []) { if (s.choices) s.choices = s.choices.map(t => this.tieEq(t)); s.t = tie(s.t); s.e = tie(s.e); }
     return q;

@@ -80,7 +80,7 @@ const CHAPTERS = {
     eval: [{ lit: 'p2b', o: { v: 1 } }, { lit: 's3a', o: { e: true } }, { lit: 'v4b' }, { lit: 't5a' }, { lit: 'nature' }, { lit: 'r7b' }, { lit: 'd8b', o: { v: 2 } }, { lit: 'f9a' }, { lit: 'k10a', o: { v: 1 } }, { lit: 'g11b' }],
     evalByGrade: {} },
 
-  // Équations : 6e et 5e (3e à venir). `eval` : celle de 5e ; la 6e et la 4e ont la leur, la 3e passe celle de 4e en attendant.
+  // Équations : 6e à 3e. `eval` : celle de 5e ; les autres classes ont la leur.
   eq: { id: 'eq', icon: '🟰', title: 'Les équations', tagline: 'Balance, nombre secret, problèmes', grade: 1, skill: 'equation', lessons: [],
     manip: [
       { type: 'eqSecret', title: 'Le nombre secret de Tiki', text: '6e, 5e : remonte l’énigme avec les opérations inverses.' },
@@ -90,7 +90,7 @@ const CHAPTERS = {
     evalByGrade: { 1: [{ eq: 'w1' }, { eq: 'd1' }, { eq: 'a1', o: { dec: false } }, { eq: 'a1', o: { dec: true } }, { eq: 'b1' }, { eq: 'f2' }, { eq: 'w2' }, { eq: 'a2' }, { eq: 'b2', o: { big: false } }, { eq: 'b2', o: { big: true } }],
       3: [{ eq: 'b6' }, { eq: 'a7' }, { eq: 'a8' }, { eq: 'b8' }, { eq: 'a9' }, { eq: ['w10', 'q10'] }, { eq: 'a10' }, { eq: 'a11' }, { eq: 'b11' }, { eq: 'b12' }] } }
 };
-CHAPTERS.eq.evalByGrade[4] = CHAPTERS.eq.evalByGrade[3];
+CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
   const E = CHAPTERS.prop.evalByGrade;
   E[1] = P(['identify', 'mult', 'add', 'unit', 'table', 'scale', 'mult unit', 'add table', 'identify scale', 'table mult']);
