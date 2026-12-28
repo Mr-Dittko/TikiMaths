@@ -1,5 +1,6 @@
 /* ===== 2 · DATA JEU « TOUCHE L’HYPOTÉNUSE » (Pythagore) : un triangle rectangle tourné, on touche le côté en face de l'angle droit. Aucun DOM. ===== */
 /* Et JEU « THÉORÈME OU RÉCIPROQUE ? » : on trie des énoncés ; k = 'T' (angle droit et deux longueurs) ou 'R' (trois longueurs). */
+/* Et JEU « ADDITION OU SOUSTRACTION ? » : k = 'A' (on cherche l'hypoténuse) ou 'S' (un côté de l'angle droit) ; les trois carrés, puis le triangle, puis une phrase. */
 const PythGames = {
   SIDES: [[1, 2], [0, 1], [0, 2]],   // côtés, par numéros de points (0 = sommet de l'angle droit) ; le premier est l'hypoténuse
   // Nouveau triangle, orienté autrement que le précédent
@@ -36,5 +37,31 @@ const PythGames = {
     do { d = LitKit._mix(all); } while (d.some((c, i) => i > 2 && [1, 2, 3].every(j => d[i - j].k === c.k)));
     return d;
   },
-  sortWhy(c) { return c.k === 'T' ? 'On connaît un angle droit et deux longueurs : le théorème donne la troisième.' : 'On connaît les trois longueurs : on teste l’angle droit avec la réciproque.'; }
+  sortWhy(c) { return c.k === 'T' ? 'On connaît un angle droit et deux longueurs : le théorème donne la troisième.' : 'On connaît les trois longueurs : on teste l’angle droit avec la réciproque.'; },
+
+  // ---------- Addition ou soustraction ? ----------
+  AREAS: [[13, 20], [15, 22], [18, 30], [24, 40], [26, 45], [34, 50], [17, 28], [21, 39]],   // aires des deux petits carrés
+  LEGS: [[7, 9], [6, 7], [5, 7], [8, 11], [9, 10], [10, 13]],                                // deux côtés de l'angle droit (addition)
+  HYPS: [[10, 7], [9, 6], [12, 9], [11, 7], [13, 8], [14, 9]],                               // hypoténuse, puis un côté (soustraction)
+  STAGES: ['sq', 'sq', 'sq', 'tri', 'tri', 'tri', 'tri', 'text', 'text', 'text'],
+  // Une carte : { k, stage, t énoncé, fig, back figure montrée après une erreur, lines calculs }
+  opCard(k, stage) {
+    const K = PythKit, add = k === 'A', side = add ? 'PQ' : K._p(['RP', 'RQ']); let l;   // l = [RP, RQ, PQ]
+    if (stage === 'sq') { const [a, b] = LitKit._mix(K._p(this.AREAS)); l = [a, b, a + b].map(Math.sqrt); }
+    else if (add) { const [a, b] = LitKit._mix(K._p(this.LEGS)); l = [a, b, Math.hypot(a, b)]; }
+    else { const [c, a] = K._p(this.HYPS), b = Math.sqrt(c * c - a * a); l = side === 'RQ' ? [a, b, c] : [b, a, c]; }
+    const T = K._right(l, side), sq = { RP: l[0], RQ: l[1], PQ: l[2] }, name = { RP: T.l1, RQ: T.l2, PQ: T.hyp }, A = x => Math.round(sq[x] ** 2);
+    const [x, y] = add ? ['RP', 'RQ'] : ['PQ', side === 'RP' ? 'RQ' : 'RP'], op = add ? '+' : '−', { n, a, b, r, s } = T.fig.tri, area = ['PQ', 'RP', 'RQ'].map(z => (z === side ? '?' : A(z)));
+    const squares = K.sidesFig({ n, a, b, r, s, area }), sum = add ? A(x) + A(y) : A(x) - A(y), find = name[side], lines = [`${find}² = ${name[x]}² ${op} ${name[y]}²`];
+    if (stage !== 'text') lines.push(`${find}² = ${A(x)} ${op} ${A(y)} = ${sum}`);
+    return { k, stage, lines, fig: stage === 'sq' ? squares : stage === 'tri' ? T.fig : null, back: stage === 'tri' ? squares : null,
+      t: K.tie(stage === 'sq' ? 'On cherche l’aire du carré marqué « ? ».' : stage === 'tri' ? `On cherche ${find}.` : `Le triangle ${T.name} est rectangle en ${n[0]}. On connaît ${[name[x], name[y]].sort().join(' et ')}. On cherche ${find}.`) };
+  },
+  // Dix cartes : cinq de chaque sorte, les deux sortes à chaque étape, jamais plus de trois de suite
+  opDeck() {
+    let ks; do { ks = LitKit._mix([...'AAAAASSSSS']); } while (ks.some((k, i) => i > 2 && [1, 2, 3].every(j => ks[i - j] === k)) || ['sq', 'tri', 'text'].some(s => new Set(ks.filter((_, i) => this.STAGES[i] === s)).size < 2));
+    const out = []; ks.forEach((k, i) => { let c; do { c = this.opCard(k, this.STAGES[i]); } while (out.some(o => o.stage === c.stage && o.lines.join() === c.lines.join())); out.push(c); });
+    return out;
+  },
+  opWhy(c) { return c.k === 'A' ? 'On cherche l’hypoténuse : on additionne.' : 'On cherche un côté de l’angle droit : on soustrait.'; }
 };

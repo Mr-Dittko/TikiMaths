@@ -92,7 +92,8 @@ const CHAPTERS = {
 
   // Pythagore : 4e (py1 à py9) et 3e (py10, py11). `eval` = évaluation de 4e, aussi pour les classes plus jeunes (`evalGrade`)
   pyth: { id: 'pyth', icon: '📐', title: 'Pythagore', tagline: 'Triangle rectangle et racine carrée', grade: 3, skill: 'pythagore', lessons: [],
-    manip: [{ type: 'pythHyp', title: 'Touche l’hypoténuse !', text: '4e : repère-la dans toutes les positions.' }, { type: 'pythSort', title: 'Théorème ou Réciproque\u00a0?', text: '4e : choisis le bon outil pour chaque énoncé.' }],
+    manip: [{ type: 'pythHyp', title: 'Touche l’hypoténuse !', text: '4e : repère-la dans toutes les positions.' }, { type: 'pythSort', title: 'Théorème ou Réciproque\u00a0?', text: '4e : choisis le bon outil pour chaque énoncé.' },
+      { type: 'pythOps', title: 'Addition ou soustraction\u00a0?', text: '4e : choisis l’opération pour trouver une longueur.', after: 0 }],   // `after` = place dans le menu ; toujours ajouter un jeu à la fin (réussites enregistrées par numéro)
     evalGrade: 3,
     eval: ['a1', ['a2', 'b2'], ['a3', 'd3'], 'a4', 'a5', 'a6', 'c5', ['a7', 'b8'], 'c8', ['a9', 'b9', 'c9']].map(k => ({ pyth: k })),
     // 3e : trois rappels de 4e (additionner, soustraire, tester un angle droit), puis py10 et py11

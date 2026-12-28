@@ -49,6 +49,7 @@ const PythKit = {
   // Description du dessin (lecteur d'écran et mode relecture) ; les dessins des équations sont décrits par EqKit
   figText(f) {
     if (f.sq) return f.sq.map(c => `Carré${c.n ? ' ' + c.n : ''} d’aire ${c.a}${c.s === '?' ? ', côté à trouver' : `, côté ${c.s}`}.`).join(' ');
+    if (f.sides && f.sides.area) { const { n: [R, P, Q], area } = f.sides; return `Triangle ${[R, P, Q].sort().join('')} rectangle en ${R}.${[[P, Q], [R, P], [R, Q]].map(([x, y], i) => ` Carré construit sur ${this._seg(x, y)} : ${area[i] === '?' ? 'aire à trouver' : `aire de ${area[i]} cm²`}.`).join('')}`; }
     if (f.sides) { const { n: [R, P, Q], a, b } = f.sides, A = (x, y, v) => `Le carré construit sur ${this._seg(x, y)} a une aire de ${v} cm².`; return `Triangle ${[R, P, Q].sort().join('')} rectangle en ${R}. ${A(R, P, a * a)} ${A(R, Q, b * b)} ${A(P, Q, a * a + b * b)}`; }
     if (f.puz) return { corners: 'Grand carré de côté a plus b. Un triangle rectangle identique dans chaque coin, et au centre un quadrilatère de côté c.', angles: 'Même grand carré. Sur le bord du haut, trois angles se suivent : un angle aigu, l’angle du quadrilatère, puis l’autre angle aigu.',
       move: 'Trois triangles glissent dans le grand carré. L’espace libre devient deux carrés d’aires a² et b².', end: 'Grand carré avec les quatre triangles rangés en deux rectangles. L’espace libre forme deux carrés d’aires a² et b².' }[f.puz];

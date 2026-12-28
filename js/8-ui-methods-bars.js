@@ -88,12 +88,12 @@ Object.assign(UI, {
     if (t.ext) { if (t.ext.rb) tag(R, X, t.ext.rb, G); if (t.ext.pb) tag(P, X, t.ext.pb, G); }
     return `<svg class="ptri" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`;
   },
-  // Triangle rectangle et carrés construits sur ses côtés, quadrillés en cm²
+  // Triangle rectangle et carrés construits sur ses côtés, quadrillés en cm² ; avec `area` = [aire sur PQ, RP, RQ], pas de quadrillage et « ? » pour l'aire à trouver
   methodSidesHtml(t) {
     const { p, sq } = PythKit.squares(t), f = v => Math.round(v * 10) / 10, pt = q => q.map(f).join(' '), mid = l => [0, 1].map(i => l.reduce((s, q) => s + q[i], 0) / l.length), mix = (A, B, k) => [0, 1].map(i => A[i] + (B[i] - A[i]) * k);
     const n = [Math.hypot(t.a, t.b), t.a, t.b].map(Math.round); let o = '';
-    sq.forEach(([A, B, C, D], k) => { let d = ''; for (let i = 1; i < n[k]; i++) d += `M${pt(mix(A, B, i / n[k]))}L${pt(mix(D, C, i / n[k]))}M${pt(mix(A, D, i / n[k]))}L${pt(mix(B, C, i / n[k]))}`;
-      const m = mid([A, B, C, D]), w = n[k] ** 2 > 9 ? 52 : 44; o += `<path class="${k ? 'pys1' : 'pys0'}" d="M${[A, B, C, D].map(pt).join('L')}Z"/><path class="pyg" d="${d}"/><rect class="pyb" x="${f(m[0] - w / 2)}" y="${f(m[1] - 12)}" width="${w}" height="24" rx="6"/><text class="pyl" x="${f(m[0])}" y="${f(m[1] + 5)}">${n[k] ** 2} cm²</text>`; });
+    sq.forEach(([A, B, C, D], k) => { let d = ''; for (let i = 1; !t.area && i < n[k]; i++) d += `M${pt(mix(A, B, i / n[k]))}L${pt(mix(D, C, i / n[k]))}M${pt(mix(A, D, i / n[k]))}L${pt(mix(B, C, i / n[k]))}`;
+      const m = mid([A, B, C, D]), v = t.area ? t.area[k] : n[k] ** 2, w = v === '?' ? 26 : v > 99 ? 60 : v > 9 ? 52 : 44; o += `<path class="${k ? 'pys1' : 'pys0'}" d="M${[A, B, C, D].map(pt).join('L')}Z"/><path class="pyg" d="${d}"/><rect class="pyb" x="${f(m[0] - w / 2)}" y="${f(m[1] - 12)}" width="${w}" height="24" rx="6"/><text class="pyl" x="${f(m[0])}" y="${f(m[1] + 5)}">${v === '?' ? '?' : v + ' cm²'}</text>`; });
     o += `<path class="pyw" d="M${p.map(pt).join('L')}Z"/>`; const c = 8, u = mix(p[0], p[1], c / Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1])), v = mix(p[0], p[2], c / Math.hypot(p[2][0] - p[0][0], p[2][1] - p[0][1]));
     o += `<path class="pyc" d="M${pt(u)}L${pt([u[0] + v[0] - p[0][0], u[1] + v[1] - p[0][1]])}L${pt(v)}"/>`;
     p.forEach((q, i) => { const [A, B] = p.filter(z => z !== q).map(z => mix(q, z, 1 / Math.hypot(z[0] - q[0], z[1] - q[1]))), e = [2 * q[0] - A[0] - B[0], 2 * q[1] - A[1] - B[1]], s = mix(q, [q[0] + e[0], q[1] + e[1]], 14 / Math.hypot(...e)); o += `<text class="pyn" x="${f(s[0])}" y="${f(s[1] + 5)}">${t.n[i]}</text>`; });

@@ -1,4 +1,4 @@
-/* ===== 8 · UI JEUX PYTHAGORE : « Touche l’hypoténuse ! » et « Théorème ou Réciproque ? » : le doigt choisit un côté du triangle. Triangles dans 2-pyth-games.js. ===== */
+/* ===== 8 · UI JEUX PYTHAGORE : « Touche l’hypoténuse ! », « Addition ou soustraction ? » et « Théorème ou Réciproque ? » : le doigt choisit un côté du triangle. Triangles dans 2-pyth-games.js. ===== */
 UI.screens.manipPythHyp = function (id, idx) {
   const h = UI.h, G = PythGames, game = UI.fracGame(id, idx), N = CONFIG.PYTH_GAMES.STREAK, V = PythKit.VIEW;
   let streak = 0, t = G.tri(), pick = -1, msg = '';
@@ -22,25 +22,36 @@ UI.screens.manipPythHyp = function (id, idx) {
   draw();
 };
 
-// ---------- Théorème ou Réciproque ? : dix cartes à trier avec deux boutons ----------
-UI.screens.manipPythSort = function (id, idx) {
-  const h = UI.h, G = PythGames, game = UI.fracGame(id, idx), MIN = CONFIG.PYTH_GAMES.SORT_MIN, K = [['T', 'Théorème', 'je calcule une longueur'], ['R', 'Réciproque', 'je teste l’angle droit']];
-  let deck = G.deck(), i = 0, good = 0, pick = null;
-  const start = () => { deck = G.deck(); i = 0; good = 0; pick = null; draw(); };
+// ---------- Dix cartes à trier avec deux boutons : « Théorème ou Réciproque ? » et « Addition ou soustraction ? » ----------
+// o : { make → cartes { k, t, fig, back, lines }, K : [[k, nom, sous-titre]], label, why(c), win(n, sur), lost(n, sur), hint }
+UI.pythCards = function (id, idx, o) {
+  const h = UI.h, game = UI.fracGame(id, idx), MIN = CONFIG.PYTH_GAMES.SORT_MIN;
+  let deck, i, good, pick;
+  const start = () => { deck = o.make(); i = 0; good = 0; pick = null; draw(); };
   const next = () => { i++; pick = null; draw(); };
   const draw = () => {
     if (i >= deck.length) {
-      if (good >= MIN) return game.win(`${good} cartes bien triées sur ${deck.length} !`);
-      return UI.refresh(h('div', { class: 'lp' }, game.head(), h('p', { class: 'prompt', text: `Tu as bien trié ${good} cartes sur ${deck.length}. Il en faut ${MIN}.` }),
-        h('p', { text: 'Regarde ce que tu connais : un angle droit et deux longueurs, ou trois longueurs ?' }), h('button', { class: 'btn big', text: 'Recommencer', onclick: start })));
+      if (good >= MIN) return game.win(o.win(good, deck.length));
+      return UI.refresh(h('div', { class: 'lp' }, game.head(), h('p', { class: 'prompt', text: `${o.lost(good, deck.length)} Il en faut ${MIN}.` }),
+        h('p', { text: o.hint }), h('button', { class: 'btn big', text: 'Recommencer', onclick: start })));
     }
-    const c = deck[i], ok = pick === c.k;
+    const c = deck[i], ok = pick === c.k, fig = pick && !ok && c.back || c.fig;
     UI.refresh(h('div', { class: 'lp' }, game.head(),
-      h('p', { class: 'count', text: `Carte ${i + 1} / ${deck.length} · Bien triées : ${good}` }),
-      h('div', { class: 'pycard' }, h('p', { class: 'prompt', text: c.t }), c.fig ? UI.figure(c.fig) : null),
-      h('div', { class: 'pysort', role: 'group', 'aria-label': 'Théorème ou réciproque' }, K.map(([k, name, sub]) => h('button', { class: 'choice' + (pick ? (k === c.k ? ' correct' : k === pick ? ' wrong' : '') : ''), disabled: !!pick, onclick: () => { pick = k; if (k === c.k) good++; draw(); } }, h('strong', { text: name }), h('small', { text: sub })))),
-      pick ? h('p', { class: 'msg ' + (ok ? 'ok' : 'ko'), role: 'status', text: (ok ? '✅ ' : '❌ ') + G.sortWhy(c) }) : null,
+      h('p', { class: 'count', text: `Carte ${i + 1} / ${deck.length} · ${o.count} : ${good}` }),
+      h('div', { class: 'pycard' }, h('p', { class: 'prompt', text: c.t }), fig ? UI.figure(fig) : null),
+      h('div', { class: 'pysort', role: 'group', 'aria-label': o.label }, o.K.map(([k, name, sub]) => h('button', { class: 'choice' + (pick ? (k === c.k ? ' correct' : k === pick ? ' wrong' : '') : ''), disabled: !!pick, onclick: () => { pick = k; if (k === c.k) good++; draw(); } }, h('strong', { text: name }), sub ? h('small', { text: sub }) : null))),
+      pick ? h('div', { class: 'msg ' + (ok ? 'ok' : 'ko'), role: 'status' }, h('div', { text: (ok ? '✅ ' : '❌ ') + o.why(c) }), (c.lines || []).map(t => h('div', { class: 'pycalc', text: t }))) : null,
       pick ? h('button', { class: 'btn big', text: i === deck.length - 1 ? 'Voir le résultat' : 'Carte suivante', onclick: next }) : null));
   };
-  draw();
+  start();
+};
+UI.screens.manipPythSort = function (id, idx) {
+  UI.pythCards(id, idx, { make: () => PythGames.deck(), why: c => PythGames.sortWhy(c), label: 'Théorème ou réciproque', count: 'Bien triées',
+    K: [['T', 'Théorème', 'je calcule une longueur'], ['R', 'Réciproque', 'je teste l’angle droit']],
+    win: (n, N) => `${n} cartes bien triées sur ${N} !`, lost: (n, N) => `Tu as bien trié ${n} cartes sur ${N}.`, hint: 'Regarde ce que tu connais : un angle droit et deux longueurs, ou trois longueurs ?' });
+};
+UI.screens.manipPythOps = function (id, idx) {
+  UI.pythCards(id, idx, { make: () => PythGames.opDeck(), why: c => PythGames.opWhy(c), label: 'Addition ou soustraction', count: 'Réussites',
+    K: [['A', '➕\nJ’additionne'], ['S', '➖\nJe soustrais']],
+    win: (n, N) => `Cartes réussies : ${n} sur ${N} !`, lost: (n, N) => `Cartes réussies : ${n} sur ${N}.`, hint: 'Repère d’abord l’hypoténuse, en face de l’angle droit. Est-ce elle que tu cherches ?' });
 };
