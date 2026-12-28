@@ -4,6 +4,7 @@
    Méthode du propriétaire (28/12/2026) : hypoténuse = addition ; côté de l'angle droit = soustraction écrite directement (RS² = ST² − RT²), jamais d'équation à résoudre. Outils communs : LitKit (tirages, choix), EqKit (réponse numérique, espaces insécables).
    Dessins : { m: 'draw', tri: { n: [sommet de l'angle droit, P, Q], a, b longueurs des côtés [RP] et [RQ], r rotation en degrés, s sens (1 ou −1), len: { PQ, RP, RQ } textes, code angle droit codé,
    ang angle en R s'il n'est pas droit, wall mur et sol, rect rectangle complété en pointillés (texte : nom du 4e sommet), h hauteur du cadre,
+   arrow: true = flèche de l'angle droit vers l'hypoténuse, arrow: 2 = flèche animée qui part à la 2e étape du pas à pas,
    duo: { n: D, d, qd, pd } = second triangle [PQD] rectangle en Q sur le côté [PQ], ext: { n: B, d, rb, pb } = B aligné avec Q et R, triangle [RPB] (qd, pd, rb, pb : textes des longueurs) } }
    { m: 'draw', sq: [{ k côté, a texte de l'aire, s texte du côté, n noms des sommets }] },
    { m: 'draw', sides: { n, a, b, r, s } } = triangle rectangle et les trois carrés construits sur ses côtés (quadrillés),
@@ -82,7 +83,7 @@ const PythKit = {
   },
   c1() {
     const { name, n } = this._tri(), { hyp, legs } = this._sides(n);
-    return LitKit._q(`Le triangle ${name} est rectangle en ${n[0]}. Quelle est l’hypoténuse ?`, hyp, [...legs, `Le point ${n[0]}`], `L’hypoténuse est le côté en face de ${n[0]} : son nom ne contient pas la lettre ${n[0]}.`);
+    return LitKit._q(`Le triangle ${name} est rectangle en ${n[0]}. Quelle est l’hypoténuse ?<br><small>✏️ Fais une figure à main levée pour t’aider.</small>`, hyp, [...legs, `Le point ${n[0]}`], `L’hypoténuse est le côté en face de ${n[0]} : son nom ne contient pas la lettre ${n[0]}.`);
   },
   d1() {
     const [a, b, c] = this._p(this.TRIPLES), l = LitKit._mix([a, b, c]);
@@ -97,7 +98,7 @@ const PythKit = {
   },
   b2() {
     const n = this._p([3, 5, 6, 7, 8, 9, 10, 11, 12]), N = n * n;   // ni 2 ni 4 : une mauvaise méthode donnerait la bonne réponse
-    const [text, unit] = this._p([[`Un carré a une aire de ${N} cm².`, 'cm'], [`Un jardin carré a une aire de ${N} m².`, 'm'], [`Une terrasse carrée a une aire de ${N} m².`, 'm'], [`Un carreau carré a une aire de ${N} cm².`, 'cm']]);
+    const [text, unit] = this._p([[`Un carré a une aire de ${N} cm².`, 'cm'], [`Un jardin carré a une aire de ${N} m².`, 'm'], [`Une terrasse carrée a une aire de ${N} m².`, 'm']]);
     const q = this._num(`${text} Combien mesure son côté ?`, n, [N / 2, N / 4, 2 * n], `On cherche le nombre positif dont le carré est ${N} : √${N} = ${n}.`, unit);
     q.figure = this.sqFig([{ k: 1, a: `${N} ${unit}²`, s: '?' }]);
     q.subs = [this._step('On note c la longueur du côté. Quelle égalité ?', `c² = ${N}`, [`2 × c = ${N}`, `4 × c = ${N}`, `c = ${N}`], 'L’aire d’un carré est le carré de la longueur de son côté.'),

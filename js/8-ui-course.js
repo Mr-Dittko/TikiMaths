@@ -71,15 +71,15 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       unlock();
     }
   } else if (pg.t === 'steps') {
-    let shown = seen ? pg.steps.length : 1, from = 0, all = false; const box = h('div');
+    let shown = seen ? pg.steps.length : 1, from = 0, all = false; const box = h('div'), figEl = pg.fig && !pg.bar ? UI.figure(pg.fig) : null, at = pg.fig && pg.fig.tri && pg.fig.tri.arrow;   // `at` : étape où la flèche part
     const paint = () => {
       box.replaceChildren(...[from > 0 ? h('button', { class: 'link', text: all ? '▲ Réduire les étapes' : `▼ Revoir ${from > 1 ? `les ${from} étapes précédentes` : 'l’étape précédente'}`, onclick: () => { all = !all; paint(); } }) : null,
         h('ol', { class: 'ex-steps', 'aria-live': 'polite', start: String((all ? 0 : from) + 1) }, pg.steps.slice(all ? 0 : from, shown).map((t, k) => h('li', { html: t, class: (all ? 0 : from) + k === shown - 1 ? 'new' : '' }))),
         shown < pg.steps.length ? h('button', { class: 'btn alt', text: 'Étape suivante', onclick: () => { shown++; draw(); } }) : null].filter(Boolean));
     };
     // si ça ne tient plus à l'écran, les premières étapes se replient (on garde les dernières)
-    const draw = () => { all = false; paint(); while (!UI.fits() && from < shown - 1) { from++; paint(); } if (shown >= pg.steps.length) unlock(); };
-    body.push(block('discover', '✍️ ' + pg.title, [pg.intro ? h('p', { html: pg.intro }) : null, pg.bar ? UI.barBox(pg.bar, 'full') : pg.fig ? UI.figure(pg.fig) : null, box])); draw();
+    const draw = () => { all = false; paint(); if (at && shown >= at && !figEl.className.includes('arrowon')) figEl.className += ' arrowon'; while (!UI.fits() && from < shown - 1) { from++; paint(); } if (shown >= pg.steps.length) unlock(); };
+    body.push(block('discover', '✍️ ' + pg.title, [pg.intro ? h('p', { html: pg.intro }) : null, pg.bar ? UI.barBox(pg.bar, 'full') : figEl, box])); draw();
   } else if (pg.t === 'lesson') {
     body.push(block('discover', pg.title, [h('p', { html: pg.html }), h('button', { class: 'btn', text: '▶ Lancer la manipulation', onclick: () => UI.go('lesson', MethodKit.sample(pg.k), c.method, done => { if (done) Chapters.markLesson(id, pg.k); UI.go('courseLesson', id, lid, done ? i + 1 : i); }) })]));
     unlock();
