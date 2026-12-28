@@ -30,7 +30,7 @@ Dernière mise à jour : build 113 (28/12/2026). Tests : `node tests/run.js` →
 ## 0 bis. Ajouter un nouveau chapitre (après l’audit)
 Ordre à suivre :
 1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (**§ 9 compris**), par lots de niveau.
-2. À chaque livraison : **lire, vérifier** (calculs, programme, règles du § 5, tirages), **signaler les problèmes et attendre l'accord** avant de coder.
+2. À chaque livraison : **lire, vérifier** (calculs, programme, règles du § 5, tirages), avec la fiche `docs/PROMPT_VERIF_GEMINI.md`, **signaler les problèmes et attendre l'accord** avant de coder.
 3. Intégrer lot par lot ; garder le texte livré dans `docs/contenu/relatifs_*.md` avec la liste des corrections ; relire la source avant d'écrire les leçons ; un lot = une publication.
 
 **Préfixe et code** : exemple des relatifs : `rel` (leçons `r1…`, fiche mémo `rm`). Modèle à suivre : la proportionnalité (`2-course-prop*.js`, `2-prop*.js`, `2-prop-games.js`, `8-ui-prop-games.js`, `evalByGrade`). En plus de la liste du § 4 :
