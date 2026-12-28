@@ -3,10 +3,10 @@
    jours de réussite, meilleure note d'évaluation, étoiles des méthodes. PERDU (le fichier .tikimaths garde tout) : questions à revoir, historique des séries,
    position exacte dans une leçon, détail des évaluations, pseudo-notes de relecture.
    Format (bits) : version 4 · clé de contrôle 15 · champs fixes (voir fields). Alphabet « Crockford » (sans I, L, O, U ; O→0, I/L→1 acceptés).
-   Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral, version 6 les Équations. La plus petite version suffisante est utilisée (le code reste court).
+   Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral, version 6 les Équations, version 7 Pythagore. La plus petite version suffisante est utilisée (le code reste court).
    ÉVOLUTION : les listes ci-dessous ne font que GROSSIR (ajouter À LA FIN, sans dépasser la largeur réservée) ; un test le vérifie. Changer un champ = nouvelle VERSION. */
 const Recovery = {
-  VERSION: 6,
+  VERSION: 7,
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
@@ -38,6 +38,11 @@ const Recovery = {
     eq: { since: 6,   // bloc ajouté par la version 6 (24 cases : 18 leçons prévues, la fiche mémo et un peu de marge)
       course: ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e10', 'e11', 'e12', 'e13', 'e14', 'e15', 'e16', 'e17', 'e18', 'em', '', '', '', '', ''],
       cahier: ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e10', 'e11', 'e12', 'e13', 'e14', 'e15', 'e16', 'e17', 'e18', 'em', '', '', '', '', ''],
+      lessons: [],
+      manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
+    pyth: { since: 7,   // bloc ajouté par la version 7 (16 cases : 11 leçons prévues, la fiche mémo et un peu de marge)
+      course: ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11', 'pym', '', '', '', ''],
+      cahier: ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11', 'pym', '', '', '', ''],
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
   // Champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.
@@ -88,7 +93,7 @@ const Recovery = {
   // Saisie tolérante : majuscules, tirets et espaces ignorés, O→0, I/L→1, U→V. null si ce n'est pas un code court.
   normalize(text) {
     const t = String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
-    return /^[0-9A-Z]{16,100}$/.test(t) && [...t].every(c => this.ALPHA.includes(c)) ? t : null;
+    return /^[0-9A-Z]{16,160}$/.test(t) && [...t].every(c => this.ALPHA.includes(c)) ? t : null;
   },
   isShort(text) { return !/^\s*TM1\./.test(String(text || '')) && !!this.normalize(text); },
   decode(text) {

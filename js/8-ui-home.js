@@ -53,14 +53,15 @@ UI.screens.train = function () {
         h('span', { class: 'gauge', 'aria-hidden': 'true' }, h('span', { class: 'gauge-fill', style: { width: (m || 0) + '%' } }))),
       h('span', { class: 'card-sub', text: m === null ? '—' : m + ' %' }));
   });
-  const head = h('h2', { text: 'Une compétence' });
+  const head = h('h2', { text: 'Une compétence' }), list = h('div', { class: 'list sk' }, cards);
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: 'Réviser' }), UI.gear(), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),
     h('button', { class: 'btn big', text: '🎲 Série mélangée', onclick: () => UI.launch({}) }),
     head,
-    h('div', { class: 'list sk' }, cards),
+    list,
     h('div', { class: 'row' },
       h('button', { class: 'btn alt', disabled: !nErr, text: nErr ? `Mes erreurs (${nErr})` : 'Mes erreurs (aucune)', onclick: () => UI.launch({ errors: true }) }),
       h('button', { class: 'btn alt', text: `Méthodes (★ ${MethodEngine.methodTotalStars()}/${MethodEngine.methodMaxStars()})`, onclick: () => UI.go('methods') }))));
-  if (!UI.fits()) head.hidden = true;   // neuf compétences : le sous-titre laisse la place
+  if (!UI.fits()) head.hidden = true;   // beaucoup de compétences : le sous-titre laisse la place
+  if (!UI.fits()) list.className += ' duo';   // puis deux colonnes
 };

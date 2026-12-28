@@ -23,6 +23,7 @@ Object.assign(UI, {
     }
     if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
     if (bar.scale1 || bar.scale2 || bar.strips || bar.ray) return EqKit.figText(bar);
+    if (bar.tri || bar.sq) return PythKit.figText(bar);
     if (bar.motif) { const m = bar.motif; return `Motif dessiné : ${[1, 2, 3].map(n => `étape ${n}, ${m.a * n + m.b} ${m.obj}`).join(' ; ')}.`; }
     if (bar.guide) return `Guide-âne : ${bar.guide.parts + 1} droites parallèles numérotées de 0 à ${bar.guide.parts}. Le segment [AB] de ${bar.guide.total} va de la droite 0 à la droite ${bar.guide.parts}.`;
     if (bar.cross) { const [a, b, c, d] = bar.cross; return `Produits en croix des fractions ${a} sur ${b} et ${c} sur ${d} : ${a} fois ${d} égale ${a * d}, et ${b} fois ${c} égale ${b * c}.`; }
@@ -67,6 +68,27 @@ Object.assign(UI, {
     for (let k = -4; k <= 4; k++) o += `<path class="erl" d="M${X(k)} ${Y - 5}v10"/><text class="est mid" x="${X(k)}" y="${Y + 28}">${String(v + k).replace('-', '−')}</text>`;
     return `<svg class="eray" viewBox="0 0 316 58" aria-hidden="true">${o}<path class="erg" d="M160 ${Y}H${right ? 304 : 4}"/><path class="erb" d="M${160 + 8 * s} ${Y - 14}H160V${Y + 14}H${160 + 8 * s}"/></svg>`;
   },
+  // Triangle rectangle (Pythagore) : angle droit codé, noms, longueurs ; `pick` = côté touché dans le jeu, `arrow` = flèche de l'angle droit vers l'hypoténuse
+  methodTriHtml(t) {
+    const { W, H } = PythKit.VIEW, { p, g } = PythKit.layout(t), f = v => Math.round(v * 10) / 10, unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+    const [R, P, Q] = p, sides = [[P, Q, 'PQ'], [R, P, 'RP'], [R, Q, 'RQ']], line = (a, b, c) => `<line class="${c}" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
+    let o = `<path class="pyt" d="M${p.map(q => q.map(f).join(' ')).join('L')}Z"/>`;
+    if (t.pick !== undefined) { if (t.pick) o += line(...sides[t.pick].slice(0, 2), 'pyko'); o += line(P, Q, 'pyok'); }
+    if (t.code) { const c = 13, u = unit(P[0] - R[0], P[1] - R[1]), v = unit(Q[0] - R[0], Q[1] - R[1]), at = (i, j) => `${f(R[0] + c * (i * u[0] + j * v[0]))} ${f(R[1] + c * (i * u[1] + j * v[1]))}`; o += `<path class="pyc" d="M${at(1, 0)}L${at(1, 1)}L${at(0, 1)}"/>`; }
+    if (t.arrow) { const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], a = [R[0] + 0.3 * (m[0] - R[0]), R[1] + 0.3 * (m[1] - R[1])], b = [R[0] + 0.9 * (m[0] - R[0]), R[1] + 0.9 * (m[1] - R[1])], u = unit(b[0] - a[0], b[1] - a[1]), w = s => `${f(b[0] - 9 * u[0] - s * 6 * u[1])} ${f(b[1] - 9 * u[1] + s * 6 * u[0])}`; o += line(a, b, 'pya') + `<path class="pya" d="M${w(1)}L${f(b[0])} ${f(b[1])}L${w(-1)}"/>`; }
+    p.forEach((q, i) => { const [x, y] = unit(q[0] - g[0], q[1] - g[1]); o += `<text class="pyn" x="${f(q[0] + 13 * x)}" y="${f(q[1] + 13 * y + 5)}">${t.n[i]}</text>`; });
+    for (const [a, b, k] of sides) if (t.len && t.len[k]) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let [x, y] = unit(b[1] - a[1], a[0] - b[0]); if (x * (g[0] - m[0]) + y * (g[1] - m[1]) > 0) { x = -x; y = -y; } const d = 11 + 14 * Math.abs(x); o += `<text class="pyl" x="${f(m[0] + d * x)}" y="${f(m[1] + d * y + 5)}">${t.len[k]}</text>`; }
+    return `<svg class="ptri" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}</svg>`;
+  },
+  // Carrés d'aire donnée : l'aire au centre, la longueur du côté dessous, les sommets si le carré est seul
+  methodSqHtml(list) {
+    const big = Math.max(...list.map(c => c.k)), U = (list.length > 1 ? 78 : 92) / big, gap = 18, T = 20, w = list.reduce((a, c) => a + c.k * U, 0) + gap * (list.length - 1); let x = 150 - w / 2, o = '';
+    for (const c of list) { const s = c.k * U, y = T + big * U - s;
+      o += `<rect class="pyt" x="${x}" y="${y}" width="${s}" height="${s}"/><text class="pyl" x="${x + s / 2}" y="${y + s / 2 + 5}">${c.a}</text><text class="pyn" x="${x + s / 2}" y="${y + s + 18}">${c.s}</text>`;
+      if (c.n) [[-10, -4], [s + 10, -4], [s + 10, s + 12], [-10, s + 12]].forEach(([dx, dy], i) => { o += `<text class="pyn" x="${x + dx}" y="${y + dy}">${c.n[i]}</text>`; });
+      x += s + gap; }
+    return `<svg class="psq" viewBox="0 0 300 ${T + big * U + 26}" aria-hidden="true">${o}</svg>`;
+  },
   // Schéma en barres : une ligne par quantité ([texte, largeur, connu]), puis le total
   methodStripsHtml(s) {
     const names = s.rows.some(r => r.n), left = names ? 74 : 4, max = Math.max(...s.rows.map(r => r.c.reduce((a, c) => a + c[1], 0))), u = (296 - left) / max; let o = '', y = 2;
@@ -100,6 +122,8 @@ Object.assign(UI, {
     if (bar.scale2) return this.methodScale2Html(bar.scale2);
     if (bar.strips) return this.methodStripsHtml(bar.strips);
     if (bar.ray) return this.methodRayHtml(bar.ray);
+    if (bar.tri) return this.methodTriHtml(bar.tri);
+    if (bar.sq) return this.methodSqHtml(bar.sq);
     if (bar.guide) return this.methodGuideHtml(bar);
     if (bar.cross) return this.methodCrossHtml(bar);
     if (bar.squares) return this.methodSquaresHtml(bar);

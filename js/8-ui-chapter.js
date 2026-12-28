@@ -21,10 +21,12 @@ UI.screens.chapters = function () {
   });
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: 'Chapitres' }), UI.gear()),
-    h('p', { class: 'muted', text: 'Cours, entraînement et jeux, puis évaluation.' }),
+    h('p', { class: 'muted chintro', text: 'Cours, entraînement et jeux, puis évaluation.' }),
     h('div', { class: 'list chaps' }, cards),
     h('p', { class: 'muted small', text: 'Bientôt : ' + CHAPTERS_SOON.join(', ') + '.' })));
   if (!UI.fits()) document.querySelectorAll('#app .chaps small').forEach(e => { e.style.display = 'none'; });   // téléphone petit : titres seuls
+  if (!UI.fits()) document.querySelectorAll('#app .chintro').forEach(e => { e.hidden = true; });   // puis sans la phrase du haut
+  if (!UI.fits()) document.querySelectorAll('#app .chaps').forEach(e => { e.className += ' tight'; });   // puis lignes serrées
 };
 
 // ---------- Parcours d'un chapitre ----------
@@ -39,13 +41,13 @@ UI.screens.chapter = function (id) {
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: `${c.icon} ${c.title}` }), UI.gear(), h('button', { class: 'icon-btn', 'aria-label': 'Retour aux chapitres', text: '✕', onclick: () => UI.go('chapters') })),
     UI.chip(id), h('div', { class: 'steps' }, rows),
-    c.eval.length ? null : h('p', { class: 'muted', text: 'L’évaluation et les jeux arrivent avec la suite du chapitre.' }));
+    c.eval.length ? null : h('p', { class: 'muted', text: 'D’autres leçons et l’évaluation arrivent bientôt.' }));
 };
 
 // ---------- Manipulations : menu ----------
 UI.screens.manip = function (id) {
   const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id);
-  const SCREEN = { slider: 'manipSlider', match: 'manipMatch', color: 'manipColor', voyageur: 'manipVoyageur', sight: 'manipSight', cutter: 'manipCutter', blade: 'manipBlade', mirror: 'manipMirror', detector: 'manipDetector', recipe: 'manipRecipe', aim: 'manipAim', relAxis: 'manipRelAxis', relPlane: 'manipRelPlane', relMove: 'manipRelMove', relSquare: 'manipRelSquare', litTiles: 'manipLitTiles', litDetect: 'manipLitDetect', litGrid: 'manipLitGrid', eqSecret: 'manipEqSecret', eqBalance: 'manipEqBalance' };
+  const SCREEN = { slider: 'manipSlider', match: 'manipMatch', color: 'manipColor', voyageur: 'manipVoyageur', sight: 'manipSight', cutter: 'manipCutter', blade: 'manipBlade', mirror: 'manipMirror', detector: 'manipDetector', recipe: 'manipRecipe', aim: 'manipAim', relAxis: 'manipRelAxis', relPlane: 'manipRelPlane', relMove: 'manipRelMove', relSquare: 'manipRelSquare', litTiles: 'manipLitTiles', litDetect: 'manipLitDetect', litGrid: 'manipLitGrid', eqSecret: 'manipEqSecret', eqBalance: 'manipEqBalance', pythHyp: 'manipPythHyp' };
   const cards = c.manip.map((m, i) => h('button', { class: 'btn alt left', onclick: () => UI.go(SCREEN[m.type], id, i) },
     (r.manip['m' + i] ? '✓ ' : '') + m.title, h('small', { class: 'block', text: m.text })));
   const serie = h('button', { class: 'btn big left', onclick: () => UI.go('serie', id) }, '🎯 Série d’exercices', h('small', { class: 'block', text: 'Choisis les leçons à travailler.' }));

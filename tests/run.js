@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -275,7 +275,7 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   T.Storage.reset();
   UI.go('home'); sane('accueil');
   check('accueil : bouton Réviser + carte progression', !!btn('Réviser') && !!btn('Ma progression'));
-  UI.go('train'); check('écran Réviser : série mélangée + 9 compétences', buttons().filter(b => b.className.includes('skrow')).length === 9);
+  UI.go('train'); check('écran Réviser : série mélangée + 10 compétences', buttons().filter(b => b.className.includes('skrow')).length === 10);
   check('Réviser : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled); UI.go('home');
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
   UI.go('train'); btn('Série mélangée').onclick(); sane('question');
@@ -784,7 +784,7 @@ const bk = (async () => {
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 33 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 33 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 35 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 35 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
@@ -1149,6 +1149,57 @@ const relDone = bk.then(() => {
   for (const id of ['frac', 'prop', 'rel', 'lit']) base.chapters[id].course = { [T.CHAPTERS[id].course[0].id]: true };
   const code = R.encode(base), back = R.parse(code), c = back.ok && back.state.chapters;
   check('code court : équations gardées (version 6), même avec tous les chapitres', back.ok && c.eq.course.e1 && c.eq.course.e5 && !c.eq.course.e3 && c.eq.cahier.e2 && c.eq.manip.m0 && c.lit.course.c1 && R.isShort(code), code + ' ' + code.length); }
+// --- Chapitre Pythagore (4e : py1 à py3) ---
+{ const K = T.PythKit, C = T.Chapters, CH = T.CHAPTERS.pyth, L = CH.course.slice(0, -1), W = T.LitWrite, G = T.PythGames, all = f => fakeRoot.find(f), flat = s => String(s).replace(/\u00a0/g, ' ').replace(/&lt;/g, '<');
+  const num = s => Number(flat(s).replace(',', '.').replace(/ (cm|m)$/, '')), kinds = ['a1', 'b1', 'c1', 'd1', 'a2', 'b2', 'c2', 'a3', 'b3', 'c3', 'd3'];
+  // Valeur d'une réponse : deux choix ne doivent jamais dire la même chose
+  const val = s => { const t = flat(s), n = num(t); return Number.isNaN(n) ? t : n; };
+  for (const k of kinds) { let ko = null; const seen = new Set();
+    for (let i = 0; i < 1500 && !ko; i++) { const q = K.question(k), p = flat(q.prompt), c = q.choices.map(flat), right = c[q.answerIndex], all = JSON.stringify(q); seen.add(q.key);
+      if (c.length !== 4 || new Set(c.map(val)).size !== 4 || /NaN|undefined|\$\{/.test(all) || !q.explain) ko = ['choix', p, c];
+      for (const s of q.subs || []) if (!(s.choices.length >= 3) || new Set(s.choices.map(val)).size !== s.choices.length || !s.choices[s.right] || !s.t || !s.e) ko = ['étape', s];
+      const hit = f => c.filter(f).length === 1 && f(right);
+      const rt = /√(\d+)/.exec(p), t = q.figure && q.figure.tri, seg = (a, b) => `[${[a, b].sort().join('')}]`;
+      if (k === 'a1' && !hit(x => x === seg(t.n[1], t.n[2]))) ko = [k, p, c];
+      if (k === 'b1' && (!hit(x => x === [seg(t.n[0], t.n[1]), seg(t.n[0], t.n[2])].sort().join(' et ')) || flat(q.subs[2].choices[q.subs[2].right]) !== right || q.subs[0].choices[q.subs[0].right] !== t.n[0])) ko = [k, p, c];
+      if (k === 'c1') { const m = /triangle (\w)(\w)(\w) est rectangle en (\w)/.exec(p), o = [m[1], m[2], m[3]].filter(x => x !== m[4]); if (!hit(x => x === seg(...o))) ko = [k, p, c]; }
+      if (k === 'd1') { const l = p.match(/\d+/g).map(Number).sort((a, b) => a - b); if (l[0] ** 2 + l[1] ** 2 !== l[2] ** 2 || num(right) !== l[2]) ko = [k, p, c]; }
+      if (k === 'a2') { const n = Number(p.match(/\d+/)[0]), ok = /²/.test(p) ? x => num(x) === n * n : x => num(x) ** 2 === n; if (!hit(ok)) ko = [k, p, c]; }
+      if (k === 'b2') { const N = Number(p.match(/\d+/)[0]), [e1, e2] = q.subs, v = { '√': x => Math.sqrt(x), '÷': 0 }; if (!hit(x => num(x) ** 2 === N) || flat(e1.choices[e1.right]) !== `c² = ${N}` || flat(e2.choices[e2.right]) !== `√${N}` || N / 2 === Math.sqrt(N) || N / 4 === Math.sqrt(N)) ko = [k, p, c, v]; }
+      if (k === 'c2' && !hit(x => Number.isInteger(Math.sqrt(num(x))))) ko = [k, p, c];
+      if (k === 'a3' && !hit(x => { const [a, b] = x.split(' et ').map(Number), n = Number(rt[1]); return b - a === 1 && a * a < n && n < b * b; })) ko = [k, p, c];
+      if (k === 'd3' && !hit(x => { const [a, r, b] = x.split(' < '); return Number(a) < Math.sqrt(Number(r.slice(1))) && Math.sqrt(Number(r.slice(1))) < Number(b) && b - a === 1; })) ko = [k, p, c];
+      if (k === 'b3') { const n = Number(rt[1]), want = Math.round(Math.sqrt(n) * 10) / 10, shown = Number(/affiche (\d+,\d+)…/.exec(p)[1].replace(',', '.')); if (!hit(x => num(x) === want) || Number.isInteger(want) || Math.sqrt(n) - shown < 0 || Math.sqrt(n) - shown >= 0.001) ko = [k, p, c]; }
+      if (k === 'c3' && !hit(x => { const m = /√(\d+) ([=≈]) (.+)/.exec(x); return m[2] === '≈' && Math.abs(num(m[3]) - Math.sqrt(Number(m[1]))) <= 0.05; })) ko = [k, p, c];
+      for (const w of [q.write, ...(q.subs || []).map(s => s.write)].filter(Boolean)) if (W.check(w.target, w).state !== 'ok' || W.check('9999', w).state === 'ok' || ![...w.target].every(x => W.keys(q).keys.includes(x))) ko = ['clavier', w];
+      const r = C.lessonOf({ pyth: k }); if (!r || r.L.id !== 'py' + k[1]) ko = ['leçon', k]; }
+    check(`Pythagore ${k} : une seule bonne réponse, 4 choix différents, au moins 20 tirages`.replace(/, au moins.*/, k === 'c2' ? ', 10 tirages' : ', au moins 20 tirages'), !ko && seen.size >= (k === 'c2' ? 10 : k === 'd1' ? 12 : 20), JSON.stringify(ko) + ' ' + seen.size); }
+  check('Pythagore : 3 leçons de 4e avec séries de 10, puis la fiche mémo', L.map(l => l.id + l.level).join() === 'py14e,py24e,py34e' && L.every(l => C.series('pyth', [l.id]).length === 10 && C.placement('pyth', l.id).length === 3) && CH.course[3].id === 'pym' && CH.course[3].pages[0].parts.map(x => x.lid).join() === L.map(l => l.id).join());
+  check('Pythagore : quiz à 4 choix différents et expliqués', L.every(l => l.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c.map(val)).size === 4 && q.e))));
+  check('Pythagore : textes à trous cohérents, bilans de 6 lignes au plus', L.every(l => l.pages.filter(p => p.t === 'cloze').every(p => p.parts.every(x => x.text.includes('{{a}}') && !x.distract.includes(x.blanks.a) && !x.ex.includes(x.blanks.a) && !/[ld]’\{\{/.test(x.text))) && l.pages.find(p => p.t === 'cahier').lines.length <= 6));
+  { // Calculs écrits dans le cours : tout ce qui est « juste » l'est vraiment (les erreurs citées sont après « il écrit »)
+    const ev = x => { const t = x.trim().replace(/√(\d+)/g, 'Math.sqrt($1)').replace(/(\d+)²/g, '($1**2)').replace(/×/g, '*').replace(/(\d),(\d)/g, '$1.$2'); return /^[\d.*() +Mathsqr]+$/.test(t) ? Number(eval(t)) : null; }, ko = []; let n = 0;
+    for (const l of L) for (const p of l.pages) for (const s of [p.html, ...(p.steps || []), ...(p.lines || []), ...(p.parts || []).map(x => x.ex)].filter(Boolean)) for (const line of flat(s).split('<br>')) { const m = line.replace(/<\/?(strong|em)>/g, '').replace(/^.*: /, '').split(/ ([=<≈]) /); for (let i = 0; i + 2 < m.length; i += 2) { const a = ev(m[i]), b = ev(m[i + 2]); if (a === null || b === null) continue; n++; if (m[i + 1] === '=' ? Math.abs(a - b) > 1e-9 : m[i + 1] === '<' ? !(a < b) : Math.abs(a - b) > 0.05) ko.push(line); } }
+    check('Pythagore : calculs du cours justes (une seule erreur, celle de Nolan)', n > 25 && ko.length === 1 && ko[0] === '√13 = 3,6', n + ' ' + JSON.stringify(ko)); }
+  { const st = T.getState(), figs = L.flatMap(l => l.pages.flatMap(p => [p.fig, ...(p.qs || []).map(q => q.fig)])).filter(Boolean);
+    check('Pythagore : chaque dessin a sa description', figs.length === 7 && figs.every(f => /^(Triangle|Carré)/.test(K.figText(f)) && !/undefined|NaN/.test(K.figText(f) + T.UI._methodBarInner(f))), figs.length);
+    check('Pythagore : les longueurs affichées forment un vrai triangle rectangle', figs.filter(f => f.tri && f.tri.len).every(({ tri: t }) => { const [a, b, c] = ['RP', 'RQ', 'PQ'].map(k => parseInt(t.len[k], 10)); return a * a + b * b === c * c && t.a === a && t.b === b; }));
+    for (const l of CH.course) l.pages.forEach((p, i) => { st.chapters.pyth.pos = {}; T.UI.go('courseLesson', 'pyth', l.id, i); check(`${l.id} p${i + 1} : s'affiche sans NaN`, !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Page')); }); st.chapters.pyth.pos = {}; }
+  { let ko = null, t; const inside = (x, y) => x > 8 && x < K.VIEW.W - 8 && y > 8 && y < K.VIEW.H - 8;
+    for (let i = 0; i < 3000 && !ko; i++) { t = G.tri(t); const { p, g } = K.layout(t), d = (a, b) => Math.hypot(p[a][0] - p[b][0], p[a][1] - p[b][1]);
+      if (Math.abs(d(0, 1) ** 2 + d(0, 2) ** 2 - d(1, 2) ** 2) > 1e-6 || !p.every(q => inside(...q)) || Math.min(d(0, 1), d(0, 2)) < 50) ko = ['forme', t, p];
+      G.SIDES.forEach(([a, b], s) => { const m = [(p[a][0] + p[b][0]) / 2, (p[a][1] + p[b][1]) / 2], out = [m[0] + (m[0] - g[0]) * 0.2, m[1] + (m[1] - g[1]) * 0.2]; if (G.touch(t, ...m) !== s || G.touch(t, ...out) !== s) ko = ['touche', t, s]; });
+      if (p.some(q => G.touch(t, ...q) !== -1) || G.touch(t, -80, -80) !== -1 || !/en face/.test(G.why(t, 0) + G.why(t, 1))) ko = ['sommet', t]; }
+    check('Pythagore : jeu, triangles rectangles dans le cadre, le milieu de chaque côté est reconnu, pas les sommets', !ko && T.CONFIG.PYTH_GAMES.STREAK === 10, JSON.stringify(ko)); }
+  { const st = T.getState(); st.chapters.pyth.manip = {}; T.UI.go('manipPythHyp', 'pyth', 0); const names = () => all(b => b.tagName === 'button' && /^Côté /.test(b.attrs['aria-label'] || '')); let ok = true;
+    for (let i = 0; i < 10; i++) { const m = names(); ok = ok && m.length === 3; m[1].onclick(); const nx = all(b => b.tagName === 'button' && /^(Triangle suivant|Terminer)$/.test(b.text.trim())); ok = ok && nx.length === 1; nx[0].onclick(); }
+    check('Pythagore : jeu gagné après 10 réussites de suite', ok && st.chapters.pyth.manip.m0 === true); st.chapters.pyth.manip = {}; }
+  const R = T.Recovery, base = T.Storage.migrate({ version: 13 }); check('migration : chapitre Pythagore ajouté aux anciennes sauvegardes', base.chapters.pyth.evals.length === 0);
+  for (const id of T.CHAPTER_ORDER) base.chapters[id].course = { [T.CHAPTERS[id].course[0].id]: true }; base.chapters.pyth.cahier = { py2: true }; base.chapters.pyth.manip = { m0: true };
+  const code = R.encode(base), back = R.parse(code), c = back.ok && back.state.chapters;
+  check('code court : Pythagore gardé (version 7), même avec tous les chapitres', back.ok && c.pyth.course.py1 && !c.pyth.course.py2 && c.pyth.cahier.py2 && c.pyth.manip.m0 && c.eq.course.e1 && R.isShort(code), code + ' ' + code.length);
+  delete base.chapters.pyth; base.chapters.pyth = T.Storage.migrate(null).chapters.pyth; check('code court : sans Pythagore, le code reste en version 6', R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 6);
+  check('lexique : hypoténuse annoncée, racine carrée reliée à py2', T.Lexicon.find('c’est quoi l’hypoténuse ?').kind === 'soon' && T.Lexicon.lesson(T.Lexicon.card('racine carrée')).L.id === 'py2'); }
 // --- Lexique « Demande à Tiki » ---
 { const X = T.Lexicon, D = T.LEXICON, soon = T.LEXICON_SOON, hit = q => { const r = X.find(q); return r.kind === 'card' ? r.card.w : r.kind === 'soon' ? 'soon' : r.kind + ':' + (r.cards || []).map(c => c.w).join(); };
   check('lexique : 72 fiches complètes, textes courts, sans tournure interdite', D.length === 72 && new Set(D.map(c => c.w)).size === 72 && D.every(c => c.def && c.ph && c.g >= 1 && c.g <= 4 && [c.def, c.ph, c.att || '', c.plus ? c.plus[1] : ''].every(t => t.length <= 150) && !/ça marche|tombe juste|change de (côté|signe)|\$|'/.test(JSON.stringify([c.def, c.ex, c.ph, c.att, c.plus]))), D.filter(c => [c.def, c.ph, c.att || ''].some(t => t.length > 150)).map(c => c.w).join());

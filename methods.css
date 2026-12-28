@@ -500,3 +500,12 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .lp .lexchips [hidden], .lp .lexchips[hidden], .lp .lexsee[hidden], .lp .qfig[hidden] { display:none; } .lp.lex .blk p { line-height:1.4; } .lp.lex .mbox { margin:2px 0; }
 .lp.lex .lexrest[hidden] { display:none; } .lp.lex .mplane, .lp.lex .mplane svg { max-width:165px; margin-inline:auto; }
 .lp.lex .mplane text { font-size:14px; } .lp.lex .mplane .nm { font-size:20px; }
+
+/* Pythagore : triangle rectangle, carrés d'aire donnée, jeu « Touche l'hypoténuse » */
+.ptri { display:block; width:100%; max-width:290px; margin:0 auto; } .wfig .ptri { max-width:200px; } .psq { display:block; width:100%; max-width:270px; margin:0 auto; } .wfig .psq { max-width:200px; }
+.pyt { fill:var(--accent); fill-opacity:.12; stroke:currentColor; stroke-width:2.5; stroke-linejoin:round; } .pyc { fill:none; stroke:var(--ko); stroke-width:2.5; } .pyn, .pyl { fill:currentColor; font-size:16px; font-weight:800; text-anchor:middle; } .pyl { font-size:14px; font-weight:600; }
+.pyok, .pyko { stroke-width:7; stroke-linecap:round; } .pyok { stroke:var(--ok); } .pyko { stroke:var(--ko); } .pya { stroke:var(--accent); stroke-width:3; fill:none; }
+.pygame { touch-action:manipulation; cursor:pointer; background:var(--card); border:2px solid var(--line); border-radius:14px; } .pygame .ptri { max-width:none; }
+.lp .chintro[hidden] { display:none; } .lp .chaps.tight { gap:4px; } .lp .chaps.tight .mcard { min-height:60px; padding:2px 12px; }
+.lp .list.sk.duo { grid-template-columns:1fr 1fr; gap:8px; } .lp .list.sk.duo .card.skrow { display:grid; grid-template-columns:auto 1fr auto; min-height:64px; padding:4px 10px; gap:2px 8px; min-width:0; }
+.lp .list.sk.duo .sk-mid { display:contents; } .lp .list.sk.duo .card-name { grid-column:1 / -1; grid-row:1; font-size:.944rem; hyphens:none; white-space:nowrap; } .lp .list.sk.duo .card-icon { grid-row:2; font-size:1rem; } .lp .list.sk.duo .gauge { grid-row:2; } .lp .list.sk.duo .card-sub { grid-row:2; }
