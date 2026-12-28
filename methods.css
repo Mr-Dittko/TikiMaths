@@ -497,4 +497,6 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .lexchips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; } .lp.lex .bubble p { margin:0 0 4px; }
 .lexex { text-align:center; font-weight:700; font-size:1.1rem; } .lexex > span { display:block; }
 .lexatt { padding-top:6px; border-top:1px solid var(--line); } .lp .lexsee { margin:4px 0 0; }
-.lp .lexchips [hidden], .lp .lexsee[hidden], .lp .qfig[hidden] { display:none; } .lp.lex .blk p { line-height:1.4; } .lp.lex .mbox { margin:2px 0; }
+.lp .lexchips [hidden], .lp .lexchips[hidden], .lp .lexsee[hidden], .lp .qfig[hidden] { display:none; } .lp.lex .blk p { line-height:1.4; } .lp.lex .mbox { margin:2px 0; }
+.lp.lex .lexrest[hidden] { display:none; } .lp.lex .mplane, .lp.lex .mplane svg { max-width:165px; margin-inline:auto; }
+.lp.lex .mplane text { font-size:14px; } .lp.lex .mplane .nm { font-size:20px; }
