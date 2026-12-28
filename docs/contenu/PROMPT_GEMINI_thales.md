@@ -14,7 +14,7 @@ Public : élèves de 4e (triangles emboîtés) et de 3e (configuration du papill
 L'IDÉE CENTRALE DU PROFESSEUR, à respecter dans tout le chapitre
 Le théorème de Thalès est d'abord une situation de proportionnalité entre les longueurs de deux triangles. L'élève part donc d'un tableau de proportionnalité, et arrive peu à peu à l'écriture avec des fractions.
 1. LE TABLEAU D'ABORD. Première ligne : le petit triangle. Deuxième ligne : le grand triangle. Chaque colonne contient deux côtés correspondants.
-2. LE PRODUIT EN CROIX EST JUSTIFIÉ. L'élève sait dire pourquoi il a le droit de l'utiliser : les droites sont parallèles, donc le tableau est un tableau de proportionnalité, donc les produits en croix sont égaux.
+2. LE PRODUIT EN CROIX EST JUSTIFIÉ. L'élève sait dire pourquoi il a le droit de l'utiliser : les droites sont parallèles, donc le tableau est un tableau de proportionnalité, donc il peut calculer la longueur avec un produit en croix.
 3. LE PASSAGE AUX FRACTIONS EST EXPLIQUÉ, dans une leçon à part. On montre le même exemple deux fois, côte à côte ou l'un sous l'autre : chaque colonne du tableau devient une fraction, et le trait entre les deux lignes devient le trait de fraction. Le produit en croix est le même dans les deux écritures.
 4. L'AIDE DIMINUE : tableau rempli, puis tableau à compléter, puis tableau et fractions ensemble, puis fractions seules. En 3e, l'élève écrit directement les fractions ; le tableau reste une aide pour vérifier.
 5. LE PRODUIT EN CROIX SERT AUSSI À TESTER LE PARALLÉLISME, d'abord avec le tableau, puis avec les fractions.
@@ -23,8 +23,8 @@ Exemple de référence pour les deux écritures (points A, M, B alignés ; A, N,
 | Petit triangle AMN | AM = 4 | AN = 6 | MN = 5 |
 | Grand triangle ABC | AB = 10 | AC = 15 | BC cherché |
 Avec les fractions : AM/AB = AN/AC = MN/BC
-Produits en croix, dans les deux cas : 4 × BC = 10 × 5
-Calcul : BC = 10 × 5 ÷ 4 = 12,5
+Calcul, le même dans les deux cas : BC = 10 × 5 ÷ 4 = 12,5
+MÉTHODE DU PROFESSEUR : le produit en croix s'écrit directement en un seul calcul. On multiplie les deux nombres connus en diagonale, puis on divise par le troisième. N'écris jamais l'étape 4 × BC = 10 × 5, ni une équation à résoudre.
 
 DÉCOUPAGE DE DÉPART, à critiquer et à améliorer
 - th1 (4e) : reconnaître deux triangles emboîtés et associer les côtés correspondants
