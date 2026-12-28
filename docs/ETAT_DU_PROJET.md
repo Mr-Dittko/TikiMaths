@@ -1,12 +1,12 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 111 (28/12/2026). Tests : `node tests/run.js` → OK (3191 vérifications).
+Dernière mise à jour : build 112 (28/12/2026). Tests : `node tests/run.js` → OK (3270 vérifications).
 
 **Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral, équations. **À venir** : Géométrie.
 
 **Équations, complet** (28/12/2026). Découpage validé (18 leçons) : `docs/contenu/equations_decoupage.md`. **En ligne : e1 à e18** (e17, inéquations, facultative jusqu'en 2028), fiche mémo, une évaluation par classe, jeu « Le nombre secret de Tiki ». Fichiers : `js/2-eq.js` (EqKit : questions, dessins `scale1` = balance et `strips` = barres), `js/2-eq4.js` (e6 à e9 : relatifs, dessin `scale2` = balance à deux plateaux), `js/2-eq4b.js` (e10 à e12), `js/2-eq3.js` (e13 à e18, dessin `ray` = solutions d'une inéquation), `js/2-course-eq.js`, `js/2-course-eq4.js`, `js/2-course-eq4b.js`, `js/2-course-eq3.js`, `js/2-eq-games.js`, `js/8-ui-eq-games.js`. Code de reprise : version 6 (e1 à e18 et `em` réservés). Une page de quiz peut porter un dessin (`fig`). Contrôle des écrans : `node outils/verif/eq.js`. Jeu « La balance de Tiki » (4e, trois niveaux, 4 missions ; la dernière a x des deux côtés : `js/2-eq-balance.js`, `js/8-ui-eq-balance.js`, réglages `CONFIG.EQ_BALANCE`, contrôle `outils/verif/eq-balance.js`).
 
-**Prochain : lexique « Demande à Tiki »** (accepté le 28/12/2026) : recherche d'un mot, hors ligne, sans IA, fautes de frappe acceptées, lien vers la leçon, désactivé pendant les évaluations ; si le mot est inconnu, l'app le dit et propose les plus proches. Brief : `docs/contenu/PROMPT_GEMINI_lexique.md` (72 mots). Proposer un mini-plan avant de coder.
+**Lexique « Demande à Tiki »** (28/12/2026) : **partie 1 en ligne, 41 fiches** (calculs, fractions, pourcentages, proportionnalité) ; partie 2 attendue de Gemini (relatifs, littéral, équations). Fichiers : `js/2-lexicon.js` (fiches ; `LEXICON_SOON` = mots annoncés sans fiche), `js/5-engine-lexicon.js` (recherche), `js/8-ui-lexicon.js`, réglages `CONFIG.LEXICON`, contrôle `outils/verif/lexique.js`. Boutons : accueil et leçons. Fonctionnement : recherche d'un mot, hors ligne, sans IA, fautes de frappe acceptées, lien vers la leçon, désactivé pendant les évaluations ; si le mot est inconnu, l'app le dit et propose les plus proches. Brief : `docs/contenu/PROMPT_GEMINI_lexique.md` (72 mots).
 
 **Lexique à tenir à jour** (demande du propriétaire, 28/12/2026) : à chaque nouveau chapitre ou lot de leçons mis en ligne, ajouter ses mots nouveaux au lexique (fiches écrites par Gemini, vérifiées par Claude) et relier les fiches à leur leçon. Une fiche peut arriver avant sa leçon : elle s'affiche alors sans le bouton « Voir la leçon », à ajouter quand la leçon est en ligne.
 

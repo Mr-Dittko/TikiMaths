@@ -209,7 +209,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();
   }
   UI.show(h('div', { class: 'lp' + (L.dense ? ' dense' : '') },
-    h('header', { class: 'top' }, h('h1', { text: L.title }), back ? h('button', { class: 'btn alt backbtn', text: '↩ Retour', onclick: back }) : h('button', { class: 'icon-btn', 'aria-label': 'Quitter la leçon', text: '✕', onclick: () => UI.go('cours', id) })),
+    h('header', { class: 'top' }, h('h1', { text: L.title }), back ? h('button', { class: 'btn alt backbtn', text: '↩ Retour', onclick: back }) : UI.askBtn(() => UI.go('courseLesson', id, lid, i, sub)), back ? null : h('button', { class: 'icon-btn', 'aria-label': 'Quitter la leçon', text: '✕', onclick: () => UI.go('cours', id) })),
     h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': pages.length, 'aria-valuenow': i + 1, 'aria-label': `Page ${i + 1} sur ${pages.length}` }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * (i + 1) / pages.length) + '%' } })),
     count = h('p', { class: 'count', text: `Page ${i + 1} / ${pages.length}` }),
     body, tip,

@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, LitWrite, FracGames, PropGames, Games, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -1149,6 +1149,23 @@ const relDone = bk.then(() => {
   for (const id of ['frac', 'prop', 'rel', 'lit']) base.chapters[id].course = { [T.CHAPTERS[id].course[0].id]: true };
   const code = R.encode(base), back = R.parse(code), c = back.ok && back.state.chapters;
   check('code court : équations gardées (version 6), même avec tous les chapitres', back.ok && c.eq.course.e1 && c.eq.course.e5 && !c.eq.course.e3 && c.eq.cahier.e2 && c.eq.manip.m0 && c.lit.course.c1 && R.isShort(code), code + ' ' + code.length); }
+// --- Lexique « Demande à Tiki » ---
+{ const X = T.Lexicon, D = T.LEXICON, soon = T.LEXICON_SOON, hit = q => { const r = X.find(q); return r.kind === 'card' ? r.card.w : r.kind === 'soon' ? 'soon' : r.kind + ':' + (r.cards || []).map(c => c.w).join(); };
+  check('lexique : 41 fiches complètes, textes courts, sans tournure interdite', D.length === 41 && new Set(D.map(c => c.w)).size === 41 && D.every(c => c.def && c.ph && c.g >= 1 && c.g <= 4 && [c.def, c.ph, c.att || '', c.plus ? c.plus[1] : ''].every(t => t.length <= 150) && !/ça marche|tombe juste|change de (côté|signe)|\$|'/.test(JSON.stringify([c.def, c.ex, c.ph, c.att, c.plus]))), D.filter(c => [c.def, c.ph, c.att || ''].some(t => t.length > 150)).map(c => c.w).join());
+  check('lexique : chaque leçon existe, avec la bonne classe', D.every(c => { const f = X.lesson(c); return f && f.L.level === T.CONFIG.GRADE_LABELS[c.g - 1]; }), D.filter(c => { const f = X.lesson(c); return !f || f.L.level !== T.CONFIG.GRADE_LABELS[c.g - 1]; }).map(c => c.w).join());
+  check('lexique : mots voisins connus ou annoncés', D.every(c => c.see.length && !c.see.includes(c.w) && c.see.every(w => X.card(w) || soon.includes(w))) && !soon.some(w => X.card(w)));
+  { const own = {}, dup = []; D.forEach(c => [c.w, ...c.al, ...c.er].forEach(t => { const k = X.norm(t).join(' '); if (own[k] && own[k] !== c.w) dup.push(k); own[k] = c.w; })); soon.forEach(t => { if (own[X.norm(t).join(' ')]) dup.push(t); }); check('lexique : aucun synonyme ni faute en double', !dup.length, dup.join()); }
+  { const ko = []; for (const c of D) for (const t of [c.w, ...c.al, ...c.er]) for (const q of [t, t.toUpperCase(), `C'est quoi ${t} ?`]) if (hit(q) !== c.w) ko.push([q, hit(q)]); check('lexique : mot, synonymes et fautes mènent à la bonne fiche', !ko.length, JSON.stringify(ko.slice(0, 8))); }
+  { const calc = t => Function('return ' + t.replace(/−/g, '-').replace(/,/g, '.').replace(/ %/g, '/100').replace(/ de /g, '*').replace(/7²/, '49').replace(/√81/, '9').replace(/×/g, '*').replace(/÷/g, '/').replace(/f\(\d\) = /, ''))(), ko = [];
+    for (const c of D) for (const t of c.ex) { if (!/=/.test(t) || /x/.test(t)) continue; const m = (t[0] === '=' ? c.ex[0] + ' ' + t : t).replace(/f\(\d\) = /, '').split(' = '); if (m.some(e => Math.abs(calc(e) - calc(m[0])) > 1e-9)) ko.push(t); } check('lexique : chaque calcul est juste', !ko.length, ko.join()); }
+  for (const [q, w] of [['comment on appelle le résultat d’une division', 'quotient'], ['Les Abscisses', 'abscisse'], ['le chiffre du bas dans une fraction', 'many:dénominateur,fraction'], ['c koi un numerateure', 'none:numérateur'], ['opération inverse', 'soon'], ['équation', 'soon'], ['facteur commun', 'soon'], ['pythagore', 'none:'], ['équasion', 'soon'], ['fonction affine', 'none:fonction linéaire,fraction,fraction irréductible'], ['qutrième proportionnelle', 'none:quatrième proportionnelle,proportionnel'], ['bonjour', 'none:'], ['   ', 'empty:'], ['???', 'empty:'], ['c’est quoi', 'none:'], ['règle de trois', 'quatrième proportionnelle'], ['proportionnelles', 'proportionnel']]) check('lexique : « ' + q + ' »', hit(q) === w, hit(q));
+  check('lexique : « coefficient » seul propose les deux', X.find('coefficient').kind === 'none' && X.find('coefficient').cards.length === 2, hit('coefficient'));
+  check('lexique : une lettre fausse, manquante ou échangée propose le mot', D.filter(c => c.w.length > 5).every(c => { const w = c.w; return [w.slice(0, 2) + w.slice(3), w.slice(0, 3) + w[4] + w[3] + w.slice(5), w.slice(0, 3) + 'z' + w.slice(4)].every(q => hit(q).includes(w)); }));
+  const st = T.getState(), g = st.settings.grade; for (const c of D) { T.UI.go('lexique', { word: c.w }); check('lexique : fiche ' + c.w, fakeRoot.text.includes(T.UI.lexTie(c.def).slice(0, 20)) && !/NaN|undefined/.test(fakeRoot.text) && fakeRoot.text.includes('Voir la leçon')); }
+  st.settings.grade = 1; T.UI.go('lexique', { word: 'abscisse' }); const a = fakeRoot.text; st.settings.grade = 2; T.UI.go('lexique', { word: 'abscisse' }); check('lexique : précision réservée à la bonne classe', !/coordonnées\./.test(a) && /coordonnées\./.test(fakeRoot.text)); st.settings.grade = g;
+  const ask = () => fakeRoot.find(n => /Demande à Tiki/.test(n.attrs['aria-label'] || '') || /Demande à Tiki/.test(n.textContent)).length;
+  T.UI.go('home'); check('lexique : bouton sur l’accueil', ask() === 1); T.UI.go('courseLesson', 'pct', 'l1', 0); check('lexique : bouton dans une leçon', ask() === 1);
+  T.Evaluation.start('pct'); T.UI.go('eval'); check('lexique : absent pendant une évaluation', ask() === 0); T.Evaluation.cur = null; T.UI.go('home'); }
 relDone.then(() => {
 console.log(fails ? `\n${fails}/${total} test(s) en échec.` : `OK : ${total} vérifications.`);
 process.exit(fails ? 1 : 0);
