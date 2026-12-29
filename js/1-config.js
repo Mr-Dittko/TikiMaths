@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 138,
+  BUILD: 139,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -76,6 +76,7 @@ const CONFIG = {
     SITE: 'https://mr-dittko.github.io/TikiMaths/', QR_MARGIN: 4, QR_PIXELS: 24 },
 
   // Chapitres, évaluations, manipulations
+  CAHIER_COLORS: ['#9d174d', '#1d4ed8', '#0f766e', '#7c2d12', '#6d28d9', '#a16207', '#be123c', '#15803d'],   // couvertures des cahiers, dans l'ordre des chapitres (texte blanc : garder des couleurs foncées)
   COLLECTION: false,   // « Ma collection » mise de côté le 29/12/2026 (true pour la remettre ; les images gagnées restent dans la sauvegarde)
   TEACHER_CODE: 'secret',   // mot de passe du mode enseignant : écarte les curieux, ne protège rien de confidentiel (il est lisible dans le code)
   COLLECTION_PAGE: 4,   // images par page dans « Ma collection »

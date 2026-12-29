@@ -481,7 +481,7 @@ const bk = (async () => {
     { const pc = CR.find(l => l.id === 'l3').pages[c3.page - 1]; check('cahier : texte à trous avant le bilan (réponses valides, exemple sous chaque partie)', pc.t === 'cloze' && pc.parts.every(x => x.ex && Object.keys(x.blanks).every(id => x.text.includes('{{' + id + '}}')) && Object.values(x.blanks).every(w => !(x.distract || []).includes(w)))); }
     root.find(n => n.tagName === 'button' && n.text.includes('C’est écrit'))[0].onclick();
     check('cahier : écrit → Suivant débloqué, mémorisé', C.cahiers('pct').find(x => x.lid === 'l3').done && !root.find(n => n.tagName === 'button' && n.text.includes('Suivant'))[0].disabled);
-    UI.go('cours', 'pct'); check('barre du bas : onglet Cahier', fakeRoot.text !== undefined && T.UI._nav && T.UI._nav.text.includes('Cahier')); UI.go('cahier', 'pct'); check('cahier : écran liste', root.text.includes('1 / 11 bilans écrit') && !/NaN|undefined/.test(root.text));
+    UI.go('cours', 'pct'); check('barre du bas : onglet Cahier', fakeRoot.text !== undefined && T.UI._nav && T.UI._nav.text.includes('Cahier')); UI.go('cahier', 'proportions'); check('cahier : étagère, bilans écrits', root.text.includes('1 / 11 écrits') && !/NaN|undefined/.test(root.text));
     check('cahier : migration', T.Storage.migrate({ chapters: { pct: { cahier: { l3: true, zzz: true } } } }).chapters.pct.cahier.l3 === true && !('zzz' in T.Storage.migrate({ chapters: { pct: { cahier: { zzz: true } } } }).chapters.pct.cahier));
     st.chapters.pct.cahier = {}; st.chapters.pct.pos = {}; st.chapters.pct.course = {}; UI._cahierRev = false; }
   { const K = T.MethodKit, ab = K.animBar({ m: 'pct', k: 'part', p: 25, b: 80, op: 'plus', anim: true }), db = K.animBar({ m: 'pct', k: 'part', p: 25, b: 80, op: 'minus', anim: true });
@@ -648,7 +648,10 @@ const bk = (async () => {
     UI.go('manip', 'frac'); check('entraînement fractions : série, pas de jeux', fakeRoot.text.includes('Série d’exercices') && !fakeRoot.text.includes('Coloriage'));
     UI.go('serie', 'frac'); const rows = () => fakeRoot.find(n => n.tagName === 'button' && n.className.includes('serow')).length, tab = x => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice') && n.text.startsWith(x) && !n.className.includes('serow'))[0];
     const seen = ['6e', '5e', '4e', '3e'].map(x => { tab(x).onclick(); return rows(); }); check('série fractions : un onglet par classe (7, 3, 6 et 3 leçons)', seen.join() === '7,3,6,3', seen);
-    UI.go('cahier', 'frac'); check('cahier fractions : 19 bilans, onglets des chapitres', fakeRoot.text.includes('0 / 19 bilans') && fakeRoot.text.includes('Pourcentages'));
+    UI.go('cahier', 'nombres'); check('cahier : fractions, 19 bilans, onglets des thèmes', fakeRoot.text.includes('0 / 19 écrits') && fakeRoot.text.includes('Géométrie'));
+    check('cahier : un onglet par thème, chaque chapitre a sa couverture', T.CHAPTER_THEMES.every(t => { UI.go('cahier', t.id); return fakeRoot.find(n => (n.className || '').startsWith('cbook')).length === t.ids.length; }));
+    check('cahier : couleurs différentes dans un thème', T.CHAPTER_THEMES.every(t => new Set(t.ids.map(x => T.CHAPTER_ORDER.indexOf(x) % T.CONFIG.CAHIER_COLORS.length)).size === t.ids.length));
+    { let ko = []; const P = T.Chapters; for (const id of T.CHAPTER_ORDER) for (const x of P.cahiers(id)) { const L = T.CHAPTERS[id].course.find(l => l.id === x.lid).pages[x.page].lines; if (!x.level || !x.title.startsWith('Bilan : ') || !/^<strong>Titre\s:/.test(L[0])) ko.push(x.lid); const at = JSON.stringify(T.getState().chapters[id].pos); UI.go('cahierPage', id, x.lid); if (/\[\[|undefined|NaN|Titre\s*:/.test(fakeRoot.text) || JSON.stringify(T.getState().chapters[id].pos) !== at) ko.push(x.lid + ' page'); UI.go('cahierBook', id, x.lid); if (!fakeRoot.text.includes('Sommaire · ' + x.level)) ko.push(x.lid + ' sommaire'); } check('cahier : chaque bilan a sa page et sa place au sommaire, sans changer la position dans la leçon', !ko.length, ko); }
     check('migration : dernier chapitre', T.Storage.migrate({ lastChapter: 'zz' }).lastChapter === 'pct' && T.Storage.migrate({ lastChapter: 'frac' }).lastChapter === 'frac' && T.Storage.migrate({ version: 11 }).chapters.frac.evals.length === 0);
     { T.Review._cache = null; const it = T.Review.inGroup('frac'); check('relecture : pages du cours fractions', it.some(x => x.id === 'chap.cours.f1.p1') && it.every(x => x.title.startsWith('Fractions · ')) && T.Review.inGroup('chap').some(x => x.id === 'chap.cours.l1.p1')); }
     { const lvl = { quotient: 1, ev1: 1, ev2: 1, ev3: 1, compare: 1, addsub: 1, read: 1, place: 1, equal: 1, simplify: 1, irred: 4, ev4: 2, ev5: 2, half: 2, rest: 2, total: 2, ev6: 3, ev7: 3, ev8: 3, ev9: 3, ev10: 4 }, keep = st.settings.grade; let ok = true, detail = '';
@@ -841,7 +844,7 @@ const bk = (async () => {
         check('aligne la droite : 6 points valident le jeu', st.chapters.prop.manip.m2 === true && !aimLive); G.target = keepT;
         st.chapters.prop.manip = {}; st.settings.grade = keepG; }
       check('proportionnalité : étapes cours, entraînement, évaluation', C.steps('prop').map(x => x.key).join() === 'cours,train,eval');
-      for (const v of ['chapters', 'chapter', 'cours', 'manip', 'serie', 'cahier']) { UI.go(v, 'prop'); check('proportionnalité : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
+      for (const v of ['chapters', 'chapter', 'cours', 'manip', 'serie', 'cahierBook']) { UI.go(v, 'prop'); check('proportionnalité : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
       const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.prop.course = { p1: true, p6: true }; base.chapters.prop.cahier = { p2: true }; const v3 = R.encode(base), back = R.parse(v3);
       check('code court : proportionnalité gardée (version 3)', back.ok && back.state.chapters.prop.course.p1 && back.state.chapters.prop.course.p6 && !back.state.chapters.prop.course.p2 && back.state.chapters.prop.cahier.p2 && R.isShort(v3), v3);
       check('code court : la liste de la proportionnalité couvre le cours', PR.every(l => R.CH.prop.course.includes(l.id) && R.CH.prop.cahier.includes(l.id)));
@@ -959,7 +962,7 @@ const relDone = bk.then(() => {
   }
   for (let g = 1; g <= 4; g++) { st.settings.grade = g; const e = T.Evaluation.start('rel'); check('relatifs : évaluation de la classe, 10 questions (classe ' + g + ')', e.qs.length === 10 && e.qs.every(q => q.ref.rel) && e.qs.some(q => q.ref.rel === 'quotient') === (g >= 3) && e.qs.some(q => q.ref.rel === 'subst') === (g === 4)); }
   T.Evaluation.cur = null; st.settings.grade = 4; st.chapters.rel.pos = {};
-  for (const v of ['chapter', 'cours', 'manip', 'serie', 'cahier']) { UI.go(v, 'rel'); check('relatifs : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
+  for (const v of ['chapter', 'cours', 'manip', 'serie', 'cahierBook']) { UI.go(v, 'rel'); check('relatifs : écran ' + v, fakeRoot.text.length > 20 && !/NaN|undefined/.test(fakeRoot.text)); }
   const R = T.Recovery, base = T.Storage.migrate(null); base.chapters.rel.course = { r1: true, r10: true }; base.chapters.rel.cahier = { r2: true };
   const v4 = R.encode(base), back = R.parse(v4);
   check('code court : relatifs gardés (version 4)', back.ok && back.state.chapters.rel.course.r1 && back.state.chapters.rel.course.r10 && !back.state.chapters.rel.course.r2 && back.state.chapters.rel.cahier.r2 && R.isShort(v4), v4);
