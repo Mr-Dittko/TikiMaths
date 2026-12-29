@@ -6,7 +6,7 @@
    Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral, version 6 les Équations, version 7 Pythagore, version 8 Thalès, version 9 Puissances, version 10 Trigonométrie. La plus petite version suffisante est utilisée (le code reste court).
    ÉVOLUTION : les listes ci-dessous ne font que GROSSIR (ajouter À LA FIN, sans dépasser la largeur réservée) ; un test le vérifie. Changer un champ = nouvelle VERSION. */
 const Recovery = {
-  VERSION: 10,
+  VERSION: 11,
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
@@ -58,6 +58,11 @@ const Recovery = {
     trig: { since: 10,   // bloc ajouté par la version 10 (16 cases : 12 leçons prévues, la fiche mémo et un peu de marge)
       course: ['co1', 'co2', 'co3', 'co4', 'co5', 'co6', 'co7', 'co8', 'co9', 'co10', 'co11', 'co12', 'com', 'co13', '', ''],
       cahier: ['co1', 'co2', 'co3', 'co4', 'co5', 'co6', 'co7', 'co8', 'co9', 'co10', 'co11', 'co12', 'com', 'co13', '', ''],
+      lessons: [],
+      manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } ,
+    fonc: { since: 11,   // bloc ajouté par la version 11 (24 cases : 18 leçons prévues, la fiche mémo et un peu de marge)
+      course: ['fn1', 'fn2', 'fn3', 'fn4', 'fn5', 'fn6', 'fn7', 'fn8', 'fn9', 'fn10', 'fn11', 'fn12', 'fn13', 'fn14', 'fn15', 'fn16', 'fn17', 'fn18', 'fnm', '', '', '', '', ''],
+      cahier: ['fn1', 'fn2', 'fn3', 'fn4', 'fn5', 'fn6', 'fn7', 'fn8', 'fn9', 'fn10', 'fn11', 'fn12', 'fn13', 'fn14', 'fn15', 'fn16', 'fn17', 'fn18', 'fnm', '', '', '', '', ''],
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
   // Champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.

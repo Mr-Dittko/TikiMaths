@@ -124,7 +124,11 @@ const CHAPTERS = {
     evalGrade: 3,
     eval: ['a1', ['a2', 'b2'], 'a3', 'a4', 'a13', ['a5', 'b5'], 'a6', 'a7', 'a8', 'c8'].map(k => ({ trig: k })),
     // 3e : quatre rappels de 4e, puis co9 à co12
-    evalByGrade: { 4: ['a4', 'a5', ['a6', 'a7'], 'a8', 'a9', 'a10', 'd10', 'a11', 'a12', 'c12'].map(k => ({ trig: k })) } }
+    evalByGrade: { 4: ['a4', 'a5', ['a6', 'a7'], 'a8', 'a9', 'a10', 'd10', 'a11', 'a12', 'c12'].map(k => ({ trig: k })) } },
+  fonc: { id: 'fonc', icon: '📈', title: 'Fonctions', tagline: 'Graphique, formule, tableau de valeurs', grade: 3, skill: 'fonction', lessons: [],
+    manip: [{ type: 'foncMachine', title: 'La machine à nombres', text: '4e : envoie des nombres, trouve la formule.' }],
+    evalGrade: 3,
+    eval: ['a1', 'c1', ['d1', 'e1'], 'a2', 'c2', 'd2', 'a3', ['c3', 'd3'], ['a4', 'c4'], 'd4'].map(k => ({ fonc: k })) }
 };
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
@@ -144,11 +148,11 @@ CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }
 CHAPTERS.rel.evalByGrade[4] = [{ rel: ['coords', 'point'] }, { rel: 'chain' }, { rel: ['mult', 'product'], o: { e3: true } }, { rel: 'quotient' }, { rel: 'priority' },
   { rel: ['program', 'translate4'] }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
-const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis', 'trig'];
+const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis', 'trig', 'fonc'];
 // Onglets de la liste des chapitres (validés le 29/12/2026) : chaque chapitre est dans un seul thème
 const CHAPTER_THEMES = [
   { id: 'nombres', label: 'Nombres', ids: ['frac', 'rel', 'puis'] },
-  { id: 'algebre', label: 'Algèbre', ids: ['lit', 'eq'] },
+  { id: 'algebre', label: 'Algèbre', ids: ['lit', 'eq', 'fonc'] },
   { id: 'proportions', label: 'Proportions', ids: ['pct', 'prop'] },
   { id: 'geometrie', label: 'Géométrie', ids: ['pyth', 'thales', 'trig'] }
 ];
@@ -175,7 +179,7 @@ const COURSE_STEPS = {
   trig: { '4e': [['Découvrir le cosinus', ['co1', 'co2', 'co3']], ['Calculer un angle', ['co4', 'co13']], ['Calculer une longueur', ['co5', 'co6', 'co7']], ['Problème', ['co8']]] }
 };
 // Titre court en haut des pages d'une leçon, quand le titre complet passerait sur deux lignes
-const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' } };
+const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs' } };
 // Leçons de brevet : toujours à part, en évidence
 const BREVET = { frac: ['f17', 'f18'], prop: ['p20'], rel: ['r18'], lit: ['c23'], eq: ['e18'], pyth: ['py11'], thales: ['th12'], puis: ['pu13'], trig: ['co12'] };
 const CHAPTERS_SOON = [];

@@ -5,7 +5,7 @@
    state.homework : { list: [{ c: code, g: classe, ks: leçons, due: 'AAAA-MM-JJ', res: { leçon: { ok, n } } }], seen: leçons dont la date est passée (vues en classe) }. ===== */
 const Homework = {
   VERSION: 1, SIZE: 12,
-  CHAPS: ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis', 'trig'],
+  CHAPS: ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis', 'trig', 'fonc'],
   DAYS: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
   MONTHS: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
 

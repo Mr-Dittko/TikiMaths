@@ -9,6 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
+    if (bar.cut || (bar.graph && (bar.graph.curves || bar.graph.names))) return FoncKit.figText(bar);
     if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => g.marks ? `Droite passant par l’origine et par un point : abscisse ${g.guide[0]}, ordonnée ${g.guide[1]}.` : `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
     if (bar.sim) { const s = bar.sim, name = s.shape === 'tri' ? 'triangle' : 'rectangle'; return `Deux ${name}s : au départ ${s.from.join(' et ')}, à l’arrivée ${s.to.map(x => (x === '?' ? 'une longueur à trouver' : x)).join(' et ')}. Opération : ${s.op}.${s.no ? ' Barré : la forme est déformée.' : ''}`; }
     if (bar.axis) {
@@ -184,6 +185,7 @@ Object.assign(UI, {
     if (bar.arrows) return this.methodArrowsHtml(bar);
     if (bar.scale) return this.methodScaleHtml(bar);
     if (bar.graph || bar.graphs) return this.methodGraphHtml(bar);
+    if (bar.cut) return this.methodCutHtml(bar.cut);
     if (bar.sim) return this.methodSimHtml(bar);
     if (bar.axis) return this.methodAxisHtml(bar);
     if (bar.plane) return this.methodPlaneHtml(bar);
@@ -268,19 +270,26 @@ Object.assign(UI, {
       const lo = g.ymin || 0, x = v => Math.round((L + v / g.xmax * (W - L - R)) * 10) / 10, y = v => Math.round((H - B - (v - lo) / (g.ymax - lo) * (H - B - T)) * 10) / 10;
       const sg = v => String(Math.round(v * 100) / 100).replace('-', '−').replace('.', ',');
       const seq = (max, step, min = 0) => Array.from({ length: Math.floor(max / step) - Math.ceil(min / step) + 1 }, (_, i) => (Math.ceil(min / step) + i) * step);
-      const grid = seq(g.xmax, g.xs).map(v => `<line class="gr" x1="${x(v)}" y1="${y(lo)}" x2="${x(v)}" y2="${y(g.ymax)}"/>${g.marks ? '' : `<text x="${x(v)}" y="${H - B + (two ? 12 : 15)}" text-anchor="middle">${v}</text>`}`).join('')
+      const grid = seq(g.xmax, g.xs).map(v => `<line class="gr" x1="${x(v)}" y1="${y(lo)}" x2="${x(v)}" y2="${y(g.ymax)}"/>${g.marks ? '' : `<text x="${g.names && v > 99 && v === g.xmax ? W - 1 : x(v)}" y="${H - B + (two ? 12 : 15)}" text-anchor="${g.names && v > 99 && v === g.xmax ? 'end' : 'middle'}">${v}</text>`}`).join('')
         + seq(g.ymax, g.ys, lo).map(v => `<line class="gr" x1="${x(0)}" y1="${y(v)}" x2="${x(g.xmax)}" y2="${y(v)}"/>${v && !g.marks ? `<text x="${L - 4}" y="${y(v) + 5}" text-anchor="end">${sg(v)}</text>` : ''}`).join('');
+      const tiny = [...(g.mx ? seq(g.xmax, g.mx).map(v => `<line class="gr grm" x1="${x(v)}" y1="${y(lo)}" x2="${x(v)}" y2="${y(g.ymax)}"/>`) : []), ...(g.my ? seq(g.ymax, g.my, lo).map(v => `<line class="gr grm" x1="${x(0)}" y1="${y(v)}" x2="${x(g.xmax)}" y2="${y(v)}"/>`) : [])].join('');   // petit quadrillage
       // « marks » : seules les deux valeurs du point sont écrites, au bout des pointillés
       const marks = g.marks ? `<text class="nm" x="${L - 4}" y="${y(g.guide[1]) + 4}" text-anchor="end">${sg(g.guide[1])}</text><text class="nm" x="${x(g.guide[0])}" y="${y(0) + (g.guide[1] < 0 ? -5 : 15)}" text-anchor="middle">${sg(g.guide[0])}</text><text x="${L - 4}" y="${y(0) + 4}" text-anchor="end">0</text>` : '';
       const axes = `<path class="ax" d="M${x(0)} ${y(g.ymax)}V${y(lo)}M${x(0)} ${y(0)}H${x(g.xmax)}"/>`;
-      const lines = g.lines.map(l => `<polyline points="${l.map(p => `${x(p[0])},${y(p[1])}`).join(' ')}"/>`).join('');
-      const guide = g.guide ? `<path class="gd" d="M${x(g.guide[0])} ${y(0)}V${y(g.guide[1])}H${x(0)}"/>` : '';
-      const dots = g.pts.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4"/>`).join('');
+      const lines = [...g.lines, ...(g.curves || []).map(c => FoncKit.smooth(c))].map(l => `<polyline points="${l.map(p => `${x(p[0])},${y(p[1])}`).join(' ')}"/>`).join('');
+      const guide = (g.guides || (g.guide ? [g.guide] : [])).map(p => `<path class="gd" d="M${x(p[0])} ${y(0)}V${y(p[1])}H${x(0)}"/>`).join('');
+      const dots = g.pts.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4"/>${p[2] ? `<text class="nm" x="${x(p[0]) + (x(p[0]) > W - 40 ? -6 : 7)}" y="${y(p[1]) + (p[3] ? 12 : -5)}" text-anchor="${x(p[0]) > W - 40 ? 'end' : 'start'}">${p[2]}</text>` : ''}`).join('');
       const names = `${g.yl ? `<text class="nm" x="2" y="12">${g.yl}</text>` : ''}${g.xl ? `<text class="nm" x="${W - R}" y="${H - 5}" text-anchor="end">${g.xl}</text>` : ''}`;
       const cross = g.cross ? `<path class="no" d="M${W - 30} 8l18 18m0-18l-18 18"/>` : '';
-      return `<svg viewBox="0 0 ${W} ${H}">${grid}${axes}${guide}${lines}${dots}${marks}${names}${cross}</svg>`;
+      return `<svg viewBox="0 0 ${W} ${H}">${tiny}${grid}${axes}${guide}${lines}${dots}${marks}${names}${cross}</svg>`;
     };
     return `<div class="mbar mgraph${two ? ' two' : ''}" aria-hidden="true">${[].concat(bar.graph || bar.graphs).map(one).join('')}</div>`;
+  },
+
+  // Plaque rectangulaire (à l'échelle) avec n carrés retirés dans les coins, une cote par côté
+  methodCutHtml(c) {
+    const k = Math.min(190 / c.w, 96 / c.h), W = c.w * k, H = c.h * k, s = Math.max(14, Math.min(H, W) * 0.24), X = 46, Y = 6, at = [[0, 0], [W - s, 0], [W - s, H - s], [0, H - s]].slice(0, c.n);
+    return `<div class="mbar mcut" aria-hidden="true"><svg viewBox="0 0 ${Math.round(W + 60)} ${Math.round(H + 26)}"><rect class="fg" x="${X}" y="${Y}" width="${W}" height="${H}"/>${at.map(([a, b]) => `<rect class="out" x="${X + a}" y="${Y + b}" width="${s}" height="${s}"/><text x="${X + a + s / 2}" y="${Y + b + s / 2 + 4}" text-anchor="middle">${c.mark}</text>`).join('')}<text x="${X + W / 2}" y="${Y + H + 16}" text-anchor="middle">${c.w} cm</text><text x="${X - 5}" y="${Y + H / 2 + 5}" text-anchor="end">${c.h} cm</text></svg></div>`;
   },
 
   // Deux figures de même forme (schéma, pas à l'échelle) : longueurs au-dessous et à côté, opération au-dessus de la flèche

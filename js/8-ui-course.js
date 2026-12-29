@@ -126,7 +126,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
     const subs = pg.stepQ ? UI.stepSubs(q) : null; let si = 0;
-    if (pg.write && !pg.spec.lit && !pg.spec.eq && !pg.spec.pyth && !pg.spec.thal && !pg.spec.puis && !pg.spec.trig) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
+    if (pg.write && !pg.spec.lit && !pg.spec.eq && !pg.spec.pyth && !pg.spec.thal && !pg.spec.puis && !pg.spec.trig && !pg.spec.fonc) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
     if (pg.write && (q.write || (subs && subs.some(x => x.write)))) {   // l'élève écrit sa réponse avec le clavier de l'app
       body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), UI.writeExo(q, subs, unlock), q.figure ? 'hasfig' : ''));
     } else if (!subs && q.val === undefined) {   // pas de nombre à taper (comparaison de fractions) : 4 choix
@@ -314,7 +314,7 @@ UI.writeExo = function (q, subs, unlock) {
   const show = () => {
     const cur = steps[si], w = cur.write, more = si < steps.length - 1;
     let text = '', wrong = 0;
-    if (cur.t) prompt.innerHTML = UI.fracs(`${q.long || q.prompt}<br><strong>${cur.t}</strong>`);
+    if (cur.t) prompt.innerHTML = UI.fracs(`${q.long || q.prompt}${/<\/table>$/.test(q.long || '') ? '' : '<br>'}<strong>${cur.t}</strong>`);
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' }), inputs = h('div');
     const done = (right, note) => {
       inputs.hidden = true;

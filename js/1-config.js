@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 139,
+  BUILD: 140,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -35,6 +35,7 @@ const CONFIG = {
   WRITE_TRIES: 2,                              // réponses fausses avant d'afficher la correction (réponse écrite)
   REL_GAMES: { ROUNDS: 5 },                    // missions à réussir par manipulation (nombres relatifs)
   EQ_GAMES: { ROUNDS: 5 },                     // énigmes à réussir (équations)
+  FONC_GAMES: { ROUNDS: 5, TRIES: 3 },         // machine à nombres (fonctions) : formules à trouver, nombres à envoyer par machine
   EQ_BALANCE: { ROUNDS: 4, TRIES: 3, LINES: 3, MAX: 90, BOXES: 6 },   // balance de Tiki : missions par niveau, erreurs avant la solution, lignes affichées, plus grand nombre, boîtes
   PUIS_GAMES: { STREAK: 5, TRUE_CARDS: 10, TRUE_MIN: 9 },   // « Le bon exposant » : réussites de suite ; « Vrai ou Piège ? » : cartes, réussites pour gagner
   TRIG_GAMES: { STREAK: 10 },   // « Touche le côté adjacent ! » : réussites de suite pour gagner

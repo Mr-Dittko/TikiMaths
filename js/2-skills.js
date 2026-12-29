@@ -11,5 +11,6 @@ const SKILLS = {
   pythagore: { icon: '📐', skill: 'Pythagore' },
   thales: { icon: '🔺', skill: 'Thalès' },
   puissance: { icon: '🚀', skill: 'Puissances' },
-  trigonometrie: { icon: '📏', skill: 'Trigonométrie' }
+  trigonometrie: { icon: '📏', skill: 'Trigonométrie' },
+  fonction: { icon: '📈', skill: 'Fonctions' }
 };
