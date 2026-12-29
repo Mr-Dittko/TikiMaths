@@ -534,3 +534,4 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .thgrid { display:grid; grid-template-columns:auto 1fr 1fr; gap:6px; align-items:center; margin:6px 0; } .thgrid .choice { margin:0; min-height:44px; padding:4px; text-align:center; } .thcell.empty { border-style:dashed; }
 .thtiles { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:8px 0; } .thtiles .choice { margin:0; min-height:48px; padding:4px 2px; text-align:center; } .thopts .choice { min-height:52px; margin:6px 0; text-align:center; }
 .prompt .thtab { margin:2px auto; } .prompt .thtab :is(th, td) { padding:2px 6px; } .prompt .thtab th { white-space:nowrap; font-size:.833rem; }
+.pysort.three { grid-template-columns:repeat(3, 1fr); } .pysort.three .choice { min-height:52px; padding:4px; font-size:.944rem; } .thobj { stroke:var(--th3); stroke-width:6; stroke-linecap:round; }

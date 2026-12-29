@@ -22,3 +22,21 @@ const ThalGames = {
   },
   why(t, k) { return { ok: 'Petit triangle au numérateur, grand triangle au dénominateur.', inv: 'Une fraction est inversée : le petit triangle reste au numérateur.', cut: `[${t.cut[0]}] n’est pas un côté du grand triangle : il faut [${t.cut[1]}].` }[k]; }
 };
+
+/* ===== JEU « PARALLÈLES OU PIÈGE ? » : dix cartes, deux produits en croix déjà calculés, trois réponses.
+   k : P = parallèles (côtés issus du sommet commun, produits égaux), N = pas parallèles (produits différents), I = on ne peut pas conclure
+   (produits égaux, mais avec la paire [AB] et [CD] : seule, elle ne prouve rien). Avec des produits DIFFÉRENTS et cette paire, on pourrait conclure : ces cartes n'existent pas. */
+const ThalPar = {
+  deck() {
+    const pick = (l, m) => LitKit._mix(l).slice(0, m), C = ThalKit.CONF, out = [];
+    pick(ThalKit.PAR, 4).forEach(t => out.push(this._card('P', t))); pick(ThalKit.NON, 3).forEach(t => out.push(this._card('N', t)));
+    pick(C.filter(([p, g]) => p[0] / g[0] > 0.4), 3).forEach(([p, g]) => out.push(this._card('I', [p[0], g[0], p[2], g[2]], g)));
+    return LitKit._mix(out);
+  },
+  _card(k, t, g) {
+    const n = ThalKit._names(), N = ThalKit._N(n), [a, b, c, d] = t, v = x => `${ThalKit._v(x)}\u00a0cm`, [S, A, B, C, D] = n, w = k === 'I' ? 2 : 1, x = (p, q, s, r) => `${p} × ${q} : ${ThalKit._x(s, r)} = ${ThalKit._v(ThalKit._r1(s * r))}`.replace(/ ([×=]) /g, '\u00a0$1\u00a0');
+    return { k, n, t, fig: ThalKit.turn(k === 'I' ? { n, g, k: a / b, test: true, len: { p1: v(a), g1: v(b), p3: v(c), g3: v(d) } } : ThalKit.testTri(n, t)), text: `${S}, ${A}, ${C} et ${S}, ${B}, ${D} sont alignés dans le même ordre. (${A}${B}) et (${C}${D}) sont-elles parallèles ?`,
+      pre: [x(N.p[0], N.g[w], a, d), x(N.g[0], N.p[w], b, c)] };
+  },
+  why(c) { const [S, A, B, C, D] = c.n; return { P: 'Produits égaux, avec les côtés qui partent de ' + S + ' : c’est la réciproque du théorème de Thalès.', N: 'Les produits sont différents : les droites ne sont pas parallèles.', I: `[${A}${B}] et [${C}${D}] ne partent pas de ${S}. Il faudrait ${S}${B} et ${S}${D}.` }[c.k]; }
+};

@@ -23,7 +23,7 @@ Object.assign(UI, {
     }
     if (bar.seg) return `Segment [AB] de ${bar.seg.total} partagé en ${bar.seg.parts} parts égales.${bar.seg.arrow ? ` Flèche sur la graduation ${bar.seg.arrow} à partir de A.` : ''}`;
     if (bar.scale1 || bar.scale2 || bar.strips || bar.ray) return EqKit.figText(bar);
-    if (bar.thal || bar.areas) return ThalKit.figText(bar);
+    if (bar.thal || bar.areas || bar.ombre) return ThalKit.figText(bar);
     if (bar.tri || bar.sq || bar.sides || bar.puz) return PythKit.figText(bar);
     if (bar.motif) { const m = bar.motif; return `Motif dessiné : ${[1, 2, 3].map(n => `étape ${n}, ${m.a * n + m.b} ${m.obj}`).join(' ; ')}.`; }
     if (bar.guide) return `Guide-âne : ${bar.guide.parts + 1} droites parallèles numérotées de 0 à ${bar.guide.parts}. Le segment [AB] de ${bar.guide.total} va de la droite 0 à la droite ${bar.guide.parts}.`;
@@ -75,6 +75,14 @@ Object.assign(UI, {
     const r = ThalKit.layout(t), f = v => Math.round(v * 10) / 10, [S, A, B, C, D] = r.p, ln = (p, q, c) => `<line class="${c}" x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"/>`, k = i => 'ths' + (t.mark ? ' ths' + i : ''), txt = (c, at, s) => `<text class="${c}" x="${f(at[0])}" y="${f(at[1] + 5)}">${s}</text>`;
     const dims = r.dims.map(([p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, n = [-(q[1] - p[1]) / l * 4, (q[0] - p[0]) / l * 4], tick = e => ln([e[0] - n[0], e[1] - n[1]], [e[0] + n[0], e[1] + n[1]], 'thd'); return ln(p, q, 'thd') + tick(p) + tick(q); }).join('');
     return `<svg class="ptri pthal" viewBox="0 0 ${r.W} ${r.H}" aria-hidden="true"><path class="tha" d="M${[S, A, B].map(q => q.map(f).join(' ')).join('L')}Z"/>${ln(S, C, k(1))}${ln(S, D, k(2))}${ln(A, B, k(3))}${ln(C, D, k(3))}${dims}${r.texts.map(x => txt('pyl thl', x.at, x.s)).join('')}${r.names.map(x => txt('pyn', x.at, t.n[x.i])).join('')}</svg>`;
+  },
+  // Bâton [MN] et objet [BC] verticaux, rayon de soleil (A, N, C), longueurs sur le sol
+  methodOmbreHtml(o) {
+    const A = 26, B = 252, G = o.h || 128, top = 14, M = A + (B - A) * o.r, N = G - (G - top) * o.r, f = v => Math.round(v * 10) / 10, ln = (a, b, c, d, k) => `<line class="${k}" x1="${f(a)}" y1="${f(b)}" x2="${f(c)}" y2="${f(d)}"/>`, tx = (k, x, y, s, an) => `<text class="${k}" x="${f(x)}" y="${f(y)}"${an ? ` style="text-anchor:${an}"` : ''}>${s}</text>`;
+    const cote = (x, y, w, s) => ln(x, y, w, y, 'thd') + ln(x, y - 4, x, y + 4, 'thd') + ln(w, y - 4, w, y + 4, 'thd') + tx('pyl thl', (x + w) / 2, y + 5, s), sq = x => `<path class="pyc" d="M${f(x - 9)} ${G}V${G - 9}H${f(x)}"/>`;
+    return `<svg class="ptri pthal" viewBox="0 0 300 ${G + (o.b && o.a ? 64 : 44)}" aria-hidden="true">${ln(8, G, 292, G, 'pyground')}${ln(A, G, B, top, 'pydash')}${ln(M, G, M, N, 'thobj')}${ln(B, G, B, top, 'thobj')}${sq(M)}${sq(B)}
+      ${tx('pyn', A, G + 20, 'A')}${tx('pyn', M, G + 20, 'M')}${tx('pyn', B, G + 20, 'B')}${tx('pyn', M - 10, N - 6, 'N')}${tx('pyn', B - 13, top + 2, 'C')}${tx('pyl', M + 7, (G + N) / 2 + 5, o.c, 'start')}${tx('pyl', B + 8, (G + top) / 2 + 5, o.d, 'start')}
+      ${o.a ? cote(A, G + 34, M, o.a) : ''}${o.m ? cote(M, G + 34, B, o.m) : ''}${o.b ? cote(A, G + 52, B, o.b) : ''}</svg>`;
   },
   // Démonstration par les aires : 1 = triangles BMN et CMN, 2 = hauteurs issues de N et de M, 3 = triangles ABN et ACM
   methodAreasHtml(v) {
@@ -176,6 +184,7 @@ Object.assign(UI, {
     if (bar.strips) return this.methodStripsHtml(bar.strips);
     if (bar.ray) return this.methodRayHtml(bar.ray);
     if (bar.thal) return this.methodThalHtml(bar.thal);
+    if (bar.ombre) return this.methodOmbreHtml(bar.ombre);
     if (bar.areas) return this.methodAreasHtml(bar.areas);
     if (bar.tri) return this.methodTriHtml(bar.tri);
     if (bar.sides) return this.methodSidesHtml(bar.sides);

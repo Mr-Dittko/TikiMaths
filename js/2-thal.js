@@ -2,8 +2,8 @@
    Contenu : docs/contenu/thales_lot1.md. Modèles : a… et b… = pages « À toi », c… = questions ajoutées aux séries.
    Rédaction du propriétaire (28/12/2026) : « Les points A, M, B sont alignés. Les points A, N, C sont alignés. Les droites (MN) et (BC) sont parallèles. D'après le théorème de Thalès… » ; jamais « sécantes ».
    Le produit en croix s'écrit en un seul calcul (BC = 9 × 6,5 ÷ 5), jamais d'équation.
-   Dessins : { m: 'draw', thal: { n: [sommet commun S, P1, P2 (petit triangle), G1, G2 (grand triangle)], g: [SG1, SG2, G1G2] longueurs du grand triangle, k réduction (SP1 ÷ SG1), k2 (SP2 ÷ SG2, si les droites ne sont pas parallèles),
-   d direction en degrés, s sens (1 ou −1), len: { p1, p2, p3, g1, g2, g3 } textes des longueurs, mark: true = couleurs et traits des côtés correspondants, h hauteur du cadre } }
+   Dessins : { m: 'draw', thal: { n: [sommet commun S, P1, P2 (petit triangle), G1, G2 (grand triangle)], g: [SG1, SG2, G1G2] longueurs du grand triangle, k réduction (SP1 ÷ SG1), k2 (SP2 ÷ SG2, si les droites ne sont pas parallèles), test: true (on ne dit pas si elles le sont),
+   d direction en degrés, s sens (1 ou −1), len: { p1, p2, p3, g1, g2, g3, r1, r2 (morceaux [P1G1] et [P2G2]) } textes des longueurs, mark: true = couleurs et traits des côtés correspondants, h hauteur du cadre } }
    { m: 'draw', areas: 1 | 2 | 3 } = démonstration par les aires. */
 const ThalKit = {
   _p(a) { return LitKit._p(a); }, _v(v) { return LitKit._v(v); },
@@ -25,9 +25,10 @@ const ThalKit = {
       const p = raw.map(q => q.map(v => v * z)), g = cen.map(v => v * z), names = [], texts = [], dims = [];
       const outward = i => { const l = Math.hypot(p[i][0] - g[0], p[i][1] - g[1]) || 1; return [(p[i][0] - g[0]) / l, (p[i][1] - g[1]) / l]; };
       [0, 3, 4].forEach(i => names.push({ i, at: add(p[i], outward(i), 13) }));
-      [[1, 3, L.p1, L.g1], [2, 4, L.p2, L.g2]].forEach(([i, j, small, big]) => {
+      [[1, 3, L.p1, L.g1, L.r1], [2, 4, L.p2, L.g2, L.r2]].forEach(([i, j, small, big, rest]) => {
         const n = out(p[0], p[j], g); names.push({ i, at: add(p[i], n, 13) }); let far = 24;
         if (small) { const d = 6 + reach(n, small); texts.push({ s: small, at: add(mid(p[0], p[i]), n, d) }); far = Math.max(far, d + reach(n, small) + (big ? reach(n, big) : 0) + 3); }
+        if (rest) { const d = 6 + reach(n, rest); texts.push({ s: rest, at: add(mid(p[i], p[j]), n, d) }); far = Math.max(far, d + reach(n, rest) + (big ? reach(n, big) : 0) + 3); }   // morceau [P1G1]
         if (big) { const q = [add(p[0], n, far), add(p[j], n, far)]; dims.push([...q, n]); texts.push({ s: big, at: mid(...q), dim: dims.length - 1 }); }
       });
       if (L.p3) { const n = out(p[1], p[2], p[0]), m = flip ? n : n.map(v => -v); texts.push({ s: L.p3, at: add(mid(p[1], p[2]), m, 6 + reach(m, L.p3)) }); }
@@ -59,8 +60,9 @@ const ThalKit = {
   // Description du dessin (lecteur d'écran, relecture)
   figText(f) {
     if (f.areas) return ['', 'Triangle ABC, M sur [AB], N sur [AC]. Les triangles BMN et CMN sont coloriés : ils ont la même base [MN].', 'Triangle ABC, M sur [AB], N sur [AC]. Hauteur issue de N sur la droite (AB) et hauteur issue de M sur la droite (AC).', 'Triangle ABC, M sur [AB], N sur [AC]. Les triangles ABN et ACM sont coloriés : ils ont la même aire.'][f.areas];
-    const t = f.thal, [S, A, B, C, D] = t.n, l = t.len || {}, N = { p1: S + A, g1: S + C, p2: S + B, g2: S + D, p3: A + B, g3: C + D };
-    return `Triangle ${S}${C}${D}. ${A} est sur [${S}${C}] et ${B} est sur [${S}${D}].${t.k2 ? ` Les droites (${A}${B}) et (${C}${D}) ne sont pas parallèles.` : ''}${Object.keys(N).filter(k => l[k]).map(k => ` ${N[k]} : ${l[k] === '?' ? 'longueur à trouver' : l[k]}.`).join('')}`;
+    if (f.ombre) { const o = f.ombre; return `Sol horizontal, points A, M, B alignés. Bâton vertical [MN], objet vertical [BC]. Les points A, N, C sont alignés. AM : ${o.a}.${o.m ? ` MB : ${o.m}.` : ''}${o.b ? ` AB : ${o.b}.` : ''} MN : ${o.c}. BC : ${o.d === '?' ? 'longueur à trouver' : o.d}.`; }
+    const t = f.thal, [S, A, B, C, D] = t.n, l = t.len || {}, N = { p1: S + A, g1: S + C, p2: S + B, g2: S + D, p3: A + B, g3: C + D, r1: A + C, r2: B + D };
+    return `Triangle ${S}${C}${D}. ${A} est sur [${S}${C}] et ${B} est sur [${S}${D}].${t.k2 && !t.test ? ` Les droites (${A}${B}) et (${C}${D}) ne sont pas parallèles.` : ''}${Object.keys(N).filter(k => l[k]).map(k => ` ${N[k]} : ${l[k] === '?' ? 'longueur à trouver' : l[k]}.`).join('')}`;
   },
   // Tableau de Thalès : n = noms, cols = [[petit, grand]…] ; x = cases mises en valeur (numéros 0, 1… en ligne 1, puis en ligne 2) ; styles c1, c2, c3 = paires de côtés
   tab(n, cols, x = [], st = []) {
@@ -163,8 +165,8 @@ const ThalKit = {
   },
 
   question(kind, o) {
-    const q = this[kind](o || {}), tie = s => PythKit.tie(s), ch = t => String(t).replace(/ (?=[=÷×]|cm)|(?<=[÷×]) /g, '\u00a0');
-    q.key = `Q:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${/\d/.test(q.prompt) || q.figure ? '' : q.choices[q.answerIndex]}`; if (!/\d/.test(q.prompt) && !q.figure) q.sig = '|' + q.choices[q.answerIndex]; if (q.figure) q.sig = '|' + q.figure.thal.n.join('') + q.choices[q.answerIndex];
+    const q = this[kind](o || {}), tie = s => PythKit.tie(s), ch = t => String(t).replace(/ (?=[=≠÷×]|cm|m$)|(?<=[=≠÷×]) /g, '\u00a0');
+    q.key = `Q:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${/\d/.test(q.prompt) || q.figure ? '' : q.choices[q.answerIndex]}`; if (!/\d/.test(q.prompt) && !q.figure) q.sig = '|' + q.choices[q.answerIndex]; if (q.figure) q.sig = '|' + (q.figure.thal ? q.figure.thal.n.join('') : JSON.stringify(q.figure.ombre)) + q.choices[q.answerIndex];
     for (const k of ['prompt', 'explain']) q[k] = tie(q[k]);
     q.choices = q.choices.map(ch);
     for (const s of q.subs || []) { s.choices = s.choices.map(ch); s.t = tie(s.t); s.e = tie(s.e); }

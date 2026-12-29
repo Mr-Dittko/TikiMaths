@@ -99,9 +99,9 @@ const CHAPTERS = {
     // 3e : trois rappels de 4e (additionner, soustraire, tester un angle droit), puis py10 et py11
     evalByGrade: { 4: [{ pyth: ['a5', 'c5'] }, { pyth: ['a6', 'c6'] }, { pyth: ['a7', 'b8'] }, { pyth: 'c10' }, { pyth: 'a10' }, { pyth: 'b10' }, { pyth: 'd10' }, { pyth: 'a11' }, { pyth: 'b11', o: { v: 1 } }, { pyth: 'c11' }] } },
 
-  // Thalès : 4e (th1 à th4 en ligne ; la suite et l'évaluation arrivent avec les lots 2 et 3). `eval` vide = étape masquée
+  // Thalès : 4e (th1 à th8 en ligne ; la 3e et les évaluations arrivent avec le lot 3). `eval` vide = étape masquée
   thales: { id: 'thales', icon: '🔺', title: 'Thalès', tagline: 'Triangles emboîtés et proportionnalité', grade: 3, skill: 'thales', lessons: [],
-    manip: [{ type: 'thalTrio', title: 'Trio Thalès', text: '4e : relie la figure, le tableau et les fractions.' }],
+    manip: [{ type: 'thalTrio', title: 'Trio Thalès', text: '4e : relie la figure, le tableau et les fractions.' }, { type: 'thalPar', title: 'Parallèles ou piège\u00a0?', text: '4e : compare les produits en croix, puis conclus.' }],
     eval: [] }
 };
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)

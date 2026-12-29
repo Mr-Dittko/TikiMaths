@@ -26,3 +26,10 @@ UI.screens.manipThalTrio = function (id, idx) {
   };
   reset(); draw();
 };
+
+// ---------- « Parallèles ou piège ? » : dix cartes, trois réponses (UI.pythCards) ----------
+UI.screens.manipThalPar = function (id, idx) {
+  UI.pythCards(id, idx, { make: () => ThalPar.deck().map(c => ({ ...c, t: c.text })), why: c => ThalPar.why(c), label: 'Parallèles ou piège', count: 'Réussites', min: CONFIG.THAL_GAMES.PAR_MIN,
+    K: [['P', 'Parallèles'], ['N', 'Pas parallèles'], ['I', 'On ne peut pas conclure']],
+    win: (n, N) => `Cartes réussies : ${n} sur ${N} !`, lost: (n, N) => `Cartes réussies : ${n} sur ${N}.`, hint: 'Les longueurs partent-elles toutes du sommet commun ? Les produits en croix sont-ils égaux ?' });
+};

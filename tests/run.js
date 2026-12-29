@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -1302,15 +1302,45 @@ const relDone = bk.then(() => {
       if (k === 'a4') { const P = pairs(n), ok = x => x.match(/⟦[^⟧]*⟧/g).map(y => y.slice(1, -1).split('|')).every(([a, b]) => P.some(y => y[0] === a && y[1] === b)); if (c.filter(ok).join() !== right) ko = [k, p, c]; }
     }
     check(`Thalès ${k} : 4 choix distincts, réponse juste et seule, points alignés et droites parallèles, tirages variés`, !ko && seen.size >= 18 && (k === 'c4' || k === 'c1' || names.size === K.NAMES.length), JSON.stringify(ko) + seen.size + ' ' + names.size); }
-  check('Thalès : 4 leçons de 4e', L.map(l => l.id + l.level).join() === 'th14e,th24e,th34e,th44e' && L.every(l => C.lessonSpecs(l).length === 2 && l.pages.filter(p => p.t === 'cahier').every(p => p.lines.length <= 6)));
-  { const txt = JSON.stringify(L.concat(CH)); check('Thalès : jamais « sécantes », ni réciproque, ni papillon, ni LaTeX', !/sécante|réciproque|papillon|\$|dessin(?!,)/i.test(JSON.stringify(L))); 
+  // Lot 2 (th5 à th8) : chaque réponse est refaite à partir de l'énoncé et de la figure seulement
+  for (const k of ['a5', 'b5', 'c5', 'a6', 'b6', 'c6', 'a7', 'b7', 'c7', 'a8', 'b8', 'c8']) { let ko = null; const seen = new Set(), kindsR = new Set(), r2 = v => Math.round(v * 100) / 100, near = (a, b) => Math.abs(a - b) < 1e-9;
+    for (let i = 0; i < 400 && !ko; i++) { const q = K.question(k), p = flat(q.prompt), c = q.choices.map(flat), right = c[q.answerIndex], raw = JSON.stringify(q), f = q.figure, t = f && f.thal; seen.add(q.key); kindsR.add(/^(Oui|Non|Pas|Par)/.test(right) ? right.slice(0, 3) : 'x');
+      if (c.length !== 4 || new Set(c).size !== 4 || /NaN|undefined|\$\{|sécante|−\d/.test(raw) || !q.explain) ko = ['choix', p, c];
+      for (const x of q.subs || []) if (new Set(x.choices).size !== 4 || !x.choices[x.right] || !x.e || !x.t) ko = ['étape', x];
+      if (t && K.layout(t).clash) ko = ['figure illisible', t];
+      for (const m of flat(raw).matchAll(/(\d+(?:,\d+)?(?: [×÷+−] \d+(?:,\d+)?)+) = (\d+(?:,\d+)?)/g)) if (!near(calc(m[1]), Number(m[2].replace(',', '.')))) ko = ['calcul', m[0]];
+      const said = k[1] === '5' ? /Les points .* sont alignés\. Les droites .* sont parallèles\./ : k[1] === '8' ? /sont perpendiculaires au sol\. Les deux ombres s’arrêtent en A\./ : /sont alignés dans le même ordre\./; if (!said.test(p)) ko = ['rédaction', p];
+      if (/^[67]$/.test(k[1]) && /sont parallèles\./.test(p.split('?')[0].replace(/conclut que.*/, ''))) ko = ['le parallélisme est donné', p];
+      const o = t ? lens(f) : {}, P = t ? pairs(t.n) : [], res = q.subs ? flat(q.subs[q.subs.length - 1].choices[q.subs[q.subs.length - 1].right]) : right;
+      if (k === 'a5' || k === 'b5') { const X = /mesure (..) \?/.exec(p)[1], l = t.len; if (k === 'b5') { const u = l.r1 ? 1 : 2, tot = num(l['p' + u]) + num(l['r' + u]); if (l['p' + u] === l['r' + u] || !near(num(flat(q.subs[0].choices[q.subs[0].right])), tot)) ko = ['grand côté', q]; o[P[u - 1][1]] = tot; }
+        const cols = P.filter(x => x.some(y => o[y] !== undefined)), full = cols.find(x => o[x[0]] && o[x[1]]), part = cols.find(x => x.includes(X)), want = part[1] === X ? o[part[0]] * o[full[1]] / o[full[0]] : o[part[1]] * o[full[0]] / o[full[1]]; if (!near(num(res), want)) ko = [k, p, c, want]; }
+      if (k === 'c5') { const v = [...p.matchAll(/(..) = ([\d,]+) cm/g)].map(m => num(m[2])), E = q.choices[q.answerIndex].match(/⟦[^⟧]*⟧/g).map(x => x.slice(1, -1).split('|')); if (num(E[0][0]) !== v[0] || !near(num(E[0][1]), v[0] + v[1]) || num(E[1][0]) !== v[2]) ko = [k, p, c]; }
+      if (/^([ab]6|[ab]7)$/.test(k)) { const [a, b, cc, d] = [P[0][0], P[0][1], P[1][0], P[1][1]].map(x => o[x]), A = r2(a * d), B = r2(b * cc), eq = near(a * d, b * cc);
+        if (k === 'a6') { const w = right.split(' et ').map(calc); if (!near(w[0], A) || !near(w[1], B) || c.filter(x => { const y = x.split(' et ').map(calc); return near(y[0], A) && near(y[1], B); }).length !== 1) ko = [k, p, c]; }
+        else if (k === 'a7' ? right !== `${eq ? 'Oui' : 'Non'} : ${K._v(A)} ${eq ? '=' : '≠'} ${K._v(B)}` : (k === 'b6') !== eq || !(eq ? /^Parallèles, d’après la réciproque/ : /^Pas parallèles, car/).test(res)) ko = [k, p, c, A, B]; }
+      if (k === 'c6') { const s = /On connaît (.*)\. Ces/.exec(p)[1].split(/, | et /), S = /points ([A-Z])/.exec(p)[1]; if (/^Oui/.test(right) !== s.every(x => x[0] === S)) ko = [k, p, c]; }
+      if (k === 'c7') { const m = [...p.matchAll(/([\d,]+) ÷ ([\d,]+) ≈ ([\d,]+)/g)].map(x => x.slice(1).map(num)); if (!m.every(x => near(r2(x[0] / x[1]), x[2])) || near(m[0][0] * m[1][1], m[0][1] * m[1][0]) || right !== `Non, car ${K._v(r2(m[0][0] * m[1][1]))} ≠ ${K._v(r2(m[0][1] * m[1][0]))}`) ko = [k, p, c]; }
+      if (/^[ab]8$/.test(k)) { const g = f.ombre, v = x => Number(flat(x).replace(',', '.').replace(/ m$/, '')), AB = g.b ? v(g.b) : v(g.a) + v(g.m), stick = v(g.c); if (!near(v(res), AB * stick / v(g.a)) || stick < 1 || stick > 2 || v(res) < 3 || v(res) > 9 || !near(g.r, v(g.a) / AB)) ko = [k, p, c]; }
+      if (k === 'c8') { const [, a, b, cm] = /AM = ([\d,]+) m, AB = ([\d,]+) m et MN = (\d+) cm/.exec(p).map((x, i) => (i ? num(x) : x)); if (c.filter(x => near(calc(x), b * cm / 100 / a)).join() !== right) ko = [k, p, c]; }
+    }
+    check(`Thalès ${k} : réponse refaite à partir de l’énoncé, tirages variés`, !ko && seen.size >= 18 && (!/^(c6|a7)$/.test(k) || kindsR.size === 2), JSON.stringify(ko) + seen.size); }
+  // Jeu « Parallèles ou piège ? »
+  { const J = T.ThalPar; let ko = null; for (let i = 0; i < 300 && !ko; i++) { const d = J.deck(); if (d.length !== 10 || ['P', 'N', 'I'].map(k => d.filter(x => x.k === k).length).join() !== '4,3,3') ko = 'nombre';
+      for (const x of d) { const o = lens(x.fig), Q = pairs(x.fig.thal.n), known = Q.filter(y => o[y[0]] && o[y[1]]), [m, n] = known, eq = Math.abs(o[m[0]] * o[n[1]] - o[m[1]] * o[n[0]]) < 1e-9, want = known.includes(Q[2]) ? 'I' : eq ? 'P' : 'N';
+        if (known.length !== 2 || x.k !== want || (x.k === 'I' && !eq) || K.layout(x.fig.thal).clash || !J.why(x) || x.pre.some(y => { const z = /: (.*) = (.*)$/.exec(flat(y)); return Math.abs(calc(z[1]) - num(z[2])) > 1e-9; })) ko = x; } }
+    check('Parallèles ou piège : dix cartes justes, trois réponses, figures lisibles', !ko, JSON.stringify(ko));
+    const real = J.deck, btn = f => all(x => x.tagName === 'button' && f(x))[0]; let d; J.deck = () => (d = real.call(J));
+    const run = miss => { st.chapters.thales.manip = {}; T.UI.go('manipThalPar', 'thales', 1); for (let i = 0; i < 10; i++) { const at = ['P', 'N', 'I'].indexOf(d[i].k); all(x => x.className.split(' ')[0] === 'pysort')[0].children[i < miss ? (at + 1) % 3 : at].onclick(); btn(b => /Carte suivante|Voir le résultat/.test(b.text)).onclick(); } return !!st.chapters.thales.manip.m1; };
+    const a = run(2), b = run(3); J.deck = real; check('Parallèles ou piège : 8 bonnes réponses sur 10 pour gagner', a && !b, `${a} ${b}`); }
+  check('Thalès : 8 leçons de 4e', L.map(l => l.id + l.level).join() === 'th14e,th24e,th34e,th44e,th54e,th64e,th74e,th84e' && L.every(l => C.lessonSpecs(l).length === 2 && l.pages.filter(p => p.t === 'cahier').every(p => p.lines.length <= 6)));
+  { const txt = JSON.stringify(L.concat(CH)); check('Thalès : jamais « sécantes », ni papillon, ni LaTeX ; pas de réciproque avant th6', !/sécante|papillon|\$|dessin(?![,e])/i.test(JSON.stringify(L)) && !/réciproque/i.test(JSON.stringify(L.slice(0, 5)))); 
     check('Thalès : pas d’égalité de fractions avant th4', !L.slice(0, 3).some(l => /⟦|[A-Z]{2}\/[A-Z]{2}|\d\/\d/.test(flat(JSON.stringify(l)).replace(/<[^>]*>/g, ''))));
     const ko = []; for (const m of flat(txt).matchAll(/(\d+(?:,\d+)?(?: [×÷+−] \d+(?:,\d+)?)+) = (\d+(?:,\d+)?)/g)) if (Math.abs(calc(m[1]) - Number(m[2].replace(',', '.'))) > 1e-9) ko.push(m[0]); check('Thalès : chaque calcul du cours est juste', !ko.length, ko.join()); }
   check('Thalès : quiz à 4 choix distincts avec explication', L.every(l => l.pages.filter(p => p.t === 'quiz').every(p => p.qs.length === 2 && p.qs.every(q => q.p && q.e && q.c.length === 4 && new Set(q.c).size === 4))));
   check('Thalès : textes à trous, mots tous différents', L.every(l => l.pages.filter(p => p.t === 'cloze').every(p => p.parts.every(x => { const w = [...Object.values(x.blanks), ...x.distract]; return new Set(w).size === w.length && Object.keys(x.blanks).every(b => x.text.includes(`{{${b}}}`)); }))));
   { const ko = []; for (const l of L) for (const p of l.pages) for (const f of [p.fig, ...(p.qs || []).map(q => q.fig)]) if (f && f.thal && K.layout(f.thal).clash) ko.push(l.id + ' ' + p.t + ' ' + f.thal.n.join('')); check('Thalès : figures du cours lisibles', !ko.length, ko.join()); }
   { let ko = null; for (const l of L) l.pages.forEach((p, i) => { st.chapters.thales.pos = {}; T.UI.go('courseLesson', 'thales', l.id, i); if (/NaN|undefined/.test(fakeRoot.text)) ko = l.id + i; }); check('Thalès : chaque page s’affiche', !ko, ko); }
-  check('Thalès : chaque modèle ramène à sa leçon', kinds.every(k => C.lessonOf({ thal: k }).L.id === 'th' + k[1]));
+  check('Thalès : chaque modèle ramène à sa leçon', [...kinds, 'a5', 'b5', 'c5', 'a6', 'b6', 'c6', 'a7', 'b7', 'c7', 'a8', 'b8', 'c8'].every(k => C.lessonOf({ thal: k }).L.id === 'th' + k[1]));
   T.UI.go('chapter', 'thales'); check('Thalès : pas encore d’évaluation, et c’est annoncé', C.steps('thales').map(x => x.key).join() === 'cours,train' && /arrivent bientôt/.test(fakeRoot.text));
   // Jeu « Trio Thalès »
   { let ko = null; for (let i = 0; i < 300 && !ko; i++) { const t = G.round(), at = (c, r) => t.tiles.findIndex(x => x.c === c && x.r === r), cells = [at(t.i, 0), at(t.j, 0), at(t.i, 1), at(t.j, 1)], [a, b, c, d] = cells;
@@ -1323,7 +1353,7 @@ const relDone = bk.then(() => {
     for (let i = 0; i < 5; i++) { play(false); if (i < 4) btn(b => /Figure suivante/.test(b.text)).onclick(); } const before = st.chapters.thales.manip.m0; btn(b => /Terminer/.test(b.text)).onclick(); G.round = real;
     check('Trio Thalès : une erreur remet à zéro, 5 réussites de suite gagnent', zero && !before && st.chapters.thales.manip.m0, JSON.stringify([zero, before])); }
   const R = T.Recovery, base = T.Storage.migrate({ version: 13 }); check('migration : chapitre Thalès ajouté aux anciennes sauvegardes', base.chapters.thales.evals.length === 0);
-  base.chapters.thales.course = { th1: true, th4: true }; base.chapters.thales.manip = { m0: true }; const c = R.parse(R.encode(base)).state.chapters.thales; check('code court : Thalès gardé (version 8)', c.course.th1 && c.course.th4 && !c.course.th2 && c.manip.m0 && R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 8); }
+  base.chapters.thales.course = { th1: true, th4: true, th8: true }; base.chapters.thales.manip = { m0: true, m1: true }; const c = R.parse(R.encode(base)).state.chapters.thales; check('code court : Thalès gardé (version 8)', c.course.th1 && c.course.th4 && c.course.th8 && c.manip.m1 && !c.course.th2 && c.manip.m0 && R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 8); }
 // --- Lexique « Demande à Tiki » ---
 { const X = T.Lexicon, D = T.LEXICON, soon = T.LEXICON_SOON, hit = q => { const r = X.find(q); return r.kind === 'card' ? r.card.w : r.kind === 'soon' ? 'soon' : r.kind + ':' + (r.cards || []).map(c => c.w).join(); };
   check('lexique : 80 fiches complètes, textes courts, sans tournure interdite', D.length === 80 && new Set(D.map(c => c.w)).size === 80 && D.every(c => c.def && c.ph && c.g >= 1 && c.g <= 4 && [c.def, c.ph, c.att || '', c.plus ? c.plus[1] : ''].every(t => t.length <= 150) && !/ça marche|tombe juste|change de (côté|signe)|\$|'/.test(JSON.stringify([c.def, c.ex, c.ph, c.att, c.plus]))), D.filter(c => [c.def, c.ph, c.att || ''].some(t => t.length > 150)).map(c => c.w).join());
