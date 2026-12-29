@@ -1,6 +1,6 @@
 # Puissances, lot 2 : 4e (pu5 à pu8) et jeu « Vrai ou Piège ? », intégré le 29/12/2026 (build 128)
 
-**Écrit directement par Claude** d'après `puissances_decoupage.md` (accord du propriétaire, 29/12/2026), puis relu une 2e fois avec `docs/PROMPT_VERIF_GEMINI.md`. Le texte final est dans le code : `js/2-course-puis2.js` (cours), `js/2-puis2.js` (exercices), `js/2-puis-games.js` (cartes du jeu).
+**Écrit directement par Claude** d'après `puissances_decoupage.md` (accord du propriétaire, 29/12/2026), puis relu une 2e fois avec `docs/PROMPT_RELECTURE.md`. Le texte final est dans le code : `js/2-course-puis2.js` (cours), `js/2-puis2.js` (exercices), `js/2-puis-games.js` (cartes du jeu).
 
 ## Choix faits
 - **pu5** : aucun nombre devant entre 5 et 5,5 dans les questions d'ordre de grandeur. La règle validée donne 10⁵ pour 5,2 × 10⁴, alors que 10⁴ est un peu plus proche : la définition « puissance de 10 la plus proche » y serait fausse.

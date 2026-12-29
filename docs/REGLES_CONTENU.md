@@ -1,6 +1,6 @@
-# Brief pour Gemini (NotebookLM) — rédiger le contenu pédagogique d'un chapitre de TikiMaths (v2)
+# Règles de rédaction du contenu pédagogique de TikiMaths
 
-> À utiliser en début de nouvelle discussion NotebookLM (une discussion par chapitre), avec les PDF officiels déjà chargés dans le notebook TikiMaths (BO cycle 3 2025, cycle 4 2026 et 2020, Éduscol). Remplace `<CHAPITRE>` par le chapitre demandé (ex. « Proportionnalité », « Nombres relatifs », « Calcul littéral »…).
+> **Depuis le 29/12/2026, Claude écrit le contenu lui-même, sans Gemini.** Ce texte était le brief de Gemini (v2). Ses règles de rédaction restent valables (§ 2, 4, 6, 8, 9 et 10). Quand il dit « tu », il s'agit de Claude. Ne plus suivre le § 1 ni ce qui concerne la livraison de fichiers `.md` : la marche à suivre est dans `ETAT_DU_PROJET.md` § 0 bis.
 
 ## 1. Ton rôle et mode de livraison
 - Tu es **concepteur pédagogique** pour une application de révision de mathématiques du collège (6e → 3e), **TikiMaths** : une appli hors-ligne sur smartphone, pour des élèves de 11 à 15 ans qui révisent seuls, en classe ou à la maison. Le guide de l'élève est **Tiki, un gecko** (ton direct, encourageant, jamais infantilisant).

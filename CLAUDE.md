@@ -1,6 +1,6 @@
 # CLAUDE.md — application de révision de mathématiques (collège)
 
-Lis d'abord `docs/ETAT_DU_PROJET.md` (état, architecture, règles pédagogiques, organisation Gemini → Claude), puis `docs/BRIEF_CLAUDE_CODE.md` (produit) et `docs/docs_pack/REUTILISATION_MANALAB.md` (code repris de ManaLab) avant toute modification.
+Lis d'abord `docs/ETAT_DU_PROJET.md` (état, architecture, règles pédagogiques, organisation du travail), puis `docs/BRIEF_CLAUDE_CODE.md` (produit) et `docs/docs_pack/REUTILISATION_MANALAB.md` (code repris de ManaLab) avant toute modification.
 Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiques en français** (conventional commits : `feat(...)`, `fix(...)`, `docs(...)`).
 
 ## Le propriétaire
@@ -21,7 +21,7 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - Questions de maths : **résultats entiers ou décimaux simples**, **4 choix distincts**, explication en français courte, énoncés adaptés à des collégiens (14-15 ans max de vocabulaire), pas de jargon de jeu.
 
 ## Contenu pédagogique
-- Le **contenu** (leçons, exercices, bilans) est rédigé par **Gemini NotebookLM** d'après `docs/BRIEF_GEMINI.md` ; Claude **intègre** (format décrit dans `docs/ETAT_DU_PROJET.md` § 4), code les générateurs d'exercices, et vérifie les calculs et le respect des règles pédagogiques (§ 5) avant d'intégrer.
+- **Claude écrit tout le contenu** (découpage, leçons, exercices, bilans, lexique), **sans Gemini** (décision du 29/12/2026). Marche à suivre : `docs/ETAT_DU_PROJET.md` § 0 bis. Le **découpage** est validé par le propriétaire avant d'écrire ; chaque lot a une **vraie 2e relecture** (`docs/PROMPT_RELECTURE.md`) avant d'être publié. Règles de rédaction : `docs/REGLES_CONTENU.md`.
 
 - **Vérifier avant d'implémenter** : à chaque contenu ou demande, contrôler d'abord ; en cas de problème, demander l'avis du propriétaire avant de coder.
 

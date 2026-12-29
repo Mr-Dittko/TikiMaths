@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 124 (28/12/2026). Tests : `node tests/run.js` → OK (3602 vérifications).
+Dernière mise à jour : build 129 (29/12/2026). Tests : `node tests/run.js` → OK (3754 vérifications). **Prochain chapitre : cosinus** (message prêt : `docs/PROMPT_NOUVEAU_CHAPITRE.md`).
 
 **Chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, nombres relatifs, calcul littéral, équations, Pythagore, Thalès, puissances. **Puissances complet (build 129)** : 13 leçons (pu1 à pu8 en 4e, pu9 à pu13 en 3e), fiche mémo, 2 jeux, évaluations de 4e et de 3e, 9 fiches de lexique (`docs/contenu/puissances_decoupage.md`, `puissances_lot1.md` à `puissances_lot3.md`). Depuis le lot 2, **Claude écrit lui-même le contenu**, avec une 2e relecture avant intégration (accord du 29/12/2026). `CONFIG.DAILY.SEEN` : seulement pu1 à pu4 en 3e, le reste n'a pas vraiment été vu en classe (29/12/2026). Calculs à partir de la définition, sans formule à apprendre ; ordre de grandeur = puissance de 10 la plus proche (nombre devant inférieur à 5 : on garde l'exposant ; sinon, exposant suivant). Thalès (découpage validé le 28/12/2026, 12 leçons, 2 jeux : `docs/contenu/thales_decoupage.md` ; message du lot 1, th1 à th4 : `docs/contenu/PROMPT_GEMINI_thales_lot1.md` ; fil conducteur : tableau de proportionnalité, produit en croix justifié, puis passage expliqué aux fractions ; longueur calculée directement en un seul calcul, BC = 10 × 5 ÷ 4, jamais d'équation ; p12 suit la même écriture depuis le build 122), puis puissances, puis cosinus ; ensuite **🔔 rappeler au propriétaire le « lien de la classe »** (voir § 7). **À venir** : Géométrie, coupée en chapitres courts en commençant par la 4e et la 3e : Pythagore et Thalès (faits), puis Trigonométrie (ordre proposé au propriétaire ; brief : `docs/contenu/PROMPT_GEMINI_pythagore.md`).
 
@@ -14,7 +14,7 @@ Dernière mise à jour : build 124 (28/12/2026). Tests : `node tests/run.js` →
 
 **Lexique « Demande à Tiki »** (28/12/2026) : **complet, 97 fiches** pour les 9 chapitres en ligne (textes : `docs/contenu/lexique_partie1.md`, `lexique_partie2.md`, avec 10 mots à ajouter plus tard). Fichiers : `js/2-lexicon.js` (fiches ; `LEXICON_SOON` = mots annoncés sans fiche, vide pour l'instant), `js/5-engine-lexicon.js` (recherche), `js/8-ui-lexicon.js`, réglages `CONFIG.LEXICON`, contrôle `outils/verif/lexique.js`. Boutons : accueil et leçons. Fonctionnement : recherche d'un mot, hors ligne, sans IA, fautes de frappe acceptées, lien vers la leçon, désactivé pendant les évaluations ; si le mot est inconnu, l'app le dit et propose les plus proches. Brief : `docs/contenu/PROMPT_GEMINI_lexique.md` (72 mots).
 
-**Lexique à tenir à jour** (demande du propriétaire, 28/12/2026) : à chaque nouveau chapitre ou lot de leçons mis en ligne, ajouter ses mots nouveaux au lexique (fiches écrites par Gemini, vérifiées par Claude) et relier les fiches à leur leçon. Une fiche peut arriver avant sa leçon : elle s'affiche alors sans le bouton « Voir la leçon », à ajouter quand la leçon est en ligne.
+**Lexique à tenir à jour** (demande du propriétaire, 28/12/2026) : à chaque nouveau chapitre ou lot de leçons mis en ligne, ajouter ses mots nouveaux au lexique (fiches écrites puis relues par Claude) et relier les fiches à leur leçon. Une fiche peut arriver avant sa leçon : elle s'affiche alors sans le bouton « Voir la leçon », à ajouter quand la leçon est en ligne.
 
 ## 0. REPRISE : audit des chapitres, avant tout nouveau chapitre (décision du 26/12/2026)
 - **Un chapitre par nouvelle session** (Claude Opus conseillé). Ordre : celui que les élèves utiliseront le plus tôt ; à défaut fractions, proportionnalité, relatifs, pourcentages, puis calcul littéral.
@@ -31,13 +31,18 @@ Dernière mise à jour : build 124 (28/12/2026). Tests : `node tests/run.js` →
 - Code de reprise, places libres : fractions 0, relatifs 1, calcul littéral 0, proportionnalité 3, pourcentages 4.
 - En attente : relecture du clavier sur téléphone.
 
-**Historique récent** : calcul littéral, découpage et corrections dans `docs/contenu/calcul_litteral_*.md` (builds 89 à 93 ; préférences : `docs/BRIEF_GEMINI.md` § 10 ; tandem : `contenu/PROMPT_GEMINI_tandem.md`). Clavier de l’app : builds 95 à 98 (§ 5). Builds 99 et 100 : « graduation » et « intervalle ».
+**Historique récent** : calcul littéral, découpage et corrections dans `docs/contenu/calcul_litteral_*.md` (builds 89 à 93 ; préférences : `docs/REGLES_CONTENU.md` § 10 ; tandem : `contenu/PROMPT_GEMINI_tandem.md`). Clavier de l’app : builds 95 à 98 (§ 5). Builds 99 et 100 : « graduation » et « intervalle ».
 
 ## 0 bis. Ajouter un nouveau chapitre (après l’audit)
 Ordre à suivre :
-1. Gemini livre d'après `docs/BRIEF_GEMINI.md` (**§ 9 compris**), par lots de niveau.
-2. À chaque livraison : **lire, vérifier** (calculs, programme, règles du § 5, tirages), avec la fiche `docs/PROMPT_VERIF_GEMINI.md`, **signaler les problèmes et attendre l'accord** avant de coder.
-3. Intégrer lot par lot ; garder le texte livré dans `docs/contenu/relatifs_*.md` avec la liste des corrections ; relire la source avant d'écrire les leçons ; un lot = une publication.
+**Claude écrit tout, sans Gemini** (décision du 29/12/2026).
+1. **Découpage** : lire le programme officiel (`docs/references/`) et ce qui est déjà en ligne. Proposer les leçons (niveau, objectif, citation mot pour mot, exemple principal, erreur fréquente), les jeux, les lots et les choix qui reviennent au propriétaire. Texte dans `docs/contenu/<chapitre>_decoupage.md`. **Attendre l'accord. Aucun code avant.**
+2. **Écrire un lot** (4 à 5 leçons) directement dans le code : cours, exercices, jeu, tests. Règles : `docs/REGLES_CONTENU.md` et § 5 ci-dessous.
+3. **Vérifier les calculs par programme** : chaque réponse est recalculée à partir de l'énoncé seul (modèle : bloc « Puissances » de `tests/run.js`), et chaque égalité du cours aussi.
+4. **2e relecture, séparée de l'écriture**, avec `docs/PROMPT_RELECTURE.md` : lire des exemples de chaque modèle de question et regarder les captures de toutes les pages. Corriger.
+5. **Publier le lot** : tests, écrans à 360 × 740, build + 1, notes dans `docs/contenu/<chapitre>_lotN.md` (choix, sources, ce que la relecture a corrigé), push, notification.
+6. **Compte rendu court**, puis attendre l'accord pour le lot suivant. Un doute de maths ou de programme : poser la question avant de coder.
+7. **Dernier lot** : problème de brevet (3e), fiche mémo, évaluation par classe, fiches du lexique, relecture (`5-engine-review.js`), leçons vues en classe (`CONFIG.DAILY.SEEN`, à demander).
 
 **Préfixe et code** : exemple des relatifs : `rel` (leçons `r1…`, fiche mémo `rm`). Modèle à suivre : la proportionnalité (`2-course-prop*.js`, `2-prop*.js`, `2-prop-games.js`, `8-ui-prop-games.js`, `evalByGrade`). En plus de la liste du § 4 :
 - `CHAPTER_ORDER`, `CHAPTERS`, retirer le chapitre de `CHAPTERS_SOON`, compétence dans `2-skills.js` ;
@@ -54,10 +59,9 @@ Déjà là : saisie d'une réponse négative (`answer.signed`, touche « − »)
 ## 1. Ce que c'est
 PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Propriétaire : enseignant de maths, travaille **sur smartphone**, en français, veut des **réponses courtes** + un **« test 20 s sur téléphone »** à la fin de chaque tâche + une **notification** (`PushNotification`) quand un travail est terminé. Règles de code : `CLAUDE.md`. Produit : `docs/BRIEF_CLAUDE_CODE.md`. Jeu : `docs/VISION_JEU.md`. Références officielles : `docs/REFERENCES_OFFICIELLES.md` + `docs/references/` (PDF).
 
-## 2. Organisation du travail (depuis le 22/12/2026)
+## 2. Organisation du travail (depuis le 29/12/2026)
 - **Vérifier le contenu ou la demande avant de coder** ; en cas de problème, demander l'avis du propriétaire avant de modifier.
-- **Gemini NotebookLM** (avec tous les textes officiels) **écrit le contenu pédagogique** des chapitres, suivant `docs/BRIEF_GEMINI.md`.
-- **Claude Code** fait le **code** et **intègre** le contenu livré (leçons, exercices, bilans), puis teste.
+- **Claude Code fait tout** : découpage, contenu pédagogique, code, tests et 2e relecture (§ 0 bis). **Gemini n'est plus utilisé** (décision du 29/12/2026). Les fichiers `PROMPT_GEMINI_*` de `docs/contenu/` sont gardés comme historique.
 - Le propriétaire relit dans l'app avec le **mode relecture** (Réglages) et colle l'export « RELECTURE TikiMaths — n à changer » dans la discussion ; Claude applique.
 - Chantier multi-fichiers : **mini-plan puis « OK »** ; micro-correction : directement. Commits atomiques en français, push sur la branche de la session **et** `main` en fast-forward (`git push -q -u origin <branche> && git push -q origin HEAD:main`).
 - À chaque changement : `CONFIG.BUILD` (`js/1-config.js`) et `CACHE_NAME` (`sw.js`) augmentent ensemble ; `FILES` de `sw.js` et `<script>` d'`index.html` à jour (un test le vérifie).
@@ -115,7 +119,7 @@ Proposées, pas encore décidées : leçons en deux temps (« Comprendre » puis
 
 Autres idées (non planifiées) :
 - Chapitres en ligne : relecture sur téléphone par l'enseignant au fil de l'eau.
-- Contenu des **autres chapitres** (équations, géométrie) : écrit par Gemini, intégré par Claude.
+- Contenu des **autres chapitres** (équations, géométrie) : écrit et intégré par Claude (§ 0 bis).
 - Relire les nouveaux bilans de l5, l10, l11, l12 et les 4 lignes de mémo ajoutées.
 - Jeu « Enseigne à Tiki » (remettre les étapes d'une méthode dans l'ordre) ; modèles d'exercices type LearningApps dans « S'entraîner » ; images WebP de la collection (le propriétaire les fournira) ; illustrations finales des personnages.
-- Documents officiels : 13 des 14 sources de Gemini sont dans `docs/references/` (index : `docs/REFERENCES_OFFICIELLES.md`). La page BO des modalités du brevet refuse le téléchargement automatique : demander le PDF au propriétaire.
+- Documents officiels : 13 des 14 sources officielles retenues sont dans `docs/references/` (index : `docs/REFERENCES_OFFICIELLES.md`). La page BO des modalités du brevet refuse le téléchargement automatique : demander le PDF au propriétaire.

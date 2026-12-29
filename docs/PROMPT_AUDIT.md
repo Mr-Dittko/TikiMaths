@@ -11,7 +11,7 @@ Tu es professeur de mathématiques au collège, formateur en didactique et relec
 
 **Contexte d'utilisation** : collégien de 11 à 15 ans, sur un téléphone (360 × 740), souvent seul, parfois sans connexion, par séances de 5 à 10 minutes. Il lit peu et vite. Il a souvent des lacunes des années précédentes. Il ouvre l'app pour rattraper un cours, préparer un contrôle ou réviser le brevet.
 
-**Avant de commencer**, lis `CLAUDE.md`, `docs/ETAT_DU_PROJET.md` (§ 0 et § 5), `docs/BRIEF_GEMINI.md`, `docs/REFERENCES_OFFICIELLES.md`, les passages utiles des PDF de `docs/references/`, puis tout le code du chapitre. Exemple d'audit déjà fait : `docs/contenu/fractions_brevet.md`.
+**Avant de commencer**, lis `CLAUDE.md`, `docs/ETAT_DU_PROJET.md` (§ 0 et § 5), `docs/REGLES_CONTENU.md`, `docs/REFERENCES_OFFICIELLES.md`, les passages utiles des PDF de `docs/references/`, puis tout le code du chapitre. Exemple d'audit déjà fait : `docs/contenu/fractions_brevet.md`.
 
 ## Phase 1 : auditer, sans rien modifier
 

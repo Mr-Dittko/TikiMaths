@@ -1,6 +1,6 @@
 # Puissances, lot 3 : 3e (pu9 à pu13), évaluations, fiche mémo, lexique, intégré le 29/12/2026 (build 129)
 
-**Écrit par Claude** d'après `puissances_decoupage.md` (accord du propriétaire, 29/12/2026), puis relu une 2e fois avec `docs/PROMPT_VERIF_GEMINI.md`. Texte final dans le code : `js/2-course-puis3.js` (cours, fiche mémo `pum`), `js/2-puis3.js` (exercices), `js/2-puis-games.js` (`EXTRA` : cartes de 3e), `js/2-lexicon.js`.
+**Écrit par Claude** d'après `puissances_decoupage.md` (accord du propriétaire, 29/12/2026), puis relu une 2e fois avec `docs/PROMPT_RELECTURE.md`. Texte final dans le code : `js/2-course-puis3.js` (cours, fiche mémo `pum`), `js/2-puis3.js` (exercices), `js/2-puis-games.js` (`EXTRA` : cartes de 3e), `js/2-lexicon.js`.
 
 ## Choix faits
 - **pu9** : définition par l'inverse, a différent de 0. On montre que (1/2)⁻¹ = 2 : le résultat n'est pas toujours plus petit que 1.
