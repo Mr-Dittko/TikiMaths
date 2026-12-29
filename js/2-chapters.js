@@ -116,11 +116,15 @@ const CHAPTERS = {
     // 3e : cinq rappels de 4e, puis pu9 à pu13
     evalByGrade: { 4: ['a3', 'b4', 'b5', 'b6', 'b8', ['a9', 'b9'], 'a10', ['b11', 'c11'], 'b12', 'b13'].map(k => ({ puis: k })) } },
 
-  // Trigonométrie : 4e (co1 à co8 en ligne ; la 3e, la fiche mémo et les évaluations arrivent avec le lot 3). `eval` vide = étape masquée
+  // Trigonométrie : 4e (co1 à co8) et 3e (co9 à co12)
   trig: { id: 'trig', icon: '📏', title: 'Trigonométrie', tagline: 'Cosinus, sinus, tangente', grade: 3, skill: 'trigonometrie', lessons: [],
     manip: [{ type: 'trigAdj', title: 'Touche le côté adjacent !', text: '4e : repère-le dans toutes les positions.' },
-      { type: 'trigOp', title: 'Multiplier ou diviser ?', text: '4e : 10 cartes, 9 réussites pour gagner.' }],
-    eval: [] }
+      { type: 'trigOp', title: 'Multiplier ou diviser ?', text: '4e : 10 cartes, 9 réussites pour gagner.' },
+      { type: 'trigSct', title: 'Cosinus, sinus ou tangente ?', text: '3e : choisis la bonne relation, 10 cartes.' }],
+    evalGrade: 3,
+    eval: ['a1', ['a2', 'b2'], 'a3', 'a4', 'a5', 'b5', 'a6', 'a7', 'a8', 'c8'].map(k => ({ trig: k })),
+    // 3e : quatre rappels de 4e, puis co9 à co12
+    evalByGrade: { 4: ['a4', 'a5', ['a6', 'a7'], 'a8', 'a9', 'a10', 'd10', 'a11', 'a12', 'c12'].map(k => ({ trig: k })) } }
 };
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));

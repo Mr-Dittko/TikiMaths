@@ -28,7 +28,7 @@ UI.screens.cours = function (id) {
 
 // Question de quiz : statique { p, c[4], a, e } (choix mélangés) ou description générée
 UI.quizItem = it => {
-  if (it.p) { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); const many = Array.isArray(it.a); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: many ? -1 : order.indexOf(it.a), answers: many ? it.a.map(x => order.indexOf(x)) : null, explain: it.e, figure: it.fig || null, calc: !!it.calc }; }
+  if (it.p) { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); const many = Array.isArray(it.a); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: many ? -1 : order.indexOf(it.a), answers: many ? it.a.map(x => order.indexOf(x)) : null, explain: it.e, figure: it.fig || null, calc: it.calc || false }; }
   return Chapters.make(it);
 };
 
@@ -67,7 +67,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       body.push(block('retain', '✍️ Au cahier', [h('p', { class: 'muted small', text: 'Prends ton cahier : écris le titre, puis recopie ce bilan en entier.' }), tp.p, pg.fig ? tp.barEl : null, cahBtns]));
       if (written) unlock();
     } else {
-      body.push(block(pg.k, pg.title, [tp.p, tp.barEl, pg.calc ? UI.calcBtn() : null]));
+      body.push(block(pg.k, pg.title, [tp.p, tp.barEl, pg.calc ? UI.calcBtn(pg.calc) : null]));
       if (pg.k === 'goal') body.unshift(h('div', { class: 'tiki-say' }, UI.tiki('point')));
       unlock();
     }
@@ -80,7 +80,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     };
     // si ça ne tient plus à l'écran, les premières étapes se replient (on garde les dernières)
     const draw = () => { all = false; paint(); if (at && shown >= at && !figEl.className.includes('arrowon')) figEl.className += ' arrowon'; while (!UI.fits() && from < shown - 1) { from++; paint(); } if (shown >= pg.steps.length) unlock(); };
-    body.push(block('discover', '✍️ ' + pg.title, [pg.intro ? h('p', { html: pg.intro }) : null, pg.bar ? UI.barBox(pg.bar, 'full') : figEl, box, pg.calc ? UI.calcBtn() : null])); draw();
+    body.push(block('discover', '✍️ ' + pg.title, [pg.intro ? h('p', { html: pg.intro }) : null, pg.bar ? UI.barBox(pg.bar, 'full') : figEl, box, pg.calc ? UI.calcBtn(pg.calc) : null])); draw();
   } else if (pg.t === 'lesson') {
     body.push(block('discover', pg.title, [h('p', { html: pg.html }), h('button', { class: 'btn', text: '▶ Lancer la manipulation', onclick: () => UI.go('lesson', MethodKit.sample(pg.k), c.method, done => { if (done) Chapters.markLesson(id, pg.k); UI.go('courseLesson', id, lid, done ? i + 1 : i); }) })]));
     unlock();
@@ -207,7 +207,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       countEl = h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` });
       const figEl = q.figure ? UI.figure(q.figure) : null;   // dessin de l’énoncé (balance)
       const short = pg.grid || (q.answers || q.prompt.length > 80) && q.choices.every(t => t.length <= (q.answers ? 12 : 6));   // longue question, réponses courtes : 2 colonnes
-      box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), ...[figEl, many ? h('p', { class: 'muted small multi-hint', text: 'Coche toutes les bonnes réponses.' }) : null, q.calc ? UI.calcBtn() : null, h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), valider, fb].filter(Boolean));
+      box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), ...[figEl, many ? h('p', { class: 'muted small multi-hint', text: 'Coche toutes les bonnes réponses.' }) : null, q.calc ? UI.calcBtn(q.calc) : null, h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), valider, fb].filter(Boolean));
       if (k) { if (figEl && !UI.fits()) figEl.className += ' wfig'; UI.tighten(); UI.squeeze([countEl]); }   // question suivante : la page est déjà affichée, on peut mesurer
     };
     body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();
@@ -344,5 +344,5 @@ UI.writeExo = function (q, subs, unlock) {
     if (!UI.fits() && zone.parentNode && !/wtight/.test(zone.parentNode.className)) zone.parentNode.className += ' wtight';   // en dernier : touches à 44 px, marges réduites
   };
   show();
-  return [prompt, fig, q.calc ? UI.calcBtn() : null, zone].filter(Boolean);
+  return [prompt, fig, q.calc ? UI.calcBtn(q.calc) : null, zone].filter(Boolean);
 };

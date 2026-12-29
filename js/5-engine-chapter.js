@@ -126,7 +126,7 @@ const Chapters = {
     qs.forEach(q => { delete q.input; });   // test rapide : 4 choix
     if (qs.length < n) {
       const all = L.pages.filter(p => p.t === 'quiz' && p.title !== 'Rappel').flatMap(p => p.qs).filter(q => q.p && !Array.isArray(q.a));
-      qs = all.sort(() => Math.random() - 0.5).slice(0, n).map(it => { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: order.indexOf(it.a), explain: it.e, figure: it.fig || null, calc: !!it.calc }; });
+      qs = all.sort(() => Math.random() - 0.5).slice(0, n).map(it => { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: order.indexOf(it.a), explain: it.e, figure: it.fig || null, calc: it.calc || false }; });
     }
     return qs.length < n ? [] : qs;
   },

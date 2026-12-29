@@ -1,5 +1,6 @@
 /* ===== 2 · DATA JEU « TOUCHE LE CÔTÉ ADJACENT » (trigonométrie) : un triangle rectangle tourné, un angle aigu marqué. Aucun DOM. Côtés et doigt : PythGames. ===== */
-/* Et JEU « MULTIPLIER OU DIVISER ? » : k = 'M' (on cherche le côté adjacent) ou 'D' (on cherche l'hypoténuse) ; sept cartes avec une figure, puis trois sans figure. */
+/* Et JEU « MULTIPLIER OU DIVISER ? » : k = 'M' (on cherche le côté adjacent) ou 'D' (on cherche l'hypoténuse) ; sept cartes avec une figure, puis trois sans figure.
+   Et JEU « COSINUS, SINUS OU TANGENTE ? » (3e) : même déroulement, trois réponses. */
 const TrigGames = {
   // Nouveau triangle, orienté autrement que le précédent, avec un angle marqué
   tri(prev) { return { ...PythGames.tri(prev), mark: LitKit._p(['P', 'Q']) }; },
@@ -24,5 +25,19 @@ const TrigGames = {
     let ks; do { ks = LitKit._mix([...'MMMMMDDDDD']); } while (ks.some((k, i) => i > 2 && [1, 2, 3].every(j => ks[i - j] === k)) || new Set(ks.slice(7)).size < 2);
     return ks.map((k, i) => this.opCard(k, this.STAGES[i]));
   },
+  // ---------- Cosinus, sinus ou tangente ? ----------
+  // k = 'cos', 'sin' ou 'tan' ; on cherche une longueur ou (ang) un angle
+  sctCard(k, stage, ang) {
+    const K = TrigKit, text = stage === 'text', o = ang ? K._ang3(k) : K._long3(k), T = ang ? K._t11(o) : K._t10(o), fig = ang ? K._fig11(o, T) : K._fig10(o, T), S = ang ? [T.n, T.d] : [T.known, T.find];
+    return { k, stage, ang, T, S, lines: [ang ? `${k}(${T.X}) = ${T[T.n]} ÷ ${T[T.d]}` : K._line10(o, T)], fig: text ? null : fig, back: K.fig({ ...fig.tri, col: 'opp' }),
+      t: K.tie(`${text ? `Le triangle ${T.name} est rectangle en ${T.R}. On connaît ${ang ? `${T[S[0]]} et ${T[S[1]]}` : `${T[S[0]]} et l’angle ${T.X}`}. ` : ''}On cherche ${ang ? `l’angle ${T.X}` : T[S[1]]}.`) };
+  },
+  // Dix cartes : trois ou quatre de chaque sorte, les trois sortes parmi les cartes sans figure, jamais plus de deux de suite, trois angles
+  sctDeck() {
+    let ks; do { ks = LitKit._mix(['cos', 'cos', 'cos', 'sin', 'sin', 'sin', 'tan', 'tan', 'tan', LitKit._p(['cos', 'sin', 'tan'])]); } while (ks.some((k, i) => i > 1 && ks[i - 1] === k && ks[i - 2] === k) || new Set(ks.slice(7)).size < 3);
+    const ang = new Set([...LitKit._mix([0, 1, 2, 3, 4, 5, 6]).slice(0, 2), LitKit._p([7, 8, 9])]);
+    return ks.map((k, i) => this.sctCard(k, this.STAGES[i], ang.has(i)));
+  },
+  sctWhy(c) { return TrigKit._why9(c.T, c.k); },
   opWhy(c) { return c.k === 'M' ? `[${c.F}] est le côté adjacent : on multiplie par le cosinus.` : `[${c.F}] est l’hypoténuse : on divise par le cosinus.`; }
 };

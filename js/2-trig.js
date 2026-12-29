@@ -12,7 +12,12 @@ const TrigKit = {
   _side(x, y) { return [x, y].sort().join(''); },
   fig(o) { return PythKit.triFig(o); },
   // Figure d'un exercice : le triangle est tourné tant que deux textes se touchent
-  spin(o) { const f = this.fig(o); for (let i = 0; i < 60 && PythKit.labels(f.tri).clash; i++) { f.tri.r = 15 * this._i(0, 23); f.tri.s = this._p([1, -1]); } return f; },
+  // De préférence, la mesure de l'angle est écrite dans le triangle (`out` = dehors)
+  spin(o) {
+    const f = this.fig(o); let ok = null;
+    for (let i = 0; i < 90; i++) { const l = PythKit.labels(f.tri); if (!l.clash) { if (!l.out) return f; ok = ok || { ...f.tri }; } if (i > 45 && ok) break; f.tri.r = 15 * this._i(0, 23); f.tri.s = this._p([1, -1]); }
+    if (ok) f.tri = ok; return f;
+  },
 
   // Triangle rectangle au hasard, avec un angle aigu étudié. l = { adj, opp } pour un dessin à l'échelle.
   // → { name, R, X angle étudié, Y autre angle aigu, adj, opp, hyp (noms des côtés), t = dessin }

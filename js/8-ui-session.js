@@ -60,7 +60,7 @@ UI.screens.session = function () {
     promptEl,
     figEl,
     q.isReview ? h('p', { class: 'muted small', text: '↻ Une question à revoir' }) : null,
-    q.calc ? UI.calcBtn() : null,
+    q.calc ? UI.calcBtn(q.calc) : null,
     typed ? row : h('div', { class: 'choices' }, btns),
     typed ? msg : null,
     fb));

@@ -43,6 +43,7 @@ const Review = {
     [...CHAPTERS.thales.eval, ...CHAPTERS.thales.evalByGrade[4]].forEach((sp, i) => add('thales', `chap.eval.thal.${i}`, `Thalès · Évaluation : modèle E${4 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     [...CHAPTERS.puis.eval, ...CHAPTERS.puis.evalByGrade[4]].forEach((sp, i) => add('puis', `chap.eval.puis.${i}`, `Puissances · Évaluation : modèle E${4 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.puis.manip.forEach((m, i) => add('puis', `chap.manip.puis.${i + 1}`, `Puissances · Manipulation : ${m.title}`, { text: m.text }));
+    [...CHAPTERS.trig.eval, ...CHAPTERS.trig.evalByGrade[4]].forEach((sp, i) => add('trig', `chap.eval.trig.${i}`, `Trigonométrie · Évaluation : modèle E${4 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.trig.manip.forEach((m, i) => add('trig', `chap.manip.trig.${i + 1}`, `Trigonométrie · Manipulation : ${m.title}`, { text: m.text }));
     CHAPTERS.thales.manip.forEach((m, i) => add('thales', `chap.manip.thales.${i + 1}`, `Thalès · Manipulation : ${m.title}`, { text: m.text }));
     const seen = new Set();

@@ -33,7 +33,7 @@ UI.screens.evalIntro = function (id) {
 UI.screens.eval = function () {
   const h = UI.h, E = Evaluation.cur;
   if (!E) return UI.go('chapters');
-  const q = Evaluation.question(), calc = q.calc ? UI.calcBtn() : null;
+  const q = Evaluation.question(), calc = q.calc ? UI.calcBtn(q.calc) : null;
   if (UI.closeCalc) UI.closeCalc();
   const build = () => {
     const last = !Evaluation.hasNext(), p = E.picks[E.i];
@@ -79,7 +79,7 @@ UI.screens.evalReview = function (id, i, k = 0, fresh) {
     h('div', { class: 'ev-item ' + (it.ok ? 'ok' : 'ko') },
       h('strong', { text: `${it.ok ? '✅ Réussie' : '❌ Ratée'}` }), h('p', { class: 'prompt', html: it.p }),
       it.fig ? UI.figure(it.fig) : null,
-      h('p', { text: it.ok ? `Ta réponse : ${it.g}` : `Ta réponse : ${it.g} — Bonne réponse : ${it.c}` }),
+      h('p', { text: it.ok ? `Ta réponse : ${it.g}` : `Ta réponse : ${it.g} — Bonne réponse : ${it.c}` }),
       it.e ? h('p', { class: 'explain', html: it.e }) : null,
       it.ok ? null : UI.reviseBtn(it.ref, () => UI.go('evalReview', id, i, k, fresh))),
     h('div', { class: 'pagefoot' }, h('div', { class: 'row' },

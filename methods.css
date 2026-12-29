@@ -554,3 +554,4 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .lp .list.sk.duo.serre { gap:5px 8px; } .lp .list.sk.duo.serre .card.skrow { min-height:54px; padding:1px 10px; }
 .lp .wtight .btn.calcbtn { margin:2px 0; }
 .lp.lex.themes .lexchips { gap:5px; margin:3px 0; } .lp.lex.themes .lexchips .rv-tag { margin:0; padding:4px 9px; min-height:44px; font-size:1rem; } .lp.lex.themes h2 { margin:4px 0; }
+.calckeys.full .calckey.eq { grid-column:span 3; }

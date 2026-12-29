@@ -1,7 +1,7 @@
 /* ===== 2 · DATA COURS « TRIGONOMÉTRIE » : 4e, co1 à co4 (côté adjacent, cosinus, calculatrice, calculer un angle). Notes : docs/contenu/trigonometrie_lot1.md ===== */
 // Rédaction : « Je sais que… J'utilise… Je conclus… ». Le triangle change à chaque exemple ; il reste le même à l'intérieur d'un exemple.
 // `see`, `walk`, `proof`, `trap` = listes d'écrans ; `more` : modèles ajoutés à la série ; `write` : pages « À toi » avec réponse à écrire ; `wide` : choix longs, une colonne ; `calc` : bouton de la calculatrice sur les pages d'exemple
-const TrigLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig, calc]) => ({ p, c, a: a || 0, e, ...(fig ? { fig } : {}), ...(calc ? { calc: true } : {}) }), F = (fig, calc) => ({ ...(fig ? { fig } : {}), ...(calc ? { calc: true } : {}) }), W = d.write || [false, false]; return { id, level, title, goal, pages: [
+const TrigLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig, calc]) => ({ p, c, a: a || 0, e, ...(fig ? { fig } : {}), ...(calc ? { calc } : {}) }), F = (fig, calc) => ({ ...(fig ? { fig } : {}), ...(calc ? { calc } : {}) }), W = d.write || [false, false]; return { id, level, title, goal, pages: [
   { t: 'text', k: 'goal', html: d.aim },
   { t: 'quiz', title: 'Rappel', grid: true, qs: d.recall.map(Q) },
   ...d.see.map(([title, html, fig, calc]) => ({ t: 'text', k: 'discover', title, html, ...F(fig, calc) })),

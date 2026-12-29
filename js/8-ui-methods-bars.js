@@ -103,7 +103,7 @@ Object.assign(UI, {
     let o = path([R, P, Q], 'pyt') + (two ? path(t.duo ? [P, Q, X] : [R, P, X], 'pyt py2t') : '');
     if (t.wall) o += line(R, P, 'pyground') + line(R, Q, 'pyground') + line(P, Q, 'pyladder');   // mur et sol, échelle
     if (t.rect) { const D = [P[0] + Q[0] - R[0], P[1] + Q[1] - R[1]]; o += line(P, D, 'pydash') + line(Q, D, 'pydash'); if (typeof t.rect === 'string') { const [x, y] = unit(D[0] - R[0], D[1] - R[1]); o += `<text class="pyn" x="${f(D[0] + 13 * x)}" y="${f(D[1] + 13 * y + 5)}">${t.rect}</text>`; } }   // rectangle complété
-    if (t.col) o += line(P, Q, 'ths ths2') + line(R, t.mark === 'Q' ? Q : P, 'ths ths1');   // hypoténuse et côté adjacent à l'angle marqué
+    if (t.col) o += line(P, Q, 'ths ths2') + line(R, t.mark === 'Q' ? Q : P, 'ths ths1') + (t.col === 'opp' ? line(R, t.mark === 'Q' ? P : Q, 'ths ths3') : '');   // hypoténuse, côté adjacent à l'angle marqué, et côté opposé en 3e
     if (t.pick !== undefined) { const good = t.good || 0; if (t.pick !== good) o += line(...sides[t.pick].slice(0, 2), 'pyko'); o += line(...sides[good].slice(0, 2), 'pyok'); }
     if (t.mark) {   // angle aigu marqué : un arc, puis sa mesure
       const [A, B] = t.mark === 'Q' ? [Q, P] : [P, Q], u = unit(R[0] - A[0], R[1] - A[1]), v = unit(B[0] - A[0], B[1] - A[1]), c = lab ? lab.arc : 26, at = k => `${f(A[0] + c * k[0])} ${f(A[1] + c * k[1])}`;

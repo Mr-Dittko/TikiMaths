@@ -59,18 +59,18 @@ const PythKit = {
     for (const mode of [0, 1]) {
       const names = p.slice(0, 3).map((q, i) => { let [x, y] = U(q[0] - g[0], q[1] - g[1]); if (mode && Math.abs(x) > 0.3) { x = Math.sign(x); y = 0; } return box(t.n[i], q[0] + 13 * x, q[1] + 13 * y, true); }), put = [...names]; let bad = 0;
       const tags = [[P, Q, 'PQ'], [R, P, 'RP'], [R, Q, 'RQ']].filter(([, , k]) => t.len && t.len[k]).map(([a, b, k]) => { let r; for (const more of [0, 6, 12]) for (const at of [0.5, 0.42, 0.58, 0.35, 0.65]) { const z = tag(a, b, t.len[k], at, more); if (!r) r = z; if (view(z) && !put.some(o => hit(o, z)) && !pts(z).some(q => inside(...q))) { put.push(z); return z; } } bad++; put.push(r); return r; });
-      let ang = null, arc = 26;
+      let ang = null, arc = 26, out = false;
       if (t.mark) {
         const [A, B] = t.mark === 'Q' ? [Q, P] : [P, Q], a = U(R[0] - A[0], R[1] - A[1]), b = U(B[0] - A[0], B[1] - A[1]), w = U(a[0] + b[0], a[1] + b[1]), tan = Math.tan(Math.acos(Math.min(1, a[0] * w[0] + a[1] * w[1])));
         arc = Math.min(26, 0.45 * D(R, A));
         if (t.mt) { const z = box(t.mt, 0, 0), need = arc + 4 + z.w * Math.abs(w[0]) + z.h * Math.abs(w[1]), old = Math.max(arc + 14, (t.mt === '?' ? 11 : 18) / tan);
-          const fit = l => { const o = { ...z, x: A[0] + l * w[0], y: A[1] + l * w[1] }; return !hit(o, corner) && pts(o).every(q => inside(...q, 1)) ? o : null; };
+          const fit = l => { const o = { ...z, x: A[0] + l * w[0], y: A[1] + l * w[1] }; return !hit(o, corner) && pts(o).every(q => inside(...q, 1)) && l < Math.min(D([o.x, o.y], R), D([o.x, o.y], B)) ? o : null; };   // plus près de son sommet que des autres
           ang = old < 64 ? fit(old) : null; for (let l = need; !ang && l < 64; l += 2) ang = fit(l);   // sur la bissectrice, dans le triangle, pas trop loin de l'arc
-          for (const S of [R, B]) for (const more of [0, 6, 12]) for (const l of [16, 22, 28]) if (!ang) { const o = tag(A, S, t.mt, l / D(A, S), more); if (view(o) && !put.some(q => hit(q, o)) && !pts(o).some(q => inside(...q))) ang = o; }   // sinon dehors, tout près de l'arc
+          for (const S of [R, B]) for (const more of [0, 6, 12]) for (const l of [16, 22, 28]) if (!ang) { const o = tag(A, S, t.mt, l / D(A, S), more); if (view(o) && !put.some(q => hit(q, { ...o, w: o.w + 8, h: o.h + 5 })) && !pts(o).some(q => inside(...q))) { ang = o; out = true; } }   // sinon dehors, tout près de l'arc
           if (!ang) { ang = { ...z, x: A[0] + old * w[0], y: A[1] + old * w[1] }; bad++; } }
       }
       if (names.some((a, i) => !view(a) || names.some((b, j) => i < j && hit(a, b)))) bad++;
-      const o = { names, tags, ang, arc, corner: c, clash: bad > 0 }; if (!best || (best.clash && !o.clash)) best = o; if (!best.clash) break;
+      const o = { names, tags, ang, arc, corner: c, out, clash: bad > 0 }; if (!best || (best.clash && !o.clash)) best = o; if (!best.clash) break;
     }
     return best;
   },
@@ -82,7 +82,7 @@ const PythKit = {
     if (f.puz) return { corners: 'Grand carré de côté a plus b. Un triangle rectangle identique dans chaque coin, et au centre un quadrilatère de côté c.', angles: 'Même grand carré. Sur le bord du haut, trois angles se suivent : un angle aigu, l’angle du quadrilatère, puis l’autre angle aigu.',
       move: 'Trois triangles glissent dans le grand carré. L’espace libre devient deux carrés d’aires a² et b².', end: 'Grand carré avec les quatre triangles rangés en deux rectangles. L’espace libre forme deux carrés d’aires a² et b².' }[f.puz];
     if (f.tri) { const t = f.tri, l = t.len || {}, [R, P, Q] = t.n, S = { RP: R + P, RQ: R + Q, PQ: P + Q };
-      return `Triangle ${[...t.n].sort().join('')}.${t.code ? ` Le petit carré de l’angle droit est au sommet ${R}.` : ''}${Object.keys(S).filter(k => l[k]).map(k => ` ${S[k]} : ${l[k] === '?' ? 'longueur à trouver' : l[k]}.`).join('')}${t.mark ? ` L’angle ${t.n[t.mark === 'P' ? 1 : 2]} est marqué${t.mt ? (t.mt === '?' ? ' : mesure à trouver' : ` : ${t.mt}`) : ''}.` : ''}${t.col ? ` En bleu, trait plein : ${S[t.mark === 'P' ? 'RP' : 'RQ']}. En vert, tirets : ${S.PQ}.` : ''}${t.duo ? this._more(`Triangle ${P}${Q}${t.duo.n}, rectangle en ${Q}, construit sur ${this._seg(P, Q)}.`, [[Q + t.duo.n, t.duo.qd], [P + t.duo.n, t.duo.pd]]) : ''}${t.ext ? this._more(`${Q}, ${R} et ${t.ext.n} sont alignés. Triangle ${t.ext.n}${R}${P}.`, [[R + t.ext.n, t.ext.rb], [P + t.ext.n, t.ext.pb]]) : ''}`; }
+      return `Triangle ${[...t.n].sort().join('')}.${t.code ? ` Le petit carré de l’angle droit est au sommet ${R}.` : ''}${Object.keys(S).filter(k => l[k]).map(k => ` ${S[k]} : ${l[k] === '?' ? 'longueur à trouver' : l[k]}.`).join('')}${t.mark ? ` L’angle ${t.n[t.mark === 'P' ? 1 : 2]} est marqué${t.mt ? (t.mt === '?' ? ' : mesure à trouver' : ` : ${t.mt}`) : ''}.` : ''}${t.col ? ` En bleu, trait plein : ${S[t.mark === 'P' ? 'RP' : 'RQ']}. En vert, tirets : ${S.PQ}.${t.col === 'opp' ? ` En points : ${S[t.mark === 'P' ? 'RQ' : 'RP']}.` : ''}` : ''}${t.duo ? this._more(`Triangle ${P}${Q}${t.duo.n}, rectangle en ${Q}, construit sur ${this._seg(P, Q)}.`, [[Q + t.duo.n, t.duo.qd], [P + t.duo.n, t.duo.pd]]) : ''}${t.ext ? this._more(`${Q}, ${R} et ${t.ext.n} sont alignés. Triangle ${t.ext.n}${R}${P}.`, [[R + t.ext.n, t.ext.rb], [P + t.ext.n, t.ext.pb]]) : ''}`; }
     return EqKit.figText(f);
   },
   _more(t, l) { return ` ${t}${l.filter(x => x[1]).map(([k, v]) => ` ${k} : ${v === '?' ? 'longueur à trouver' : v}.`).join('')}`; },
