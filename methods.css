@@ -565,3 +565,5 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 /* Repère complet (fonctions, 3e) : les nombres restent lisibles par-dessus la courbe */
 .mgraph .plane text { font-size:12.5px; fill:var(--ink, currentColor); paint-order:stroke; stroke:var(--card); stroke-width:3px; } .mgraph .plane .nm { font-size:15px; }
 .mgraph .multi polyline:nth-of-type(1) { stroke:var(--th1); } .mgraph .multi polyline:nth-of-type(2) { stroke:var(--th2); } .mgraph .multi polyline:nth-of-type(3) { stroke:var(--th3); }
+/* Tableur : lettres et numéros grisés, cellule de la formule encadrée */
+.lp .thtab.sheet :is(th, td), .thtab.sheet :is(th, td) { padding:4px 6px; min-width:32px; height:30px; } .thtab.sheet th { background:var(--line); color:var(--ink, currentColor); font-weight:600; min-width:26px; } .thtab.sheet td.hit { outline:3px solid var(--accent); outline-offset:-3px; }

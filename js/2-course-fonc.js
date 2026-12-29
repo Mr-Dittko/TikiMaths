@@ -1,7 +1,7 @@
 /* ===== 2 · DATA COURS « FONCTIONS » : 4e, fn1 à fn4 (lire un graphique, écrire une formule, tableau de valeurs, tracer). Notes : docs/contenu/fonctions_lot1.md ===== */
 // En 4e, le vocabulaire des fonctions n'est pas encore donné : on dit « en fonction de » et « valeur », jamais « image », « antécédent » ni f(x).
 // Même gabarit que les autres chapitres : `see`, `walk`, `proof`, `trap` = listes d'écrans ; `more` : modèles ajoutés à la série ; `write` : réponse à écrire ; `wide` : choix longs, une colonne
-const FoncLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig]) => ({ p, c, a: a || 0, e, ...(fig ? { fig } : {}) }), F = fig => (fig ? { fig } : {}), W = d.write || [true, true]; return { id, level, title, goal, pages: [
+const FoncLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig]) => ({ p, c, a: a || 0, e, ...(fig ? { fig } : {}) }), F = fig => (fig ? { fig } : {}), W = d.write || [true, true]; return { id, level, title, goal, ...(d.optional ? { optional: true } : {}), pages: [
   { t: 'text', k: 'goal', html: d.aim },
   { t: 'quiz', title: 'Rappel', grid: true, qs: d.recall.map(Q) },
   ...d.see.map(([title, html, fig]) => ({ t: 'text', k: 'discover', title, html, ...F(fig) })),

@@ -177,7 +177,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const promptEl = h('p', { class: 'prompt', html: q.prompt }), setPrompt = () => {
       if (!subs) return;
       const cur = subs[si]; frin = cur.answer ? UI.fracInput(cur.answer, submit) : null;
-      promptEl.innerHTML = UI.fracs(`${q.prompt}<br><strong>${cur.t}</strong>`);
+      promptEl.innerHTML = UI.fracs(`${q.long || q.prompt}${/<\/table>$/.test(q.long || '') ? '' : '<br>'}<strong>${cur.t}</strong>`);   // `long` : énoncé sans sa question finale
       row.className = 'answer-row' + (frin ? ' has-frin' : inRow ? ' inrow' : '');
       row.hidden = false; go.hidden = !!cur.choices;
       if (cur.choices) { row.className = 'answer-row two' + (!pg.grid && cur.choices.some(t => t.length > 14) ? ' one' : ''); row.replaceChildren(...cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => submit(n) }))); return; }

@@ -1,6 +1,6 @@
 # Chapitre Fonctions : découpage (4e et 3e)
 
-> **Statut** : validé par le propriétaire le 29/12/2026 (« OK pour le découpage »). Lot 1 (fn1 à fn4) en ligne, build 140. Lot 2 (fn5 à fn9) en ligne, build 141. Lot 3 (fn10 à fn12) en ligne, build 142 ; étape 1 de 3e coupée en deux (accord du propriétaire) : « Comprendre et calculer une image » (fn5, fn6), « Lire et calculer un antécédent » (fn7 à fn9). Leçons vues en classe : réponse encore attendue. Écrit par Claude, sans Gemini.
+> **Statut** : validé par le propriétaire le 29/12/2026 (« OK pour le découpage »). Lot 1 (fn1 à fn4) en ligne, build 140. Lot 2 (fn5 à fn9) en ligne, build 141. Lot 3 (fn10 à fn12) en ligne, build 142 ; étape 1 de 3e coupée en deux (accord du propriétaire) : « Comprendre et calculer une image » (fn5, fn6), « Lire et calculer un antécédent » (fn7 à fn9). Lot 4 (fn13 à fn18, fiche mémo, évaluation de 3e) en ligne, build 143. Leçons vues en classe : aucune (réponse du propriétaire, 29/12/2026). Écrit par Claude, sans Gemini.
 > **Fil conducteur** : une même situation se dit de quatre façons (formule, tableau, graphique, programme de calcul). On apprend à passer de l'une à l'autre.
 
 ## Leçons
@@ -23,7 +23,7 @@
 | fn15 | 3e | Utiliser un tableur | La formule =2*B1+1, puis on l'étire | ⑰ ⑱ |
 | fn16 | 3e, facultative | La courbe de la fonction carré | Tracer x ↦ x² et y lire les solutions de x² = a | ⑲ |
 | fn17 | 3e 🎓 | Brevet : deux fonctions | Exercice 2 du brevet 2026, en entier | ⑱ |
-| fn18 | 3e 🎓 | Brevet : situation concrète | Un graphique ou deux tarifs, tiré d'un sujet officiel (à choisir et à lire avant d'écrire) | ⑯ |
+| fn18 | 3e 🎓 | Brevet : situation concrète | Trois tarifs de cinéma (brevet, Amérique du Nord, 29 mai 2024, exercice 3) | ⑯ |
 
 ## Étapes (3e)
 1. **Image et antécédent** : fn5, fn6, fn7, fn8, fn9

@@ -9,7 +9,7 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 | `cq2.js` | pages « À toi » (étapes, mauvaises réponses) de l5/l10/l11/l12 | `[]` |
 | `cl.js` | hauteur des onglets de la liste du cours | 740 partout |
 | `gr.js` | liste du cours pour les 4 classes (3 onglets) | 740 partout |
-| `fonctions.js` | chapitre Fonctions, comme `trigo.js` : `l1` à `l12`, `x`, `y`, `e`, à lancer en parallèle ; dernier argument 4 = élève de 3e | `0 défaut(s) [] []` |
+| `fonctions.js` | chapitre Fonctions, comme `trigo.js` : `l1` à `l19` (l19 = fiche mémo), `x`, `y`, `e`, à lancer en parallèle ; dernier argument 4 = élève de 3e | `0 défaut(s) [] []` |
 | `cahier.js` | étagère, sommaires et tous les bilans du Cahier | `0 défaut(s) [] []` |
 | `daily.js` | « Mes 5 minutes » sur 12 jours, en 5e, 4e et 3e | `0 défaut(s) [] []` |
 | `sv2.js` | aller-retour du code de reprise dans un vrai navigateur | classe et leçons restaurées |

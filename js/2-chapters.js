@@ -125,10 +125,12 @@ const CHAPTERS = {
     eval: ['a1', ['a2', 'b2'], 'a3', 'a4', 'a13', ['a5', 'b5'], 'a6', 'a7', 'a8', 'c8'].map(k => ({ trig: k })),
     // 3e : quatre rappels de 4e, puis co9 à co12
     evalByGrade: { 4: ['a4', 'a5', ['a6', 'a7'], 'a8', 'a9', 'a10', 'd10', 'a11', 'a12', 'c12'].map(k => ({ trig: k })) } },
-  fonc: { id: 'fonc', icon: '📈', title: 'Fonctions', tagline: 'Graphique, formule, image et antécédent', grade: 3, skill: 'fonction', lessons: [],
+  fonc: { id: 'fonc', icon: '📈', title: 'Fonctions', tagline: 'Graphique, image, fonction affine, brevet', grade: 3, skill: 'fonction', lessons: [],
     manip: [{ type: 'foncMachine', title: 'La machine à nombres', text: '4e : envoie des nombres, trouve la formule.' }, { type: 'foncIa', title: 'Image ou antécédent ?', text: '3e : égalité, tableau, courbe. Choisis le bon mot.' }, { type: 'foncLine', title: 'À chaque droite sa fonction', text: '3e : trois droites, une formule. Choisis la bonne droite.' }],
     evalGrade: 3,
-    eval: ['a1', 'c1', ['d1', 'e1'], 'a2', 'c2', 'd2', 'a3', ['c3', 'd3'], ['a4', 'c4'], 'd4'].map(k => ({ fonc: k })) }
+    eval: ['a1', 'c1', ['d1', 'e1'], 'a2', 'c2', 'd2', 'a3', ['c3', 'd3'], ['a4', 'c4'], 'd4'].map(k => ({ fonc: k })),
+    // 3e : fn5 à fn15, et le brevet (fn16, facultative, n'y est pas)
+    evalByGrade: { 4: [['a5', 'c5'], ['a6', 'c6'], ['a7', 'c7'], ['a8', 'c8'], ['a9', 'e9'], ['a10', 'a11'], 'd12', ['a13', 'a18'], ['a14', 'd14', 'a17'], 'a15'].map(k => ({ fonc: k })) } }
 };
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
@@ -177,12 +179,12 @@ const COURSE_STEPS = {
   thales: { '4e': [['Théorème : calculer une longueur', ['th1', 'th2', 'th3']], ['Théorème : rédiger avec les fractions', ['th4', 'th5']], ['Réciproque : droites parallèles ou non ?', ['th6', 'th7']], ['Problèmes', ['th8']]] },
   puis: { '4e': [['Puissances de 10', ['pu1', 'pu2', 'pu3']], ['Notation scientifique', ['pu4', 'pu5', 'pu6']], ['Opérations sur les puissances', ['pu7', 'pu8']]] },
   trig: { '4e': [['Découvrir le cosinus', ['co1', 'co2', 'co3']], ['Calculer un angle', ['co4', 'co13']], ['Calculer une longueur', ['co5', 'co6', 'co7']], ['Problème', ['co8']]] },
-  fonc: { '3e': [['Comprendre et calculer une image', ['fn5', 'fn6']], ['Lire et calculer un antécédent', ['fn7', 'fn8', 'fn9']], ['Fonctions affines : tracer et lire la droite', ['fn10', 'fn11', 'fn12']]] }
+  fonc: { '3e': [['Comprendre et calculer une image', ['fn5', 'fn6']], ['Lire et calculer un antécédent', ['fn7', 'fn8', 'fn9']], ['Fonctions affines : tracer et lire la droite', ['fn10', 'fn11', 'fn12']], ['Résoudre un problème', ['fn13', 'fn14', 'fn15']], ['La fonction carré (facultatif)', ['fn16']]] }
 };
 // Titre court en haut des pages d'une leçon, quand le titre complet passerait sur deux lignes
-const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b' } };
+const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b', fn13: 'Trouver la fonction', fn14: 'Comparer', fn16: 'La fonction carré', fn17: 'Brevet : 2 fonctions', fn18: 'Brevet : trois tarifs' } };
 // Leçons de brevet : toujours à part, en évidence
-const BREVET = { frac: ['f17', 'f18'], prop: ['p20'], rel: ['r18'], lit: ['c23'], eq: ['e18'], pyth: ['py11'], thales: ['th12'], puis: ['pu13'], trig: ['co12'] };
+const BREVET = { frac: ['f17', 'f18'], prop: ['p20'], rel: ['r18'], lit: ['c23'], eq: ['e18'], pyth: ['py11'], thales: ['th12'], puis: ['pu13'], trig: ['co12'], fonc: ['fn17', 'fn18'] };
 const CHAPTERS_SOON = [];
 
 // Leçon à revoir après une erreur, pour les modèles qui ne sont pas ceux d'une page « À toi » (évaluations). Clé : « famille:modèle » ; liste = un identifiant par `o.k`

@@ -297,7 +297,8 @@ Object.assign(UI, {
       const dots = g.pts.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4"/>${p[2] ? `<text class="nm" x="${x(p[0]) + (x(p[0]) > W - 40 ? -6 : 7)}" y="${y(p[1]) + (p[3] ? 12 : -5)}" text-anchor="${x(p[0]) > W - 40 ? 'end' : 'start'}">${p[2]}</text>` : ''}`).join('');
       const names = `${g.yl ? `<text class="nm" x="2" y="12">${g.yl}</text>` : ''}${g.xl ? `<text class="nm" x="${W - R}" y="${H - 5}" text-anchor="end">${g.xl}</text>` : ''}`;
       const cross = g.cross ? `<path class="no" d="M${W - 30} 8l18 18m0-18l-18 18"/>` : '';
-      return `<svg viewBox="0 0 ${W} ${H}">${tiny}${grid}${axes}${guide}${lines}${dots}${marks}${names}${cross}</svg>`;
+      const tags = (g.ln || []).map(z => `<text class="nm" x="${x(z[0])}" y="${y(z[1]) + 5}" text-anchor="middle">${z[2]}</text>`).join('');   // droites nommées
+      return `<svg${g.ln ? ' class="multi"' : ''} viewBox="0 0 ${W} ${H}">${tiny}${grid}${axes}${lines}${guide}${dots}${marks}${names}${tags}${cross}</svg>`;
     };
     return `<div class="mbar mgraph${two ? ' two' : ''}" aria-hidden="true">${[].concat(bar.graph || bar.graphs).map(one).join('')}</div>`;
   },
@@ -305,7 +306,7 @@ Object.assign(UI, {
   // Plaque rectangulaire (à l'échelle) avec n carrés retirés dans les coins, une cote par côté
   methodCutHtml(c) {
     const k = Math.min(190 / c.w, 96 / c.h), W = c.w * k, H = c.h * k, s = Math.max(14, Math.min(H, W) * 0.24), X = 46, Y = 6, at = [[0, 0], [W - s, 0], [W - s, H - s], [0, H - s]].slice(0, c.n);
-    return `<div class="mbar mcut" aria-hidden="true"><svg viewBox="0 0 ${Math.round(W + 60)} ${Math.round(H + 26)}"><rect class="fg" x="${X}" y="${Y}" width="${W}" height="${H}"/>${at.map(([a, b]) => `<rect class="out" x="${X + a}" y="${Y + b}" width="${s}" height="${s}"/><text x="${X + a + s / 2}" y="${Y + b + s / 2 + 4}" text-anchor="middle">${c.mark}</text>`).join('')}<text x="${X + W / 2}" y="${Y + H + 16}" text-anchor="middle">${c.w} cm</text><text x="${X - 5}" y="${Y + H / 2 + 5}" text-anchor="end">${c.h} cm</text></svg></div>`;
+    return `<div class="mbar mcut" aria-hidden="true"><svg viewBox="0 0 ${Math.round(W + 60)} ${Math.round(H + 26)}"><rect class="fg" x="${X}" y="${Y}" width="${W}" height="${H}"/>${at.map(([a, b]) => `<rect class="out" x="${X + a}" y="${Y + b}" width="${s}" height="${s}"/><text x="${X + a + s / 2}" y="${Y + b + s / 2 + 4}" text-anchor="middle">${c.mark}</text>`).join('')}<text x="${X + W / 2}" y="${Y + H + 16}" text-anchor="middle">${c.lab ? c.lab[0] : c.w + ' cm'}</text><text x="${X - 5}" y="${Y + H / 2 + 5}" text-anchor="end">${c.lab ? c.lab[1] : c.h + ' cm'}</text></svg></div>`;
   },
 
   // Deux figures de même forme (schéma, pas à l'échelle) : longueurs au-dessous et à côté, opération au-dessus de la flèche
