@@ -1,7 +1,8 @@
 /* ===== 8 · UI SESSION : question + correction ===== */
 UI.screens.session = function () {
   const h = UI.h, S = Session, q = S.current();
-  if (!q) { UI.go(S.mode === 'daily' ? 'daily' : 'summary'); return; }
+  const after = S.mode === 'daily' ? 'daily' : S.mode === 'homework' ? 'homework' : 'summary';
+  if (!q) { UI.go(after); return; }
   UI.rv && UI.rv('sq.' + Review.hash(q.key || q.prompt), `Question de série (${q.cat || ''})`, `${Review.plain(q.prompt)} → bonne réponse : ${q.choices[q.answerIndex]}. ${Review.plain(q.explain)}`);
   const pct = Math.round((S.index() - 1) * 100 / S.total);
   const fb = h('div', { class: 'feedback', 'aria-live': 'polite' }), progEl = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }, h('div', { class: 'progress-fill', style: { width: pct + '%' } }));
@@ -23,7 +24,7 @@ UI.screens.session = function () {
   const go = typed ? h('button', { class: 'btn big alt', text: 'Valider', onclick: submit }) : null;
   const row = typed ? h('div', { class: 'answer-row has-frin' }, frin.el, go) : null;
 
-  const proceed = () => { S.next(); UI.go(S.current() ? 'session' : S.mode === 'daily' ? 'daily' : 'summary'); };
+  const proceed = () => { S.next(); UI.go(S.current() ? 'session' : after); };
   function correction(r, note) {
     fb.append(...[
       h('p', { class: 'verdict ' + (r.ok ? 'ok' : 'ko'), text: r.ok ? '✅ Bravo !' : '❌ Pas tout à fait' }),
@@ -33,7 +34,7 @@ UI.screens.session = function () {
       r.offer ? UI.methodOfferBlock(q, r.offer, proceed) : null,
       !r.ok && !r.offer && q.schema ? h('button', { class: 'link', text: '💡 Voir la méthode', onclick: () => UI.go('lesson', q.schema, q.method, () => proceed()) }) : null,
       r.ok ? null : UI.reviseBtn(q.ref, proceed),
-      h('button', { class: 'btn big', text: r.last ? (S.mode === 'daily' ? 'Continuer' : 'Voir le bilan') : 'Suivant', onclick: proceed })
+      h('button', { class: 'btn big', text: r.last ? (after === 'summary' ? 'Voir le bilan' : 'Continuer') : 'Suivant', onclick: proceed })
     ].filter(Boolean));
   }
   function answer(i) {

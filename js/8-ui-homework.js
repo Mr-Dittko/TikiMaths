@@ -1,0 +1,120 @@
+/* ===== 8 · UI HOMEWORK : « Travail de la classe » (carte d'accueil, travail de l'élève, code, préparation par le professeur). Règles : 5-engine-homework.js ===== */
+UI.hwTop = (title, back) => UI.h('header', { class: 'top' }, UI.h('h1', { text: title }), UI.h('button', { class: 'icon-btn', 'aria-label': 'Retour', text: '✕', onclick: back }));
+UI.hwLesson = k => { const x = Daily.lesson(k); return { title: x.L.title, chap: CHAPTERS[x.id].title }; };
+UI.hwPlural = n => `${n} leçon${n > 1 ? 's' : ''}`;
+
+// Carte(s) de l'accueil : une par travail
+UI.hwCards = function () {
+  const h = UI.h;
+  return Homework.active().map(w => {
+    const done = Homework.isDone(w), late = Homework.late(w), N = Homework.next(w), n = w.ks.length;
+    const title = done ? '✅ Travail terminé' : late ? 'Travail en retard' : `Pour ${Homework.soon(w.due)}`;
+    const sub = done ? `Pour ${Homework.soon(w.due)} · ${UI.hwPlural(n)}` : `${UI.hwPlural(Homework.count(w))} sur ${n} · ${late ? 'encore possible' : UI.hwLesson(N.k).title}`;
+    return h('button', { class: 'card mcard slim hwcard' + (done ? ' ok' : ''), onclick: () => UI.go('homework', w.c) },
+      done ? null : h('span', { class: 'card-icon', 'aria-hidden': 'true', text: '📌' }), h('span', { class: 'mc-name' }, h('strong', { text: title }), h('small', { text: sub })), h('span', { 'aria-hidden': 'true', text: '›' }));
+  });
+};
+
+// Le travail : ses leçons et ce qu'il reste à faire
+UI.screens.homework = function (c = UI._hw) {
+  const h = UI.h; Homework.record();
+  const w = Homework.get(c); if (!w) return UI.go('home');
+  UI._hw = c;
+  const done = Homework.isDone(w), late = Homework.late(w), N = Homework.next(w);
+  const rows = w.ks.map(k => { const r = w.res[k], L = UI.hwLesson(k), read = Daily.done(k);
+    return h('li', { class: r ? 'ok' : '' }, h('strong', { text: `${r ? '✅ ' : N.k === k ? '👉 ' : ''}${L.title}` }),
+      h('small', { text: r ? `${L.chap} · fait, ${r.ok} sur ${r.n}` : read ? `${L.chap} · encore ${CONFIG.HOMEWORK.QUESTIONS} questions` : `${L.chap} · leçon et questions` })); });
+  const go = () => {
+    const x = Daily.lesson(N.k);
+    if (N.t === 'lesson') { UI.lessonBack = null; return UI.go('courseLesson', x.id, x.lid, Chapters.pos(x.id, x.lid).at); }
+    if (Homework.start(N.k)) { UI.lastCats = null; UI.lastSerie = null; UI.serieBack = () => UI.go('homework', c); UI.go('session'); }
+  };
+  UI.show(h('div', { class: 'lp' }, UI.hwTop('Travail de la classe', () => UI.go('home')),
+    h('div', { class: 'center' }, UI.tiki(done ? 'celebrate' : 'happy'), h('p', { class: 'verdict' + (done ? ' ok' : ''), text: done ? 'Travail terminé !' : late ? `C’était pour le ${Homework.date(w.due)}` : `Pour ${Homework.soon(w.due)}` }),
+      done ? h('p', { text: `Pour le ${Homework.date(w.due)}` }) : late ? h('p', { text: `Tu peux encore le faire jusqu’au ${Homework.date(Homework.last(w))}.` }) : null),
+    h('ul', { class: 'dres' }, rows),
+    done ? null : h('button', { class: 'btn big', text: N.t === 'serie' ? `▶ Répondre aux ${CONFIG.HOMEWORK.QUESTIONS} questions` : Chapters.pos(...N.k.split(':')).at ? '▶ Continuer la leçon' : '▶ Commencer la leçon', onclick: go }),
+    h('button', { class: 'btn' + (done ? ' big' : ' alt'), text: 'Accueil', onclick: () => UI.go('home') }),
+    done ? null : h('button', { class: 'link', text: 'Retirer ce travail', onclick: () => { if (confirm('Retirer ce travail de l’accueil ? Tes leçons terminées restent enregistrées.')) { Homework.remove(c); UI.go('home'); } } })));
+  if (!UI.fits()) document.querySelector('.lp').className += ' dense';
+};
+
+// Réglages → Travail de la classe : entrer un code, ou en préparer un
+UI.screens.hwCode = function (tab = 'code') {
+  const h = UI.h, msg = h('p', { class: 'msg ko', role: 'status' });
+  const inp = h('input', { class: 'code hwin', type: 'text', 'aria-label': 'Code de la classe', placeholder: 'K7QM-4TZ9-WH2P', spellcheck: 'false', autocapitalize: 'characters', autocomplete: 'off' });
+  const see = () => { const r = Homework.parse(inp.value); if (r.ok) UI.go('hwAdd', r.w); else msg.textContent = r.error; };
+  inp.onkeydown = e => { if (e.key === 'Enter') see(); };
+  const paste = async () => { try { inp.value = (await navigator.clipboard.readText()).trim(); if (inp.value) see(); else msg.textContent = 'Rien à coller : copie d’abord le code.'; } catch (e) { inp.focus(); msg.textContent = 'Colle à la main : appui long dans la case.'; } };
+  const tabs = h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Travail de la classe' }, [['code', 'J’ai un code'], ['make', 'Préparer un travail']].map(([id, label]) => h('button', { class: 'choice' + (tab === id ? ' selected' : ''), 'aria-pressed': String(tab === id), text: label, onclick: () => UI.go('hwCode', id) })));
+  UI.show(h('div', { class: 'lp hwt' }, UI.hwTop('Travail de la classe', () => UI.go('settings')), tabs, tab === 'code' ? [
+    h('p', { text: 'Écris le code donné par ton professeur. Les tirets et les majuscules sont facultatifs.' }), inp,
+    h('button', { class: 'btn alt', text: '📋 Coller', onclick: paste }), h('button', { class: 'btn big', text: 'Voir le travail', onclick: see }), msg
+  ] : [
+    h('p', { text: `Pour les enseignants : choisis 1 à ${CONFIG.HOMEWORK.LESSONS} leçons et une date. L’app fabrique un code à donner aux élèves.` }),
+    h('p', { class: 'muted', text: 'Rien n’est envoyé : l’élève seul voit ce qu’il a fait.' }),
+    h('button', { class: 'btn big', text: 'Commencer', onclick: () => { UI._mk = { g: state.settings.grade, ks: [], due: '', tab: {} }; UI.go('hwGrade'); } })]));
+};
+
+// L'élève voit le travail avant de l'ajouter
+UI.screens.hwAdd = function (w) {
+  const h = UI.h, no = Homework.refuse(w), G = CONFIG.GRADE_LABELS, other = w.g !== state.settings.grade;
+  UI.show(h('div', { class: 'lp' }, UI.hwTop('Travail de la classe', () => UI.go('hwCode')),
+    h('div', { class: 'center' }, UI.tiki('happy'), h('p', { class: 'verdict', text: `Pour le ${Homework.date(w.due)}` }), h('p', { text: `Classe de ${G[w.g - 1]} · ${UI.hwPlural(w.ks.length)}` })),
+    h('ul', { class: 'dres' }, w.ks.map(k => { const L = UI.hwLesson(k); return h('li', null, h('strong', { text: L.title }), h('small', { text: L.chap })); })),
+    no ? h('p', { class: 'msg ko', role: 'status', text: no }) : [other ? h('p', { class: 'muted', text: `Ton app est réglée sur la classe de ${G[state.settings.grade - 1]}. Vérifie que ce code est bien pour toi.` }) : null,
+      h('button', { class: 'btn big', text: 'Ajouter à mon accueil', onclick: () => { if (Homework.add(w)) { UI.go('home'); UI.toast('Travail ajouté ✅'); } } })],
+    h('button', { class: 'btn alt', text: no ? 'Accueil' : 'Annuler', onclick: () => UI.go('home') })));
+  if (!UI.fits()) document.querySelector('.lp').className += ' dense';
+};
+
+// ---------- Professeur : classe, leçons, date, code ----------
+UI.screens.hwGrade = function () {
+  const h = UI.h, M = UI._mk; if (!M) return UI.go('hwCode', 'make');
+  UI.show(h('div', { class: 'lp' }, UI.hwTop('1. La classe', () => UI.go('hwCode', 'make')), h('p', { text: 'Pour quelle classe ?' }),
+    h('div', { class: 'list' }, CONFIG.GRADE_LABELS.map((label, i) => h('button', { class: 'btn big' + (M.g === i + 1 ? '' : ' alt'), text: label, onclick: () => { if (M.g !== i + 1) { M.g = i + 1; M.ks = M.ks.filter(k => Chapters.minGrade(Daily.lesson(k).L) <= M.g); } UI.go('hwPick'); } })))));
+};
+// Leçons d'un chapitre qu'on peut donner à cette classe
+UI.hwLessons = (id, g) => Chapters.seriesLessons(id).filter(L => Chapters.minGrade(L) <= g && Homework.can(`${id}:${L.id}`));
+UI.screens.hwPick = function () {
+  const h = UI.h, M = UI._mk; if (!M) return UI.go('hwCode', 'make');
+  const n = M.ks.length, ids = CHAPTER_ORDER.filter(id => UI.hwLessons(id, M.g).length);
+  UI.show(h('div', { class: 'lp' }, UI.hwTop('2. Les leçons', () => UI.go('hwGrade')), h('p', { text: `Classe de ${CONFIG.GRADE_LABELS[M.g - 1]} : ouvre un chapitre, puis coche ses leçons (${CONFIG.HOMEWORK.LESSONS} au maximum).` }),
+    h('div', { class: 'list tight two' }, ids.map(id => { const k = M.ks.filter(x => x.startsWith(id + ':')).length; return h('button', { class: 'choice serow' + (k ? ' selected' : ''), text: CHAPTERS[id].title + (k ? ` (${k})` : ''), onclick: () => UI.go('hwLessons', id) }); })),
+    n ? h('ul', { class: 'dres' }, M.ks.map(k => h('li', { class: 'ok' }, h('strong', { text: UI.hwLesson(k).title })))) : null,
+    h('button', { class: 'btn big', disabled: !n, text: n ? `Suivant (${UI.hwPlural(n)})` : 'Choisis au moins une leçon', onclick: () => UI.go('hwDate') })));
+  if (!UI.fits()) document.querySelector('.lp').className += ' dense';
+};
+UI.screens.hwLessons = function (id) {
+  const h = UI.h, M = UI._mk; if (!M) return UI.go('hwCode', 'make');
+  const all = UI.hwLessons(id, M.g), levels = all.length > 10 ? CONFIG.GRADE_LABELS.filter(x => all.some(L => L.level === x)) : [], tab = !levels.length ? null : levels.includes(M.tab[id]) ? M.tab[id] : levels[levels.length - 1];
+  const list = all.filter(L => !tab || L.level === tab), key = L => `${id}:${L.id}`, again = () => UI.screens.hwLessons(id);
+  UI.show(h('div', { class: 'lp' }, UI.hwTop(CHAPTERS[id].title, () => UI.go('hwPick')),
+    levels.length ? h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Classes' }, levels.map(x => h('button', { class: 'choice' + (x === tab ? ' selected' : ''), 'aria-pressed': String(x === tab), text: x, onclick: () => { M.tab[id] = x; again(); } }))) : null,
+    h('div', { class: 'list tight' + (list.length > 7 ? ' two' : '') }, list.map(L => { const k = key(L), on = M.ks.includes(k);
+      return h('button', { class: 'choice serow' + (on ? ' selected' : ''), 'aria-pressed': String(on), text: (on ? '☑ ' : '☐ ') + L.title, onclick: () => {
+        if (on) M.ks = M.ks.filter(x => x !== k); else if (M.ks.length >= CONFIG.HOMEWORK.LESSONS) return UI.toast(`${CONFIG.HOMEWORK.LESSONS} leçons au maximum`); else M.ks.push(k); again(); } }); })),
+    h('button', { class: 'btn big', text: `Valider (${M.ks.length} sur ${CONFIG.HOMEWORK.LESSONS})`, onclick: () => UI.go('hwPick') })));
+};
+UI.screens.hwDate = function () {
+  const h = UI.h, M = UI._mk; if (!M || !M.ks.length) return UI.go('hwCode', 'make');
+  const today = Progress.dayKey(Date.now()), max = Daily.addDays(today, CONFIG.HOMEWORK.AHEAD), days = Array.from({ length: 7 }, (_, i) => Daily.addDays(today, i + 1)).filter(d => new Date(d + 'T12:00').getDay() !== 0);
+  const pick = d => { M.due = d; UI.go('hwDone'); }, msg = h('p', { class: 'msg ko', role: 'status' }), inp = h('input', { class: 'hwin', type: 'date', min: today, max, 'aria-label': 'Autre date' });
+  UI.show(h('div', { class: 'lp hwt' }, UI.hwTop('3. La date', () => UI.go('hwPick')), h('p', { text: 'Le travail est à faire pour :' }),
+    h('div', { class: 'list tight two' }, days.map(d => { const t = Homework.date(d); return h('button', { class: 'choice serow', text: t[0].toUpperCase() + t.slice(1), onclick: () => pick(d) }); })),
+    h('p', { text: 'Ou une autre date :' }), inp,
+    h('button', { class: 'btn', text: 'Choisir cette date', onclick: () => { const d = inp.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) msg.textContent = 'Choisis une date.'; else if (d < today || d > max) msg.textContent = `Choisis une date avant le ${Homework.date(max)}.`; else pick(d); } }), msg));
+};
+UI.hwText = w => `Travail TikiMaths (${CONFIG.GRADE_LABELS[w.g - 1]}), pour le ${Homework.date(w.due)} :\n${w.ks.map(k => { const L = UI.hwLesson(k); return `• ${L.title} (${L.chap})`; }).join('\n')}\n\nCode : ${Homework.encode(w)}\nDans l’app : Réglages, puis « Travail de la classe ».`;
+UI.screens.hwDone = function () {
+  const h = UI.h, M = UI._mk; if (!M || !M.ks.length || !M.due) return UI.go('hwCode', 'make');
+  const w = { g: M.g, ks: M.ks, due: M.due }, code = Homework.encode(w), msg = h('p', { class: 'msg', role: 'status' }), say = (t, ok) => { msg.className = 'msg ' + (ok ? 'ok' : 'ko'); msg.textContent = t; };
+  const copy = async () => { try { await navigator.clipboard.writeText(UI.hwText(w)); say('Message copié : colle-le dans l’ENT.', true); } catch (e) { say('Copie impossible : recopie le code.', false); } };
+  const share = async () => { if (navigator.share) { try { await navigator.share({ title: 'Travail TikiMaths', text: UI.hwText(w) }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copy(); };
+  UI.show(h('div', { class: 'lp hwt' }, UI.hwTop('Le code du travail', () => UI.go('hwDate')),
+    h('p', { text: `${CONFIG.GRADE_LABELS[w.g - 1]}, pour le ${Homework.date(w.due)} :` }), h('ul', { class: 'dres' }, w.ks.map(k => { const L = UI.hwLesson(k); return h('li', null, h('strong', { text: L.title }), h('small', { text: L.chap })); })),
+    h('div', { class: 'bigcode hwbig', 'aria-label': 'Code du travail', text: code }),
+    h('button', { class: 'btn big', text: '📤 Partager', onclick: share }), h('button', { class: 'btn', text: '📋 Copier le message', onclick: copy }), msg,
+    h('button', { class: 'btn alt', text: '👀 Voir comme un élève', onclick: () => { const r = Homework.parse(code); if (r.ok) UI.go('hwAdd', r.w); } })));
+  if (!UI.fits()) document.querySelector('.lp').className += ' dense';
+};

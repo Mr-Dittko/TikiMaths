@@ -48,11 +48,12 @@ UI.screens.settings = function () {
   const h = UI.h, item = (icon, title, sub, go) => h('button', { class: 'card mcard slim', onclick: go },
     h('span', { class: 'card-icon', 'aria-hidden': 'true', text: icon }), h('span', { class: 'mc-name' }, h('strong', { text: title }), h('small', { text: sub })), h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
   UI.show(settingsTop('Réglages', false),
-    h('div', { class: 'list' },
+    h('div', { class: 'list setlist' },
       item('🎓', 'Ma classe et affichage', `${CONFIG.GRADE_LABELS[state.settings.grade - 1] || ''} · thème · taille du texte`, () => UI.go('settingsLook')),
       item('🦎', 'Mon personnage', Hero.chosen() ? Hero.name(state.hero.id) : 'À choisir', () => UI.go('hero')),
-      item('💾', 'Sauvegarde et données', 'Copier, restaurer ou effacer ma progression', () => UI.go('settingsSave')),
-      item('🔍', 'Mode relecture : ' + (state.reviewOn ? 'ACTIVÉ' : 'désactivé'), state.reviewOn ? 'Touche pour désactiver' : 'Enseignant : naviguer et valider / noter', () => { state.reviewOn = !state.reviewOn; Storage.save(); UI.screens.settings(); UI.rvPaint(); }),
+      item('📌', 'Travail de la classe', 'Entrer ou préparer un code', () => UI.go('hwCode')),
+      item('💾', 'Sauvegarde et données', 'Copier, restaurer ou effacer', () => UI.go('settingsSave')),
+      item('🔍', 'Relecture : ' + (state.reviewOn ? 'ACTIVÉE' : 'désactivée'), state.reviewOn ? 'Touche pour désactiver' : 'Enseignant : valider et noter', () => { state.reviewOn = !state.reviewOn; Storage.save(); UI.screens.settings(); UI.rvPaint(); }),
       state.reviewOn ? item('📋', 'Notes de relecture', `${Review.flags().length} à changer · à copier d’un coup`, () => UI.go('reviewNotes')) : null),
     h('p', { class: 'muted small', text: `TikiMaths · build ${CONFIG.BUILD}` }),
     h('button', { class: 'btn alt', text: '🔄 Forcer la mise à jour', onclick: () => UI.forceUpdate() }));

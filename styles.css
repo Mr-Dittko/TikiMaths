@@ -72,3 +72,14 @@ textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.
 .minis { align-items:stretch; } .mini { flex:1 1 0; min-width:0; min-height:56px; margin:0; padding:6px 2px; text-align:center; align-items:center; justify-content:center; } .mini strong { font-size:.889rem; } .mini small { color:var(--muted); font-size:.889rem; }
 .herobanner.tight { padding-top:8px; padding-bottom:8px; } .herobanner.tight .banner-txt { gap:0; } .herobanner.tight .banner-btn { margin-top:2px; }
 .mcard .chip-status[hidden] { display:none; } .minis { margin-top:8px; }
+/* « Travail de la classe » : carte de l'accueil, saisie du code */
+.hwcard { border-color:var(--accent); } .hwcard .mc-name small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hwin { width:100%; min-height:52px; padding:8px 12px; margin:8px 0; border:2px solid var(--accent); border-radius:14px; background:var(--card); color:var(--fg); font-size:1.222rem; text-align:center; }
+.bigcode.hwbig { word-break:normal; white-space:nowrap; font-size:min(1.5rem, 7.4vw); }
+.list.setlist { gap:4px; } .list.setlist .mcard { margin:2px 0; }
+/* Accueil avec un travail de la classe, petit écran : personnage sur une ligne, puis moins de détails, puis sans les jours */
+.home .hwcard { margin:6px 0; min-height:52px; padding-top:4px; padding-bottom:4px; }
+.home.hw1 .herobanner { padding:4px 12px; } .home.hw1 .herobanner .avatar, .home.hw1 .herobanner .tiki { width:44px; height:44px; object-fit:contain; } .home.hw1 .banner-txt > span { display:none; } .home.hw1 .banner-txt { flex:1; flex-direction:row; align-items:center; justify-content:space-between; }
+.home.hw1 .daily { margin:8px 0; padding:8px 14px; gap:4px; }
+.home.hw2 .mc-name small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .home.hw2 .mcard:not(.hwcard) .mc-name small { display:none; } .home.hw2 .mcard:not(.hwcard) { min-height:60px; padding:4px 12px; }
+.home.hw3 .week { display:none; }

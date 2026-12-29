@@ -7,8 +7,9 @@ const Daily = {
   addDays(key, n) { const [y, m, d] = key.split('-').map(Number); return Progress.dayKey(new Date(y, m - 1, d + n, 12).getTime()); },
   lesson(k) { const [id, lid] = String(k).split(':'), c = CHAPTERS[id], L = c && c.course.find(l => l.id === lid); return L ? { k, id, lid, L } : null; },
   done(k) { const x = this.lesson(k); return !!(x && Chapters.rec(x.id).course[x.lid]); },
-  // Leçons déjà vues en classe pour le niveau de l'élève, dans l'ordre de priorité
-  seen(g = state.settings.grade) { return Object.entries(CONFIG.DAILY.SEEN[g] || {}).flatMap(([id, ls]) => ls.map(l => `${id}:${l}`)).filter(k => this.lesson(k)); },
+  // Leçons déjà vues en classe : travaux de la classe dont la date est passée, puis programme du niveau de l'élève, dans l'ordre de priorité
+  plan(g = state.settings.grade) { return Object.entries(CONFIG.DAILY.SEEN[g] || {}).flatMap(([id, ls]) => ls.map(l => `${id}:${l}`)).filter(k => this.lesson(k)); },
+  seen(g) { return [...new Set([...state.homework.seen.filter(k => this.lesson(k)), ...this.plan(g)])]; },
   // Toutes les leçons à entretenir : vues en classe, puis terminées dans l'app (avec des exercices, pas au-dessus de la classe)
   pool() {
     const own = CHAPTER_ORDER.flatMap(id => CHAPTERS[id].course.filter(L => Chapters.rec(id).course[L.id] && Chapters.lessonSpecs(L).length && Chapters.minGrade(L) <= state.settings.grade).map(L => `${id}:${L.id}`));
@@ -75,7 +76,7 @@ const Daily = {
   },
   // Classe sans programme défini : la prochaine leçon du chapitre ouvert par l'élève
   _own() {
-    if (this.seen().length) return null;
+    if (this.plan().length) return null;
     const id = state.lastChapter, L = CHAPTERS[id].course.find(l => l.level && !l.optional && !Chapters.rec(id).course[l.id] && Chapters.minGrade(l) <= state.settings.grade);
     return L ? { t: 'lesson', k: `${id}:${L.id}` } : null;
   },

@@ -1,10 +1,10 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 133,
+  BUILD: 134,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 14,
+  SAVE_VERSION: 15,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
@@ -70,6 +70,9 @@ const CONFIG = {
       3: { eq: ['e6', 'e7', 'e8', 'e9', 'e10', 'e11', 'e12'], pyth: ['py1', 'py2', 'py3', 'py4', 'py5', 'py6'], lit: ['c12', 'c13', 'c14', 'c15', 'c16'], rel: ['r11', 'r12', 'r13', 'r14', 'r15'], prop: ['p12', 'p13', 'p14', 'p15', 'p16'], trig: ['co1', 'co2', 'co3'] },
       4: { eq: ['e9', 'e10', 'e11', 'e12'], pyth: ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11'], thales: ['th1', 'th2', 'th3', 'th4', 'th5', 'th6', 'th7', 'th8', 'th9', 'th10', 'th11', 'th12'], puis: ['pu1', 'pu2', 'pu3', 'pu4'], lit: ['c17', 'c19', 'c20', 'c21', 'c22', 'c23'], prop: ['p17', 'p18', 'p19', 'p20'], pct: ['l3', 'l4', 'l7', 'l10', 'l8'] }
     } },
+
+  // « Travail de la classe » : leçons par travail, travaux à faire en même temps, travaux gardés, questions par leçon, jours de retard acceptés, date la plus lointaine (jours), jour 0 des codes (ne jamais changer)
+  HOMEWORK: { LESSONS: 3, MAX: 2, KEEP: 6, QUESTIONS: 5, LATE_DAYS: 7, AHEAD: 60, START: '2026-09-01' },
 
   // Chapitres, évaluations, manipulations
   COLLECTION_PAGE: 4,   // images par page dans « Ma collection »

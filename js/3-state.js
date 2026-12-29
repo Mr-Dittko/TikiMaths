@@ -13,6 +13,7 @@ function createDefaultState() {
     days: { streak: 0, best: 0, last: '', done: [] },      // série de jours consécutifs ; last = 'AAAA-MM-JJ' (heure locale) ; done = jours travaillés (v14)
     daily: { day: '', step: 0, ks: [], next: null, from: 0, open: '', res: {} },   // « Mes 5 minutes » : séance du jour (v14, voir 5-engine-daily.js)
     reviews: {},           // révision espacée : { 'chapitre:leçon': { b: palier, d: prochain jour } } (v14)
+    homework: { list: [], seen: [] },   // « Travail de la classe » (v15, voir 5-engine-homework.js)
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
     lastChapter: CHAPTER_ORDER[0],   // dernier chapitre ouvert : affiché sur l’accueil
     hero: { id: '', asked: false },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé
@@ -92,6 +93,15 @@ const Storage = {
     return { day: o.day, step: o.step, ks: keys(o.ks), next, from: Number.isInteger(o.from) && o.from > 0 ? o.from : 0, open, res: Object.fromEntries(Object.entries(o.res && typeof o.res === 'object' ? o.res : {}).filter(([k]) => known(k)).map(([k, v]) => [k, !!v])) };
   },
 
+  // v15 : travaux de la classe
+  _migrateHomework(raw) {
+    const o = raw && typeof raw === 'object' ? raw : {}, known = k => { const [id, lid] = String(k).split(':'); return !!(CHAPTERS[id] && CHAPTERS[id].course.some(l => l.id === lid)); }, keys = v => [...new Set((Array.isArray(v) ? v : []).filter(known))], int = v => (Number.isInteger(v) && v >= 0 ? v : 0), codes = new Set();
+    const list = (Array.isArray(o.list) ? o.list : []).filter(w => w && typeof w.c === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.due) && keys(w.ks).length && !codes.has(w.c) && codes.add(w.c)).slice(0, CONFIG.HOMEWORK.KEEP).map(w => {
+      const ks = keys(w.ks).slice(0, CONFIG.HOMEWORK.LESSONS), r = w.res && typeof w.res === 'object' ? w.res : {};
+      return { c: w.c.slice(0, 20), g: Math.min(CONFIG.GRADE_MAX, Math.max(CONFIG.GRADE_MIN, int(w.g))), ks, due: w.due, res: Object.fromEntries(ks.filter(k => r[k] && typeof r[k] === 'object').map(k => [k, { ok: int(r[k].ok), n: Math.max(int(r[k].n), int(r[k].ok)) }])) }; });
+    return { list, seen: keys(o.seen) };
+  },
+
   // Fusionne une sauvegarde (éventuellement ancienne ou abîmée) avec l'état par défaut : ne casse jamais
   migrate(saved) {
     const def = createDefaultState();
@@ -131,7 +141,7 @@ const Storage = {
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
     const dayOf = t => { const x = new Date(t), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };   // v14 : jours travaillés (anciennes sauvegardes : retrouvés dans les séries)
     merged.days.done = [...new Set((Array.isArray(d.done) ? d.done : [...merged.sessions.map(x => dayOf(x.t)), merged.days.last]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(-CONFIG.DAILY.KEEP_DAYS);
-    merged.reviews = Storage._migrateReviews(merged.reviews); merged.daily = Storage._migrateDaily(merged.daily);
+    merged.reviews = Storage._migrateReviews(merged.reviews); merged.daily = Storage._migrateDaily(merged.daily); merged.homework = Storage._migrateHomework(merged.homework);
     return merged;
   },
 
