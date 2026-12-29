@@ -46,7 +46,7 @@ Object.assign(ThalKit, {
   _steps(n, t, choices, why) {
     const [a, b, c, d] = t, v = x => this._v(x), [, A, B, C, D] = n, P = this._r1(a * d), Q = this._r1(b * c), L = `(${A}${B}) et (${C}${D})`, s = LitKit._q('', ...choices, ''), q = EqKit._num('', P, [this._r1(a * c), this._r1(a * b), LitKit._r(a + d)], '');
     q.write.note = 'Refais la multiplication.';
-    return { ...s, prompt: `${this.order(n)} Les droites ${L} sont-elles parallèles ? On calcule ${this._x(a, d)}, puis ${this._x(b, c)} = ${v(Q)}. Que peut-on conclure ?`, explain: why, figure: this.turn(this.testTri(n, t)),
+    return { ...s, prompt: `${this.order(n)} On calcule ${this._x(a, d)}, puis ${this._x(b, c)} = ${v(Q)}. Que peut-on dire de ${L} ?`, explain: why, figure: this.turn(this.testTri(n, t, { h: 135 })),
       subs: [{ t: `Premier produit en croix : combien vaut ${this._x(a, d)} ?`, choices: q.choices, right: q.answerIndex, e: `${this._x(a, d)} = ${v(P)}`, write: q.write }, { t: `L’autre produit : ${this._x(b, c)} = ${v(Q)}. Que peut-on conclure ?`, choices: s.choices, right: s.answerIndex, e: why }], story: `${this.order(n)} Les droites ${L} sont-elles parallèles ?` };
   },
   b6() {

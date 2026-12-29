@@ -12,11 +12,11 @@ const look=async name=>{n++;await p.waitForTimeout(15);const m=await p.evaluate(
  if(out&&(ko||!seen.has(name))){seen.add(name);await p.screenshot({path:path.join(out,name.replace(/[^\w-]/g,'_')+(ko?'_KO':'')+'.png')})}};
 const click=async t=>p.evaluate(t=>{const x=[...document.querySelectorAll('#app button')].find(b=>!b.disabled&&!b.hidden&&b.offsetHeight&&b.textContent.trim().startsWith(t));if(x)x.click();return !!x},t);
 const choose=async ok=>p.evaluate(ok=>{const l=[...document.querySelectorAll('#app .choices .choice, #app .answer-row .choice')].filter(b=>!b.disabled&&b.offsetHeight);if(!l.length)return false;l[ok%l.length].click();return true},ok);
-const L=[['th1'],['th2'],['th3'],['th4'],['th5'],['th6'],['th7'],['th8']].filter((_,i)=>!lot||lot==='l'+(i+1));
-for(const [l] of (lot&&!/^l\d/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPTERS.thales.course.find(x=>x.id===l).pages.length,l);
+const L=[['th1'],['th2'],['th3'],['th4'],['th5'],['th6'],['th7'],['th8'],['th9'],['th10'],['th11'],['th12'],['thm']].filter((_,i)=>!lot||lot==='l'+(i+1));
+for(const [l] of (lot&&!/^l\d+/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPTERS.thales.course.find(x=>x.id===l).pages.length,l);
  for(let i=0;i<N;i++){const t=await p.evaluate(([l,i])=>CHAPTERS.thales.course.find(x=>x.id===l).pages[i].t,[l,i]);
   for(let rep=0;rep<(t==='try'?12:1);rep++){
-   await p.evaluate(([l,i])=>{state.chapters.thales.course={};UI.go('courseLesson','thales',l,i)},[l,i]);await look(`${l}-p${i+1}-${t}`);
+   await p.evaluate(([l,i])=>{state.chapters.thales.course=l==='thm'?Object.fromEntries(CHAPTERS.thales.course.map(x=>[x.id,true])):{};UI.go('courseLesson','thales',l,i)},[l,i]);await look(`${l}-p${i+1}-${t}`);
    if(t==='text'||t==='cahier')for(let s=1;s<4;s++){const ok=await p.evaluate(()=>{const e=UI._chunks&&Object.keys(UI._chunks).length;return !!e});if(!ok)break;const c=await p.evaluate(([l,i,s])=>{const k=Object.keys(UI._chunks).find(k=>k.startsWith(l+'.'+i+'.'));if(!k||s>=UI._chunks[k].length)return false;UI.go('courseLesson','thales',l,i,s);return true},[l,i,s]);if(!c)break;await look(`${l}-p${i+1}-${t}-suite${s}`)}
    if(t==='steps')for(let s=0;s<4&&await click('Étape suivante');s++)await look(`${l}-p${i+1}-${t}-et${s+2}`);
    if(t==='quiz'||t==='try')for(let s=0;s<14;s++){
@@ -39,7 +39,9 @@ if(!lot||lot==='x'){
    if(await click('Terminer')){await look('trio-fin');break}if(!await click('Figure suivante')){bad.push('jeu bloqué');break}}}
  if(!await p.evaluate(()=>state.chapters.thales.manip.m0))bad.push('jeu non gagné');
  for(let r=0;r<4;r++){await p.evaluate(()=>UI.go('manipThalPar','thales',1));for(let s=0;s<10;s++){await look('piege');await p.evaluate(k=>{const l=[...document.querySelectorAll('.pysort .choice')];l[k%3].click()},r+s);await look('piege-r'+(s%3));await click(s===9?'Voir le résultat':'Carte suivante')}await look('piege-fin')}
- for(let r=0;r<6;r++){await p.evaluate(()=>{state.settings.grade=3;UI.launch({serie:{id:'thales',lids:['th1','th2','th3','th4','th5','th6','th7','th8']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
- for(const l of ['th1','th2','th3','th4','th5','th6','th7','th8'])for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','thales',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
+ for(let r=0;r<6;r++){await p.evaluate(()=>{state.settings.grade=4;UI.launch({serie:{id:'thales',lids:['th1','th2','th3','th4','th5','th6','th7','th8','th9','th10','th11','th12']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
+ for(const l of ['th1','th2','th3','th4','th5','th6','th7','th8','th9','th10','th11','th12'])for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','thales',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
 }
+if(!lot||lot==='e'){
+ for(const g of [3,4])for(let r=0;r<6;r++){await p.evaluate(g=>{state.settings.grade=g;Evaluation.start('thales');UI.go('eval')},g);for(let s=0;s<10;s++){await look(`eval${g}-q${s+1}`);if(!await choose(r+s))break;await look(`eval${g}-q${s+1}b`);if(!(await click('Question suivante')||await click('Suivant')||await click('Suivante')||await click('Valider')||await click('Voir')||await click('Terminer')))break}await look(`eval${g}-fin`)}}
 console.log(`${lot||'tout'} : ${n} écrans, ${bad.length} défaut(s)`,[...new Set(bad)].slice(0,25),errs.slice(0,3));await b.close();srv.close()})();

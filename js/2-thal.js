@@ -3,7 +3,7 @@
    Rédaction du propriétaire (28/12/2026) : « Les points A, M, B sont alignés. Les points A, N, C sont alignés. Les droites (MN) et (BC) sont parallèles. D'après le théorème de Thalès… » ; jamais « sécantes ».
    Le produit en croix s'écrit en un seul calcul (BC = 9 × 6,5 ÷ 5), jamais d'équation.
    Dessins : { m: 'draw', thal: { n: [sommet commun S, P1, P2 (petit triangle), G1, G2 (grand triangle)], g: [SG1, SG2, G1G2] longueurs du grand triangle, k réduction (SP1 ÷ SG1), k2 (SP2 ÷ SG2, si les droites ne sont pas parallèles), test: true (on ne dit pas si elles le sont),
-   d direction en degrés, s sens (1 ou −1), len: { p1, p2, p3, g1, g2, g3, r1, r2 (morceaux [P1G1] et [P2G2]) } textes des longueurs, mark: true = couleurs et traits des côtés correspondants, h hauteur du cadre } }
+   d direction en degrés, s sens (1 ou −1), len: { p1, p2, p3, g1, g2, g3, r1, r2 (morceaux [P1G1] et [P2G2]) } textes des longueurs, fly: true = papillon (P1, S, G1 alignés), half: true = petit triangle après le demi-tour (n[5], n[6]), code: true = angles droits en P1 et G1 ('g' : en G1 seulement), mark: true = couleurs et traits des côtés correspondants, h hauteur du cadre } }
    { m: 'draw', areas: 1 | 2 | 3 } = démonstration par les aires. */
 const ThalKit = {
   _p(a) { return LitKit._p(a); }, _v(v) { return LitKit._v(v); },
@@ -15,15 +15,22 @@ const ThalKit = {
   fig(o) { return { m: 'draw', thal: { k: 0.55, d: 90, s: 1, ...o } }; },
   // Géométrie du dessin dans le cadre : points, noms, longueurs et cotes, à l'échelle, sans chevauchement (`clash` = nombre de textes gênés)
   layout(t) {
-    const W = 300, H = t.h || 170, [a, b, c] = t.g, rad = v => v * Math.PI / 180, ang = Math.acos((a * a + b * b - c * c) / (2 * a * b)) * 180 / Math.PI;
-    const at = (l, d) => [l * Math.cos(rad(d)), l * Math.sin(rad(d))], G1 = at(a, t.d - t.s * ang / 2), G2 = at(b, t.d + t.s * ang / 2), raw = [[0, 0], G1.map(v => v * t.k), G2.map(v => v * (t.k2 || t.k)), G1, G2];
-    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], cen = raw[0].map((_, i) => (G1[i] + G2[i]) / 3), L = t.len || {};
+    const W = 300, H = t.h || 170, [a, b, c] = t.g, rad = v => v * Math.PI / 180, y = t.fly ? -1 : 1, ang = Math.acos((a * a + b * b - c * c) / (2 * a * b)) * 180 / Math.PI;
+    const at = (l, d) => [l * Math.cos(rad(d)), l * Math.sin(rad(d))], G1 = at(a, t.d - t.s * ang / 2), G2 = at(b, t.d + t.s * ang / 2), raw = [[0, 0], G1.map(v => v * t.k * y), G2.map(v => v * (t.k2 || t.k) * y), G1, G2];
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], cen = raw[0].map((_, i) => (G1[i] + G2[i]) / 3), cenP = raw[0].map((_, i) => (raw[1][i] + raw[2][i]) / 3), L = t.len || {};
     // normale d'un segment, tournée à l'opposé du point `from`
     const out = (p, q, from) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, m = mid(p, q); let n = [(q[1] - p[1]) / l, (p[0] - q[0]) / l]; if (n[0] * (from[0] - m[0]) + n[1] * (from[1] - m[1]) > 0) n = n.map(v => -v); return n; };
     const size = s => [String(s).length * 4.2 + 1, 8], reach = (n, s) => { const [w, h] = size(s); return Math.abs(n[0]) * w + Math.abs(n[1]) * h; }, add = (p, n, d) => [p[0] + n[0] * d, p[1] + n[1] * d];
     const build = (z, flip) => {
       const p = raw.map(q => q.map(v => v * z)), g = cen.map(v => v * z), names = [], texts = [], dims = [];
+      if (t.half) p.push(p[1].map(v => -v), p[2].map(v => -v));   // image du petit triangle par le demi-tour
       const outward = i => { const l = Math.hypot(p[i][0] - g[0], p[i][1] - g[1]) || 1; return [(p[i][0] - g[0]) / l, (p[i][1] - g[1]) / l]; };
+      if (t.fly) {   // papillon : une longueur le long de chaque côté, sommet commun sur le côté libre
+        const gp = cenP.map(v => v * z), side = rad(t.d + (flip ? -90 : 90)), away = (q, w) => { const l = Math.hypot(q[0] - w[0], q[1] - w[1]) || 1; return [(q[0] - w[0]) / l, (q[1] - w[1]) / l]; };
+        names.push({ i: 0, at: [Math.cos(side) * 17, Math.sin(side) * 17] }); [1, 2].forEach(i => names.push({ i, at: add(p[i], away(p[i], gp), 13) })); [3, 4].forEach(i => names.push({ i, at: add(p[i], outward(i), 13) }));
+        if (t.half) [5, 6].forEach(i => names.push({ i, at: add(p[i], out(p[0], p[i], g), 14) }));
+        [[0, 1, L.p1, gp], [0, 2, L.p2, gp], [0, 3, L.g1, g], [0, 4, L.g2, g], [1, 2, L.p3, p[0]], [3, 4, L.g3, p[0]]].forEach(([i, j, s, w]) => { if (s) { const n = out(p[i], p[j], w); texts.push({ s, at: add(mid(p[i], p[j]), n, 6 + reach(n, s)) }); } });
+      } else {
       [0, 3, 4].forEach(i => names.push({ i, at: add(p[i], outward(i), 13) }));
       [[1, 3, L.p1, L.g1, L.r1], [2, 4, L.p2, L.g2, L.r2]].forEach(([i, j, small, big, rest]) => {
         const n = out(p[0], p[j], g); names.push({ i, at: add(p[i], n, 13) }); let far = 24;
@@ -33,6 +40,7 @@ const ThalKit = {
       });
       if (L.p3) { const n = out(p[1], p[2], p[0]), m = flip ? n : n.map(v => -v); texts.push({ s: L.p3, at: add(mid(p[1], p[2]), m, 6 + reach(m, L.p3)) }); }
       if (L.g3) { const n = out(p[3], p[4], p[0]); texts.push({ s: L.g3, at: add(mid(p[3], p[4]), n, 6 + reach(n, L.g3)) }); }
+      }
       const box = (q, w, h) => [q[0] - w, q[1] - h, q[0] + w, q[1] + h], boxes = [...names.map(x => ({ b: box(x.at, 6, 8) })), ...texts.map(x => ({ b: box(x.at, ...size(x.s)), dim: x.dim }))];
       const xs = [...boxes.flatMap(x => [x.b[0], x.b[2]]), ...p.map(q => q[0]), ...dims.flatMap(q => [q[0][0], q[1][0]])], ys = [...boxes.flatMap(x => [x.b[1], x.b[3]]), ...p.map(q => q[1]), ...dims.flatMap(q => [q[0][1], q[1][1]])];
       return { p, names, texts, dims, boxes, lo: [Math.min(...xs), Math.min(...ys)], hi: [Math.max(...xs), Math.max(...ys)] };
@@ -41,18 +49,18 @@ const ThalKit = {
     const solve = flip => {
       let lo = 0.5, hi = 60; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (fits(build(m, flip))) lo = m; else hi = m; }
       const r = build(lo, flip), cut = (b, p, q) => { for (let i = 0; i <= 40; i++) { const x = p[0] + (q[0] - p[0]) * i / 40, y = p[1] + (q[1] - p[1]) * i / 40; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return true; } return false; };
-      const segs = [[r.p[0], r.p[3]], [r.p[0], r.p[4]], [r.p[1], r.p[2]], [r.p[3], r.p[4]]]; let clash = 0;
+      const segs = [[r.p[t.fly ? 1 : 0], r.p[3]], [r.p[t.fly ? 2 : 0], r.p[4]], [r.p[1], r.p[2]], [r.p[3], r.p[4]]]; let clash = 0;
       r.boxes.forEach((x, i) => { r.boxes.slice(i + 1).forEach(y => { if (x.b[0] < y.b[2] && y.b[0] < x.b[2] && x.b[1] < y.b[3] && y.b[1] < x.b[3]) clash++; }); segs.forEach(s => { if (cut(x.b, ...s)) clash++; }); r.dims.forEach((d, k) => { if (k !== x.dim && cut(x.b, d[0], d[1])) clash++; }); });
       const dx = W / 2 - (r.lo[0] + r.hi[0]) / 2, dy = H / 2 - (r.lo[1] + r.hi[1]) / 2, mv = q => [q[0] + dx, q[1] + dy];
       return { W, H, z: lo, clash, p: r.p.map(mv), names: r.names.map(x => ({ ...x, at: mv(x.at) })), texts: r.texts.map(x => ({ ...x, at: mv(x.at), size: size(x.s) })), dims: r.dims.map(([q, w]) => [mv(q), mv(w)]) };
     };
-    const one = solve(false); if (!L.p3 || !one.clash) return one;
+    const one = solve(false); if (!(L.p3 || t.fly) || !one.clash) return one;
     const two = solve(true); return two.clash < one.clash ? two : one;
   },
   // Position au hasard parmi celles où tous les textes sont lisibles et le dessin assez grand
   _seen: {},
   turn(o) {
-    const key = JSON.stringify([o.g, o.k, o.k2, o.len, o.h]);
+    const key = JSON.stringify([o.g, o.k, o.k2, o.len, o.h, o.fly, o.code]);
     if (!this._seen[key]) { const all = []; for (let d = 0; d < 360; d += 15) for (const s of [1, -1]) { const t = { ...o, d, s }, r = this.layout(t); all.push({ d, s, z: r.z, clash: r.clash }); }
       const low = Math.min(...all.map(x => x.clash)), ok = all.filter(x => x.clash === low), top = Math.max(...ok.map(x => x.z)); this._seen[key] = ok.filter(x => x.z >= 0.72 * top); }
     const { d, s } = this._p(this._seen[key]); return this.fig({ ...o, d, s });
@@ -62,7 +70,8 @@ const ThalKit = {
     if (f.areas) return ['', 'Triangle ABC, M sur [AB], N sur [AC]. Les triangles BMN et CMN sont coloriés : ils ont la même base [MN].', 'Triangle ABC, M sur [AB], N sur [AC]. Hauteur issue de N sur la droite (AB) et hauteur issue de M sur la droite (AC).', 'Triangle ABC, M sur [AB], N sur [AC]. Les triangles ABN et ACM sont coloriés : ils ont la même aire.'][f.areas];
     if (f.ombre) { const o = f.ombre; return `Sol horizontal, points A, M, B alignés. Bâton vertical [MN], objet vertical [BC]. Les points A, N, C sont alignés. AM : ${o.a}.${o.m ? ` MB : ${o.m}.` : ''}${o.b ? ` AB : ${o.b}.` : ''} MN : ${o.c}. BC : ${o.d === '?' ? 'longueur à trouver' : o.d}.`; }
     const t = f.thal, [S, A, B, C, D] = t.n, l = t.len || {}, N = { p1: S + A, g1: S + C, p2: S + B, g2: S + D, p3: A + B, g3: C + D, r1: A + C, r2: B + D };
-    return `Triangle ${S}${C}${D}. ${A} est sur [${S}${C}] et ${B} est sur [${S}${D}].${t.k2 && !t.test ? ` Les droites (${A}${B}) et (${C}${D}) ne sont pas parallèles.` : ''}${Object.keys(N).filter(k => l[k]).map(k => ` ${N[k]} : ${l[k] === '?' ? 'longueur à trouver' : l[k]}.`).join('')}`;
+    const right = t.code ? ` Angle droit en ${t.code === 'g' ? '' : A + ' et en '}${C}.` : '';
+    return `${t.fly ? `Papillon de sommet commun ${S}. Triangles ${S}${A}${B} et ${S}${C}${D}. Les points ${A}, ${S}, ${C} sont alignés. Les points ${B}, ${S}, ${D} sont alignés.` : `Triangle ${S}${C}${D}. ${A} est sur [${S}${C}] et ${B} est sur [${S}${D}].`}${right}${t.k2 && !t.test ? ` Les droites (${A}${B}) et (${C}${D}) ne sont pas parallèles.` : ''}${Object.keys(N).filter(k => l[k]).map(k => ` ${N[k]} : ${l[k] === '?' ? 'longueur à trouver' : l[k]}.`).join('')}`;
   },
   // Tableau de Thalès : n = noms, cols = [[petit, grand]…] ; x = cases mises en valeur (numéros 0, 1… en ligne 1, puis en ligne 2) ; styles c1, c2, c3 = paires de côtés
   tab(n, cols, x = [], st = []) {

@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 125,
+  BUILD: 126,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -65,7 +65,7 @@ const CONFIG = {
     // Leçons déjà vues en classe (au 28/12/2026), par classe (3 = 4e, 4 = 3e) ; premiers chapitres = prioritaires. À compléter au fil de l'année.
     SEEN: {
       3: { eq: ['e6', 'e7', 'e8', 'e9', 'e10', 'e11', 'e12'], pyth: ['py1', 'py2', 'py3', 'py4', 'py5', 'py6'], lit: ['c12', 'c13', 'c14', 'c15', 'c16'], rel: ['r11', 'r12', 'r13', 'r14', 'r15'], prop: ['p12', 'p13', 'p14', 'p15', 'p16'] },
-      4: { eq: ['e9', 'e10', 'e11', 'e12'], pyth: ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11'], thales: ['th1', 'th2', 'th3', 'th4', 'th5', 'th6', 'th7', 'th8'], lit: ['c17', 'c19', 'c20', 'c21', 'c22', 'c23'], prop: ['p17', 'p18', 'p19', 'p20'], pct: ['l3', 'l4', 'l7', 'l10', 'l8'] }
+      4: { eq: ['e9', 'e10', 'e11', 'e12'], pyth: ['py1', 'py2', 'py3', 'py4', 'py5', 'py6', 'py7', 'py8', 'py9', 'py10', 'py11'], thales: ['th1', 'th2', 'th3', 'th4', 'th5', 'th6', 'th7', 'th8', 'th9', 'th10', 'th11', 'th12'], lit: ['c17', 'c19', 'c20', 'c21', 'c22', 'c23'], prop: ['p17', 'p18', 'p19', 'p20'], pct: ['l3', 'l4', 'l7', 'l10', 'l8'] }
     } },
 
   // Chapitres, évaluations, manipulations
