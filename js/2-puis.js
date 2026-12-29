@@ -35,8 +35,8 @@ const PuisKit = {
   // Espaces insécables : nombres groupés, puis × et ÷ ; une ligne ne se coupe qu'après « = »
   tie(s) {
     return String(s).split(/(<[^>]*>)/).map((t, i) => (i % 2 ? t : t.replace(/(?<=\d) (?=\d{3}(?!\d))/g, '\u00a0').replace(/(?<=,\d{3}(?:[\u00a0 ]\d{3})*) (?=\d{1,3}(?!\d))/g, '\u00a0')
-      .replace(/(?<=[\d…⁰¹²³⁴⁵⁶⁷⁸⁹ⁿa⟧)]) ([×÷]) (?=[\d…⟦(−])/g, '\u00a0$1\u00a0').replace(/ =/g, '\u00a0=').replace(/ (?=[:?!»;])/g, '\u00a0').replace(/« /g, '«\u00a0')
-      .replace(/\(⟦([^⟧]*)⟧\)([²³])/g, '<span class="bigp">(</span>⟦$1⟧<span class="bigp">)</span><span class="bigs">$2</span>'))).join('');
+      .replace(/(?<=[\d…⁰¹²³⁴⁵⁶⁷⁸⁹ⁿa⟧)]) ([×÷]) (?=[\d…⟦(−])/g, '\u00a0$1\u00a0').replace(/(?<=[\d⁰¹²³⁴⁵⁶⁷⁸⁹]) (?=(?:[GMk]?Wh|cm)(?![a-zé]))/g, '\u00a0').replace(/ =/g, '\u00a0=').replace(/ (?=[:?!»;])/g, '\u00a0').replace(/« /g, '«\u00a0')
+      .replace(/\(⟦([^⟧]*)⟧\)([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, '<span class="bigp">(</span>⟦$1⟧<span class="bigp">)</span><span class="bigs">$2</span>'))).join('');
   },
 
   // Question dont la réponse est un nombre : 4 nombres différents, réponse écrite au clavier. Nombres = textes déjà composés

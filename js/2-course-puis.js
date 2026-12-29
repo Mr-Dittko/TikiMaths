@@ -73,5 +73,5 @@ PuisLesson('pu4', '4e', 'Notation scientifique', '45 000 = 4,5 × 10⁴', {
 puisTidy(CHAPTERS.puis.course);
 }
 function puisTidy(lessons) { const T = s => PuisKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
-for (const l of lessons) { on(l, ['goal']); for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => on(q, ['p', 'e', 'c'])); (p.parts || []).forEach(x => on(x, ['text', 'ex'])); } }
+for (const l of lessons) { on(l, ['goal']); for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => on(q, ['p', 'e', 'c'])); (p.parts || []).forEach(x => on(x, ['text', 'ex', 'html'])); } }
 }
