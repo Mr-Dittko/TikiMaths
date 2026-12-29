@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 143 (29/12/2026). Tests : `node tests/run.js` → OK (4096 vérifications). **Dernier chapitre terminé : Fonctions**.
+Dernière mise à jour : build 143 (29/12/2026). Tests : `node tests/run.js` → OK (4096 vérifications). **Dernier chapitre terminé : Fonctions**. **Prochain chapitre proposé : Statistiques** (`docs/contenu/statistiques_decoupage.md`), en attente de l'accord du propriétaire : aucun code avant.
 
 **Fonctions complet (build 143)** : 18 leçons (fn1 à fn4 en 4e, fn5 à fn18 en 3e, dont fn16 facultative et deux brevets, fn17 et fn18), fiche mémo, 3 jeux, évaluations de 4e et de 3e, 9 fiches de lexique. Lot 4 : `2-fonc4.js`, `2-course-fonc4.js` ; notes : `docs/contenu/fonctions_lot4.md`. **Vu en classe : rien** (réponse du propriétaire, 29/12/2026) : `CONFIG.DAILY.SEEN` reste sans Fonctions.
 
