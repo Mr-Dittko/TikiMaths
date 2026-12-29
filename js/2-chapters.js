@@ -107,9 +107,10 @@ const CHAPTERS = {
     // 3e : cinq rappels de 4e, puis th9 à th12
     evalByGrade: { 4: ['a5', 'b5', 'b6', 'c7', 'b8', 'b9', 'a10', 'a11', 'a12', 'b12'].map(k => ({ thal: k })) } },
 
-  // Puissances : 4e (pu1 à pu4 en ligne ; la suite, l'évaluation et la fiche mémo arrivent avec les lots 2 et 3). `eval` vide = étape masquée
+  // Puissances : 4e (pu1 à pu8 en ligne ; la 3e, l'évaluation et la fiche mémo arrivent avec le lot 3). `eval` vide = étape masquée
   puis: { id: 'puis', icon: '🚀', title: 'Puissances', tagline: 'Très grands et très petits nombres', grade: 3, skill: 'puissance', lessons: [],
-    manip: [{ type: 'puisExp', title: 'Le bon exposant', text: '4e : trouve l’exposant de la notation scientifique.' }],
+    manip: [{ type: 'puisExp', title: 'Le bon exposant', text: '4e : trouve l’exposant de la notation scientifique.' },
+      { type: 'puisTrue', title: 'Vrai ou Piège ?', text: '4e : repère les affirmations fausses.' }],
     eval: [] }
 };
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)

@@ -6,3 +6,23 @@ const PuisGames = {
   why(c) { const K = PuisKit, V = K.dec(1, c.n); return K.tie(`${c.v} = ${K.dec(c.m, -K._d(c.m))} × ${V}<br>${c.v} = ${K.sci(c.m, c.n)}`); },
   table(c) { return PuisKit.table([c.v], c.n); }
 };
+// « Vrai ou Piège ? » : [V ou P, affirmation, explication, calculs justes]. Cartes de 4e ; celles de pu10 viendront avec la 3e. Une moitié environ de pièges, nombre variable.
+const PuisTrue = {
+  CARDS: [
+    ['V', '10⁻³ = 0,001', 'Le chiffre 1 est au 3e rang après la virgule.', ['10⁻³ = ⟦1|1 000⟧ = 0,001']], ['V', '12 × 10³ = 12 000', 'L’égalité est vraie, même si 12 × 10³ n’est pas une notation scientifique.', ['12 × 1 000 = 12 000']],
+    ['V', '(−2)⁴ = 16', 'Il y a 4 facteurs négatifs, un nombre pair.', ['(−2) × (−2) × (−2) × (−2) = 16']], ['V', '−3² = −9', 'Sans parenthèses, l’exposant porte seulement sur 3.', ['−(3 × 3) = −9']],
+    ['V', '3 × 2² = 12', 'On calcule d’abord la puissance.', ['2² = 4', '3 × 4 = 12']], ['V', '10⁰ = 1', 'C’est la convention de l’exposant zéro.', ['10 ÷ 10 = 1']],
+    ['V', '5³ = 125', 'Il y a 3 facteurs égaux à 5.', ['5 × 5 × 5 = 125']], ['V', '10³ + 10² = 1 100', 'On calcule d’abord les puissances, puis la somme.', ['1 000 + 100 = 1 100']],
+    ['V', '0,1² = 0,01', 'Un dixième de un dixième, c’est un centième.', ['0,1 × 0,1 = 0,01']], ['V', '(−1)⁶ = 1', 'Il y a 6 facteurs négatifs, un nombre pair.', ['(−1) × (−1) × (−1) × (−1) × (−1) × (−1) = 1']],
+    ['V', '5 × 10⁻² = 0,05', 'Multiplier par 10⁻², c’est diviser par 100.', ['5 ÷ 100 = 0,05']], ['V', '7 × 10⁻³ > 7 × 10⁻⁴', 'Le plus grand exposant est −3.', ['0,007 > 0,000 7']],
+    ['V', '6,3 × 10⁻⁵ est une notation scientifique', 'Le nombre devant est supérieur ou égal à 1 et strictement inférieur à 10.', []], ['V', '2 Mo = 2 × 10⁶ o', 'Le préfixe méga correspond à 10⁶.', ['2 Mo = 2 000 000 o']],
+    ['P', '10⁻³ = −1 000', 'Une puissance de 10 est toujours un nombre positif.', ['10⁻³ = ⟦1|1 000⟧ = 0,001']], ['P', '10⁴ = 40', 'L’exposant est le nombre de facteurs égaux à 10.', ['10 × 10 × 10 × 10 = 10 000']],
+    ['P', '−5² = 25', 'Sans parenthèses, l’exposant porte seulement sur 5.', ['−(5 × 5) = −25']], ['P', '(−3)² = −9', 'Il y a 2 facteurs négatifs, un nombre pair.', ['(−3) × (−3) = 9']],
+    ['P', '2 × 5² = 100', 'On calcule d’abord la puissance.', ['5² = 25', '2 × 25 = 50']], ['P', '2³ = 6', 'Il y a 3 facteurs égaux à 2.', ['2 × 2 × 2 = 8']],
+    ['P', '10³ + 10² = 10⁵', 'On calcule d’abord les puissances, puis la somme.', ['1 000 + 100 = 1 100', '10⁵ = 100 000']], ['P', '2,5 × 10² = 2,500', '2 unités deviennent 2 centaines.', ['2,5 × 100 = 250']],
+    ['P', '10⁰ = 0', 'C’est la convention de l’exposant zéro.', ['10 ÷ 10 = 1', '10⁰ = 1']], ['P', '0,2² = 0,4', 'Il y a 2 facteurs égaux à 0,2.', ['0,2 × 0,2 = 0,04']],
+    ['P', '10⁻² = 0,001', 'Le chiffre 1 est au 2e rang après la virgule.', ['10⁻² = ⟦1|100⟧ = 0,01']], ['P', '9,1 × 10⁴ > 1,2 × 10⁵', 'On compare d’abord les exposants.', ['91 000 < 120 000']],
+    ['P', '45 × 10³ est une notation scientifique', '45 n’est pas inférieur à 10.', ['45 × 10³ = 4,5 × 10⁴']], ['P', '3 µm = 3 × 10⁻³ m', 'Le préfixe micro correspond à 10⁻⁶.', ['3 µm = 3 × 10⁻⁶ m']]],
+  deck() { const N = CONFIG.PUIS_GAMES.TRUE_CARDS, v = LitKit._p([4, 5, 6]), T = s => PuisKit.tie(s), take = (k, n) => LitKit._mix(this.CARDS.filter(c => c[0] === k)).slice(0, n); return LitKit._mix([...take('V', v), ...take('P', N - v)]).map(([k, t, w, l]) => ({ k, t: T(t), w: T(w), lines: l.map(T) })); },
+  why(c) { return `${c.k === 'V' ? 'C’est vrai.' : 'C’est un piège.'} ${c.w}`; }
+};

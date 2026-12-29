@@ -12,7 +12,7 @@ const look=async name=>{n++;await p.waitForTimeout(15);const m=await p.evaluate(
  if(out&&(ko||!seen.has(name))){seen.add(name);await p.screenshot({path:path.join(out,name.replace(/[^\w-]/g,'_')+(ko?'_KO':'')+'.png')})}};
 const click=async t=>p.evaluate(t=>{const x=[...document.querySelectorAll('#app button')].find(b=>!b.disabled&&!b.hidden&&b.offsetHeight&&b.textContent.trim().startsWith(t));if(x)x.click();return !!x},t);
 const choose=async ok=>p.evaluate(ok=>{const l=[...document.querySelectorAll('#app .choices .choice, #app .answer-row .choice')].filter(b=>!b.disabled&&b.offsetHeight);if(!l.length)return false;l[ok%l.length].click();return true},ok);
-const L=[['pu1'],['pu2'],['pu3'],['pu4']].filter((_,i)=>!lot||lot==='l'+(i+1));
+const L=[['pu1'],['pu2'],['pu3'],['pu4'],['pu5'],['pu6'],['pu7'],['pu8']].filter((_,i)=>!lot||lot==='l'+(i+1));
 for(const [l] of (lot&&!/^l\d+/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPTERS.puis.course.find(x=>x.id===l).pages.length,l);
  for(let i=0;i<N;i++){const t=await p.evaluate(([l,i])=>CHAPTERS.puis.course.find(x=>x.id===l).pages[i].t,[l,i]);
   for(let rep=0;rep<(t==='try'?12:1);rep++){
@@ -33,7 +33,8 @@ if(!lot||lot==='x'){
   for(let s=0;s<40;s++){await look('jeu');await p.evaluate(w=>{const v=document.querySelector('.bignum').textContent,c=PuisGames.deck().find(x=>x.v===v),k=c.opts.indexOf(c.n);document.querySelectorAll('.thtiles .choice')[w?(k+1)%4:k].click()},s<20&&(s+r)%2===0);await look('jeu-r'+(s%8));
    if(await click('Terminer')){await look('jeu-fin');break}if(!await click('Nombre suivant')){bad.push('jeu bloqué');break}}}
  if(!await p.evaluate(()=>state.chapters.puis.manip.m0))bad.push('jeu non gagné');
- for(let r=0;r<6;r++){await p.evaluate(()=>{state.settings.grade=4;UI.launch({serie:{id:'puis',lids:['pu1','pu2','pu3','pu4']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
- for(const l of ['pu1','pu2','pu3','pu4'])for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','puis',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
+ for(let r=0;r<6;r++){await p.evaluate(()=>UI.go('manipPuisTrue','puis',1));for(let s=0;s<10;s++){await look('vrai');await p.evaluate(k=>document.querySelectorAll('.pysort .choice')[k%2].click(),r+s);await look('vrai-r'+(s%4));await click(s===9?'Voir le résultat':'Carte suivante')}await look('vrai-fin')}
+ for(let r=0;r<6;r++){await p.evaluate(()=>{state.settings.grade=4;UI.launch({serie:{id:'puis',lids:['pu1','pu2','pu3','pu4','pu5','pu6','pu7','pu8']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
+ for(const l of ['pu1','pu2','pu3','pu4','pu5','pu6','pu7','pu8'])for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','puis',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
 }
 console.log(`${lot||'tout'} : ${n} écrans, ${bad.length} défaut(s)`,[...new Set(bad)].slice(0,25),errs.slice(0,3));await b.close();srv.close()})();

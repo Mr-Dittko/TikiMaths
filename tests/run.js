@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -784,7 +784,7 @@ const bk = (async () => {
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 41 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 41 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 44 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 44 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
@@ -1382,31 +1382,50 @@ const relDone = bk.then(() => {
   const R = T.Recovery, base = T.Storage.migrate({ version: 13 }); check('migration : chapitre Thalès ajouté aux anciennes sauvegardes', base.chapters.thales.evals.length === 0);
   base.chapters.thales.course = { th1: true, th4: true, th8: true, th12: true, thm: true }; base.chapters.thales.manip = { m0: true, m1: true }; const c = R.parse(R.encode(base)).state.chapters.thales; check('code court : Thalès gardé (version 8)', c.course.th1 && c.course.th4 && c.course.th8 && c.course.th12 && c.course.thm && c.manip.m1 && !c.course.th2 && c.manip.m0 && R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 8); }
 // --- Chapitre Puissances (4e : pu1 à pu4) ---
-{ const K = T.PuisKit, C = T.Chapters, CH = T.CHAPTERS.puis, L = CH.course, G = T.PuisGames, st = T.getState(), all = f => fakeRoot.find(f), SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', kinds = ['a1', 'b1', 'c1', 'a2', 'b2', 'c2', 'a3', 'b3', 'c3', 'a4', 'b4', 'c4'];
-  // Relit une écriture (décimale, puissance, produit, quotient, fraction) en fraction d'entiers exacts
-  const ev = s0 => { let s = String(s0).replace(/<[^>]+>/g, '').replace(/\s/g, ''), g = 1n; if (/^[−-]/.test(s)) { g = -1n; s = s.slice(1); }
-    const F = /^⟦(.+)\|(.+)⟧$/.exec(s) || /^([^÷]+)÷([^÷]+)$/.exec(s); if (F) { const a = ev(F[1]), b = ev(F[2]); return a && b && [g * a[0] * b[1], a[1] * b[0]]; }
-    let r = [g, 1n]; for (const t of s.split('×')) { const p = /^10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/.exec(t), d = /^(\d+)(?:,(\d+))?$/.exec(t);
-      if (p) { const n = Number([...p[1]].map(c => (c === '⁻' ? '-' : SUP.indexOf(c))).join('')), q = 10n ** BigInt(Math.abs(n)); r = n < 0 ? [r[0], r[1] * q] : [r[0] * q, r[1]]; } else if (d) r = [r[0] * BigInt(d[1] + (d[2] || '')), r[1] * 10n ** BigInt((d[2] || '').length)]; else return null; }
-    return r; };
+{ const K = T.PuisKit, C = T.Chapters, CH = T.CHAPTERS.puis, L = CH.course, G = T.PuisGames, st = T.getState(), all = f => fakeRoot.find(f), SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', kinds = ['a1', 'b1', 'c1', 'a2', 'b2', 'c2', 'a3', 'b3', 'c3', 'a4', 'b4', 'c4', 'a5', 'b5', 'c5', 'd5', 'a6', 'b6', 'c6', 'a7', 'b7', 'c7', 'd7', 'a8', 'b8', 'c8'];
+  // Relit une écriture (calcul, puissance, fraction, mesure avec préfixe) en fraction d'entiers exacts ; null si ce n'est pas un nombre
+  const PX = { G: 9, M: 6, k: 3, m: -3, µ: -6, n: -9 }, gcd = (a, b) => { a = a < 0n ? -a : a; while (b) [a, b] = [b, a % b]; return a || 1n; }, fr = (a, b) => { if (b < 0n) { a = -a; b = -b; } const g = gcd(a, b); return [a / g, b / g]; };
+  const ev = s0 => { let s = String(s0).replace(/<[^>]+>/g, '').replace(/\s/g, '').replace(/-/g, '−'), e = 0; const u = /^(.*[\d⁰¹²³⁴⁵⁶⁷⁸⁹])([GMkmµn]?)(?:m|L|g|W|o|mètres|octets|litres|grammes|watts)$/.exec(s); if (u) { s = u[1]; if (u[2]) e = PX[u[2]]; }
+    let i = 0; const die = () => { throw 0; }, pw = (a, n) => { let r = [1n, 1n]; for (let k = 0; k < Math.abs(n); k++) r = n > 0 ? fr(r[0] * a[0], r[1] * a[1]) : fr(r[0] * a[1], r[1] * a[0]); return r; };
+    const prim = () => { let v; if (s[i] === '(') { i++; v = sum(); if (s[i++] !== ')') die(); } else if (s[i] === '⟦') { i++; const a = sum(); if (s[i++] !== '|') die(); const b = sum(); if (s[i++] !== '⟧') die(); v = fr(a[0] * b[1], a[1] * b[0]); } else { const m = /^(\d+)(?:,(\d+))?/.exec(s.slice(i)); if (!m) die(); i += m[0].length; v = fr(BigInt(m[1] + (m[2] || '')), 10n ** BigInt((m[2] || '').length)); }
+      const p = /^[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/.exec(s.slice(i)); if (p) { i += p[0].length; v = pw(v, Number([...p[0]].map(c => (c === '⁻' ? '-' : SUP.indexOf(c))).join(''))); } return v; };
+    const fact = () => { if (s[i] === '−') { i++; const v = fact(); return [-v[0], v[1]]; } return prim(); }, prod = () => { let v = fact(); while (s[i] === '×' || s[i] === '÷') { const o = s[i++], w = fact(); v = o === '×' ? fr(v[0] * w[0], v[1] * w[1]) : fr(v[0] * w[1], v[1] * w[0]); } return v; };
+    const sum = () => { let v = prod(); while (s[i] === '+' || s[i] === '−') { const o = s[i++] === '+' ? 1n : -1n, w = prod(); v = fr(v[0] * w[1] + o * w[0] * v[1], v[1] * w[1]); } return v; };
+    try { const v = sum(); return i === s.length ? (e ? ((x => fr(v[0] * x[0], v[1] * x[1]))(pw([10n, 1n], e))) : v) : null; } catch (x) { return null; } };
+  const lt = (a, b) => a[0] * b[1] < b[0] * a[1];
   const eq = (a, b) => a[0] * b[1] === b[0] * a[1], sci = x => { const m = /^(.+)×10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+$/.exec(x.replace(/\s/g, '').replace(/^−/, '')); const v = m && ev(m[1]); return !!v && v[0] >= v[1] && v[0] < 10n * v[1]; };
-  let count = 0; const lines = txt => { for (const l of String(txt).replace(/<table.*?<\/table>/g, '<br>').split(/<br>/)) { const v = l.split(/\s=\s/).map(ev); for (let i = 1; i < v.length; i++) if (v[i] && v[i - 1]) { count++; if (!eq(v[i], v[i - 1])) return l; } } return null; };
+  let count = 0; const lines = txt => { for (const l of String(txt).replace(/<table.*?<\/table>/g, '<br>').split(/<br>/)) { const v = l.split(/\s=\s/).map(ev); for (let i = 1; i < v.length; i++) if (v[i] && v[i - 1]) { count++; if (!eq(v[i], v[i - 1])) return l; }
+    const m = /^([^<>=]*[^\s<>=])\s([<>])\s([^<>=]+)$/.exec(l), x = m && ev(m[1]), y = m && ev(m[3]); if (x && y) { count++; if (!(m[2] === '<' ? lt(x, y) : lt(y, x))) return l; } } return null; };
   for (const k of kinds) { let ko = null; const seen = new Set();
     for (let i = 0; i < 700 && !ko; i++) { const q = K.question(k), raw = JSON.stringify(q); seen.add(q.key);
       if (/NaN|undefined|\$\{|Infinity|e-\d/.test(raw)) ko = ['texte', raw];
       for (const s of [{ choices: q.choices, right: q.answerIndex, t: q.prompt, e: q.explain, write: q.write }, ...(q.subs || [])]) { const v = s.choices.map(ev), r = v[s.right];
-        if (s.choices.length !== 4 || new Set(s.choices).size !== 4 || !r || !s.e || lines(s.e)) ko = ['choix', s.t, s.choices, lines(s.e)];
-        else if (k !== 'a4' && k !== 'b4' && k !== 'c4' && v.some((a, x) => v.some((b, y) => x < y && eq(a, b)))) ko = ['valeurs égales', s.t, s.choices];
+        if (s.choices.length !== 4 || new Set(s.choices).size !== 4 || (!r && k !== 'd5' && !/préfixe correspond/.test(s.t)) || !s.e || lines(s.e)) ko = ['choix', s.t, s.choices, lines(s.e)];
+        else if (k !== 'a4' && k !== 'b4' && k !== 'c4' && r && v.some((a, x) => v.some((b, y) => x < y && eq(a, b)))) ko = ['valeurs égales', s.t, s.choices];
         else if (s.write && (T.LitWrite.check(s.write.target, s.write).state !== 'ok' || s.choices.some((c, x) => x !== s.right && T.LitWrite.check(c.replace(/\s/g, ''), s.write).state === 'ok'))) ko = ['clavier', s.t, s.write];
         // énoncé « … de/à N ? » : la réponse est recalculée
         const m = /(?:écriture décimale de|(?:fraction|écriture|produit|Puissance de 10)[^?]*égale? à|notation scientifique de|puissance de 10 égale à) ([−\d,⟦][^?]*) \?$/i.exec(s.t.replace(/<[^>]+>/g, '').replace(/\s/g, ' '));
         if (m && !ko) { const w = ev(m[1]), got = /exposant/.test(s.t) ? ev('10' + K.sup(s.choices[s.right].replace('−', '-'))) : r; if (!w || !eq(w, got)) ko = ['réponse', s.t, s.choices[s.right]]; } }
+      // pu5 à pu8 : réponse refaite à partir de l'énoncé seul
+      const P = q.prompt.replace(/\s/g, ' ').replace(/ /g, ' '), R = q.choices[q.answerIndex], V = ev(R), bad = x => { ko = ko || [k, x, P, q.choices, R]; }, oom = w => { let n = 0; const ten = [10n, 1n]; while (!lt(w, [ten[0] * 10n ** BigInt(Math.max(n, 0)), 10n ** BigInt(Math.max(-n, 0))])) n++; while (lt(w, n - 1 >= 0 ? [10n ** BigInt(n), 1n] : [1n, 10n ** BigInt(-n)])) n--; const five = n >= 0 ? [5n * 10n ** BigInt(n), 1n] : [5n, 10n ** BigInt(-n)]; return lt(w, five) ? n : n + 1; }, near = (w, n) => { const f = x => Number(x[0]) / Number(x[1]), d = x => Math.abs(f(w) - 10 ** x); return d(n) < d(n + 1) && d(n) < d(n - 1); };
+      if (k === 'a5') { const all4 = q.choices.map(ev), big = /plus grand/.test(P); if (!all4.every(x => x === V || (big ? lt(x, V) : lt(V, x)) || eq(x, V))) bad('extrême'); }
+      if (k === 'b5') { const w = ev(/environ ([\d ,]+)/.exec(P)[1].trim().replace(/ /g, '')), n = oom(w); if (R !== K._n(n) || !near(w, n)) bad('ordre de grandeur'); if (q.subs[0].choices[q.subs[0].right] !== K._n(lt(w, n >= 0 ? [10n ** BigInt(n), 1n] : [1n, 10n ** BigInt(-n)]) ? n - 1 : n)) bad('notation'); }
+      if (k === 'c5') { const w = ev(/grandeur de (.*) \?/.exec(P)[1]), n = oom(w); if (R.replace(/\s/g, '') !== K.p10(n) || !near(w, n)) bad('ordre de grandeur'); }
+      if (k === 'd5') { const N = Object.fromEntries([...P.matchAll(/([ABC]) = ([^<]+)/g)].map(m => [m[1], ev(m[2])])), ok = c => { const [a, b, d] = c.replace(/\s/g, '').split('<').map(x => N[x]); return lt(a, b) && lt(b, d); }; if (q.choices.filter(ok).join() !== R) bad('ordre'); }
+      if (k === 'a6') { const m = /<br>(\d+) (\S+) = /.exec(P), pre = { giga: 9, méga: 6, kilo: 3, milli: -3, micro: -6, nano: -9 }, n = Object.keys(pre).find(x => m[2].startsWith(x)), e = n ? pre[n] : PX[m[2][0]]; if (R !== K._n(e)) bad('préfixe'); }
+      if (k === 'b6') { const m = /([\d ,]*\d) ([GMkmµn][a-zA-Z])[. ]/.exec(P); if (!eq(ev(m[1] + m[2]), V) || !eq(ev(q.write.target), V)) bad('conversion'); }
+      if (k === 'c6' && /égale à/.test(P) && !eq(ev(/égale à (.*) \?/.exec(P)[1]), V)) bad('conversion');
+      if (k === 'a7' || k === 'a8' || k === 'b8') { if (!eq(ev(/Calcule (.*)\./.exec(P)[1]), V)) bad('calcul'); }
+      if (k === 'b7') { const n = P.match(/\d+/g).map(Number); if (Number(V[0]) !== n.reduce((a, b) => a * b, 1)) bad('produit'); }
+      if (k === 'c7' && !eq(ev(/égal à (.*) \?/.exec(P)[1]), V)) bad('fraction');
+      if (k === 'd7' && !eq(ev(P.split('<br>')[1]), V)) bad('écriture');
+      if (k === 'c8') { if (/négatif/.test(P) ? q.choices.filter(c => ev(c)[0] < 0n).join() !== R : !eq(ev(/résultat (.*) \?/.exec(P)[1]), V)) bad('signe'); }
       if (/4/.test(k) && !q.choices.every((c, x) => (x === q.answerIndex) === (sci(c) && (k === 'c4' || eq(ev(c), ev(q.choices[q.answerIndex])))))) ko = ['notation', q.prompt, q.choices];
     }
-    check('puissances : modèle ' + k, !ko && seen.size >= (k === 'c2' ? 5 : 12), JSON.stringify(ko) + seen.size); }
+    check('puissances : modèle ' + k, !ko && seen.size >= ({ c2: 5, d7: 10, b5: 12 }[k] || 12), JSON.stringify(ko) + seen.size); }
   check('pu4 : l’exercice 1 garde le piège 48 × 10⁴ (même valeur, mais pas une notation scientifique)', Array.from({ length: 60 }, () => K.question('a4')).every(q => { const r = ev(q.choices[q.answerIndex]); return q.choices.filter((c, x) => x !== q.answerIndex && eq(ev(c), r) && !sci(c)).length === 1; }));
   check('clavier : 0,000 001 n’est pas accepté pour 0,000 000 1', T.LitWrite.check('0,000001', { mode: 'num', exact: true, target: '0,0000001' }).state === 'wrong' && T.LitWrite.check('0,0000001', { mode: 'num', exact: true, target: '0,0000001' }).state === 'ok');
-  check('puissances : 4 leçons de 4e, sans évaluation pour l’instant', L.map(l => l.id).join() === 'pu1,pu2,pu3,pu4' && L.every(l => l.level === '4e') && C.steps('puis').map(s => s.key).join() === 'cours,train');
+  check('puissances : 8 leçons de 4e, sans évaluation pour l’instant', L.map(l => l.id).join() === 'pu1,pu2,pu3,pu4,pu5,pu6,pu7,pu8' && L.every(l => l.level === '4e') && C.steps('puis').map(s => s.key).join() === 'cours,train');
   const raw = JSON.stringify(L); check('puissances : tournures interdites absentes', !/ajoute (des|\d|un) zéro|déplace la virgule|chaque chiffre (est|devient|rend)|\$|'/.test(raw.replace(/class="[^"]*"|scope="[^"]*"/g, '')), (raw.match(/ajoute (des|\d|un) zéro|déplace la virgule|chaque chiffre (est|devient|rend)|'/) || [])[0]);
   { let ko = null; for (const l of L) for (const p of l.pages) { for (const t of [p.html, ...(p.steps || []), ...(p.lines || []), ...(p.parts || []).map(x => x.ex.replace('Ex. : ', '')), ...(p.qs || []).map(q => q.e)].filter(Boolean)) ko = ko || (/est faux/.test(t) ? null : lines(t)); if (p.t === 'cahier' && p.lines.length > 6) ko = 'bilan long ' + l.id;
       if (p.t === 'cloze') { if (new Set(p.parts.map(x => x.blanks.a)).size !== p.parts.length) ko = 'mots ' + l.id; for (const x of p.parts) if (x.distract.includes(x.blanks.a) || new RegExp(x.blanks.a.replace(/^l’/, ''), 'i').test(x.ex + x.text)) ko = ['trou', x]; }
@@ -1422,6 +1441,11 @@ const relDone = bk.then(() => {
     for (let i = 0; i < N - 1; i++) { play(true); btn(/Nombre suivant/)[0].onclick(); } play(false); const zero = txt().includes(`0 / ${N}`) && /numtab/.test(JSON.stringify(all(b => /numtab/.test(b.innerHTML)).map(b => b.innerHTML))); btn(/Nombre suivant/)[0].onclick();
     for (let i = 0; i < N; i++) { play(true); if (i < N - 1) btn(/Nombre suivant/)[0].onclick(); } const before = st.chapters.puis.manip.m0; btn(/Terminer/)[0].onclick();
     check('jeu « Le bon exposant » : une erreur remet à zéro et montre le tableau, 5 réussites de suite gagnent', zero && !before && st.chapters.puis.manip.m0, JSON.stringify([zero, before])); st.chapters.puis.manip = {}; }
+  { const Q = T.PuisTrue, sg = s => { const x = s.replace(/\s/g, ' '), n = /^(.*) est une notation scientifique$/.exec(x); if (n) return sci(n[1]); const m = /^(.*) ([=<>]) (.*)$/.exec(x), a = ev(m[1]), b = ev(m[3]); return m[2] === '=' ? eq(a, b) : m[2] === '<' ? lt(a, b) : lt(b, a); };
+    const ko = Q.CARDS.find(([k, t, w, l]) => sg(t) !== (k === 'V') || !w || l.some(x => lines(x))); check('jeu « Vrai ou Piège ? » : chaque affirmation est recalculée', !ko && Q.CARDS.length === 28, JSON.stringify(ko));
+    let bad = null; for (let i = 0; i < 300 && !bad; i++) { const d = Q.deck(), v = d.filter(c => c.k === 'V').length; if (d.length !== 10 || new Set(d.map(c => c.t)).size !== 10 || v < 4 || v > 6) bad = d; } check('jeu « Vrai ou Piège ? » : 10 cartes différentes, 4 à 6 vraies', !bad);
+    const play = right => { const f = Q.deck; let cur; Q.deck = function () { return cur = f.call(Q); }; st.chapters.puis.manip = {}; T.UI.go('manipPuisTrue', 'puis', 1); for (let i = 0; i < 10; i++) { all(b => b.tagName === 'button' && /^choice/.test(b.className))[(cur[i].k === 'V' ? 0 : 1) ^ (i < right ? 0 : 1)].onclick(); all(b => b.tagName === 'button' && b.className === 'btn big')[0].onclick(); } Q.deck = f; return !!st.chapters.puis.manip.m1; };
+    check('jeu « Vrai ou Piège ? » : gagné à 9 sur 10, pas à 8', play(9) && !play(8)); st.chapters.puis.manip = {}; }
   const R = T.Recovery, base = T.Storage.migrate({ version: 13 }); check('migration : chapitre Puissances ajouté aux anciennes sauvegardes', base.chapters.puis.evals.length === 0);
   base.chapters.puis.course = { pu1: true, pu4: true }; base.chapters.puis.manip = { m0: true }; const c = R.parse(R.encode(base)).state.chapters.puis; check('code court : Puissances gardé (version 9)', c.course.pu1 && c.course.pu4 && !c.course.pu2 && c.manip.m0 && R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 9);
 }

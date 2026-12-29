@@ -15,3 +15,8 @@ UI.screens.manipPuisExp = function (id, idx) {
   };
   draw();
 };
+// « Vrai ou Piège ? » : mêmes cartes à deux boutons que Pythagore (UI.pythCards)
+UI.screens.manipPuisTrue = function (id, idx) {
+  UI.pythCards(id, idx, { make: () => PuisTrue.deck(), why: c => PuisTrue.why(c), label: 'Vrai ou piège', count: 'Réussites', min: CONFIG.PUIS_GAMES.TRUE_MIN,
+    K: [['V', '✅ Vrai'], ['P', '⚠️ Piège']], win: (n, N) => `Cartes réussies : ${n} sur ${N} !`, lost: (n, N) => `Cartes réussies : ${n} sur ${N}.`, hint: 'Écris le produit en entier, puis calcule : tu verras le piège.' });
+};
