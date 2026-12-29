@@ -1,4 +1,4 @@
-// Chapitre Trigonométrie : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/trigo.js [dossier de captures] [largeur] [hauteur] [l1 à l4 = une leçon, x = écrans, jeu et calculatrice, y = séries et tests ; à lancer en parallèle]
+// Chapitre Trigonométrie : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/trigo.js [dossier de captures] [largeur] [hauteur] [l1 à l8 = une leçon, x = écrans, jeu et calculatrice, y = séries et tests ; à lancer en parallèle]
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..'),out=process.argv[2],W=+process.argv[3]||360,Hh=+process.argv[4]||740,lot=process.argv[5];
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
@@ -12,7 +12,7 @@ const look=async name=>{n++;await p.waitForTimeout(40);const m=await p.evaluate(
  if(out&&(ko||!seen.has(name))){seen.add(name);await p.screenshot({path:path.join(out,name.replace(/[^\w-]/g,'_')+(ko?'_KO':'')+'.png')})}};
 const click=async t=>p.evaluate(t=>{const x=[...document.querySelectorAll('#app button')].find(b=>!b.disabled&&!b.hidden&&b.offsetHeight&&b.textContent.trim().startsWith(t));if(x)x.click();return !!x},t);
 const choose=async ok=>p.evaluate(ok=>{const l=[...document.querySelectorAll('#app .choices .choice, #app .answer-row .choice')].filter(b=>!b.disabled&&b.offsetHeight);if(!l.length)return false;l[ok%l.length].click();return true},ok);
-const L=[['co1'],['co2'],['co3'],['co4']].filter((_,i)=>!lot||lot==='l'+(i+1));
+const L=[['co1'],['co2'],['co3'],['co4'],['co5'],['co6'],['co7'],['co8']].filter((_,i)=>!lot||lot==='l'+(i+1));
 for(const [l] of (lot&&!/^l\d+/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPTERS.trig.course.find(x=>x.id===l).pages.length,l);
  for(let i=0;i<N;i++){const t=await p.evaluate(([l,i])=>CHAPTERS.trig.course.find(x=>x.id===l).pages[i].t,[l,i]);
   for(let rep=0;rep<(t==='try'?12:1);rep++){
@@ -36,13 +36,16 @@ if(!lot||/^[xy]$/.test(lot)){
    await look('jeu-r'+(s%8));
    if(await click('Terminer')){await look('jeu-fin');break}if(!await click('Triangle suivant')&&!await click('Continuer')&&!await click('Suivant')){bad.push('jeu bloqué');break}}}
  if(!await p.evaluate(()=>state.chapters.trig.manip.m0))bad.push('jeu non gagné');
+ // « Multiplier ou diviser ? » : une partie perdue, puis des parties gagnées
+ for(let r=0;r<4;r++){await p.evaluate(()=>{if(!window.__d){window.__d=TrigGames.opDeck;TrigGames.opDeck=()=>window.__deck=window.__d.call(TrigGames)}UI.go('manipTrigOp','trig',1)});for(let s=0;s<10;s++){await look('op-c'+(s+1));await p.evaluate(([s,w])=>{const k=window.__deck[s].k==='M'?0:1;document.querySelectorAll('#app .pysort .choice')[w?1-k:k].click()},[s,!r&&s%3===0]);await look('op-r'+(s+1));if(!(await click('Carte suivante')||await click('Voir le résultat')))bad.push('cartes bloquées')}await look('op-fin'+(r?'':'-perdu'))}
+ if(!await p.evaluate(()=>state.chapters.trig.manip.m1))bad.push('jeu 2 non gagné');
  // Calculatrice ouverte : la question reste entière au-dessus du panneau
- for(const [a,nm] of [[['courseLesson','trig','co3',5],'co3'],[['courseLesson','trig','co4',5],'co4']]){for(let r=0;r<6;r++){const ks=['cos⁻¹','5','÷','8','='];await p.evaluate(([,,l])=>UI.go('courseLesson','trig',l,CHAPTERS.trig.course.find(x=>x.id===l).pages.findIndex(x=>x.t==='try')),a);await click('🧮');for(const k of ks)await p.evaluate(k=>[...document.querySelectorAll('.calckey')].find(b=>b.textContent===k).click(),k);
+ for(const [a,nm] of [[['courseLesson','trig','co3',5],'co3'],[['courseLesson','trig','co4',5],'co4'],[['courseLesson','trig','co6',5],'co6'],[['courseLesson','trig','co8',5],'co8']]){for(let r=0;r<6;r++){const ks=['cos⁻¹','5','÷','8','='];await p.evaluate(([,,l])=>UI.go('courseLesson','trig',l,CHAPTERS.trig.course.find(x=>x.id===l).pages.findIndex(x=>x.t==='try')),a);await click('🧮');for(const k of ks)await p.evaluate(k=>[...document.querySelectorAll('.calckey')].find(b=>b.textContent===k).click(),k);
   const m=await p.evaluate(()=>{const c=document.querySelector('.calc').getBoundingClientRect(),q=document.querySelector('#app .prompt').getBoundingClientRect(),g=document.querySelector('#app svg'),f=g?g.getBoundingClientRect().bottom:0;return {over:Math.round(Math.max(q.bottom,f)-c.top),out:document.querySelector('.calcout').textContent,small:[...document.querySelectorAll('.calc button')].some(b=>b.getBoundingClientRect().height<43.5),h:c.height}});if(m.over>0)bad.push(`calculatrice cache la question ${nm} de ${m.over}px`);if(m.small)bad.push('petite touche');if(m.out!=='= 51,31781255')bad.push('calcul '+m.out);if(out&&r<2)await p.screenshot({path:path.join(out,`calc-${nm}-${r}.png`)});await p.evaluate(()=>UI.closeCalc())}}
  }
  if(lot!=='x'){
- for(let r=0;r<6;r++){await p.evaluate(()=>{state.settings.grade=4;UI.launch({serie:{id:'trig',lids:['co1','co2','co3','co4']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
- for(const l of ['co1','co2','co3','co4'])for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','trig',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
+ for(let r=0;r<6;r++){await p.evaluate(()=>{state.settings.grade=4;UI.launch({serie:{id:'trig',lids:['co5','co6','co7','co8']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
+ for(const l of ['co1','co2','co3','co4','co5','co6','co7','co8'])for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','trig',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
  }
 }
 console.log(`${lot||'tout'} : ${n} écrans, ${bad.length} défaut(s)`,[...new Set(bad)].slice(0,25),errs.slice(0,3));await b.close();srv.close()})();

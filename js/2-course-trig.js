@@ -14,6 +14,14 @@ const TrigLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig,
   { t: 'cahier', title: 'Bilan : ' + d.note[0], lines: d.note[1], ...F(d.note[2]) },
   { t: 'quiz', title: 'Je vérifie', grid: !d.wide, qs: d.check.map(Q) }
 ] }; };
+// Mise au propre d'une liste de leçons, sur place : espaces insécables (« 5 cm », « l'angle B », « cos(B) = ») dans les textes et les figures
+const trigTidy = list => {
+  eqTidy(list);
+  const cm = v => v.replace(/(\d) (cm|m)\b/g, '$1\u00a0$2'), fix = (o, tie) => Object.keys(o).forEach(k => {
+    if (typeof o[k] === 'string') { o[k] = cm(o[k]); if (tie || /^(html|intro|p|e|text|ex)$/.test(k)) o[k] = TrigKit.tie(o[k]); }
+    else if (o[k] && typeof o[k] === 'object' && k !== 'spec') fix(o[k], k === 'steps' || k === 'lines');
+  }); fix(list);
+};
 { // n = [sommet de l'angle droit, P, Q] ; a, b = longueurs des côtés [RP] et [RQ] ; r = rotation ; mark = angle étudié
   const T = (n, a, b, r, mark, o = {}) => TrigKit.fig({ n: [...n], a, b, r, s: 1, mark, ...o }), c = (i, x) => `<span class="c${i}">${x}</span>`;
   const ABC = o => T('ABC', 40, 58, 270, 'P', o), nest = o => ThalKit.fig({ n: [...'BMNAC'], g: [8, 10, 6], k: 0.5, d: 20, s: -1, code: true, ...o });
@@ -84,7 +92,5 @@ TrigLesson('co4', '4e', 'Calculer un angle', 'à partir de deux longueurs', {
     ['On sait que cos(H) = 0,3. Que faut-il taper pour trouver l’angle H ?', ['cos⁻¹(0,3)', 'cos(0,3)', '1 ÷ cos(0,3)', '0,3 ÷ cos'], 'On connaît le cosinus et on cherche l’angle : on utilise la touche cos⁻¹.']]
 })
 ];
-CHAPTERS.trig.course = JSON.parse(JSON.stringify(CHAPTERS.trig.course).replace(/(\d) cm\b/g, '$1\u00a0cm'));   // un nombre et son unité ne se séparent jamais
-eqTidy(CHAPTERS.trig.course);
-{ const on = o => Object.keys(o).forEach(k => { if (typeof o[k] === 'string') { if (/^(html|intro|p|e|text|ex)$/.test(k)) o[k] = TrigKit.tie(o[k]); } else if (o[k] && typeof o[k] === 'object') { if ((k === 'steps' || k === 'lines')) o[k] = o[k].map(x => TrigKit.tie(x)); else if (k !== 'fig' && k !== 'c') on(o[k]); } }); on(CHAPTERS.trig.course); }   // « l'angle B » et « cos(B) = » ne se coupent pas
+trigTidy(CHAPTERS.trig.course);
 }

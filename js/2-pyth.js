@@ -46,6 +46,34 @@ const PythKit = {
     const p = raw.map(([x, y]) => [W / 2 + k * (x - (max(xs) + min(xs)) / 2), H / 2 + k * (y - (max(ys) + min(ys)) / 2)]);
     return { p, g: [(p[0][0] + p[1][0] + p[2][0]) / 3, (p[0][1] + p[1][1] + p[2][1]) / 3] };
   },
+  // Place des textes d'un triangle seul : noms, longueurs, mesure de l'angle marqué, rayon de l'arc et taille du carré de l'angle droit.
+  // Plusieurs places sont essayées ; `clash` = il reste un chevauchement (les générateurs tournent alors le triangle, un test l'interdit).
+  labels(t) {
+    const { W } = this.VIEW, H = t.h || this.VIEW.H, { p, g } = this.layout(t), [R, P, Q] = p, U = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; }, D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const box = (s, x, y, big) => { const w = big ? 12 : [...s].reduce((n, c) => n + (/[\s\u00a0,°]/.test(c) ? 4.5 : c === 'm' ? 12 : 8.3), 0); return { s, x, y, w: w / 2, h: big ? 7 : 6 }; }, hit = (a, b) => Math.abs(a.x - b.x) < a.w + b.w + 1 && Math.abs(a.y - b.y) < a.h + b.h;
+    const inside = (x, y, m = 0) => [[R, P, Q], [P, Q, R], [Q, R, P]].every(([a, b, c]) => { const n = U(b[1] - a[1], a[0] - b[0]), s = Math.sign(n[0] * (c[0] - a[0]) + n[1] * (c[1] - a[1])); return s * (n[0] * (x - a[0]) + n[1] * (y - a[1])) > m; });
+    const pts = b => [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].map(([i, j]) => [b.x + i * b.w, b.y + j * b.h]), view = b => b.x - b.w >= 0 && b.x + b.w <= W && b.y - b.h >= 0 && b.y + b.h <= H;
+    const small = Math.min(D(R, P), D(R, Q)), c = Math.min(13, 0.3 * small), u = U(P[0] - R[0], P[1] - R[1]), v = U(Q[0] - R[0], Q[1] - R[1]), corner = { x: R[0] + c * (u[0] + v[0]) / 2, y: R[1] + c * (u[1] + v[1]) / 2, w: c * (Math.abs(u[0]) + Math.abs(v[0])) / 2, h: c * (Math.abs(u[1]) + Math.abs(v[1])) / 2 };
+    const tag = (a, b, s, at, more) => { const m = [a[0] + (b[0] - a[0]) * at, a[1] + (b[1] - a[1]) * at]; let [x, y] = U(b[1] - a[1], a[0] - b[0]); if (x * (g[0] - m[0]) + y * (g[1] - m[1]) > 0) { x = -x; y = -y; } const d = 11 + more + (s === '?' ? 2 : t.mark ? Math.max(14, 3 * s.length) : 14) * Math.abs(x); return box(s, m[0] + d * x, m[1] + d * y); };
+    let best;
+    for (const mode of [0, 1]) {
+      const names = p.slice(0, 3).map((q, i) => { let [x, y] = U(q[0] - g[0], q[1] - g[1]); if (mode && Math.abs(x) > 0.3) { x = Math.sign(x); y = 0; } return box(t.n[i], q[0] + 13 * x, q[1] + 13 * y, true); }), put = [...names]; let bad = 0;
+      const tags = [[P, Q, 'PQ'], [R, P, 'RP'], [R, Q, 'RQ']].filter(([, , k]) => t.len && t.len[k]).map(([a, b, k]) => { let r; for (const more of [0, 6, 12]) for (const at of [0.5, 0.42, 0.58, 0.35, 0.65]) { const z = tag(a, b, t.len[k], at, more); if (!r) r = z; if (view(z) && !put.some(o => hit(o, z)) && !pts(z).some(q => inside(...q))) { put.push(z); return z; } } bad++; put.push(r); return r; });
+      let ang = null, arc = 26;
+      if (t.mark) {
+        const [A, B] = t.mark === 'Q' ? [Q, P] : [P, Q], a = U(R[0] - A[0], R[1] - A[1]), b = U(B[0] - A[0], B[1] - A[1]), w = U(a[0] + b[0], a[1] + b[1]), tan = Math.tan(Math.acos(Math.min(1, a[0] * w[0] + a[1] * w[1])));
+        arc = Math.min(26, 0.45 * D(R, A));
+        if (t.mt) { const z = box(t.mt, 0, 0), need = arc + 4 + z.w * Math.abs(w[0]) + z.h * Math.abs(w[1]), old = Math.max(arc + 14, (t.mt === '?' ? 11 : 18) / tan);
+          const fit = l => { const o = { ...z, x: A[0] + l * w[0], y: A[1] + l * w[1] }; return !hit(o, corner) && pts(o).every(q => inside(...q, 1)) ? o : null; };
+          ang = old < 64 ? fit(old) : null; for (let l = need; !ang && l < 64; l += 2) ang = fit(l);   // sur la bissectrice, dans le triangle, pas trop loin de l'arc
+          for (const S of [R, B]) for (const more of [0, 6, 12]) for (const l of [16, 22, 28]) if (!ang) { const o = tag(A, S, t.mt, l / D(A, S), more); if (view(o) && !put.some(q => hit(q, o)) && !pts(o).some(q => inside(...q))) ang = o; }   // sinon dehors, tout près de l'arc
+          if (!ang) { ang = { ...z, x: A[0] + old * w[0], y: A[1] + old * w[1] }; bad++; } }
+      }
+      if (names.some((a, i) => !view(a) || names.some((b, j) => i < j && hit(a, b)))) bad++;
+      const o = { names, tags, ang, arc, corner: c, clash: bad > 0 }; if (!best || (best.clash && !o.clash)) best = o; if (!best.clash) break;
+    }
+    return best;
+  },
   // Description du dessin (lecteur d'écran et mode relecture) ; les dessins des équations sont décrits par EqKit
   figText(f) {
     if (f.sq) return f.sq.map(c => `Carré${c.n ? ' ' + c.n : ''} d’aire ${c.a}${c.s === '?' ? ', côté à trouver' : `, côté ${c.s}`}.`).join(' ');

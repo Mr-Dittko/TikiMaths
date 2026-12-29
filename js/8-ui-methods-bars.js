@@ -99,18 +99,19 @@ Object.assign(UI, {
     const { W } = PythKit.VIEW, H = t.h || PythKit.VIEW.H, { p, g } = PythKit.layout(t), f = v => Math.round(v * 10) / 10, unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
     const [R, P, Q, X] = p, sides = [[P, Q, 'PQ'], [R, P, 'RP'], [R, Q, 'RQ']], line = (a, b, c) => `<line class="${c}" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
     const path = (l, c) => `<path class="${c}" d="M${l.map(q => q.map(f).join(' ')).join('L')}Z"/>`, two = t.duo || t.ext;   // X : quatrième point (second triangle)
+    const lab = two ? null : PythKit.labels(t), put = (z, c) => `<text class="${c}" x="${f(z.x)}" y="${f(z.y + 5)}">${z.s}</text>`;   // triangle seul : les textes sont placés par PythKit.labels
     let o = path([R, P, Q], 'pyt') + (two ? path(t.duo ? [P, Q, X] : [R, P, X], 'pyt py2t') : '');
     if (t.wall) o += line(R, P, 'pyground') + line(R, Q, 'pyground') + line(P, Q, 'pyladder');   // mur et sol, échelle
     if (t.rect) { const D = [P[0] + Q[0] - R[0], P[1] + Q[1] - R[1]]; o += line(P, D, 'pydash') + line(Q, D, 'pydash'); if (typeof t.rect === 'string') { const [x, y] = unit(D[0] - R[0], D[1] - R[1]); o += `<text class="pyn" x="${f(D[0] + 13 * x)}" y="${f(D[1] + 13 * y + 5)}">${t.rect}</text>`; } }   // rectangle complété
     if (t.col) o += line(P, Q, 'ths ths2') + line(R, t.mark === 'Q' ? Q : P, 'ths ths1');   // hypoténuse et côté adjacent à l'angle marqué
     if (t.pick !== undefined) { const good = t.good || 0; if (t.pick !== good) o += line(...sides[t.pick].slice(0, 2), 'pyko'); o += line(...sides[good].slice(0, 2), 'pyok'); }
-    if (t.mark) {   // angle aigu marqué : un arc, puis sa mesure sur la bissectrice, assez loin pour tenir entre les deux côtés
-      const [A, B] = t.mark === 'Q' ? [Q, P] : [P, Q], u = unit(R[0] - A[0], R[1] - A[1]), v = unit(B[0] - A[0], B[1] - A[1]), w = unit(u[0] + v[0], u[1] + v[1]), c = 26, at = k => `${f(A[0] + c * k[0])} ${f(A[1] + c * k[1])}`;
-      const half = Math.acos(Math.min(1, u[0] * w[0] + u[1] * w[1])), far = Math.max(c + 14, (t.mt === '?' ? 11 : 18) / Math.tan(half));
-      o += `<path class="pyang" d="M${f(A[0])} ${f(A[1])}L${at(u)}A${c} ${c} 0 0 ${u[0] * v[1] - u[1] * v[0] > 0 ? 1 : 0} ${at(v)}Z"/>`; if (t.mt) o += `<text class="pyl" x="${f(A[0] + far * w[0])}" y="${f(A[1] + far * w[1] + 5)}">${t.mt}</text>`; }
+    if (t.mark) {   // angle aigu marqué : un arc, puis sa mesure
+      const [A, B] = t.mark === 'Q' ? [Q, P] : [P, Q], u = unit(R[0] - A[0], R[1] - A[1]), v = unit(B[0] - A[0], B[1] - A[1]), c = lab ? lab.arc : 26, at = k => `${f(A[0] + c * k[0])} ${f(A[1] + c * k[1])}`;
+      o += `<path class="pyang" d="M${f(A[0])} ${f(A[1])}L${at(u)}A${c} ${c} 0 0 ${u[0] * v[1] - u[1] * v[0] > 0 ? 1 : 0} ${at(v)}Z"/>`; if (lab && lab.ang) o += put(lab.ang, 'pyl'); }
     const mark = (R, P, Q, c = 13) => { const u = unit(P[0] - R[0], P[1] - R[1]), v = unit(Q[0] - R[0], Q[1] - R[1]), at = (i, j) => `${f(R[0] + c * (i * u[0] + j * v[0]))} ${f(R[1] + c * (i * u[1] + j * v[1]))}`; return `<path class="pyc" d="M${at(1, 0)}L${at(1, 1)}L${at(0, 1)}"/>`; };
-    if (t.code) o += mark(R, P, Q) + (t.duo ? mark(Q, P, X) : '');
+    if (t.code) o += mark(R, P, Q, lab ? lab.corner : 13) + (t.duo ? mark(Q, P, X) : '');
     if (t.arrow) { const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], a = [R[0] + 0.3 * (m[0] - R[0]), R[1] + 0.3 * (m[1] - R[1])], b = [R[0] + 0.9 * (m[0] - R[0]), R[1] + 0.9 * (m[1] - R[1])], u = unit(b[0] - a[0], b[1] - a[1]), w = s => `${f(b[0] - 9 * u[0] - s * 6 * u[1])} ${f(b[1] - 9 * u[1] + s * 6 * u[0])}`; const ar = line(a, b, 'pya').replace('/>', ' pathLength="1"/>') + `<path class="pya" d="M${w(1)}L${f(b[0])} ${f(b[1])}L${w(-1)}"/>`; o += t.arrow === true ? ar : `<g class="pyarrow">${ar}</g>`; }
+    if (lab) return `<svg class="ptri" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o}${lab.names.map(z => put(z, 'pyn')).join('')}${lab.tags.map(z => put(z, 'pyl')).join('')}</svg>`;
     const G = t.ext ? [0, 1].map(i => (P[i] + Q[i] + X[i]) / 3) : t.duo ? [0, 1].map(i => p.reduce((s, q) => s + q[i], 0) / 4) : g, names = [...t.n, ...(two ? [two.n] : [])];
     p.forEach((q, i) => { const foot = t.ext && !i, [x, y] = foot ? unit(R[0] - P[0], R[1] - P[1]) : unit(q[0] - G[0], q[1] - G[1]), far = foot ? 16 : 13; o += `<text class="pyn" x="${f(q[0] + far * x)}" y="${f(q[1] + far * y + 5)}">${names[i]}</text>`; });
     const tag = (a, b, text, g, at = 0.5) => { const m = [a[0] + (b[0] - a[0]) * at, a[1] + (b[1] - a[1]) * at]; let [x, y] = unit(b[1] - a[1], a[0] - b[0]); if (x * (g[0] - m[0]) + y * (g[1] - m[1]) > 0) { x = -x; y = -y; } const d = 11 + (text === '?' ? 2 : t.mark ? Math.max(14, 3 * text.length) : 14) * Math.abs(x); o += `<text class="pyl" x="${f(m[0] + d * x)}" y="${f(m[1] + d * y + 5)}">${text}</text>`; };

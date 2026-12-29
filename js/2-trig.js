@@ -11,6 +11,8 @@ const TrigKit = {
   acosd(x) { return Math.acos(x) * 180 / Math.PI; },
   _side(x, y) { return [x, y].sort().join(''); },
   fig(o) { return PythKit.triFig(o); },
+  // Figure d'un exercice : le triangle est tourné tant que deux textes se touchent
+  spin(o) { const f = this.fig(o); for (let i = 0; i < 60 && PythKit.labels(f.tri).clash; i++) { f.tri.r = 15 * this._i(0, 23); f.tri.s = this._p([1, -1]); } return f; },
 
   // Triangle rectangle au hasard, avec un angle aigu étudié. l = { adj, opp } pour un dessin à l'échelle.
   // → { name, R, X angle étudié, Y autre angle aigu, adj, opp, hyp (noms des côtés), t = dessin }
@@ -59,7 +61,7 @@ const TrigKit = {
   b2() {
     const l = this._triple(), T = this._tri(l), c = this._q2(T), n = v => `${v}\u00a0cm`, r = `${l.adj}/${l.hyp}`;
     const q = LitKit._q(`Le triangle ${T.name} est rectangle en ${T.R}. Combien vaut cos(${T.X}) ? Donne une fraction.`, r, [`${l.hyp}/${l.adj}`, `${l.opp}/${l.hyp}`, `${l.opp}/${l.adj}`], `cos(${T.X}) = ${c.ok}<br>cos(${T.X}) = ${r}`);
-    q.figure = this.fig({ ...T.t, len: this._len(T, n(l.adj), n(l.hyp), n(l.opp)) }); q.answer = { t: 'frac', n: l.adj, d: l.hyp };
+    q.figure = this.spin({ ...T.t, len: this._len(T, n(l.adj), n(l.hyp), n(l.opp)) }); q.answer = { t: 'frac', n: l.adj, d: l.hyp };
     q.subs = [this._step(`Quel est le côté adjacent à l’angle ${T.X} ?`, `[${T.adj}]`, [`[${T.hyp}]`, `[${T.opp}]`], `[${T.adj}] touche l’angle ${T.X} et ce n’est pas l’hypoténuse.`),
       this._step(`Quel quotient est égal à cos(${T.X}) ?`, c.ok, c.bad, 'On divise la longueur du côté adjacent par celle de l’hypoténuse.'),
       { t: 'Conclus : écris la fraction avec les longueurs.', answer: q.answer, e: `cos(${T.X}) = ${r}` }];
@@ -122,12 +124,12 @@ const TrigKit = {
   a4() {
     const o = this._angle(Math.random() < 0.3), T = this._tri(o), n = v => `${this._v(v)}\u00a0cm`;
     const q = this._num(`Le triangle ${T.name} est rectangle en ${T.R}. Combien mesure l’angle ${T.X}, arrondi au degré ?`, o.r + '°', this._bad4(o), `cos(${T.X}) = ${T.adj}/${T.hyp} = ${this._v(o.adj)}/${this._v(o.hyp)}<br>${this._end4(o, T.X)}`, this.NOTE4, '°');
-    q.figure = this.fig({ ...T.t, mt: '?', len: this._len(T, n(o.adj), n(o.hyp)) }); q.calc = true; return q;
+    q.figure = this.spin({ ...T.t, mt: '?', len: this._len(T, n(o.adj), n(o.hyp)) }); q.calc = true; return q;
   },
   b4() {
     const o = this._angle(false), T = this._tri(o), c = this._q2(T), n = v => `${this._v(v)}\u00a0cm`, r = `${o.adj}/${o.hyp}`;
     const q = this._num(`Le triangle ${T.name} est rectangle en ${T.R}. Combien mesure l’angle ${T.X}, arrondi au degré ?`, o.r + '°', this._bad4(o), `cos(${T.X}) = ${r}<br>${this._end4(o, T.X)}`, this.NOTE4, '°');
-    q.figure = this.fig({ ...T.t, mt: '?', len: this._len(T, n(o.adj), n(o.hyp)) });
+    q.figure = this.spin({ ...T.t, mt: '?', len: this._len(T, n(o.adj), n(o.hyp)) });
     q.subs = [this._step(`Quel quotient est égal à cos(${T.X}) ?`, c.ok, c.bad, `Le côté adjacent est [${T.adj}], l’hypoténuse est [${T.hyp}].`),
       this._step(`Combien vaut cos(${T.X}) ?`, r, [`${o.hyp}/${o.adj}`, `${o.adj}/${o.adj + o.hyp}`], `On remplace par les longueurs : ${T.adj} = ${o.adj} cm et ${T.hyp} = ${o.hyp} cm.`),
       { t: `Conclus : combien mesure l’angle ${T.X} ?`, choices: q.choices, right: q.answerIndex, e: this._end4(o, T.X), write: { ...q.write, note: 'Utilise la touche cos⁻¹, puis arrondis au degré.' } }];
