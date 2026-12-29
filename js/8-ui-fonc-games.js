@@ -24,3 +24,9 @@ UI.screens.manipFoncIa = function (id, idx) {
     K: [['I', 'l’image de'], ['A', 'un antécédent de']],
     win: (n, N) => `Cartes réussies : ${n} sur ${N} !`, lost: (n, N) => `Cartes réussies : ${n} sur ${N}.`, hint: 'Cherche d’abord le nombre de départ. C’est un antécédent du résultat. Le résultat est son image.' });
 };
+// « À chaque droite sa fonction » (3e)
+UI.screens.manipFoncLine = function (id, idx) {
+  UI.pythCards(id, idx, { make: () => FoncGames.lineDeck(), why: c => FoncGames.lineWhy(c), min: CONFIG.FONC_GAMES.LINE_MIN, label: 'Choix de la droite', count: 'Réussites',
+    K: [['0', '(d₁)'], ['1', '(d₂)'], ['2', '(d₃)']],
+    win: (n, N) => `Droites trouvées : ${n} sur ${N} !`, lost: (n, N) => `Droites trouvées : ${n} sur ${N}.`, hint: 'Commence par b : où la droite coupe-t-elle l’axe vertical ? Regarde ensuite a : la droite monte-t-elle ou descend-elle ?' });
+};

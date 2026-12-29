@@ -40,5 +40,11 @@ const FoncGames = {
     let ks; do { ks = LitKit._mix([...'IIIIIAAAAA']); } while (ks.some((k, i) => i > 2 && [1, 2, 3].every(j => ks[i - j] === k)) || new Set(ks.slice(4, 7)).size < 2 || new Set(ks.slice(7)).size < 2);
     return ks.map((k, i) => this.iaCard(k, this.STAGES[i]));
   },
-  iaWhy(c) { const K = FoncKit; return `${K.tie(K._eq(c.F, c.x, c.y))}. On part de ${K._v(c.x)} et on arrive à ${K._v(c.y)}.`; }
+  iaWhy(c) { const K = FoncKit; return `${K.tie(K._eq(c.F, c.x, c.y))}. On part de ${K._v(c.x)} et on arrive à ${K._v(c.y)}.`; },
+  // ---------- À chaque droite sa fonction (3e) ----------
+  // Trois droites sur un dessin, deux formules demandées par dessin ; k = numéro de la droite
+  lineDeck() {
+    return Array.from({ length: CONFIG.FONC_GAMES.LINE_FIGS }, (_, i) => FoncKit._three(i > 1)).flatMap(o => LitKit._mix([0, 1, 2]).slice(0, 2).map(k => { const [a, b, n] = o.l[k]; return { k: String(k), a, b, n, fig: o.fig, t: FoncKit.tie(`Quelle droite représente la fonction f(x) = ${FoncKit.aff(a, b)} ?`) }; }));
+  },
+  lineWhy(c) { const K = FoncKit; return `C’est la droite (${c.n}). Elle coupe l’axe des ordonnées à la hauteur ${K._v(c.b)} et, ${K._go(c.a)}.`; }
 };

@@ -126,7 +126,7 @@ const CHAPTERS = {
     // 3e : quatre rappels de 4e, puis co9 à co12
     evalByGrade: { 4: ['a4', 'a5', ['a6', 'a7'], 'a8', 'a9', 'a10', 'd10', 'a11', 'a12', 'c12'].map(k => ({ trig: k })) } },
   fonc: { id: 'fonc', icon: '📈', title: 'Fonctions', tagline: 'Graphique, formule, image et antécédent', grade: 3, skill: 'fonction', lessons: [],
-    manip: [{ type: 'foncMachine', title: 'La machine à nombres', text: '4e : envoie des nombres, trouve la formule.' }, { type: 'foncIa', title: 'Image ou antécédent ?', text: '3e : égalité, tableau, courbe. Choisis le bon mot.' }],
+    manip: [{ type: 'foncMachine', title: 'La machine à nombres', text: '4e : envoie des nombres, trouve la formule.' }, { type: 'foncIa', title: 'Image ou antécédent ?', text: '3e : égalité, tableau, courbe. Choisis le bon mot.' }, { type: 'foncLine', title: 'À chaque droite sa fonction', text: '3e : trois droites, une formule. Choisis la bonne droite.' }],
     evalGrade: 3,
     eval: ['a1', 'c1', ['d1', 'e1'], 'a2', 'c2', 'd2', 'a3', ['c3', 'd3'], ['a4', 'c4'], 'd4'].map(k => ({ fonc: k })) }
 };
@@ -176,10 +176,11 @@ const COURSE_STEPS = {
   pyth: { '4e': [['Les outils', ['py1', 'py2', 'py3']], ['Théorème : calculer une longueur', ['py4', 'py5', 'py6']], ['Réciproque : triangle rectangle ou non ?', ['py7', 'py8']], ['Problème concret', ['py9']]] },
   thales: { '4e': [['Théorème : calculer une longueur', ['th1', 'th2', 'th3']], ['Théorème : rédiger avec les fractions', ['th4', 'th5']], ['Réciproque : droites parallèles ou non ?', ['th6', 'th7']], ['Problèmes', ['th8']]] },
   puis: { '4e': [['Puissances de 10', ['pu1', 'pu2', 'pu3']], ['Notation scientifique', ['pu4', 'pu5', 'pu6']], ['Opérations sur les puissances', ['pu7', 'pu8']]] },
-  trig: { '4e': [['Découvrir le cosinus', ['co1', 'co2', 'co3']], ['Calculer un angle', ['co4', 'co13']], ['Calculer une longueur', ['co5', 'co6', 'co7']], ['Problème', ['co8']]] }
+  trig: { '4e': [['Découvrir le cosinus', ['co1', 'co2', 'co3']], ['Calculer un angle', ['co4', 'co13']], ['Calculer une longueur', ['co5', 'co6', 'co7']], ['Problème', ['co8']]] },
+  fonc: { '3e': [['Comprendre et calculer une image', ['fn5', 'fn6']], ['Lire et calculer un antécédent', ['fn7', 'fn8', 'fn9']], ['Fonctions affines : tracer et lire la droite', ['fn10', 'fn11', 'fn12']]] }
 };
 // Titre court en haut des pages d'une leçon, quand le titre complet passerait sur deux lignes
-const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent' } };
+const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b' } };
 // Leçons de brevet : toujours à part, en évidence
 const BREVET = { frac: ['f17', 'f18'], prop: ['p20'], rel: ['r18'], lit: ['c23'], eq: ['e18'], pyth: ['py11'], thales: ['th12'], puis: ['pu13'], trig: ['co12'] };
 const CHAPTERS_SOON = [];

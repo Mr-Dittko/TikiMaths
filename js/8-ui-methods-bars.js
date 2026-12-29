@@ -274,7 +274,10 @@ Object.assign(UI, {
     const lines = [...g.lines, ...(g.curves || []).map(c => FoncKit.smooth(c))].map(l => `<polyline points="${l.map(p => `${x(p[0])},${y(p[1])}`).join(' ')}"/>`).join('');
     const gs = g.guides || (g.guide ? [g.guide] : []), guide = [...new Set(gs.map(p => p[1]))].map(v => { const l = [0, ...gs.filter(p => p[1] === v).map(p => p[0])]; return `<path class="gd" d="M${x(Math.min(...l))} ${y(v)}H${x(Math.max(...l))}"/>`; }).join('') + gs.map(p => `<path class="gd" d="M${x(p[0])} ${y(0)}V${y(p[1])}"/><circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5"/>`).join('');
     const dots = g.pts.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4.5"/>${p[2] ? `<text class="nm" x="${x(p[0]) + 8}" y="${y(p[1]) + (p[3] ? 14 : -6)}">${p[2]}</text>` : ''}`).join('');
-    return `<svg class="plane" viewBox="0 0 ${W} ${H}">${grid}${axes}${lines}${guide}${nums}${dots}</svg>`;
+    // droites nommées (`ln`) ; déplacement « avancer, puis monter » (`step` : départ, en avant, vers le haut)
+    const tags = (g.ln || []).map(z => `<text class="nm" x="${x(z[0])}" y="${y(z[1]) + 5}" text-anchor="middle">${z[2]}</text>`).join(''), pm = v => (v > 0 ? '+' : '−') + Math.abs(v);
+    const step = g.step ? (([a, b, u, v]) => `<path class="gd" d="M${x(a)} ${y(b)}H${x(a + u)}V${y(b + v)}"/><circle cx="${x(a)}" cy="${y(b)}" r="3.5"/><circle cx="${x(a + u)}" cy="${y(b + v)}" r="3.5"/><text class="nm" x="${x(a + u / 2) + 2}" y="${y(b) + (v > 0 ? 16 : -6)}" text-anchor="middle">${pm(u)}</text><text class="nm" x="${x(a + u) + 7}" y="${y(b + v / 2) + 5}">${pm(v)}</text>`)(g.step) : '';
+    return `<svg class="plane${(g.ln || []).length > 1 ? ' multi' : ''}" viewBox="0 0 ${W} ${H}">${grid}${axes}${lines}${guide}${nums}${dots}${step}${tags}</svg>`;
   },
   methodGraphHtml(bar) {
     const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = two ? 26 : 36, B = two ? 20 : 38, T = two ? 6 : 22, R = 8;
