@@ -11,7 +11,7 @@
 - **Calculatrice** : touches sin, tan, sin⁻¹ et tan⁻¹ dans les leçons de 3e, et partout pour un élève de 3e (le clavier ne trahit pas la réponse). Un élève de 4e garde le clavier simple dans les leçons de 4e.
 - **Évaluations** : 4e = co1 à co8 ; 3e = quatre modèles de rappel de 4e, puis co9 à co12.
 - **Lexique** : côté opposé, sinus, tangente.
-- **« Mes 5 minutes »** : aucune leçon de trigonométrie dans `CONFIG.DAILY.SEEN` ; à demander au propriétaire.
+- **« Mes 5 minutes »** : co1 à co3 dans `CONFIG.DAILY.SEEN` pour la 4e seulement (réponse du propriétaire du 29/12/2026, build 133).
 
 ## Trouvé à la 2e relecture et corrigé
 - Mesure de l'angle parfois plus près de l'angle droit que de l'angle marqué : placement corrigé, y compris dans les lots 1 et 2, avec un test.
