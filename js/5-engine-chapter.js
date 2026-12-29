@@ -93,6 +93,7 @@ const Chapters = {
     else if (spec.eq) { const k = Array.isArray(spec.eq) ? G._pick(spec.eq) : spec.eq; q = EqKit.question(k, spec.o); q.ref = spec.o ? { eq: k, o: spec.o } : { eq: k }; }
     else if (spec.pyth) { const k = Array.isArray(spec.pyth) ? G._pick(spec.pyth) : spec.pyth; q = PythKit.question(k, spec.o); q.ref = spec.o ? { pyth: k, o: spec.o } : { pyth: k }; }
     else if (spec.thal) { const k = Array.isArray(spec.thal) ? G._pick(spec.thal) : spec.thal; q = ThalKit.question(k); q.ref = { thal: k }; }
+    else if (spec.puis) { const k = Array.isArray(spec.puis) ? G._pick(spec.puis) : spec.puis; q = PuisKit.question(k); q.ref = { puis: k }; }
     else if (spec.frac) { q = FracKit.question(spec.frac, spec.o); q.ref = spec.o ? { frac: spec.frac, o: spec.o } : { frac: spec.frac }; }
     else if (spec.coef) { q = CoefKit.question(spec.coef); q.ref = { coef: spec.coef }; }
     else if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }
@@ -109,7 +110,7 @@ const Chapters = {
   lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const s = p.serie || p.spec, k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out; },
   // Leçon à revoir pour une question (d'après sa description `ref`) : { id: chapitre, L: leçon } ou null
   lessonOf(ref) {
-    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', pyth: 'pyth', thal: 'thales', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
+    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', pyth: 'pyth', thal: 'thales', puis: 'puis', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
     const key = keys(ref)[0];
     if (!key) return null;
     const id = KIT[key.split(':')[0]], c = CHAPTERS[id], fixed = c.revise && c.revise[key];

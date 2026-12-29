@@ -3,10 +3,10 @@
    jours de réussite, meilleure note d'évaluation, étoiles des méthodes. PERDU (le fichier .tikimaths garde tout) : questions à revoir, dates de révision des leçons, historique des séries,
    position exacte dans une leçon, détail des évaluations, pseudo-notes de relecture.
    Format (bits) : version 4 · clé de contrôle 15 · champs fixes (voir fields). Alphabet « Crockford » (sans I, L, O, U ; O→0, I/L→1 acceptés).
-   Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral, version 6 les Équations, version 7 Pythagore, version 8 Thalès. La plus petite version suffisante est utilisée (le code reste court).
+   Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral, version 6 les Équations, version 7 Pythagore, version 8 Thalès, version 9 Puissances. La plus petite version suffisante est utilisée (le code reste court).
    ÉVOLUTION : les listes ci-dessous ne font que GROSSIR (ajouter À LA FIN, sans dépasser la largeur réservée) ; un test le vérifie. Changer un champ = nouvelle VERSION. */
 const Recovery = {
-  VERSION: 8,
+  VERSION: 9,
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
@@ -48,6 +48,11 @@ const Recovery = {
     thales: { since: 8,   // bloc ajouté par la version 8 (16 cases : 12 leçons prévues, la fiche mémo et un peu de marge)
       course: ['th1', 'th2', 'th3', 'th4', 'th5', 'th6', 'th7', 'th8', 'th9', 'th10', 'th11', 'th12', 'thm', '', '', ''],
       cahier: ['th1', 'th2', 'th3', 'th4', 'th5', 'th6', 'th7', 'th8', 'th9', 'th10', 'th11', 'th12', 'thm', '', '', ''],
+      lessons: [],
+      manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
+    puis: { since: 9,   // bloc ajouté par la version 9 (16 cases : 13 leçons prévues, la fiche mémo et un peu de marge)
+      course: ['pu1', 'pu2', 'pu3', 'pu4', 'pu5', 'pu6', 'pu7', 'pu8', 'pu9', 'pu10', 'pu11', 'pu12', 'pu13', 'pum', '', ''],
+      cahier: ['pu1', 'pu2', 'pu3', 'pu4', 'pu5', 'pu6', 'pu7', 'pu8', 'pu9', 'pu10', 'pu11', 'pu12', 'pu13', 'pum', '', ''],
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
   // Champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.

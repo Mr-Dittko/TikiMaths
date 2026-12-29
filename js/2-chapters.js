@@ -105,7 +105,12 @@ const CHAPTERS = {
     evalGrade: 3,
     eval: ['a1', 'a2', ['a3', 'b3'], 'a4', 'a5', 'b5', 'b6', 'c7', 'c6', 'b8'].map(k => ({ thal: k })),
     // 3e : cinq rappels de 4e, puis th9 à th12
-    evalByGrade: { 4: ['a5', 'b5', 'b6', 'c7', 'b8', 'b9', 'a10', 'a11', 'a12', 'b12'].map(k => ({ thal: k })) } }
+    evalByGrade: { 4: ['a5', 'b5', 'b6', 'c7', 'b8', 'b9', 'a10', 'a11', 'a12', 'b12'].map(k => ({ thal: k })) } },
+
+  // Puissances : 4e (pu1 à pu4 en ligne ; la suite, l'évaluation et la fiche mémo arrivent avec les lots 2 et 3). `eval` vide = étape masquée
+  puis: { id: 'puis', icon: '🚀', title: 'Puissances', tagline: 'Très grands et très petits nombres', grade: 3, skill: 'puissance', lessons: [],
+    manip: [{ type: 'puisExp', title: 'Le bon exposant', text: '4e : trouve l’exposant de la notation scientifique.' }],
+    eval: [] }
 };
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
@@ -125,7 +130,7 @@ CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }
 CHAPTERS.rel.evalByGrade[4] = [{ rel: ['coords', 'point'] }, { rel: 'chain' }, { rel: ['mult', 'product'], o: { e3: true } }, { rel: 'quotient' }, { rel: 'priority' },
   { rel: ['program', 'translate4'] }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
-const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales'];
+const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis'];
 const CHAPTERS_SOON = ['Trigonométrie'];
 
 // Leçon à revoir après une erreur, pour les modèles qui ne sont pas ceux d'une page « À toi » (évaluations). Clé : « famille:modèle » ; liste = un identifiant par `o.k`

@@ -38,6 +38,8 @@ const LitWrite = {
   same(a, b, sign = 1) {
     return [1.37, -2.61, 3.19, 0.53, -4.07].every(x => { const env = l => x + (l.charCodeAt(0) % 13) * 0.71, A = this.value(a, env), B = sign * this.value(b, env); return Math.abs(A - B) < 1e-7 * (1 + Math.abs(B)); });
   },
+  // grands et petits nombres (puissances de 10) : écart comparé à la valeur attendue, sans tolérance fixe
+  _near(a, b) { const A = this.value(a, () => NaN), B = this.value(b, () => NaN); return Math.abs(A - B) <= 1e-9 * Math.abs(B); },
   _literal(sum) { return sum.length === 1 && sum[0].f.length === 1 && sum[0].f[0].n !== undefined && sum[0].f[0].p === 1; },
   _letters(t) { return t.f.filter(f => f.v).map(f => f.v + f.p).sort().join(); },
   // somme de monômes sans ×, une famille par terme
@@ -92,7 +94,7 @@ const LitWrite = {
     const got = this.parse(str), want = this.parse(w.target), say = (state, note = '') => ({ state, note });
     if (!got) return say('bad', w.mode === 'calc' ? 'Écriture à terminer : un nombre négatif après × ou − se met entre parenthèses.' : 'Écriture à terminer ou à corriger.');
     if (['calc', 'bare', 'primes'].includes(w.mode)) return this._form(got, want, w);
-    const equal = this.same(got, want) || (!!w.sign && this.same(got, want, -1)), has = p => (list => list.some(t => t.f.some(f => (f.v && f.p === p) || (f.g && has(p)(f.g)))));
+    const equal = (w.exact ? this._near(got, want) : this.same(got, want)) || (!!w.sign && this.same(got, want, -1)), has = p => (list => list.some(t => t.f.some(f => (f.v && f.p === p) || (f.g && has(p)(f.g)))));
     if (!equal) {
       if (w.mode === 'num') return say('wrong', w.note ? w.note : w.plus ? 'Ce n’est pas ça : vérifie le nombre et son signe.' : 'Refais le calcul, en respectant les priorités.');
       if (['max', 'strict', 'product'].includes(w.mode)) return say('wrong', 'Développe ta réponse : retrouves-tu l’expression de départ ?');

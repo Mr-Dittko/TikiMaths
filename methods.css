@@ -266,7 +266,7 @@ body.with-nav .rvbar { bottom:64px; } body.rv-on #app { padding-bottom:84px; } b
 .rvpanel { position:fixed; inset:0; z-index:9; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; } .rvsheet { width:100%; background:var(--bg); border-radius:16px 16px 0 0; padding:12px; max-height:85vh; overflow:auto; } .rvsheet textarea { width:100%; margin:6px 0; }
 .rv-note { display:flex; flex-direction:column; gap:4px; margin:8px 0; }
 .rv-btns .btn { width:auto; flex:1 1 0; white-space:nowrap; font-size:0.95rem; } .rv-btns .rv-notes { flex:0 0 72px; }
-.frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 .12em; font-size:.92em; } .frac .fn { border-bottom:0.09em solid currentColor; padding:0 .15em; } .frac .fd { padding:0 .15em; }
+.frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; margin:0 .12em; font-size:.92em; } .frac .fn { align-self:stretch; text-align:center; border-bottom:0.09em solid currentColor; padding:0 .15em; } .frac .fd { padding:0 .15em; }
 .mbar.rect .mbar-cells { display:grid; grid-template-columns:repeat(var(--cols),1fr); gap:4px; } .mbar.rect .mcell, .mbar.rect button.mcell { flex:none; min-width:0; min-height:46px; width:auto; }
 .vstory { margin:4px 0 8px; } .vsteps { display:flex; flex-direction:column; gap:8px; } .vstep { display:flex; align-items:center; gap:10px; width:100%; min-height:56px; padding:8px 12px; text-align:left; font:inherit; color:var(--text); background:var(--card); border:2px solid var(--line); border-radius:12px; cursor:pointer; } .vstep b { flex:0 0 28px; height:28px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:#fff; } .vstep.bad { border-color:var(--ko, #c0392b); background:rgba(192,57,43,.08); } .vstep:disabled { opacity:1; }
 .cans.pa.good { background:var(--ok); color:#fff; border-color:var(--ok); } .cans.pa.bad { border-color:var(--ko, #c0392b); }
@@ -535,3 +535,9 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .thtiles { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:8px 0; } .thtiles .choice { margin:0; min-height:48px; padding:4px 2px; text-align:center; } .thopts .choice { min-height:52px; margin:6px 0; text-align:center; }
 .prompt .thtab { margin:2px auto; } .prompt .thtab :is(th, td) { padding:2px 6px; } .prompt .thtab th { white-space:nowrap; font-size:.833rem; }
 .pysort.three { grid-template-columns:repeat(3, 1fr); } .pysort.three .choice { min-height:52px; padding:4px; font-size:.944rem; } .thobj { stroke:var(--th3); stroke-width:6; stroke-linecap:round; }
+
+/* Puissances : tableau de numération (trait épais après les unités), suite des divisions par 10, jeu « Le bon exposant » */
+.thtab.numtab { font-size:.944rem; } .thtab.numtab :is(th, td), .lp .thtab.numtab:has(td:nth-of-type(3)) :is(th, td) { padding:4px 3px; min-width:36px; } .thtab.numtab .unit { border-right:5px solid var(--accent); }
+.thtab.numtab th.hit { background:var(--okbg); } .thtab.suite td { padding:3px 14px; } .bignum { text-align:center; font-size:1.7rem; font-weight:800; margin:10px 0; }
+/* Liste des chapitres sur un petit téléphone (dès 9 chapitres) : nom et état sur une ligne */
+.lp .chaps.mini .mcard { min-height:52px; padding:0 8px; gap:8px; } .lp .chaps.mini .mc-name { flex-direction:row; align-items:center; justify-content:space-between; gap:8px; } .lp .chaps.mini .mc-name strong { font-size:.944rem; } .lp .chaps.mini .chip-status { align-self:center; white-space:nowrap; font-size:.722rem; padding:1px 6px; } .lp .chaps.mini .ring { width:46px; height:46px; } .lp .chaps.mini .ring-in { width:36px; height:36px; font-size:.722rem; }
