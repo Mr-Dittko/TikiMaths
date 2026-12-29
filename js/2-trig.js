@@ -1,4 +1,4 @@
-/* ===== 2 · DATA/GÉNÉRATEUR « TRIGONOMÉTRIE » (4e : co1 à co4, le cosinus). Aucun DOM. Contenu : docs/contenu/trigonometrie_decoupage.md et trigonometrie_lot1.md
+/* ===== 2 · DATA/GÉNÉRATEUR « TRIGONOMÉTRIE » (4e : co1 à co4 et co13, le cosinus). Aucun DOM. Contenu : docs/contenu/trigonometrie_decoupage.md et trigonometrie_lot1.md
    Modèles : a… = exercice direct, b… = exercice en étapes, c… et d… = questions ajoutées aux séries. `q.calc` = la calculatrice de l'app est proposée.
    Rédaction : « je sais que, j'utilise, je conclus » ; le calcul s'écrit en une ligne, jamais d'équation. On écrit « l'angle B » et cos(B).
    Dessins (ceux de Pythagore, clé `tri`, voir 2-pyth.js), avec en plus : mark: 'P' ou 'Q' = angle aigu marqué, mt = texte de sa mesure ('35°' ou '?'),
@@ -150,6 +150,38 @@ const TrigKit = {
     return LitKit._q(`${this._rect(T)}<br>${T.adj} = ${o.adj} cm ; ${T.hyp} = ${o.hyp} cm<br>Que faut-il taper pour trouver l’angle ${T.X} ?`, k, [`cos(${o.adj} ÷ ${o.hyp})`, `cos⁻¹(${o.hyp} ÷ ${o.adj})`, `cos(${o.hyp} ÷ ${o.adj})`], `cos(${T.X}) = ${T.adj}/${T.hyp} = ${o.adj}/${o.hyp}<br>On connaît le cosinus et on cherche l’angle : on utilise la touche cos⁻¹.`);
   },
 
+  // ---------- co13 : l'autre angle aigu (somme des angles) ----------
+  NOTE13: 'Dans un triangle rectangle, la somme des deux angles aigus est égale à 90°.',
+  _why13(T, x) { return `Le triangle est rectangle en ${T.R} : la somme des angles ${[T.X, T.Y].sort().join(' et ')} est égale à 90°.<br>90 − ${x} = ${90 - x}<br>L’angle ${T.Y} mesure ${90 - x}°.`; },
+  // Un angle aigu entier : quatre choix différents, triangle ni trop plat ni trop fin
+  _acute() { let x; do x = this._i(25, 65); while (x === 45 || x === 50); return x; },
+  a13() {
+    const x = this._acute(), T = this._tri({ adj: 10 * this.cosd(x), opp: 10 * this.cosd(90 - x) });
+    const q = this._num(`Le triangle ${T.name} est rectangle en ${T.R}. Combien mesure l’angle ${T.Y} ?`, `${90 - x}°`, [180 - x, x, 100 - x].map(v => v + '°'), this._why13(T, x), this.NOTE13, '°');
+    let n = 0; do q.figure = this.spin({ ...T.t, mt: `${x}°`, am: { [T.m === 'P' ? 'Q' : 'P']: '?' } }); while (PythKit.labels(q.figure.tri).out && ++n < 40); return q;   // mesures dans le triangle
+  },
+  b13() {
+    let o; do o = this._angle(false); while (o.r === 50); const T = this._tri(o), n = v => `${this._v(v)}\u00a0cm`, y = 90 - o.r, k = `cos⁻¹(${o.adj} ÷ ${o.hyp})`;
+    const q = this._num(`Le triangle ${T.name} est rectangle en ${T.R}. Combien mesure l’angle ${T.Y}, arrondi au degré ?`, y + '°', [180 - o.r, o.r, 100 - o.r].map(v => v + '°'), `Je commence par l’angle ${T.X} :<br>${this._end4(o, T.X)}<br>90 − ${o.r} = ${y}<br>L’angle ${T.Y} mesure environ ${y}°.`, `Calcule d’abord l’angle ${T.X} avec cos⁻¹, puis soustrais-le de 90.`, '°');
+    q.figure = this.spin({ ...T.t, len: this._len(T, n(o.adj), n(o.hyp)), am: { [T.m === 'P' ? 'Q' : 'P']: '?' } });
+    const m = this._num('', o.r + '°', this._bad4(o), '', 'Utilise la touche cos⁻¹, puis arrondis au degré.', '°');
+    q.subs = [this._step(`Que tapes-tu pour trouver l’angle ${T.X} ?`, k, [`cos(${o.adj} ÷ ${o.hyp})`, `cos⁻¹(${o.hyp} ÷ ${o.adj})`], `[${T.adj}] est le côté adjacent, [${T.hyp}] est l’hypoténuse : cos(${T.X}) = ${o.adj}/${o.hyp}`),
+      { t: `Combien mesure l’angle ${T.X}, arrondi au degré ?`, choices: m.choices, right: m.answerIndex, e: this._end4(o, T.X), write: m.write },
+      { t: `L’angle ${T.X} mesure environ ${o.r}°. Et l’angle ${T.Y} ?`, choices: q.choices, right: q.answerIndex, e: `90 − ${o.r} = ${y}<br>L’angle ${T.Y} mesure environ ${y}°.`, write: { ...q.write, note: this.NOTE13 } }];
+    q.calc = true; return q;
+  },
+  // Triangle quelconque : deux angles connus
+  _two() { for (;;) { const a = this._i(25, 100), b = this._i(25, 100), c = 180 - a - b; if (c < 25 || c > 105 || [a, b, c].includes(90) || a === b) continue; if (new Set([c, a + b, 180 - a, c + 10]).size === 4) return { a, b, c, n: [...this._p(PythKit.NAMES)] }; } },
+  c13() {
+    const { a, b, c, n: [A, B, C] } = this._two();
+    return this._num(`Dans le triangle ${A + B + C}, l’angle ${A} mesure ${a}° et l’angle ${B} mesure ${b}°. Combien mesure l’angle ${C} ?`, c + '°', [a + b, 180 - a, c + 10].map(v => v + '°'), `La somme des angles d’un triangle est égale à 180°.<br>${a} + ${b} = ${a + b}<br>180 − ${a + b} = ${c}<br>L’angle ${C} mesure ${c}°.`, 'Additionne les deux angles connus, puis soustrais le résultat de 180.', '°');
+  },
+  d13() {
+    if (Math.random() < 0.5) { const x = this._acute(), T = this._tri(); return LitKit._q(`${this._rect(T)} L’angle ${T.X} mesure ${x}°. Quel calcul donne la mesure de l’angle ${T.Y} ?`, `90 − ${x}`, [`180 − ${x}`, `90 + ${x}`, `100 − ${x}`], this._why13(T, x)); }
+    const { a, b, n: [A, B, C] } = this._two();
+    return LitKit._q(`Le triangle ${A + B + C} n’est pas rectangle. L’angle ${A} mesure ${a}° et l’angle ${B} mesure ${b}°. Quel calcul donne la mesure de l’angle ${C} ?`, `180 − (${a} + ${b})`, [`180 − ${a} + ${b}`, `${a < 90 ? 90 : 180} − ${a}`, `${a} + ${b}`], 'Il n’y a pas d’angle droit : on utilise les trois angles. Leur somme est égale à 180°.');
+  },
+
   // Espaces insécables : « l'angle B », « cos(B) = », et les règles de Pythagore
   tie(s) { return PythKit.tie(String(s)).replace(/\b(angles?) (?=[A-Z](?![a-zà-ÿ]))/g, '$1\u00a0').replace(/\ben (?=[A-Z]\b)/g, 'en\u00a0').replace(/\) ([=≈]) /g, ')\u00a0$1\u00a0'); },
   question(kind, o) {
@@ -163,4 +195,4 @@ const TrigKit = {
     return q;
   }
 };
-for (const kind of ['a1', 'b1', 'c1', 'd1', 'a2', 'b2', 'c2', 'd2', 'a3', 'b3', 'c3', 'a4', 'b4', 'c4', 'd4']) ExerciseGenerators.KINDS.medium.push({ grade: 3, cat: 'trigonometrie', make() { return TrigKit.question(kind); } });
+for (const kind of ['a1', 'b1', 'c1', 'd1', 'a2', 'b2', 'c2', 'd2', 'a3', 'b3', 'c3', 'a4', 'b4', 'c4', 'd4', 'a13', 'b13', 'c13', 'd13']) ExerciseGenerators.KINDS.medium.push({ grade: 3, cat: 'trigonometrie', make() { return TrigKit.question(kind); } });

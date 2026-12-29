@@ -1,10 +1,10 @@
-/* ===== 2 · DATA COURS « TRIGONOMÉTRIE » : 4e, co1 à co4 (côté adjacent, cosinus, calculatrice, calculer un angle). Notes : docs/contenu/trigonometrie_lot1.md ===== */
+/* ===== 2 · DATA COURS « TRIGONOMÉTRIE » : 4e, co1 à co4 et co13 (côté adjacent, cosinus, calculatrice, calculer un angle, autre angle aigu). Notes : docs/contenu/trigonometrie_lot1.md ===== */
 // Rédaction : « Je sais que… J'utilise… Je conclus… ». Le triangle change à chaque exemple ; il reste le même à l'intérieur d'un exemple.
 // `see`, `walk`, `proof`, `trap` = listes d'écrans ; `more` : modèles ajoutés à la série ; `write` : pages « À toi » avec réponse à écrire ; `wide` : choix longs, une colonne ; `calc` : bouton de la calculatrice sur les pages d'exemple
 const TrigLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig, calc]) => ({ p, c, a: a || 0, e, ...(fig ? { fig } : {}), ...(calc ? { calc } : {}) }), F = (fig, calc) => ({ ...(fig ? { fig } : {}), ...(calc ? { calc } : {}) }), W = d.write || [false, false]; return { id, level, title, goal, pages: [
   { t: 'text', k: 'goal', html: d.aim },
   { t: 'quiz', title: 'Rappel', grid: true, qs: d.recall.map(Q) },
-  ...d.see.map(([title, html, fig, calc]) => ({ t: 'text', k: 'discover', title, html, ...F(fig, calc) })),
+  ...d.see.map(([title, html, fig, calc, k]) => ({ t: 'text', k: k || 'discover', title, html, ...F(fig, calc) })),
   ...d.walk.map(([title, intro, steps, fig, calc]) => ({ t: 'steps', title, intro, steps, ...F(fig, calc) })),
   { t: 'try', spec: { trig: d.kinds[0] }, serie: { trig: [d.kinds[0], ...d.more] }, grid: true, label: 'À toi', write: W[0] },
   { t: 'try', spec: { trig: d.kinds[1] }, write: W[1], stepQ: true, compact: true, grid: true, label: 'À toi : exercice 2' },
@@ -90,6 +90,22 @@ TrigLesson('co4', '4e', 'Calculer un angle', 'à partir de deux longueurs', {
   note: ['calculer un angle', ['<strong>Titre :</strong> Calculer un angle avec le cosinus.', '<strong>Je sais que</strong> : le triangle DEF est [[rectangle]] en D, DE = 6 cm et EF = 9 cm.', '<strong>J’utilise</strong> le [[cosinus]] de l’angle E :<br>cos(E) = DE/EF = 6/9', 'Je tape [[cos⁻¹]](6 ÷ 9) et je lis 48,1896851.', '<strong>Je conclus</strong> : l’angle E mesure environ 48°.']],
   check: [['Combien mesure l’angle Y, arrondi au degré ?', ['54°', '36°', '58°', '1°'], 'cos(Y) = XY/YZ = 7/12<br>Il faut taper cos⁻¹(7 ÷ 12).', 0, T('XYZ', 7, 9.747, 240, 'P', { h: 130, mt: '?', len: { RP: '7 cm', PQ: '12 cm' } }), true],
     ['On sait que cos(H) = 0,3. Que faut-il taper pour trouver l’angle H ?', ['cos⁻¹(0,3)', 'cos(0,3)', '1 ÷ cos(0,3)', '0,3 ÷ cos'], 'On connaît le cosinus et on cherche l’angle : on utilise la touche cos⁻¹.']]
+}),
+// co13 : ajoutée le 29/12/2026 (l'identifiant suit l'ordre de création, la place suit la progression). Notes : docs/contenu/trigonometrie_co13.md
+TrigLesson('co13', '4e', 'L’autre angle aigu', 'la somme des angles', {
+  aim: 'Tu sauras trouver le troisième angle d’un triangle quand tu en connais deux. Dans un triangle rectangle, une soustraction suffit.',
+  recall: [['Le triangle PQR est rectangle en Q. Combien mesure l’angle Q ?', ['90°', '180°', '45°', '60°'], 'L’angle Q est droit : il mesure 90°.'], ['Combien vaut 180 − (64 + 48) ?', ['68', '164', '78', '58'], 'On calcule d’abord la parenthèse : 64 + 48 = 112. Puis 180 − 112 = 68.']],
+  see: [['Trois angles, 180° en tout', 'La somme des angles d’un triangle est égale à <strong>180°</strong>.<br>Dans le triangle DEF, l’angle D mesure 50° et l’angle E mesure 60°.<br>50 + 60 = 110<br>180 − 110 = 70<br>L’angle F mesure 70°.<br><em>Propriété admise, vue en 6e.</em>', T('DEF', 9.397, 8.66, 0, '', { h: 150, s: -1, code: false, ang: 50, am: { R: '50°', P: '60°', Q: '?' } })],
+    ['Dans un triangle rectangle', 'Le triangle GHI est rectangle en G : l’angle G mesure 90°.<br>Pour les angles H et I, il reste :<br>180 − 90 = 90<br>Dans un triangle rectangle, <strong>la somme des deux angles aigus est égale à 90°</strong>.<br><em>Propriété démontrée avec la somme des angles.</em>', T('GHI', 48, 36, 180, 'P', { h: 150, am: { Q: '' } }), null, 'proof']],
+  walk: [['Une seule soustraction', 'Combien mesure l’angle M ?', ['<strong>Je sais que</strong> : le triangle KLM est rectangle en L et l’angle K mesure 35°.', '<strong>J’utilise</strong> : la somme des angles K et M est égale à 90°.', 'Je calcule :<br>90 − 35 = 55', '<strong>Je conclus</strong> : l’angle M mesure 55°.'], T('LKM', 8.192, 5.736, 200, 'P', { h: 150, mt: '35°', am: { Q: '?' } })],
+    ['D’abord le cosinus', 'Combien mesurent les angles S et T, arrondis au degré ?', ['<strong>Je sais que</strong> : le triangle RST est rectangle en R, RS = 6 cm et ST = 11 cm.', '<strong>J’utilise</strong> le cosinus de l’angle S :<br>cos(S) = RS/ST = 6/11', 'Je tape cos⁻¹(6 ÷ 11) et je lis 56,94426885.<br>L’angle S mesure environ 57°.', 'Pour l’autre angle aigu :<br>90 − 57 = 33<br><strong>Je conclus</strong> : l’angle T mesure environ 33°.'], T('RST', 6, 9.22, 240, 'P', { h: 130, mt: '?', len: { RP: '6 cm', PQ: '11 cm' }, am: { Q: '?' } }), true]],
+  kinds: ['a13', 'b13'], more: ['c13', 'd13'], write: [true, true],
+  trap: [['Le triangle UVW n’est pas rectangle. L’angle U mesure 40° et l’angle V mesure 75°. Noé calcule :<br>90 − 40 = 50<br>Il conclut : « L’angle W mesure 50°. »<br>C’est faux : il n’y a pas d’angle droit. On utilise les trois angles :<br>40 + 75 = 115<br>180 − 115 = 65<br>L’angle W mesure 65°.']],
+  cloze: [['La somme des angles d’un triangle est égale à {{a}}.', '180°', ['90°', '360°', '100°'], 'Ex. : les trois angles d’un triangle équilatéral mesurent chacun 60°.'],
+    ['Dans un triangle rectangle, la somme des deux angles {{a}} est égale à 90°.', 'aigus', ['droits', 'obtus', 'plats'], 'Ex. : un angle mesure 20° et l’autre mesure 70°.']],
+  note: ['l’autre angle aigu', ['<strong>Titre :</strong> L’autre angle aigu.', 'La somme des angles d’un triangle est égale à [[180°]].', 'Dans un triangle rectangle, la somme des deux angles aigus est égale à [[90°]].', 'Exemple : le triangle ABC est rectangle en A et l’angle B mesure 28°.', '90 − 28 = 62', 'L’angle C mesure [[62°]].']],
+  check: [['Le triangle EFG est rectangle en F. L’angle E mesure 17°. Combien mesure l’angle G ?', ['73°', '163°', '17°', '83°'], 'La somme des angles E et G est égale à 90° : 90 − 17 = 73.'],
+    ['Un triangle a un angle de 30° et un angle de 80°. Est-il rectangle ?', ['Non, l’autre mesure 70°', 'Oui, l’autre mesure 90°', 'Oui, l’autre mesure 60°', 'On ne peut pas savoir'], '30 + 80 = 110 et 180 − 110 = 70. Aucun angle ne mesure 90°.']]
 })
 ];
 trigTidy(CHAPTERS.trig.course);

@@ -10,6 +10,7 @@
 | co2 | 4e | Le cosinus d'un angle (quotient, démonstration avec Thalès) | ② |
 | co3 | 4e | Le cosinus à la calculatrice (mode degré, arrondi) | ③ |
 | co4 | 4e | Calculer un angle | ⑤ |
+| co13 | 4e | L'autre angle aigu (somme des angles), ajoutée le 29/12/2026 | BO cycle 3 2025, BO cycle 4 2026 |
 | co5 | 4e | Pythagore suffit-il ? Deux longueurs connues : Pythagore. Blocage : EF = 8 cm (hypoténuse), angle E = 35°, on cherche DE | ④ |
 | co6 | 4e | Calculer le côté adjacent | ④ |
 | co7 | 4e | Calculer l'hypoténuse | ④ |

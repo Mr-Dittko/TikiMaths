@@ -116,13 +116,13 @@ const CHAPTERS = {
     // 3e : cinq rappels de 4e, puis pu9 à pu13
     evalByGrade: { 4: ['a3', 'b4', 'b5', 'b6', 'b8', ['a9', 'b9'], 'a10', ['b11', 'c11'], 'b12', 'b13'].map(k => ({ puis: k })) } },
 
-  // Trigonométrie : 4e (co1 à co8) et 3e (co9 à co12)
+  // Trigonométrie : 4e (co1 à co8, et co13 placée après co4) et 3e (co9 à co12)
   trig: { id: 'trig', icon: '📏', title: 'Trigonométrie', tagline: 'Cosinus, sinus, tangente', grade: 3, skill: 'trigonometrie', lessons: [],
     manip: [{ type: 'trigAdj', title: 'Touche le côté adjacent !', text: '4e : repère-le dans toutes les positions.' },
       { type: 'trigOp', title: 'Multiplier ou diviser ?', text: '4e : 10 cartes, 9 réussites pour gagner.' },
       { type: 'trigSct', title: 'Cosinus, sinus ou tangente ?', text: '3e : choisis la bonne relation, 10 cartes.' }],
     evalGrade: 3,
-    eval: ['a1', ['a2', 'b2'], 'a3', 'a4', 'a5', 'b5', 'a6', 'a7', 'a8', 'c8'].map(k => ({ trig: k })),
+    eval: ['a1', ['a2', 'b2'], 'a3', 'a4', 'a13', ['a5', 'b5'], 'a6', 'a7', 'a8', 'c8'].map(k => ({ trig: k })),
     // 3e : quatre rappels de 4e, puis co9 à co12
     evalByGrade: { 4: ['a4', 'a5', ['a6', 'a7'], 'a8', 'a9', 'a10', 'd10', 'a11', 'a12', 'c12'].map(k => ({ trig: k })) } }
 };
@@ -172,7 +172,7 @@ const COURSE_STEPS = {
   pyth: { '4e': [['Les outils', ['py1', 'py2', 'py3']], ['Théorème : calculer une longueur', ['py4', 'py5', 'py6']], ['Réciproque : triangle rectangle ou non ?', ['py7', 'py8']], ['Problème concret', ['py9']]] },
   thales: { '4e': [['Théorème : calculer une longueur', ['th1', 'th2', 'th3']], ['Théorème : rédiger avec les fractions', ['th4', 'th5']], ['Réciproque : droites parallèles ou non ?', ['th6', 'th7']], ['Problèmes', ['th8']]] },
   puis: { '4e': [['Puissances de 10', ['pu1', 'pu2', 'pu3']], ['Notation scientifique', ['pu4', 'pu5', 'pu6']], ['Opérations sur les puissances', ['pu7', 'pu8']]] },
-  trig: { '4e': [['Découvrir le cosinus', ['co1', 'co2', 'co3']], ['Calculer un angle', ['co4']], ['Calculer une longueur', ['co5', 'co6', 'co7']], ['Problème', ['co8']]] }
+  trig: { '4e': [['Découvrir le cosinus', ['co1', 'co2', 'co3']], ['Calculer un angle', ['co4', 'co13']], ['Calculer une longueur', ['co5', 'co6', 'co7']], ['Problème', ['co8']]] }
 };
 // Titre court en haut des pages d'une leçon, quand le titre complet passerait sur deux lignes
 const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' } };

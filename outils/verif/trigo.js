@@ -1,4 +1,4 @@
-// Chapitre Trigonométrie : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/trigo.js [dossier de captures] [largeur] [hauteur] [l1 à l13 = une leçon (l13 = fiche mémo), x = écrans, jeux et calculatrice, y = séries et tests, e = évaluations ; à lancer en parallèle] [classe : 3 = 4e, 4 = 3e]
+// Chapitre Trigonométrie : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/trigo.js [dossier de captures] [largeur] [hauteur] [l1 à l14 = une leçon (l13 = fiche mémo, l14 = co13), x = écrans, jeux et calculatrice, y = séries et tests, e = évaluations ; à lancer en parallèle] [classe : 3 = 4e, 4 = 3e]
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..'),out=process.argv[2],W=+process.argv[3]||360,Hh=+process.argv[4]||740,lot=process.argv[5],GR=+process.argv[6]||3;
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
@@ -12,7 +12,7 @@ const look=async name=>{n++;await p.waitForTimeout(40);const m=await p.evaluate(
  if(out&&(ko||!seen.has(name))){seen.add(name);await p.screenshot({path:path.join(out,name.replace(/[^\w-]/g,'_')+(ko?'_KO':'')+'.png')})}};
 const click=async t=>p.evaluate(t=>{const x=[...document.querySelectorAll('#app button')].find(b=>!b.disabled&&!b.hidden&&b.offsetHeight&&b.textContent.trim().startsWith(t));if(x)x.click();return !!x},t);
 const choose=async ok=>p.evaluate(ok=>{const l=[...document.querySelectorAll('#app .choices .choice, #app .answer-row .choice')].filter(b=>!b.disabled&&b.offsetHeight);if(!l.length)return false;l[ok%l.length].click();return true},ok);
-const L=[['co1'],['co2'],['co3'],['co4'],['co5'],['co6'],['co7'],['co8'],['co9'],['co10'],['co11'],['co12'],['com']].filter((_,i)=>!lot||lot==='l'+(i+1));
+const L=[['co1'],['co2'],['co3'],['co4'],['co5'],['co6'],['co7'],['co8'],['co9'],['co10'],['co11'],['co12'],['com'],['co13']].filter((_,i)=>!lot||lot==='l'+(i+1));
 for(const [l] of (lot&&!/^l\d+/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPTERS.trig.course.find(x=>x.id===l).pages.length,l);
  for(let i=0;i<N;i++){const t=await p.evaluate(([l,i])=>CHAPTERS.trig.course.find(x=>x.id===l).pages[i].t,[l,i]);
   for(let rep=0;rep<(t==='try'?12:1);rep++){
@@ -47,7 +47,7 @@ if(!lot||/^[xye]$/.test(lot)){
  }
  if(!lot||lot==='y'){
  for(let r=0;r<6;r++){await p.evaluate(()=>{state.settings.grade=4;UI.launch({serie:{id:'trig',lids:['co9','co10','co11','co12']},back:()=>UI.go('home')})});for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
- for(const l of ['co1','co2','co3','co4','co5','co6','co7','co8','co9','co10','co11','co12'])for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','trig',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
+ for(const l of ['co1','co2','co3','co4','co5','co6','co7','co8','co9','co10','co11','co12','co13'])for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','trig',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
  }
  if(!lot||lot==='e'){
  for(let r=0;r<8;r++){const g=r%2?4:3;await p.evaluate(g=>{state.settings.grade=g;UI.go('evalIntro','trig')},g);await look('eval-intro'+g);await p.evaluate(()=>{Evaluation.start('trig');UI.go('eval')});for(let s=0;s<10;s++){await look(`eval${g}-q${s+1}`);if(!await choose(r+s)){bad.push('évaluation bloquée');break}await look(`eval${g}-r${s+1}`);if(!(await click('Question suivante')||await click('Suivant')||await click('Continuer')||await click('Voir')||await click('Terminer')||await click('Valider')))bad.push('évaluation : pas de suite')}

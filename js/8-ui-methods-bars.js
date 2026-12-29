@@ -108,6 +108,10 @@ Object.assign(UI, {
     if (t.mark) {   // angle aigu marqué : un arc, puis sa mesure
       const [A, B] = t.mark === 'Q' ? [Q, P] : [P, Q], u = unit(R[0] - A[0], R[1] - A[1]), v = unit(B[0] - A[0], B[1] - A[1]), c = lab ? lab.arc : 26, at = k => `${f(A[0] + c * k[0])} ${f(A[1] + c * k[1])}`;
       o += `<path class="pyang" d="M${f(A[0])} ${f(A[1])}L${at(u)}A${c} ${c} 0 0 ${u[0] * v[1] - u[1] * v[0] > 0 ? 1 : 0} ${at(v)}Z"/>`; if (lab && lab.ang) o += put(lab.ang, 'pyl'); }
+    for (const m of (lab && lab.extra) || []) {   // autres angles marqués
+      const [A, B, C] = { R: [R, P, Q], P: [P, R, Q], Q: [Q, R, P] }[m.k], u = unit(B[0] - A[0], B[1] - A[1]), v = unit(C[0] - A[0], C[1] - A[1]), at = k => `${f(A[0] + m.arc * k[0])} ${f(A[1] + m.arc * k[1])}`;
+      o += `<path class="pyang" d="M${f(A[0])} ${f(A[1])}L${at(u)}A${m.arc} ${m.arc} 0 0 ${u[0] * v[1] - u[1] * v[0] > 0 ? 1 : 0} ${at(v)}Z"/>`; if (m.ang) o += put(m.ang, 'pyl');
+    }
     const mark = (R, P, Q, c = 13) => { const u = unit(P[0] - R[0], P[1] - R[1]), v = unit(Q[0] - R[0], Q[1] - R[1]), at = (i, j) => `${f(R[0] + c * (i * u[0] + j * v[0]))} ${f(R[1] + c * (i * u[1] + j * v[1]))}`; return `<path class="pyc" d="M${at(1, 0)}L${at(1, 1)}L${at(0, 1)}"/>`; };
     if (t.code) o += mark(R, P, Q, lab ? lab.corner : 13) + (t.duo ? mark(Q, P, X) : '');
     if (t.arrow) { const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], a = [R[0] + 0.3 * (m[0] - R[0]), R[1] + 0.3 * (m[1] - R[1])], b = [R[0] + 0.9 * (m[0] - R[0]), R[1] + 0.9 * (m[1] - R[1])], u = unit(b[0] - a[0], b[1] - a[1]), w = s => `${f(b[0] - 9 * u[0] - s * 6 * u[1])} ${f(b[1] - 9 * u[1] + s * 6 * u[0])}`; const ar = line(a, b, 'pya').replace('/>', ' pathLength="1"/>') + `<path class="pya" d="M${w(1)}L${f(b[0])} ${f(b[1])}L${w(-1)}"/>`; o += t.arrow === true ? ar : `<g class="pyarrow">${ar}</g>`; }
