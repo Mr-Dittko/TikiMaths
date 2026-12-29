@@ -5,7 +5,10 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 
 ## Le propriétaire
 - Travaille **100 % sur smartphone** (GitHub + Claude Code mobile), parle **français**.
-- **Notification obligatoire** (rappelé le 28/12/2026) : à **chaque** travail terminé et poussé sur `main`, envoyer une notification (`PushNotification`), dès le push, sans attendre la mise en ligne. Jamais avant le push.
+- **Notification obligatoire** (rappelé le 28/12/2026, élargi le 29/12/2026) : envoyer une notification (`PushNotification`) dans deux cas :
+  1. **à chaque travail terminé et poussé sur `main`**, dès le push, sans attendre la mise en ligne. Jamais avant le push ;
+  2. **à chaque fois que Claude a besoin du propriétaire** (question, choix, accord sur un plan, blocage), juste avant de s'arrêter pour attendre sa réponse. Le message dit ce qui est attendu.
+  Si les deux arrivent en même temps, une seule notification suffit.
 - Veut des **réponses courtes**, et à la fin de chaque tâche un **« test 20 s sur téléphone »** (2-3 gestes pour vérifier).
 - La clarté, l'économie de jetons et la stabilité priment sur tout le reste.
 
