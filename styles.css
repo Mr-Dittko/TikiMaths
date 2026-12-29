@@ -83,3 +83,6 @@ textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.
 .home.hw1 .daily { margin:8px 0; padding:8px 14px; gap:4px; }
 .home.hw2 .mc-name small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .home.hw2 .mcard:not(.hwcard) .mc-name small { display:none; } .home.hw2 .mcard:not(.hwcard) { min-height:60px; padding:4px 12px; }
 .home.hw3 .week { display:none; }
+/* QR code à projeter : le plus grand possible ; lien ouvert hors de l'app installée : code à recopier */
+.hwqr svg { display:block; width:min(100%, 52vh); margin:8px auto; border-radius:12px; }
+.hwapp { margin-top:12px; padding:8px 12px; border:2px dashed var(--line); border-radius:12px; text-align:center; } .hwapp p { margin:0 0 4px; } .hwapp strong { font:700 1.333rem/1.3 ui-monospace,Menlo,Consolas,monospace; user-select:all; -webkit-user-select:all; }

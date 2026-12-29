@@ -44,19 +44,37 @@ const settingsHelpers = redraw => {
 };
 const settingsTop = (title, back) => UI.h('header', { class: 'top' }, UI.h('h1', { text: title }), UI.h('button', { class: 'icon-btn', 'aria-label': back ? 'Retour aux réglages' : 'Retour à l’accueil', text: '✕', onclick: () => UI.go(back ? 'settings' : 'home') }));
 
+const settingsItem = (icon, title, sub, go) => UI.h('button', { class: 'card mcard slim', onclick: go },
+  UI.h('span', { class: 'card-icon', 'aria-hidden': 'true', text: icon }), UI.h('span', { class: 'mc-name' }, UI.h('strong', { text: title }), UI.h('small', { text: sub })), UI.h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
 UI.screens.settings = function () {
-  const h = UI.h, item = (icon, title, sub, go) => h('button', { class: 'card mcard slim', onclick: go },
-    h('span', { class: 'card-icon', 'aria-hidden': 'true', text: icon }), h('span', { class: 'mc-name' }, h('strong', { text: title }), h('small', { text: sub })), h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
+  const h = UI.h, item = settingsItem;
   UI.show(settingsTop('Réglages', false),
     h('div', { class: 'list setlist' },
       item('🎓', 'Ma classe et affichage', `${CONFIG.GRADE_LABELS[state.settings.grade - 1] || ''} · thème · taille du texte`, () => UI.go('settingsLook')),
       item('🦎', 'Mon personnage', Hero.chosen() ? Hero.name(state.hero.id) : 'À choisir', () => UI.go('hero')),
-      item('📌', 'Travail de la classe', 'Entrer ou préparer un code', () => UI.go('hwCode')),
+      item('📌', 'Travail de la classe', 'Entrer le code du professeur', () => UI.go('hwCode')),
       item('💾', 'Sauvegarde et données', 'Copier, restaurer ou effacer', () => UI.go('settingsSave')),
-      item('🔍', 'Relecture : ' + (state.reviewOn ? 'ACTIVÉE' : 'désactivée'), state.reviewOn ? 'Touche pour désactiver' : 'Enseignant : valider et noter', () => { state.reviewOn = !state.reviewOn; Storage.save(); UI.screens.settings(); UI.rvPaint(); }),
-      state.reviewOn ? item('📋', 'Notes de relecture', `${Review.flags().length} à changer · à copier d’un coup`, () => UI.go('reviewNotes')) : null),
+      item('🔑', 'Mode enseignant', state.teacher ? 'Ouvert sur cet appareil' : 'Avec un mot de passe', () => UI.go('teacher'))),
     h('p', { class: 'muted small', text: `TikiMaths · build ${CONFIG.BUILD}` }),
     h('button', { class: 'btn alt', text: '🔄 Forcer la mise à jour', onclick: () => UI.forceUpdate() }));
+};
+
+// Mode enseignant : préparer un travail, relecture. Le mot de passe est demandé une fois par appareil
+UI.screens.teacher = function () {
+  const h = UI.h, item = settingsItem;
+  if (!state.teacher) {
+    const msg = h('p', { class: 'msg ko', role: 'status' }), inp = h('input', { class: 'hwin', type: 'password', 'aria-label': 'Mot de passe', autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false' });
+    const open = () => { if (inp.value.trim() !== CONFIG.TEACHER_CODE) { msg.textContent = 'Ce n’est pas le bon mot de passe.'; return; } state.teacher = true; Storage.save(); UI.screens.teacher(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') open(); };
+    return UI.show(h('div', { class: 'lp hwt' }, settingsTop('Mode enseignant', true), h('p', { text: 'Cette partie est réservée aux enseignants. Écris le mot de passe.' }), inp, h('button', { class: 'btn big', text: 'Ouvrir', onclick: open }), msg));
+  }
+  UI.show(settingsTop('Mode enseignant', true),
+    h('div', { class: 'list setlist' },
+      item('📌', 'Préparer un travail', 'Leçons, date, code et QR code', () => { UI._mk = { g: state.settings.grade, ks: [], due: '', tab: {} }; UI.go('hwGrade'); }),
+      item('🔍', 'Relecture : ' + (state.reviewOn ? 'ACTIVÉE' : 'désactivée'), state.reviewOn ? 'Touche pour désactiver' : 'Valider et noter chaque écran', () => { state.reviewOn = !state.reviewOn; Storage.save(); UI.screens.teacher(); UI.rvPaint(); }),
+      item('📋', 'Notes de relecture', `${Review.flags().length} à changer · à copier d’un coup`, () => UI.go('reviewNotes'))),
+    h('p', { class: 'muted', text: 'Rien n’est envoyé : l’app ne te dit pas qui a fait le travail.' }),
+    h('button', { class: 'btn alt', text: '🔒 Fermer le mode enseignant', onclick: () => { state.teacher = false; state.reviewOn = false; Storage.save(); UI.go('settings'); UI.rvPaint(); } }));
 };
 
 UI.screens.settingsLook = function () {
@@ -94,6 +112,6 @@ UI.screens.gradePick = function () {
   const h = UI.h;
   UI.show(h('div', { class: 'lp' }, h('header', { class: 'top' }, h('h1', { text: 'Ta classe' })), UI.tiki('happy', 'big'),
     h('p', { class: 'center', text: 'Dans quelle classe es-tu ?' }),
-    h('div', { class: 'list' }, CONFIG.GRADE_LABELS.map((label, i) => h('button', { class: 'btn big', text: label, onclick: () => { state.settings.grade = i + 1; state.settings.asked = true; Storage.save(); if (!state.hero.asked) UI.go('hero'); else UI.go('home'); } }))),
+    h('div', { class: 'list' }, CONFIG.GRADE_LABELS.map((label, i) => h('button', { class: 'btn big', text: label, onclick: () => { state.settings.grade = i + 1; state.settings.asked = true; Storage.save(); if (UI._link && UI.openLink(UI._link)) return; if (!state.hero.asked) UI.go('hero'); else UI.go('home'); } }))),
     h('p', { class: 'muted small center', text: 'Tu pourras changer plus tard dans ⚙️ Réglages. Le cours est le même pour tous : la classe sert à ranger les leçons.' })));
 };

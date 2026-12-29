@@ -22,7 +22,7 @@ UI.screens.home = function () {
       h('span', { text: `Niveau : ${UI.gradeLabel()}` }),
       h('button', { class: 'banner-btn', text: Hero.chosen() ? 'Changer' : 'Choisir', onclick: () => UI.go('hero') })));
   const sk = Progress.overall().filter(x => x.mastery !== null), avg = sk.length ? Math.round(sk.reduce((a, x) => a + x.mastery, 0) / sk.length) : null;
-  const nCol = Games.PICTURES.filter(x => state.collection.got[x.id]).length;
+  const nCol = CONFIG.COLLECTION ? Games.PICTURES.filter(x => state.collection.got[x.id]).length : 0;
   const mini = (label, text, sub, to) => h('button', { class: 'card mini', 'aria-label': label, onclick: () => UI.go(to) }, h('strong', { text }), h('small', { text: sub }));
   UI.show(h('div', { class: 'home' },
     h('header', { class: 'top' }, h('h1', { text: CONFIG.APP_NAME }),
@@ -35,7 +35,7 @@ UI.screens.home = function () {
       h('span', { class: 'mc-name' }, h('strong', { text: `Mon chapitre : ${ch.title}` }), h('small', { text: done === steps.length ? 'Toutes les étapes sont faites' : `Prochaine étape : ${(steps.find(s => !s.done) || {}).label}` }), UI.chip(chId))),
     h('div', { class: 'row homerow' }, h('button', { class: 'btn', text: '🎯 Réviser', onclick: () => UI.go('train') }), h('button', { class: 'btn alt', text: '🔎 Demande à Tiki', onclick: () => UI.go('lexique') })),
     h('div', { class: 'row minis' }, mini(`Ma progression : maîtrise ${avg === null ? 'pas encore de données' : avg + ' %'}`, '📈 Ma progression', avg === null ? 'À découvrir' : `${avg} % de réussite`, 'progress'),
-      mini(`Ma collection : ${nCol} images sur ${Games.PICTURES.length}`, '🖼️ Ma collection', `${nCol} sur ${Games.PICTURES.length} images`, 'collection'))));
+      !CONFIG.COLLECTION ? null : mini(`Ma collection : ${nCol} images sur ${Games.PICTURES.length}`, '🖼️ Ma collection', `${nCol} sur ${Games.PICTURES.length} images`, 'collection'))));
   const chip = document.querySelector('#app .mcard .chip-status'), hb = document.querySelector('#app .herobanner');   // petit écran : on serre
   if (!UI.fits() && chip) chip.hidden = true;
   if (!UI.fits() && hb) hb.className += ' tight';

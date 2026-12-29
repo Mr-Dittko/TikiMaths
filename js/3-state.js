@@ -18,6 +18,7 @@ function createDefaultState() {
     lastChapter: CHAPTER_ORDER[0],   // dernier chapitre ouvert : affiché sur l’accueil
     hero: { id: '', asked: false },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé
     collection: { got: {} },   // images à collectionner : { got: { idImage: horodatage } }
+    teacher: false,        // mode enseignant ouvert sur cet appareil (v16)
     reviewOn: false,       // mode relecture enseignant actif (barre ✅ / 🔧 en bas de chaque écran)
     review: {}             // relecture enseignant : { idContenu: { s:'ok'|'flag', c:commentaire, x:contenu, t, h } }
   };
@@ -135,6 +136,7 @@ const Storage = {
     merged.lastChapter = CHAPTER_ORDER.includes(merged.lastChapter) ? merged.lastChapter : CHAPTER_ORDER[0];   // v13
     merged.review = Storage._migrateReview(merged.review);   // v5
     merged.reviewOn = merged.reviewOn === true;   // v9
+    merged.teacher = merged.teacher === true;   // v16
     merged.collection = Storage._migrateCollection(merged.collection);   // v8
     const hr = merged.hero && typeof merged.hero === 'object' ? merged.hero : {};   // v6 : personnage
     merged.hero = { id: CONFIG.HERO_IDS.includes(hr.id) ? hr.id : '', asked: !!hr.asked };

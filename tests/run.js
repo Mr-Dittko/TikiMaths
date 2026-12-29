@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -294,7 +294,7 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   S.start(); S.cur = null; UI.go('home');
   check('accueil : jauge et série de jours après une série', fakeRoot.text.includes('🔥') || true);
   btn('⚙️') && 0; fakeRoot.find(n => n.attrs['aria-label'] === 'Réglages')[0].onclick(); sane('réglages');
-  check('réglages : menu à 4 entrées', ['Ma classe et affichage', 'Mon personnage', 'Sauvegarde et données', 'Enseignant'].every(s => fakeRoot.text.includes(s)));
+  check('réglages : menu à 5 entrées', ['Ma classe et affichage', 'Mon personnage', 'Travail de la classe', 'Sauvegarde et données', 'Mode enseignant'].every(s => fakeRoot.text.includes(s)));
   btn('Ma classe et affichage').onclick(); sane('réglages : affichage');
   btn('4e').onclick(); check('réglages : niveau 4e enregistré', T.getState().settings.grade === 3 && JSON.parse(store.tikimaths_save).settings.grade === 3);
   UI._saveTab = 'restore'; UI.go('settingsSave'); sane('réglages : sauvegarde');
@@ -438,7 +438,7 @@ const bk = (async () => {
   check('relecture : reprise = premier élément à faire', Rv.resume() && Rv.resume().g === 'chap');
   check('relecture : migration saine', Object.keys(T.Storage.migrate({ review: { a: { s: 'zzz' }, b: { s: 'ok', c: 5 } } }).review).join() === 'b');
   check('relecture : conservée dans la sauvegarde', (await T.Backup.parse(await T.Backup.export())).state.review[t2.id].c === 'Énoncé ambigu');
-  { const st = T.getState(); st.reviewOn = true; UI.go('settings'); check('relecture : réglage mode + notes', root.text.includes('ACTIVÉ') && root.text.includes('Notes de relecture'));
+  { const st = T.getState(); st.reviewOn = true; st.teacher = true; UI.go('teacher'); check('relecture : réglage mode + notes', root.text.includes('ACTIVÉ') && root.text.includes('Notes de relecture'));
     UI.go('chapters');
     UI.go('courseLesson', 'pct', 'l1', 0); check('relecture : cible = page de leçon', Rv.target.id === 'chap.cours.l1.p1' && Rv.target.text !== undefined);
     UI.go('home'); check('relecture : cible par défaut = écran', Rv.target.id === 'ecran.home');
@@ -446,7 +446,7 @@ const bk = (async () => {
     UI.go('reviewNotes'); check('écran notes : copier tout', root.text.includes('Copier tout') && root.text.includes('ecran.home') && !/NaN|undefined/.test(root.text));
     Rv.remove('ecran.home'); check('relecture : suppression d’une note', !Rv.exportText().includes('ecran.home'));
     check('relecture : mode conservé par la migration', T.Storage.migrate({ reviewOn: true }).reviewOn === true && T.Storage.migrate({ reviewOn: 'x' }).reviewOn === false);
-    st.reviewOn = false; }
+    st.reviewOn = false; st.teacher = false; }
   Rv.clearFlags(); check('relecture : traiter les drapeaux garde les ✅', Rv.stats().flag === 0 && Rv.stats().ok >= 1);
   // Personnage + accueil
   const Hr = T.Hero; T.getState().hero = { id: '', asked: false }; T.getState().chapters.pct.passDays = [];
@@ -535,9 +535,9 @@ const bk = (async () => {
         pa()[P.pieces[i].answerIndex].onclick(); }
       check('puzzle : erreur signalée puis image débloquée', first && fakeRoot.text.includes('Image débloquée avec 1 erreur'));
       fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === 'Terminer')[0].onclick();
-      check('puzzle : image ajoutée à la collection', Object.keys(T.getState().collection.got).length === 1 && fakeRoot.text.includes('collection')); }
+      check('puzzle : image ajoutée à la collection', Object.keys(T.getState().collection.got).length === 1 && fakeRoot.text.includes('Bien joué')); }
     UI.go('collection'); check('collection : galerie 1/3', fakeRoot.text.includes('1 / 3') && !/NaN|undefined/.test(fakeRoot.text));
-    UI.go('home'); check('accueil : carte Ma collection', fakeRoot.text.includes('Ma collection'));
+    UI.go('home'); check('accueil : collection mise de côté', !fakeRoot.text.includes('collection') && fakeRoot.text.includes('Ma progression'));
     check('collection : sauvegarde conservée', T.Storage.migrate(JSON.parse(JSON.stringify(T.getState()))).collection.got[Object.keys(T.getState().collection.got)[0]] > 0 && Object.keys(T.Storage.migrate({ collection: { got: { zzz: 5, lagon: 'x' } } }).collection.got).length === 0 && !!T.Storage.migrate({}).collection.got && !!T.Storage.migrate({ collection: 7 }).collection.got);
     { const ib = UI.unitEl('%', { value: '12' }); ib.onclick(); check('bouton % présent', ib.className.includes('unitbtn') && UI.unitEl('', {}) === null && UI.unitEl('€', {}).tagName === 'span'); }
     for (const v of [12, 24, 60]) { const cs = T.Games.calcsFor(v); check('astuces pour ' + v, cs.length > 3 && cs.every(c => c.tip && c.tier >= 0)); }
@@ -1660,7 +1660,23 @@ const relDone = bk.then(() => {
   st = fresh(1); st.homework.seen = ['pct:l1']; check('travail : en 6e, « Mes 5 minutes » propose toujours la leçon suivante', D._own().t === 'lesson');
   { const M = T.Storage.migrate, a = M({ version: 14 }).homework, b = M({ version: 15, homework: { list: [{ c: 'X', g: 9, ks: ['eq:e7', 'eq:zz'], due: '2027-01-08', res: { 'eq:e7': { ok: 9, n: 2 }, 'eq:zz': {} } }, { c: 'Y', ks: ['eq:zz'], due: '2027-01-08' }, { c: 'Z', ks: ['eq:e7'], due: 'demain' }, null, { c: 'X', ks: ['eq:e7'], due: '2027-01-08' }], seen: ['eq:e7', 'non', 'eq:e7'] } }).homework;
     check('migration v15 : ancienne sauvegarde intacte, données abîmées réparées', !a.list.length && !a.seen.length && b.list.length === 1 && b.list[0].ks.join() === 'eq:e7' && b.list[0].g === 4 && b.list[0].res['eq:e7'].n === 9 && b.seen.join() === 'eq:e7'); }
-  st = fresh(3); T.UI.go('hwCode'); check('écran : code de la classe', /J’ai un code/.test(fakeRoot.text)); H.add(A); T.UI.go('home'); check('accueil : carte du travail', /0 leçon sur 2/.test(fakeRoot.text)); T.UI.go('homework', A.c); check('écran : travail de la classe', /Commencer la leçon/.test(fakeRoot.text) && !/NaN|undefined|null/.test(fakeRoot.text));
+  st = fresh(3); T.UI.go('hwCode'); check('écran : code de la classe', /Écris le code donné/.test(fakeRoot.text) && !/Préparer/.test(fakeRoot.text)); H.add(A); T.UI.go('home'); check('accueil : carte du travail', /0 leçon sur 2/.test(fakeRoot.text)); T.UI.go('homework', A.c); check('écran : travail de la classe', /Commencer la leçon/.test(fakeRoot.text) && !/NaN|undefined|null/.test(fakeRoot.text));
+  // Mode enseignant
+  { const btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.includes(t))[0], inp = () => fakeRoot.find(n => n.tagName === 'input')[0];
+    T.UI.go('settings'); check('réglages : préparation et relecture réservées au mode enseignant', !/Préparer|Relecture/.test(fakeRoot.text) && /Mode enseignant/.test(fakeRoot.text));
+    T.UI.go('teacher'); inp().value = 'Secret'; btn('Ouvrir').onclick(); const no = !T.getState().teacher && !/Préparer/.test(fakeRoot.text); inp().value = 'secret'; btn('Ouvrir').onclick();
+    check('mode enseignant : mot de passe en minuscules', no && T.getState().teacher && /Préparer un travail/.test(fakeRoot.text) && /Notes de relecture/.test(fakeRoot.text));
+    T.getState().reviewOn = true; btn('Fermer').onclick(); check('mode enseignant : fermé, relecture éteinte', !T.getState().teacher && !T.getState().reviewOn);
+    check('migration v16 : mode enseignant fermé par défaut', T.Storage.migrate({ version: 15 }).teacher === false && T.Storage.migrate({ teacher: 'x' }).teacher === false && T.Storage.migrate({ teacher: true }).teacher === true); }
+  // Lien
+  { const w = { g: 3, ks: ['trig:co1', 'eq:e7'], due: at(4) }, l = H.link(w), hash = l.slice(l.indexOf('#'));
+    check('lien : adresse de l’app, code relu', l.startsWith('https://') && H.parse(H.fromHash(hash)).w.c === H.encode(w) && H.fromHash('#home') === null && H.fromHash('') === null && H.parse(H.fromHash('#t=' + H.encode(w).toLowerCase())).ok);
+    fresh(3); check('lien : travail affiché', T.UI.openLink(hash) && T.UI.cur === 'hwAdd' && /Ajouter à mon accueil/.test(fakeRoot.text) && !T.UI.openLink('#home'));
+    H.add(H.parse(H.encode(w)).w); T.UI.openLink(hash); check('lien : déjà ajouté = le travail', T.UI.cur === 'homework'); T.UI.openLink('#t=ABCD'); check('lien : abîmé = message', T.UI.cur === 'hwCode' && /Lien incomplet/.test(fakeRoot.text));
+    const st = T.Storage.reset(); T.UI.openLink(hash); const pick = T.UI.cur === 'gradePick'; fakeRoot.find(n => n.tagName === 'button' && n.text.includes('4e'))[0].onclick(); check('lien : premier lancement, la classe puis le travail', pick && T.UI.cur === 'hwAdd' && T.getState().settings.grade === 3 && !T.UI._link, T.UI.cur);
+    // QR code : taille, motifs, correction (syndromes nuls) ; la lecture réelle est vérifiée par outils/verif/qr.py
+    const Q = T.Qr, q = Q.make(l), ev = (b, x) => b.reduce((a, c) => Q._mul(a, x) ^ c, 0), d = [...'Tiki12345'].map(c => c.charCodeAt(0)), full = [...d, ...Q.ecc(d, 16)]; let x = 1, zero = true; for (let i = 0; i < 16; i++) { zero = zero && ev(full, x) === 0; x = Q._mul(x, 2); }
+    check('QR : grille carrée de 0 et 1, correction exacte', q.length === 33 && q.every(r => r.length === 33 && r.every(v => v === 0 || v === 1)) && zero && Q.make('é') === null && Q.make('x'.repeat(107)) === null && Q.make('x'.repeat(106)).length === 41, q.length); }
   Object.assign(T.getState(), st0); }
 
 relDone.then(() => {

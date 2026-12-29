@@ -1,11 +1,15 @@
 /* ===== 9 · MAIN : démarrage, hors-ligne, mises à jour ===== */
 (function () {
+  const link = location.hash;   // lu avant le premier écran, qui change l'adresse
   Storage.load();
   UI.applySettings();
   UI.init();
   UI.go('home');
-  if (!state.settings.asked) UI.go('gradePick');   // 1er lancement : choix de la classe, puis du personnage
+  if (UI.openLink(link)) { /* lien d'un travail de la classe */ }
+  else if (!state.settings.asked) UI.go('gradePick');   // 1er lancement : choix de la classe, puis du personnage
   else if (!state.hero.asked) UI.go('hero');   // 1er lancement : choix du personnage (on peut passer)
+  // Lien touché alors que l'app est déjà ouverte
+  window.addEventListener('hashchange', () => { const t = location.hash; if (Homework.fromHash(t) !== null) { history.replaceState({ s: UI.cur }, '', '#' + UI.cur); UI.openLink(t); } });
   window.addEventListener('offline', () => UI.toast('Hors-ligne : l’app marche quand même 👍'));
   if (!('serviceWorker' in navigator)) return;
   let wanted = false;   // la page ne recharge que si l'élève a demandé la mise à jour

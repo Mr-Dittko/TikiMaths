@@ -18,15 +18,15 @@ const val=async(sel,v)=>p.evaluate(([s,v])=>{document.querySelector(s).value=v},
 const raz=async g=>{await jour(0);await p.evaluate(g=>{state=createDefaultState();state.hero.asked=true;state.settings.asked=true;state.settings.grade=g;Storage.save();UI.go('home')},g)};
 const need=async(ok,name)=>{if(!ok)bad.push(name)};
 // Professeur : chaque classe, chaque chapitre
-for(const g of [1,2,3,4]){await raz(g);await p.evaluate(()=>UI.go('settings'));await look('reglages');await need(await click('Travail')||await p.evaluate(()=>{const b=[...document.querySelectorAll('#app button')].find(x=>/Travail de la classe/.test(x.textContent));b&&b.click();return !!b}),'entrée des réglages');
- await look('code');await need(await click('Préparer'),'onglet');await look('preparer');await need(await click('Commencer'),'commencer');await look('classe'+g);
+for(const g of [1,2,3,4]){await raz(g);await p.evaluate(()=>UI.go('settings'));await look('reglages');const tap=t=>p.evaluate(t=>{const b=[...document.querySelectorAll('#app button')].find(x=>x.textContent.includes(t));b&&b.click();return !!b},t);
+ await need(await tap('Mode enseignant'),'entrée');await look('prof-ferme');await val('.hwin','faux');await tap('Ouvrir');await look('prof-faux');await val('.hwin','secret');await tap('Ouvrir');await look('prof-ouvert');await need(await tap('Préparer un travail'),'préparer');await look('classe'+g);
  await need(await click(['6e','5e','4e','3e'][g-1]),'classe');await look('choix-vide'+g);
  const ids=await p.evaluate(()=>CHAPTER_ORDER.filter(id=>UI.hwLessons(id,UI._mk.g).length));
  for(const id of ids){await p.evaluate(id=>UI.go('hwLessons',id),id);await look(`lecons${g}-${id}`);for(const c of ['6e','5e','4e','3e'])if(await p.evaluate(c=>{const b=[...document.querySelectorAll('#app .seg-row .choice')].find(x=>x.textContent===c);b&&b.click();return !!b},c))await look(`lecons${g}-${id}-${c}`)}
  // Les trois titres les plus longs de la classe
  await p.evaluate(()=>{const g=UI._mk.g;UI._mk.ks=CHAPTER_ORDER.flatMap(id=>UI.hwLessons(id,g).map(L=>({k:id+':'+L.id,n:L.title.length+CHAPTERS[id].title.length}))).sort((a,b)=>b.n-a.n).slice(0,3).map(x=>x.k);UI.go('hwPick')});await look('choix-plein'+g);
  await p.evaluate(()=>UI.go('hwLessons',UI._mk.ks[0].split(':')[0]));await need(await click('Valider'),'valider');await need(await click('Suivant'),'suivant');await look('date'+g);await need(await click('Choisir cette date'),'autre date');await look('date-vide');await val('.hwin','2027-02-10');await need(await click('Choisir cette date'),'autre date 2');await look('fini'+g);
- await need(await p.evaluate(()=>UI.cur==='hwDone'&&/mercredi 10 février/.test(document.body.textContent)),'date');await need(await click('👀'),'voir');await look('ajout-long'+g);await click('Ajouter');await look('accueil-long'+g);await p.evaluate(()=>UI.go('homework',state.homework.list[0].c));await look('travail-long'+g);
+ await need(await p.evaluate(()=>UI.cur==='hwDone'&&/mercredi 10 février/.test(document.body.textContent)),'date');await need(await tap('QR code'),'qr');await look('qr'+g);await p.evaluate(()=>document.querySelector('#app .top .icon-btn').click());await need(await p.evaluate(()=>UI.cur==='hwDone'),'retour du QR');await need(await click('👀'),'voir');await look('ajout-long'+g);await click('Ajouter');await look('accueil-long'+g);await p.evaluate(()=>UI.go('homework',state.homework.list[0].c));await look('travail-long'+g);
 }
 // Élève de 4e : code tapé, mauvais code, autre classe, deux travaux
 await raz(3);const code=(ks,due,g=3)=>p.evaluate(([ks,due,g])=>Homework.encode({g,ks,due}),[ks,due,g]);
@@ -49,4 +49,8 @@ await p.evaluate(c=>{window.confirm=()=>true;Chapters.markCourse('pyth','py1');U
 await jour(3);await p.evaluate(()=>UI.go('home'));await look('accueil-retard');await p.evaluate(c=>UI.go('homework',c),B);await look('travail-retard');
 await jour(12);await p.evaluate(()=>UI.go('home'));await look('accueil-apres');await need(await p.evaluate(()=>!document.querySelector('.hwcard')&&state.homework.seen.length===5),'travail passé');
 await raz(3);await p.evaluate(c=>{Homework.add(Homework.parse(c).w);UI.go('homework',Homework.active()[0].c)},A);await click('Retirer');await need(await p.evaluate(()=>UI.cur==='home'&&!state.homework.list.length),'retirer');
+// Lien : app fermée (1er lancement), app ouverte, lien abîmé
+const url=p.url().split('#')[0];await p.evaluate(()=>localStorage.clear());await p.goto('about:blank');await p.goto(url+'#t='+A);await p.waitForTimeout(400);await need(await p.evaluate(()=>UI.cur==='gradePick'),'lien : classe d’abord');await look('lien-classe');
+await click('4e');await need(await p.evaluate(()=>UI.cur==='hwAdd'&&!location.hash.includes('t=')),'lien : travail');await look('lien-travail');await click('Ajouter');await need(await p.evaluate(()=>state.homework.list.length===1),'lien : ajouté');
+await p.evaluate(c=>{location.hash='#t='+c},E);await p.waitForTimeout(150);await need(await p.evaluate(()=>UI.cur==='hwAdd'),'lien : app ouverte');await look('lien-ouvert');await p.evaluate(()=>{location.hash='#t=ABC'});await p.waitForTimeout(150);await need(await p.evaluate(()=>UI.cur==='hwCode'),'lien : abîmé');await look('lien-abime');
 console.log(`${n} écrans, ${bad.length} défaut(s)`,[...new Set(bad)],[...new Set(errs)]);await b.close();srv.close()})();

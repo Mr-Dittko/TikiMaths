@@ -37,6 +37,9 @@ const Homework = {
     let r = null; for (const s of all) { r = this._decode(s); if (r.ok) break; }
     return r;
   },
+  // Lien qui ouvre l'app avec le travail : le code est après « # », cette partie n'est jamais envoyée au serveur
+  link(w) { return `${CONFIG.HOMEWORK.SITE}#t=${this.encode(w)}`; },
+  fromHash(hash) { const m = /^#t=([^&]*)/.exec(String(hash || '')); return m ? m[1] : null; },
   _decode(s) {
     const bits = []; for (const c of s) Recovery._put(bits, Recovery.ALPHA.indexOf(c), 5);
     if (this._crc(bits.slice(0, 47)) !== parseInt(bits.slice(47).join(''), 2)) return { ok: false, error: 'Un caractère est faux. Vérifie le code, puis recommence.' };

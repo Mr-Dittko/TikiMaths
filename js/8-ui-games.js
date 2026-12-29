@@ -5,7 +5,7 @@ UI.screens.manipColor = function (id, idx) {
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: m.title }), h('button', { class: 'icon-btn', 'aria-label': 'Retour', text: '✕', onclick: () => UI.go('manip', id) })),
     UI.tiki('think', 'big'),
-    h('p', { class: 'center', text: 'Chaque bon calcul débloque une pièce du tableau. Tableau terminé = image pour ta collection (' + got + '/' + Games.PICTURES.length + ').' }),
+    h('p', { class: 'center', text: 'Chaque bon calcul débloque une pièce du tableau.' + (CONFIG.COLLECTION ? ' Tableau terminé = image pour ta collection (' + got + '/' + Games.PICTURES.length + ').' : ' À toi de découvrir l’image !') }),
     h('button', { class: 'btn big', text: '🧩 Tableau à puzzle', onclick: () => UI.go('manipPuzzle', id, idx) })));
 };
 
@@ -40,7 +40,7 @@ UI.screens.manipPuzzle = function (id, idx) {
   }
   function finish() {
     Chapters.markManip(id, idx);
-    const fresh = !state.collection.got[pic.id]; state.collection.got[pic.id] = state.collection.got[pic.id] || Date.now(); Storage.save();
+    const fresh = CONFIG.COLLECTION && !state.collection.got[pic.id]; state.collection.got[pic.id] = state.collection.got[pic.id] || Date.now(); Storage.save();
     UI.show(UI.doneBlock(fresh ? 'Image ajoutée à ta collection !' : 'Bien joué !', () => UI.go(fresh ? 'collection' : 'manip', id)));
   }
   draw();
