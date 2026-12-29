@@ -1,6 +1,6 @@
 # Chapitre Fonctions : découpage (4e et 3e)
 
-> **Statut** : PROPOSÉ le 29/12/2026, **en attente de l'accord du propriétaire** (ordre à revoir avec lui). Aucun code avant. Écrit par Claude, sans Gemini.
+> **Statut** : validé par le propriétaire le 29/12/2026 (« OK pour le découpage »). Leçons vues en classe : réponse encore attendue. Écrit par Claude, sans Gemini.
 > **Fil conducteur** : une même situation se dit de quatre façons (formule, tableau, graphique, programme de calcul). On apprend à passer de l'une à l'autre.
 
 ## Leçons
