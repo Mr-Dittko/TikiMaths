@@ -2,8 +2,9 @@
 const Lexicon = {
   STOP: new Set('c est ce que qu quoi qui quel quelle un une le la les l de du des d en a au aux et ou par sur dans avec pour entre on se s je tu il elle j m me moi mon ma mes son sa ses cest ca comment pourquoi appelle appele appeler dit dire definition definir veut signifie sens explique expliquer moi donne donner mot svp stp tiki calcule calculer trouver trouve faire fait'.split(' ')),
   // « L'Abscisses ? » → « abscisse » : sans accents, majuscules, ponctuation, petits mots ni pluriel
+  // « en fonction de » reste un seul mot : sinon il se confondrait avec « fonction »
   norm(text) {
-    const t = String(text || '').toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([%√])/g, ' $1 ').replace(/[^a-z0-9%√²]+/g, ' ').trim().split(' ').filter(Boolean);
+    const t = String(text || '').toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/([%√])/g, ' $1 ').replace(/[^a-z0-9%√²]+/g, ' ').replace(/\ben ([a-z]{6,9}) d[eu]?\b/g, (m, w) => (this.dist(w.replace(/s$/, ''), 'fonction') < 2 ? 'enfonction' : m)).trim().split(' ').filter(Boolean);
     const k = t.filter(w => !this.STOP.has(w)); return (k.length ? k : t).map(w => (w.length > 3 ? w.replace(/[sx]$/, '') : w));
   },
   _index() {

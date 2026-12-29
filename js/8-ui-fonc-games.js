@@ -18,3 +18,9 @@ UI.screens.manipFoncMachine = function (id, idx) {
   };
   draw();
 };
+// « Image ou antécédent ? » (3e) : dix cartes, écran commun UI.pythCards
+UI.screens.manipFoncIa = function (id, idx) {
+  UI.pythCards(id, idx, { make: () => FoncGames.iaDeck(), why: c => FoncGames.iaWhy(c), min: CONFIG.FONC_GAMES.IA_MIN, label: 'Image ou antécédent', count: 'Réussites',
+    K: [['I', 'l’image de'], ['A', 'un antécédent de']],
+    win: (n, N) => `Cartes réussies : ${n} sur ${N} !`, lost: (n, N) => `Cartes réussies : ${n} sur ${N}.`, hint: 'Cherche d’abord le nombre de départ. C’est un antécédent du résultat. Le résultat est son image.' });
+};

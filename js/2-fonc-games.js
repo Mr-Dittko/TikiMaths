@@ -24,5 +24,21 @@ const FoncGames = {
     const g = t.list[k]; if (g.s === t.good.s) return { ok: true, why: `La formule est ${g.s}. Vérification : ${this.calc(g, t.inputs[3])} = ${g.f(t.inputs[3])}.` };
     const all = [...sent, ...t.inputs.filter(x => !sent.includes(x))], x = all.find(n => g.f(n) !== t.good.f(n));
     return { ok: false, why: `Avec ${g.s}, l’entrée ${x} donne ${this.calc(g, x)} = ${g.f(x)}. La machine donne ${t.good.f(x)}. La formule est ${t.good.s}.` };
-  }
+  },
+  // ---------- Image ou antécédent ? (3e) ----------
+  // k = 'I' ou 'A' ; on complète « a est … b par f » ; quatre sortes de cartes
+  STAGES: ['eq', 'eq', 'say', 'say', 'tab', 'tab', 'tab', 'crv', 'crv', 'crv'],
+  iaCard(k, stage) {
+    const K = FoncKit; let F, x, y, o = null, c = {};
+    if (stage === 'tab') { do { o = K._tab7(); } while (o.xs.some((a, i) => o.xs.indexOf(o.ys[i]) >= 0 && o.ys[o.xs.indexOf(o.ys[i])] === a)); F = o.F; const i = LitKit._p([o.k, o.m]); x = o.xs[i]; y = o.ys[i]; c.tab = K._t7(o); }
+    else if (stage === 'crv') { let p; o = K._crv(o => (p = K._pt(o)) && p[1]); F = o.F; [x, y] = p; c.fig = K.curve3(o.P, { pts: [[x, y]] }); }
+    else { const p = K._pair(); F = p.F; x = p.a; y = p.b; c.pre = [stage === 'eq' ? K.tie(K._eq(F, x, y)) : LitKit._p([`${F} associe ${K._v(y)} à ${K._v(x)}`, `On part de ${K._v(x)}, on trouve ${K._v(y)}`])]; }
+    const X = K._v(x), Y = K._v(y);
+    return { k, stage, F, x, y, ...c, t: `Complète : ${k === 'I' ? `${Y} est … ${X}` : `${X} est … ${Y}`} par la fonction ${F}.` };
+  },
+  iaDeck() {
+    let ks; do { ks = LitKit._mix([...'IIIIIAAAAA']); } while (ks.some((k, i) => i > 2 && [1, 2, 3].every(j => ks[i - j] === k)) || new Set(ks.slice(4, 7)).size < 2 || new Set(ks.slice(7)).size < 2);
+    return ks.map((k, i) => this.iaCard(k, this.STAGES[i]));
+  },
+  iaWhy(c) { const K = FoncKit; return `${K.tie(K._eq(c.F, c.x, c.y))}. On part de ${K._v(c.x)} et on arrive à ${K._v(c.y)}.`; }
 };

@@ -42,7 +42,7 @@ UI.pythCards = function (id, idx, o) {
     const c = deck[i], ok = pick === c.k, fig = pick && !ok && c.back || c.fig;
     UI.refresh(h('div', { class: 'lp' }, game.head(),
       h('p', { class: 'count', text: `Carte ${i + 1} / ${deck.length} · ${o.count} : ${good}` }),
-      h('div', { class: 'pycard' }, h('p', { class: 'prompt', text: c.t }), fig ? UI.figure(fig) : null, (c.pre || []).map(t => h('div', { class: 'pycalc', text: t }))),
+      h('div', { class: 'pycard' }, h('p', { class: 'prompt', text: c.t }), fig ? UI.figure(fig) : null, c.tab ? h('div', { html: c.tab }) : null, (c.pre || []).map(t => h('div', { class: 'pycalc', text: t }))),
       h('div', { class: 'pysort' + (o.K.length > 2 ? ' three' : ''), role: 'group', 'aria-label': o.label }, o.K.map(([k, name, sub]) => h('button', { class: 'choice' + (pick ? (k === c.k ? ' correct' : k === pick ? ' wrong' : '') : ''), disabled: !!pick, onclick: () => { pick = k; if (k === c.k) good++; draw(); } }, h('strong', { text: name }), sub ? h('small', { text: sub }) : null))),
       pick ? h('div', { class: 'msg ' + (ok ? 'ok' : 'ko'), role: 'status' }, h('div', { text: (ok ? '✅ ' : '❌ ') + o.why(c) }), (c.lines || []).map(t => h('div', { class: 'pycalc', text: t }))) : null,
       pick ? h('button', { class: 'btn big', text: i === deck.length - 1 ? 'Voir le résultat' : 'Carte suivante', onclick: next }) : null));

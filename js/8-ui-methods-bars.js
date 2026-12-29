@@ -264,9 +264,22 @@ Object.assign(UI, {
   },
 
   // Graphique(s) : grille, axes nommés, tracés (`lines`), points (`pts`), lecture en pointillés (`guide`), croix « faux » (`cross`)
+  // Courbe dans un repère complet (abscisses négatives) : carreaux d'une unité, nombres écrits le long des axes
+  _planeGraph(g) {
+    const W = 300, U = Math.min(22, 194 / (g.ymax - g.ymin)), M = 8, H = Math.round(2 * M + U * (g.ymax - g.ymin)), r = v => Math.round(v * 10) / 10, x = v => r(M + (v - g.xmin) / (g.xmax - g.xmin) * (W - 2 * M)), y = v => r(M + (g.ymax - v) * U), sg = v => String(v).replace('-', '−');
+    const seq = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), xs = seq(g.xmin, g.xmax), ys = seq(g.ymin, g.ymax);
+    const grid = xs.map(v => `<line class="gr" x1="${x(v)}" y1="${y(g.ymin)}" x2="${x(v)}" y2="${y(g.ymax)}"/>`).join('') + ys.map(v => `<line class="gr" x1="${x(g.xmin)}" y1="${y(v)}" x2="${x(g.xmax)}" y2="${y(v)}"/>`).join('');
+    const axes = `<path class="ax" d="M${x(0)} ${y(g.ymin)}V${y(g.ymax)}l-4 7m4 -7l4 7M${x(g.xmin)} ${y(0)}H${x(g.xmax)}l-7 -4m7 4l-7 4"/>`;
+    const nums = xs.filter(v => v && v > g.xmin && v < g.xmax).map(v => `<text x="${x(v)}" y="${y(0) + 13}" text-anchor="middle">${sg(v)}</text>`).join('') + ys.filter(v => v && v > g.ymin && v < g.ymax).map(v => `<text x="${x(0) - 5}" y="${y(v) + 4}" text-anchor="end">${sg(v)}</text>`).join('') + `<text x="${x(0) + 5}" y="${y(0) + 13}">0</text>`;
+    const lines = [...g.lines, ...(g.curves || []).map(c => FoncKit.smooth(c))].map(l => `<polyline points="${l.map(p => `${x(p[0])},${y(p[1])}`).join(' ')}"/>`).join('');
+    const gs = g.guides || (g.guide ? [g.guide] : []), guide = [...new Set(gs.map(p => p[1]))].map(v => { const l = [0, ...gs.filter(p => p[1] === v).map(p => p[0])]; return `<path class="gd" d="M${x(Math.min(...l))} ${y(v)}H${x(Math.max(...l))}"/>`; }).join('') + gs.map(p => `<path class="gd" d="M${x(p[0])} ${y(0)}V${y(p[1])}"/><circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5"/>`).join('');
+    const dots = g.pts.map(p => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="4.5"/>${p[2] ? `<text class="nm" x="${x(p[0]) + 8}" y="${y(p[1]) + (p[3] ? 14 : -6)}">${p[2]}</text>` : ''}`).join('');
+    return `<svg class="plane" viewBox="0 0 ${W} ${H}">${grid}${axes}${lines}${guide}${nums}${dots}</svg>`;
+  },
   methodGraphHtml(bar) {
     const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = two ? 26 : 36, B = two ? 20 : 38, T = two ? 6 : 22, R = 8;
     const one = g => {
+      if (g.xmin < 0) return this._planeGraph(g);   // repère complet
       const lo = g.ymin || 0, x = v => Math.round((L + v / g.xmax * (W - L - R)) * 10) / 10, y = v => Math.round((H - B - (v - lo) / (g.ymax - lo) * (H - B - T)) * 10) / 10;
       const sg = v => String(Math.round(v * 100) / 100).replace('-', '−').replace('.', ',');
       const seq = (max, step, min = 0) => Array.from({ length: Math.floor(max / step) - Math.ceil(min / step) + 1 }, (_, i) => (Math.ceil(min / step) + i) * step);

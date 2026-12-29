@@ -125,8 +125,8 @@ const CHAPTERS = {
     eval: ['a1', ['a2', 'b2'], 'a3', 'a4', 'a13', ['a5', 'b5'], 'a6', 'a7', 'a8', 'c8'].map(k => ({ trig: k })),
     // 3e : quatre rappels de 4e, puis co9 à co12
     evalByGrade: { 4: ['a4', 'a5', ['a6', 'a7'], 'a8', 'a9', 'a10', 'd10', 'a11', 'a12', 'c12'].map(k => ({ trig: k })) } },
-  fonc: { id: 'fonc', icon: '📈', title: 'Fonctions', tagline: 'Graphique, formule, tableau de valeurs', grade: 3, skill: 'fonction', lessons: [],
-    manip: [{ type: 'foncMachine', title: 'La machine à nombres', text: '4e : envoie des nombres, trouve la formule.' }],
+  fonc: { id: 'fonc', icon: '📈', title: 'Fonctions', tagline: 'Graphique, formule, image et antécédent', grade: 3, skill: 'fonction', lessons: [],
+    manip: [{ type: 'foncMachine', title: 'La machine à nombres', text: '4e : envoie des nombres, trouve la formule.' }, { type: 'foncIa', title: 'Image ou antécédent ?', text: '3e : égalité, tableau, courbe. Choisis le bon mot.' }],
     evalGrade: 3,
     eval: ['a1', 'c1', ['d1', 'e1'], 'a2', 'c2', 'd2', 'a3', ['c3', 'd3'], ['a4', 'c4'], 'd4'].map(k => ({ fonc: k })) }
 };
@@ -179,7 +179,7 @@ const COURSE_STEPS = {
   trig: { '4e': [['Découvrir le cosinus', ['co1', 'co2', 'co3']], ['Calculer un angle', ['co4', 'co13']], ['Calculer une longueur', ['co5', 'co6', 'co7']], ['Problème', ['co8']]] }
 };
 // Titre court en haut des pages d'une leçon, quand le titre complet passerait sur deux lignes
-const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs' } };
+const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent' } };
 // Leçons de brevet : toujours à part, en évidence
 const BREVET = { frac: ['f17', 'f18'], prop: ['p20'], rel: ['r18'], lit: ['c23'], eq: ['e18'], pyth: ['py11'], thales: ['th12'], puis: ['pu13'], trig: ['co12'] };
 const CHAPTERS_SOON = [];

@@ -1,6 +1,6 @@
 # Chapitre Fonctions : découpage (4e et 3e)
 
-> **Statut** : validé par le propriétaire le 29/12/2026 (« OK pour le découpage »). Lot 1 (fn1 à fn4) en ligne, build 140. Leçons vues en classe : réponse encore attendue. Écrit par Claude, sans Gemini.
+> **Statut** : validé par le propriétaire le 29/12/2026 (« OK pour le découpage »). Lot 1 (fn1 à fn4) en ligne, build 140. Lot 2 (fn5 à fn9) en ligne, build 141. Leçons vues en classe : réponse encore attendue. Écrit par Claude, sans Gemini.
 > **Fil conducteur** : une même situation se dit de quatre façons (formule, tableau, graphique, programme de calcul). On apprend à passer de l'une à l'autre.
 
 ## Leçons
