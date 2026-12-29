@@ -19,7 +19,7 @@ ThalLesson('th5', '4e', 'Rédiger avec les fractions', 'calculer une longueur sa
   check: [[`Les points K, U, L et K, V, M sont alignés. Les droites (UV) et (LM) sont parallèles. On donne KU = 4 cm, UL = 6 cm et UV = 5 cm. Quelle égalité permet de calculer LM ?`, ['4/10 = 5/LM', '4/6 = 5/LM', '6/10 = 5/LM', '10/4 = 5/LM'], 'Le grand côté est KL : 4 + 6 = 10'],
     ['Les droites (HK) et (FG) sont parallèles. Combien mesure EG ?', ['8,4 cm', '7 cm', '1,5 cm', '4,3 cm'], 'EG = 6 × 3,5 ÷ 2,5 = 8,4', 0, T('EHKFG', { g: [6, 8.4, 10.8], k: 2.5 / 6, d: 105, h: 150, len: len({ p1: '2,5', g1: '6', p2: '3,5', g2: '?' }) })]]
 }),
-ThalLesson('th6', '4e', 'Prouver un parallélisme', 'la réciproque du théorème de Thalès', {
+ThalLesson('th6', '4e', 'Réciproque : prouver un parallélisme', 'la réciproque du théorème de Thalès', {
   aim: 'Ici, on ne sait pas si les deux droites sont parallèles : on cherche à le prouver. Tu apprendras la réciproque du théorème de Thalès.',
   recall: [['Les fractions 3/5 et 9/15 sont-elles égales ?', ['Oui, car 3 × 15 = 45 et 5 × 9 = 45', 'Non, car 3 × 9 = 27 et 5 × 15 = 75', 'Non, car 3 + 15 = 18 et 5 + 9 = 14', 'Non, car 15 est plus grand que 5'], 'Deux fractions sont égales si leurs produits en croix sont égaux.'], ['Dans quel ordre ces points sont-ils alignés : A est à gauche, B est à droite, M est entre les deux ?', ['A, M, B', 'A, B, M', 'M, A, B', 'B, A, M'], 'M est entre A et B : on lit A, puis M, puis B.']],
   see: [['Deux produits à comparer', `Les droites (KL) et (FG) sont-elles parallèles ?${tab('DKLFG', [['DK = 3', 'DF = 7,5'], ['DL = 4', 'DG = 10']], [], [1, 2])}On calcule séparément :<br>3 × 10 = 30<br>7,5 × 4 = 30<br>Les produits en croix sont égaux.`, DFG({ mark: true, h: 140 })],

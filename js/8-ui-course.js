@@ -1,30 +1,65 @@
 /* ===== 8 · UI COURS : liste des leçons, puis leçon en pages courtes (une idée par page, bouton Suivant) ===== */
 const BLOCKS = { goal: ['🎯', 'Objectif'], discover: ['👀', 'Je découvre'], proof: ['🔬', 'Démonstration'], retain: ['🧠', 'À retenir'], trap: ['⚠️', 'Piège à éviter'] };
 
-UI.screens.cours = function (id) {
-  const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), next = c.course.findIndex(l => !r.course[l.id] && !l.optional), SZ = CONFIG.COURSE_PAGE_SIZE;
-  const card = (l, i) => h('button', { class: 'card mcard' + (i === next ? ' next' : ''), onclick: () => UI.go('courseLesson', id, l.id, r.course[l.id] ? 0 : Chapters.pos(id, l.id).at), 'aria-label': `Leçon ${i + 1} : ${l.title}${r.course[l.id] ? ', faite' : ''}` },
-    h('span', { class: 'lnum' + (r.course[l.id] ? ' done' : ''), 'aria-hidden': 'true', text: r.course[l.id] ? '✓' : String(i + 1) }),
-    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), Chapters.relOf(l, state.settings.grade) > 0 ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (!r.course[l.id] && Chapters.pos(id, l.id).at > 0 ? h('span', { class: 'chip-status st-learning', text: `▶ Reprendre page ${Chapters.pos(id, l.id).at + 1} sur ${l.pages.length}` }) : i === next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
+UI.lessonTitle = (id, L) => { const t = (SHORT_TITLES[id] || {})[L.id]; return UI.h('h1', { class: t ? 'onel' : '', 'aria-label': L.title, text: t || L.title }); };
+// Carte d'une leçon ; next = « à faire maintenant »
+UI.lessonCard = function (id, l, next) {
+  const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), i = c.course.indexOf(l), done = r.course[l.id], at = Chapters.pos(id, l.id).at, exam = (BREVET[id] || []).includes(l.id);
+  return h('button', { class: 'card mcard' + (next ? ' next' : '') + (exam ? ' exam' : ''), onclick: () => UI.go('courseLesson', id, l.id, done ? 0 : at), 'aria-label': `Leçon ${i + 1} : ${l.title}${done ? ', faite' : ''}` },
+    h('span', { class: 'lnum' + (done ? ' done' : ''), 'aria-hidden': 'true', text: done ? '✓' : exam ? '🎓' : String(i + 1) }),
+    h('span', { class: 'mc-name' }, h('strong', { text: l.title }), Chapters.relOf(l, state.settings.grade) > 0 ? h('span', { class: 'chip-status', text: 'Niveau ' + l.level }) : (!done && at > 0 ? h('span', { class: 'chip-status st-learning', text: `▶ Reprendre page ${at + 1} sur ${l.pages.length}` }) : next ? h('span', { class: 'chip-status st-learning', text: '▶ À faire maintenant' }) : null)),
     h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
-  // Trois onglets selon la classe : Rappels (niveau inférieur), Mon niveau (même niveau, bilans compris), À venir (niveau supérieur)
-  const g = state.settings.grade, rel = i => Chapters.relOf(c.course[i], g), idx = c.course.map((_, i) => i);
-  const groups = [['Rappels', -1], ['Mon niveau', 0], ['À venir', 1]].map(([label, r]) => ({ label, items: idx.filter(i => rel(i) === r) })).filter(x => x.items.length);
-  const nPages = groups.length, own = Math.max(0, groups.findIndex(x => x.label === 'Mon niveau')); let pg = UI._coursePg && UI._coursePg[id] != null ? Math.min(UI._coursePg[id], nPages - 1) : own;
-  const tabs = h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Leçons' }), list = h('div', { class: 'list' });
+};
+// Une étape à une seule leçon ouvre directement la leçon
+UI.openStep = (id, s) => { const L = s.ls[0]; if (s.ls.length > 1) UI.go('coursStep', id, s.key); else UI.go('courseLesson', id, L.id, Chapters.rec(id).course[L.id] ? 0 : Chapters.pos(id, L.id).at); };
+UI.stepTile = function (id, s, next, showLevel) {
+  const h = UI.h, r = Chapters.rec(id), n = s.ls.length, k = s.ls.filter(L => r.course[L.id]).length, all = k === n, exam = s.key === 'brevet';
+  return h('button', { class: 'card sttile' + (all ? ' done' : next ? ' next' : '') + (exam ? ' exam' : ''), onclick: () => UI.openStep(id, s), 'aria-label': `${s.name}, ${k} leçon${k > 1 ? 's' : ''} sur ${n}` },
+    h('strong', { text: (all ? '✅ ' : exam ? '🎓 ' : '') + s.name }),
+    h('small', { text: `${showLevel && !s.name.startsWith('Leçons de') ? s.level + ' · ' : ''}${k ? `${k} sur ${n}` : UI.hwPlural(n)}` }),
+    h('span', { class: 'gauge', 'aria-hidden': 'true' }, h('span', { class: 'gauge-fill', style: { width: 100 * k / n + '%' } })));
+};
+const courseTodo = (id, ls) => ls.find(L => !L.optional && !Chapters.rec(id).course[L.id]) || null;
+
+// Cours : trois onglets selon la classe. Peu de leçons : une liste ; beaucoup : une tuile par étape (Chapters.courseTabs)
+UI.screens.cours = function (id) {
+  const h = UI.h, c = CHAPTERS[id], g = state.settings.grade, groups = Chapters.courseTabs(id, g), next = courseTodo(id, c.course);
+  const nPages = groups.length, own = Math.max(0, groups.findIndex(x => x.rel === 0)); let pg = UI._coursePg && UI._coursePg[id] != null ? Math.min(UI._coursePg[id], nPages - 1) : own;
+  const tabs = h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Leçons' }), box = h('div', { class: 'cbox' });
   const paint = () => {
+    const G = groups[pg];
     UI._coursePg = Object.assign(UI._coursePg || {}, { [id]: pg });
-    tabs.replaceChildren(...groups.map((gr, k) => h('button', { class: 'choice' + (pg === k ? ' selected' : ''), 'aria-pressed': String(pg === k), text: gr.label, onclick: () => { pg = k; paint(); } })));
-    list.className = 'list' + (groups[pg].items.length > SZ ? ' dense' : '');   // beaucoup de leçons : cartes serrées
-    list.replaceChildren(...groups[pg].items.map(i => card(c.course[i], i)));
+    tabs.replaceChildren(...groups.map((gr, k) => h('button', { class: 'choice' + (pg === k ? ' selected' : ''), 'aria-pressed': String(pg === k), text: gr.label, onclick: () => { pg = k; paint(); UI.denseList(); } })));
+    if (G.steps) {
+      const all = [...G.steps, ...(G.brevet ? [G.brevet] : []), ...G.memo.map(L => ({ key: L.id, name: L.title, level: '', ls: [L] }))], todo = G.rel > 0 ? null : all.find(s => courseTodo(id, s.ls));
+      const many = new Set(G.steps.map(s => s.level)).size > 1;
+      box.replaceChildren(h('div', { class: 'sttiles' }, all.map(s => UI.stepTile(id, s, s === todo, many && s.level))));
+    } else {
+      const cards = [...G.list.map(L => UI.lessonCard(id, L, L === next)), ...(!G.brevet ? [] : G.brevet.ls.length > 1 ? [UI.stepTile(id, G.brevet, G.brevet.ls.includes(next), G.rel > 0)] : [UI.lessonCard(id, G.brevet.ls[0], G.brevet.ls[0] === next)]), ...G.memo.map(L => UI.lessonCard(id, L, L === next))];
+      box.replaceChildren(h('div', { class: 'list' + (cards.length > CONFIG.COURSE_PAGE_SIZE ? ' dense' : '') }, cards));   // beaucoup de leçons : cartes serrées
+    }
   };
   paint();
-  const cah = Chapters.cahiers(id);
   UI.show(h('div', { class: 'lp cl' },
     h('header', { class: 'top' }, h('h1', { text: 'Cours' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
     h('details', { class: 'prog' }, h('summary', { text: 'ℹ️ Comment ça marche ?' }), h('p', { class: 'muted small', html: c.courseIntro })),
-    nPages > 1 ? tabs : null, list));
+    nPages > 1 ? tabs : null, box));
+  UI.denseList();
 };
+// Grand texte sur petit écran : cartes serrées
+UI.denseList = () => { if (!UI.fits()) document.querySelectorAll('#app .lp.cl .list, #app .sttiles').forEach(e => { if (!/ dense/.test(e.className)) e.className += ' dense'; }); };
+// Les leçons d'une étape
+UI.screens.coursStep = function (id, key) {
+  const h = UI.h, s = Chapters.courseSteps(id, state.settings.grade).find(x => x.key === key); if (!s) return UI.go('cours', id);
+  const todo = Chapters.relOf(s.ls[0], state.settings.grade) > 0 ? null : courseTodo(id, s.ls);
+  UI.show(h('div', { class: 'lp cl' },
+    h('header', { class: 'top' }, h('h1', { text: s.name }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au cours', text: '✕', onclick: () => UI.go('cours', id) })),
+    h('p', { class: 'muted', text: CHAPTERS[id].title }),
+    h('div', { class: 'list' }, s.ls.map(L => UI.lessonCard(id, L, L === todo)))));
+  UI.denseList();
+};
+// Sortie d'une leçon : son étape s'il y reste quelque chose à faire, sinon le cours
+UI.leaveLesson = (id, lid) => { const s = Chapters.stepOf(id, lid, state.settings.grade); if (s && courseTodo(id, s.ls)) UI.go('coursStep', id, s.key); else UI.go('cours', id); };
 
 // Question de quiz : statique { p, c[4], a, e } (choix mélangés) ou description générée
 UI.quizItem = it => {
@@ -42,7 +77,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? (back ? '↩ Revenir' : '✅ Terminer la leçon') : 'Suivant ➜', onclick: () => {
     if (sub < nChunks - 1) UI.go('courseLesson', id, lid, i, sub + 1);
     else if (last && back) { Chapters.markCourse(id, lid); back(); }
-    else if (last) { Chapters.markCourse(id, lid); Daily.learned(id, lid); Progress.touchDay(); Storage.save(); UI.toast('Leçon terminée ✅'); const w = Homework.waiting(`${id}:${lid}`); if (Daily.page(id, lid, i)) UI.go('daily'); else if (w) UI.go('homework', w.c); else UI.go('cours', id); }
+    else if (last) { Chapters.markCourse(id, lid); Daily.learned(id, lid); Progress.touchDay(); Storage.save(); UI.toast('Leçon terminée ✅'); const w = Homework.waiting(`${id}:${lid}`); if (Daily.page(id, lid, i)) UI.go('daily'); else if (w) UI.go('homework', w.c); else UI.leaveLesson(id, lid); }
     else if (!back && Daily.page(id, lid, i)) { Chapters.visit(id, lid, i + 1); UI.go('daily'); } else UI.go('courseLesson', id, lid, i + 1); } });
   // Dernier « À toi » de la leçon réussi ou corrigé : bouton vers la série de cette leçon (tous les chapitres) ; on revient ensuite à la page suivante
   const tip = !back && pg.t === 'try' && !pages.slice(i + 1).some(p => p.t === 'try') ? h('button', { class: 'btn alt traintip', hidden: true, text: '💪 M’entraîner sur cette leçon', onclick: () => UI.launch({ serie: { id, lids: [lid] }, back: () => UI.go('courseLesson', id, lid, i + 1) }) }) : null;
@@ -213,7 +248,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     body.push(block(pg.title === 'Rappel' ? 'discover' : 'retain', (pg.title === 'Rappel' ? '🔁 ' : '✅ ') + pg.title, [box])); draw();
   }
   UI.show(h('div', { class: 'lp' + (L.dense ? ' dense' : '') },
-    h('header', { class: 'top' }, h('h1', { text: L.title }), back ? h('button', { class: 'btn alt backbtn', text: '↩ Retour', onclick: back }) : UI.askBtn(() => UI.go('courseLesson', id, lid, i, sub)), back ? null : h('button', { class: 'icon-btn', 'aria-label': 'Quitter la leçon', text: '✕', onclick: () => UI.go('cours', id) })),
+    h('header', { class: 'top' }, UI.lessonTitle(id, L), back ? h('button', { class: 'btn alt backbtn', text: '↩ Retour', onclick: back }) : UI.askBtn(() => UI.go('courseLesson', id, lid, i, sub)), back ? null : h('button', { class: 'icon-btn', 'aria-label': 'Quitter la leçon', text: '✕', onclick: () => UI.leaveLesson(id, lid) })),
     h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': pages.length, 'aria-valuenow': i + 1, 'aria-label': `Page ${i + 1} sur ${pages.length}` }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * (i + 1) / pages.length) + '%' } })),
     count = h('p', { class: 'count', text: `Page ${i + 1} / ${pages.length}` }),
     body, tip,
@@ -242,7 +277,7 @@ UI.screens.placement = function (id, lid) {
   const h = UI.h, L = CHAPTERS[id].course.find(l => l.id === lid), qs = Chapters.placement(id, lid);
   if (!qs.length) {   // rien à tester (fiche mémo) : validation directe, après confirmation
     if (confirm('Valider cette leçon sans la faire ?')) Chapters.markCourse(id, lid);
-    return UI.go('cours', id);
+    return UI.leaveLesson(id, lid);
   }
   let k = 0;
   const draw = () => {
@@ -257,12 +292,12 @@ UI.screens.placement = function (id, lid) {
         h('button', { class: 'btn big', text: !ok ? 'Faire la leçon' : more ? 'Question suivante' : 'Valider la leçon', onclick: () => {
           if (!ok) return UI.go('courseLesson', id, lid, 0);
           if (more) { k++; return draw(); }
-          Chapters.markCourse(id, lid); Daily.learned(id, lid); UI.toast('Leçon validée ✅'); const w = Homework.waiting(`${id}:${lid}`); if (w) UI.go('homework', w.c); else UI.go('cours', id); } })]);
+          Chapters.markCourse(id, lid); Daily.learned(id, lid); UI.toast('Leçon validée ✅'); const w = Homework.waiting(`${id}:${lid}`); if (w) UI.go('homework', w.c); else UI.leaveLesson(id, lid); } })]);
       if (!UI.fits()) btns.forEach((b, m) => { b.hidden = m !== n && m !== q.answerIndex; });
       if (!UI.fits()) count.parentNode.className = 'lp dense';
       UI.squeeze([count, ...btns.filter((b, m) => m !== q.answerIndex), prompt, fig]); } }));
     UI.show(h('div', { class: 'lp' },
-      h('header', { class: 'top' }, h('h1', { text: L.title }), h('button', { class: 'icon-btn', 'aria-label': 'Quitter le test', text: '✕', onclick: () => UI.go('cours', id) })),
+      h('header', { class: 'top' }, UI.lessonTitle(id, L), h('button', { class: 'icon-btn', 'aria-label': 'Quitter le test', text: '✕', onclick: () => UI.leaveLesson(id, lid) })),
       count, prompt, fig, h('div', { class: 'choices', role: 'group' }, btns), fb));
     UI.tighten();
   };

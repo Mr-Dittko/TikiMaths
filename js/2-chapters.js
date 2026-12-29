@@ -152,6 +152,32 @@ const CHAPTER_THEMES = [
   { id: 'proportions', label: 'Proportions', ids: ['pct', 'prop'] },
   { id: 'geometrie', label: 'Géométrie', ids: ['pyth', 'thales', 'trig'] }
 ];
+// Étapes du cours (validées le 29/12/2026) : { chapitre: { classe: [[nom, leçons]] } }, leçons dans l'ordre du cours.
+// Obligatoires dès CONFIG.COURSE_STEPS_FROM leçons dans une classe ; sinon la classe forme une seule étape. Un test le vérifie.
+const COURSE_STEPS = {
+  frac: {
+    '6e': [['Découvrir les fractions', ['f1', 'f1b']], ['Fractions égales et encadrement', ['f2', 'f3']], ['Calculer et comparer', ['f4', 'f5', 'f6']]],
+    '4e': [['Reconnaître des fractions égales', ['f10', 'f11']], ['Multiplier et diviser', ['f12', 'f13', 'f14', 'f15']]]
+  },
+  prop: { '6e': [['Reconnaître et calculer', ['p1', 'p2', 'p3']], ['Unité, tableau, échelle', ['p4', 'p5', 'p6']]] },
+  rel: { '5e': [['Découvrir et repérer', ['r1', 'r2', 'r3']], ['Comparer et se repérer', ['r4', 'r5']], ['Additionner et soustraire', ['r6', 'r7']], ['Enchaîner les calculs', ['r8', 'r9', 'r10']]] },
+  lit: {
+    '5e': [['Écrire une expression', ['c2', 'c3', 'c4']], ['Comprendre une expression', ['c5', 'c6']], ['Transformer une expression', ['c7', 'c8', 'c9']], ['Justifier', ['c10', 'c11']]],
+    '3e': [['Développer', ['c17', 'c18', 'c19', 'c20']], ['Factoriser', ['c21', 'c22']]]
+  },
+  eq: {
+    '4e': [['Équations simples', ['e6', 'e7', 'e8']], ['Équations en plusieurs étapes', ['e9', 'e10', 'e11', 'e12']]],
+    '3e': [['Équations produit', ['e13', 'e14', 'e15']], ['Équations x² = a et inéquations', ['e16', 'e17']]]
+  },
+  pyth: { '4e': [['Les outils', ['py1', 'py2', 'py3']], ['Théorème : calculer une longueur', ['py4', 'py5', 'py6']], ['Réciproque : triangle rectangle ou non ?', ['py7', 'py8']], ['Problème concret', ['py9']]] },
+  thales: { '4e': [['Théorème : calculer une longueur', ['th1', 'th2', 'th3']], ['Théorème : rédiger avec les fractions', ['th4', 'th5']], ['Réciproque : droites parallèles ou non ?', ['th6', 'th7']], ['Problèmes', ['th8']]] },
+  puis: { '4e': [['Puissances de 10', ['pu1', 'pu2', 'pu3']], ['Notation scientifique', ['pu4', 'pu5', 'pu6']], ['Opérations sur les puissances', ['pu7', 'pu8']]] },
+  trig: { '4e': [['Découvrir le cosinus', ['co1', 'co2', 'co3']], ['Calculer un angle', ['co4']], ['Calculer une longueur', ['co5', 'co6', 'co7']], ['Problème', ['co8']]] }
+};
+// Titre court en haut des pages d'une leçon, quand le titre complet passerait sur deux lignes
+const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' } };
+// Leçons de brevet : toujours à part, en évidence
+const BREVET = { frac: ['f17', 'f18'], prop: ['p20'], rel: ['r18'], lit: ['c23'], eq: ['e18'], pyth: ['py11'], thales: ['th12'], puis: ['pu13'], trig: ['co12'] };
 const CHAPTERS_SOON = [];
 
 // Leçon à revoir après une erreur, pour les modèles qui ne sont pas ceux d'une page « À toi » (évaluations). Clé : « famille:modèle » ; liste = un identifiant par `o.k`

@@ -107,6 +107,20 @@ const Chapters = {
   minGrade(L) { const i = CONFIG.GRADE_LABELS.indexOf(L.level); return i < 0 ? 1 : i + 1; },
   // Place d'une leçon pour un élève de classe g : -1 rappel (niveau inférieur), 0 son niveau (ou bilan sans niveau), 1 à venir
   relOf(L, g) { if (!L.level) return 0; const m = this.minGrade(L); return m < g ? -1 : m === g ? 0 : 1; },
+  // Onglets du cours selon la classe : Rappels (niveau inférieur), Mon niveau (fiche mémo comprise), À venir (niveau supérieur).
+  // { label, rel, list: leçons ordinaires, steps: étapes ou null (peu de leçons = liste), brevet: étape ou null, memo: leçons sans classe }
+  courseTabs(id, g) {
+    const all = CHAPTERS[id].course, B = BREVET[id] || [], defs = COURSE_STEPS[id] || {};
+    return [['Rappels', -1], ['Mon niveau', 0], ['À venir', 1]].map(([label, rel]) => {
+      const mine = all.filter(L => this.relOf(L, g) === rel), dated = mine.filter(L => L.level), list = dated.filter(L => !B.includes(L.id)), exam = dated.filter(L => B.includes(L.id)), levels = [...new Set(list.map(L => L.level))];
+      const one = lv => { const ls = list.filter(L => L.level === lv); return [{ key: lv, name: ls.length === 1 ? ls[0].title : `Leçons de ${lv}`, level: lv, ls }]; };
+      const steps = dated.length < CONFIG.COURSE_STEPS_FROM ? null : levels.flatMap(lv => (defs[lv] ? defs[lv].map(([name, ids], i) => ({ key: `${lv}-${i + 1}`, name, level: lv, ls: ids.map(x => all.find(L => L.id === x)) })) : one(lv)));
+      return { label, rel, list, steps, brevet: exam.length ? { key: 'brevet', name: 'Brevet', level: exam[0].level, ls: exam } : null, memo: mine.filter(L => !L.level) };
+    }).filter(t => t.list.length || t.brevet || t.memo.length);
+  },
+  // Étapes que l'élève peut ouvrir, et celle d'une leçon (null : leçon affichée directement dans la liste ou seule dans son étape)
+  courseSteps(id, g) { return this.courseTabs(id, g).flatMap(t => [...(t.steps || []), ...(t.brevet ? [t.brevet] : [])]); },
+  stepOf(id, lid, g) { return this.courseSteps(id, g).find(s => s.ls.length > 1 && s.ls.some(L => L.id === lid)) || null; },
   // Descriptions de questions d'une leçon (celles de ses pages « À toi », ou `serie` si la page a un énoncé fixe), sans doublon
   lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const s = p.serie || p.spec, k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out; },
   // Leçon à revoir pour une question (d'après sa description `ref`) : { id: chapitre, L: leçon } ou null

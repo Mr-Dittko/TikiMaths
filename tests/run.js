@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, CHAPTER_THEMES, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, CHAPTER_THEMES, COURSE_STEPS, BREVET, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -502,10 +502,10 @@ const bk = (async () => {
   { const tabText = (g, k) => { T.getState().settings.grade = g; UI._coursePg = { pct: k }; UI.go('cours', 'pct'); return root.text; }, lv = id => CR.find(l => l.id === id).level;
     check('niveaux des leçons', ['l1', 'l2', 'l3', 'l9', 'l7'].every(i => lv(i) === '6e') && lv('l4') === '5e' && lv('l5') === '4e' && lv('l10') === '4e' && ['l11', 'l12', 'l8'].every(i => lv(i) === '3e') && !lv('l6') && CR.every(l => l.id === 'l6' || T.CONFIG.GRADE_LABELS.includes(l.level)));
     const g1a = tabText(1, 0), g1b = tabText(1, 1);
-    check('cours 6e : Mon niveau (6e + bilan) puis À venir', g1a.includes('Mon niveau') && g1a.includes('Les repères') && g1a.includes('Bilan') && !g1a.includes('Niveau 4e') && g1b.includes('Niveau 4e') && g1b.includes('Augmenter et réduire') && !g1a.includes('Rappels (1)'));
+    check('cours 6e : Mon niveau (6e + bilan) puis À venir', g1a.includes('Mon niveau') && g1a.includes('Les repères') && g1a.includes('Bilan') && !g1a.includes('Niveau 4e') && g1b.includes('Leçons de 4e') && g1b.includes('Augmenter et réduire') && !g1a.includes('Rappels (1)'));
     const g2 = [0, 1, 2].map(k => tabText(2, k)); check('cours 5e : Rappels | Mon niveau | À venir', g2[0].includes('Rappels') && g2[0].includes('Les repères') && g2[1].includes('Augmenter et réduire') && g2[1].includes('Bilan') && g2[2].includes('Niveau 4e') && g2[2].includes('Niveau 3e'));
     T.getState().settings.grade = 2; UI._coursePg = null; UI.go('cours', 'pct'); check('cours : ouvre « Mon niveau » par défaut', root.text.includes('Augmenter et réduire') && !root.text.includes('Les repères'));
-    const g4 = [0, 1, 2].map(k => tabText(4, k)); check('cours 3e : tout le reste en Rappels', g4[0].includes('Les repères') && g4[0].includes('Le coefficient multiplicateur') && g4[1].includes('Retrouver un taux') && g4[1].includes('Bilan') && g4.length === 3);
+    const g4 = [0, 1, 2].map(k => tabText(4, k)); check('cours 3e : tout le reste en Rappels', g4[0].includes('Leçons de 6e') && g4[0].includes('Leçons de 4e') && g4[1].includes('Retrouver un taux') && g4[1].includes('Bilan') && g4.length === 3);
     T.getState().settings.grade = 1; UI._coursePg = null; }
   { const st = T.getState(), keepC = st.chapters.pct.course; st.chapters.pct.course = {}; UI.go('courseLesson', 'pct', 'l6', 0); const none = root.text; st.chapters.pct.course = { l1: true, l4: true }; UI.go('courseLesson', 'pct', 'l6', 0); const some = root.text; UI.go('courseLesson', 'pct', 'l6', 2); const memo = root.text;
     check('bilan : seulement les leçons terminées', none.includes('Termine une leçon') && some.includes('25 pour 100') && some.includes('Calculer après une augmentation') && !some.includes('Retrouver le tout') && some.includes('La suite s’ajoute') && memo.includes('Sens : 25/100') === false && /Sens : 25 %/.test(memo) && memo.includes('Hausse / Baisse') && !memo.includes('Coefficient : hausse'));
@@ -644,7 +644,7 @@ const bk = (async () => {
       check('chapitres : ouverture sur le thème du dernier chapitre utilisé', T.CHAPTER_ORDER.every(id => { st.lastChapter = id; return see().includes(C[id].tagline); })); st.lastChapter = last; }
     UI.go('chapter', 'frac'); check('parcours fractions : évaluation proposée', fakeRoot.text.includes('Évaluation') && !fakeRoot.text.includes('arrivent') && st.lastChapter === 'frac');
     UI.go('home'); check('accueil : dernier chapitre ouvert', fakeRoot.text.includes('Mon chapitre : Les fractions'));
-    UI.go('cours', 'frac'); check('cours fractions : liste sans NaN', fakeRoot.text.includes('La fraction comme quotient') && !/NaN|undefined/.test(fakeRoot.text));
+    { const g = T.getState().settings.grade; T.getState().settings.grade = 1; UI._coursePg = null; UI.go('cours', 'frac'); T.getState().settings.grade = g; UI._coursePg = null; } check('cours fractions : étapes de 6e sans NaN', fakeRoot.text.includes('Découvrir les fractions') && !/NaN|undefined/.test(fakeRoot.text));
     UI.go('manip', 'frac'); check('entraînement fractions : série, pas de jeux', fakeRoot.text.includes('Série d’exercices') && !fakeRoot.text.includes('Coloriage'));
     UI.go('serie', 'frac'); const rows = () => fakeRoot.find(n => n.tagName === 'button' && n.className.includes('serow')).length, tab = x => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice') && n.text.startsWith(x) && !n.className.includes('serow'))[0];
     const seen = ['6e', '5e', '4e', '3e'].map(x => { tab(x).onclick(); return rows(); }); check('série fractions : un onglet par classe (7, 3, 6 et 3 leçons)', seen.join() === '7,3,6,3', seen);
@@ -1636,6 +1636,23 @@ const relDone = bk.then(() => {
   st = fresh(3); T.UI.go('home'); check('accueil : « Mes 5 minutes » et la semaine', fakeRoot.text.includes('Mes 5 minutes') && /0 \/ 5 jours/.test(fakeRoot.text)); T.UI.startDaily(); let guard = 0;
   while (SS.cur && guard++ < 9) { SS.answer(SS.cur.answerIndex); SS.next(); } T.UI.go('daily'); check('5 minutes : écran du milieu', fakeRoot.text.includes('Première partie terminée') && !/NaN|undefined|null/.test(fakeRoot.text)); T.UI.dailyNext(); while (SS.cur && guard++ < 19) { SS.answer(SS.cur.answerIndex); SS.next(); } T.UI.go('daily'); check('5 minutes : écran de fin', /C’est fait pour aujourd’hui/.test(fakeRoot.text) && /1 \/ 5 jours/.test(fakeRoot.text)); T.UI.go('home'); check('accueil : séance faite', fakeRoot.text.includes('À demain'));
   Object.assign(T.getState(), st0); }
+
+// --- Cours par étapes
+{ const C = T.Chapters, CH = T.CHAPTERS, ST = T.COURSE_STEPS, BR = T.BREVET, N = T.CONFIG.COURSE_STEPS_FROM, st0 = JSON.parse(JSON.stringify(T.getState()));
+  const LV = ['6e', '5e', '4e', '3e'], of = (id, lv) => CH[id].course.filter(L => L.level === lv && !(BR[id] || []).includes(L.id)).map(L => L.id);
+  check('étapes : toutes les leçons de la classe, une seule fois, dans l’ordre du cours, 4 au maximum', Object.entries(ST).every(([id, o]) => Object.entries(o).every(([lv, l]) => l.flatMap(s => s[1]).join() === of(id, lv).join() && l.every(s => s[0] && s[1].length <= 4))));
+  check('étapes : aucune classe chargée sans étapes', T.CHAPTER_ORDER.every(id => LV.every(lv => of(id, lv).length < N - 1 || CH[id].course.filter(L => L.level === lv).length < N || (ST[id] && ST[id][lv]))));
+  check('brevet : toute leçon de brevet est mise à part', T.CHAPTER_ORDER.every(id => CH[id].course.filter(L => /brevet/i.test(L.title)).map(L => L.id).join() === (BR[id] || []).join()));
+  let lost = '', big = 0; for (const id of T.CHAPTER_ORDER) for (const g of [1, 2, 3, 4]) { const tabs = C.courseTabs(id, g), ids = tabs.flatMap(t => [...(t.steps ? t.steps.flatMap(s => s.ls) : t.list), ...(t.brevet ? t.brevet.ls : []), ...t.memo]).map(L => L.id); if (ids.slice().sort().join() !== CH[id].course.map(L => L.id).sort().join()) lost += id + g + ' '; const keys = C.courseSteps(id, g).map(s => s.key); for (const t of tabs) big = Math.max(big, t.steps ? t.steps.length : 0); if (C.courseSteps(id, g).some(s => s.key !== 'brevet' && keys.filter(k => k === s.key).length > 1)) lost += 'clé ' + id + g; }
+  check('cours : aucune leçon perdue ni en double, dans aucune classe', !lost, lost);
+  const st = T.Storage.reset(); st.settings.grade = 3; st.settings.asked = true; st.hero.asked = true; T.UI._coursePg = null;
+  const btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.includes(t))[0]; T.UI.go('cours', 'pyth');
+  check('cours : tuiles de Pythagore', /Théorème : calculer une longueur/.test(fakeRoot.text) && /Réciproque : triangle rectangle ou non/.test(fakeRoot.text) && !/Encadrer une racine/.test(fakeRoot.text) && /next/.test(btn('Les outils').className));
+  btn('Les outils').onclick(); const open = T.UI.cur === 'coursStep' && /Encadrer une racine/.test(fakeRoot.text); C.markCourse('pyth', 'py1'); T.UI.leaveLesson('pyth', 'py1'); const stay = T.UI.cur === 'coursStep'; C.markCourse('pyth', 'py2'); C.markCourse('pyth', 'py3'); T.UI.leaveLesson('pyth', 'py3');
+  check('étape : on y revient tant qu’il reste une leçon, puis étape suivante mise en avant', open && stay && T.UI.cur === 'cours' && /next/.test(btn('Théorème : calculer').className) && /done/.test(btn('Les outils').className));
+  btn('Problème concret').onclick(); check('étape à une leçon : ouvre la leçon', T.UI.cur === 'courseLesson');
+  T.UI.go('cours', 'pct'); check('cours : peu de leçons = liste', /Le coefficient multiplicateur/.test(fakeRoot.text) && !/sttile/.test(fakeRoot.find(n => n.tagName === 'button').map(n => n.className).join()));
+  Object.assign(T.getState(), st0); T.UI._coursePg = null; }
 
 // --- « Travail de la classe »
 { const H = T.Homework, D = T.Daily, P = T.Progress, SS = T.Session, R = T.Recovery, C = T.Chapters, CF = T.CONFIG.HOMEWORK, DAY = 86400000, now = Date.now(), today = P.dayKey(now), at = n => D.addDays(today, n), st0 = JSON.parse(JSON.stringify(T.getState()));

@@ -92,3 +92,11 @@ textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.
 .chtile { display:flex; flex-direction:column; align-items:center; gap:6px; margin:0; padding:12px 6px; min-width:0; min-height:150px; text-align:center; background:var(--card); border:2px solid var(--line); border-radius:14px; }
 .chtile strong { font-size:min(1rem, 4.6vw); overflow-wrap:normal; word-break:normal; line-height:1.25; } .chtile small { color:var(--muted); font-size:min(.889rem, 4.4vw); overflow-wrap:normal; word-break:normal; line-height:1.3; } .chtile .chip-status { align-self:center; margin-top:auto; }
 @media (min-width:600px) { .lp .seg-row.themes .choice { flex:1 1 20%; } .chtiles { grid-template-columns:repeat(3, 1fr); } .chtile strong, .chtile small, .lp .seg-row.themes .choice { font-size:min(1rem, 20px); } }
+/* Cours : une tuile par étape ; leçons de brevet en évidence */
+.cbox { margin-top:8px; } .sttiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .sttiles.dense { gap:4px; } .sttiles.dense .sttile { padding:4px 8px; min-height:72px; gap:2px; }
+.sttile { display:flex; flex-direction:column; align-items:flex-start; gap:4px; width:100%; margin:0; padding:8px 10px; min-width:0; min-height:96px; text-align:left; background:var(--card); border:2px solid var(--line); border-radius:14px; }
+.sttile strong { font-size:min(1rem, 4.7vw); line-height:1.25; overflow-wrap:normal; word-break:normal; } .sttile small { color:var(--muted); font-size:min(.889rem, 4.4vw); margin-top:auto; }
+.sttile.next { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); } .sttile.done { border-color:var(--ok); } .list .sttile { min-height:64px; }
+.sttile.exam, .mcard.exam { border-color:#d97706; border-style:dashed; } .sttile.exam.next, .mcard.exam.next { border-style:solid; box-shadow:0 0 0 2px #d97706; }
+@media (min-width:600px) { .sttiles { grid-template-columns:repeat(3, 1fr); } .sttile strong, .sttile small { font-size:min(1rem, 22px); } }
+.lp .top h1.onel { font-size:min(1rem, 5vw); white-space:nowrap; }

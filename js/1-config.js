@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 136,
+  BUILD: 137,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -84,6 +84,7 @@ const CONFIG = {
     VOYAGEUR_ROUNDS: 5, VOYAGEUR_PRICES: [40, 60, 80, 100, 120, 160, 200], VOYAGEUR_PCTS: [10, 20, 25, 30, 40, 50],
     PUZZLE_COLS: 4, PUZZLE_ROWS: 4, PUZZLE_JITTER: 0.3, PUZZLE_TIERS: [5, 11] },   // jeux : coloriage magique, tableau à débloquer (pièces de puzzle)
   WHOLE_PCTS: [30, 40, 60, 75],   // « retrouver le tout » : pas de 20, 25, 50 % (une seule part connue : la méthode ne sert à rien)
+  COURSE_STEPS_FROM: 6,   // cours : à partir de 6 leçons dans un onglet (fiche mémo non comptée), des étapes remplacent la liste
   COURSE_PAGE_SIZE: 4,   // leçons par écran dans la liste du cours
   REVIEW_TAGS: ['Énoncé flou', 'Explication trop longue', 'Mélange langage / symboles', 'Trop difficile', 'Trop facile', 'Faute / typo'],
   REVIEW_COMMENT_MAX: 400, REVIEW_SNAPSHOT_MAX: 500, REVIEW_KEEP: 600,   // relecture enseignant
