@@ -114,7 +114,12 @@ const CHAPTERS = {
     evalGrade: 3,
     eval: ['a1', 'c2', 'a3', 'b4', 'a5', 'b5', 'b6', 'a7', 'a8', 'b8'].map(k => ({ puis: k })),
     // 3e : cinq rappels de 4e, puis pu9 à pu13
-    evalByGrade: { 4: ['a3', 'b4', 'b5', 'b6', 'b8', ['a9', 'b9'], 'a10', ['b11', 'c11'], 'b12', 'b13'].map(k => ({ puis: k })) } }
+    evalByGrade: { 4: ['a3', 'b4', 'b5', 'b6', 'b8', ['a9', 'b9'], 'a10', ['b11', 'c11'], 'b12', 'b13'].map(k => ({ puis: k })) } },
+
+  // Trigonométrie : 4e (co1 à co4 en ligne ; co5 à co8, puis la 3e, la fiche mémo et les évaluations arrivent avec les lots 2 et 3). `eval` vide = étape masquée
+  trig: { id: 'trig', icon: '📏', title: 'Trigonométrie', tagline: 'Cosinus, sinus, tangente', grade: 3, skill: 'trigonometrie', lessons: [],
+    manip: [{ type: 'trigAdj', title: 'Touche le côté adjacent !', text: '4e : repère-le dans toutes les positions.' }],
+    eval: [] }
 };
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
@@ -134,8 +139,8 @@ CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }
 CHAPTERS.rel.evalByGrade[4] = [{ rel: ['coords', 'point'] }, { rel: 'chain' }, { rel: ['mult', 'product'], o: { e3: true } }, { rel: 'quotient' }, { rel: 'priority' },
   { rel: ['program', 'translate4'] }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
-const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis'];
-const CHAPTERS_SOON = ['Trigonométrie'];
+const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis', 'trig'];
+const CHAPTERS_SOON = [];
 
 // Leçon à revoir après une erreur, pour les modèles qui ne sont pas ceux d'une page « À toi » (évaluations). Clé : « famille:modèle » ; liste = un identifiant par `o.k`
 CHAPTERS.pct.revise = { 'mk:chain': 'l4', 'mk:rep': 'l2' };

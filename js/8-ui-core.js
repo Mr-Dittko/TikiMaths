@@ -55,6 +55,7 @@ const UI = {
   go(name, ...args) {
     if (name !== 'courseLesson' && name !== 'lesson') this.lessonBack = null;   // « Revoir la leçon » : le retour ne vaut que dans la leçon
     if (this.updateNav) this.updateNav(name);   // avant l'écran : la barre d'onglets réserve sa place dans la mesure « ça tient »
+    if (this.closeCalc) this.closeCalc();   // la calculatrice se ferme quand on change d'écran
     if (this.rvReset) this.rvReset(name, args);   // relecture : cible par défaut = l'écran
     this.screens[name](...args);
     if (this.rvPaint) this.rvPaint();
@@ -66,7 +67,7 @@ const UI = {
   },
   init() {
     if (typeof window !== 'undefined' && window.addEventListener) {
-      window.addEventListener('popstate', () => { this.lessonBack = null; this.screens.home(); this.cur = 'home'; });
+      window.addEventListener('popstate', () => { this.lessonBack = null; if (this.closeCalc) this.closeCalc(); this.screens.home(); this.cur = 'home'; });
     }
   },
 

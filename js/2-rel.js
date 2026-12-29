@@ -6,7 +6,8 @@
 const RelKit = {
   _p(a) { return ExerciseGenerators._pick(a); },
   _r(v) { return Math.round(v * 100) / 100 || 0; },
-  _n(v) { return this._r(v).toLocaleString('fr-FR', { maximumFractionDigits: 2 }).replace('-', '−'); },
+  _nf: new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }),   // un seul formateur : toLocaleString en crée un à chaque appel (lent)
+  _n(v) { return this._nf.format(this._r(v)).replace('-', '−'); },
   _s(v) { return v > 0 ? '+' + this._n(v) : this._n(v); },          // avec signe
   _par(v) { return `(${this._s(v)})`; },                             // (+3), (−5)
   _neg(v) { return v < 0 ? `(${this._n(v)})` : this._n(v); },

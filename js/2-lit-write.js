@@ -173,6 +173,7 @@ const LitWrite = {
     if (has('primes')) return { cols: 4, keys: ['7', '8', '9', '⌫', '4', '5', '6', '×', '1', '2', '3', ',', '0'] };
     if (has('calc')) return { cols: 5, keys: ['7', '8', '9', '⌫', '(', '4', '5', '6', '+', ')', '1', '2', '3', '−', '×', '0', ','] };
     if (specs.some(w => w.plus)) return { cols: 4, keys: ['7', '8', '9', '⌫', '4', '5', '6', '+', '1', '2', '3', '−', '0', ','] };
+    if (specs.every(w => w.pos)) return { cols: 4, keys: ['7', '8', '9', '⌫', '4', '5', '6', ',', '1', '2', '3', '0'] };   // réponse positive : trois rangées, sans le signe −
     if (numeric) return { cols: 4, keys: ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', ',', '0'] };
     const last = L.length > 1 ? ['0', ',', L[0], L[1]] : ['0', ',', L[0], L[0] + '²'];
     const rows = [['7', '8', '9', '⌫'], ['4', '5', '6', '+'], ['1', '2', '3', '−'], last], side = ['(', ')', '×', all.includes('³') ? '³' : '²'];

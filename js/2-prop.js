@@ -8,7 +8,8 @@ const PropKit = {
   COUPLES_UNIT: [[3, 5], [3, 7], [3, 8], [4, 5], [4, 7], [4, 9], [5, 7], [5, 8], [5, 9], [6, 5], [6, 7], [6, 8], [6, 9]],
 
   _p(a) { return ExerciseGenerators._pick(a); },
-  _n(v) { return Number(v).toLocaleString('fr-FR'); },
+  _nf: new Intl.NumberFormat('fr-FR'),   // un seul formateur : toLocaleString en crée un à chaque appel (lent)
+  _n(v) { return this._nf.format(Number(v)); },
   _mix(a) { return a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]); },
   // 1 bonne réponse + 3 mauvaises, mélangées
   _choices(right, wrongs) {

@@ -33,14 +33,15 @@ UI.screens.evalIntro = function (id) {
 UI.screens.eval = function () {
   const h = UI.h, E = Evaluation.cur;
   if (!E) return UI.go('chapters');
-  const q = Evaluation.question();
+  const q = Evaluation.question(), calc = q.calc ? UI.calcBtn() : null;
+  if (UI.closeCalc) UI.closeCalc();
   const build = () => {
     const last = !Evaluation.hasNext(), p = E.picks[E.i];
     return [h('header', { class: 'top' }, h('h1', { text: 'Évaluation' }), h('button', { class: 'icon-btn', 'aria-label': 'Abandonner', text: '✕', onclick: () => { if (confirm('Abandonner l’évaluation ? Rien ne sera enregistré.')) { Evaluation.cur = null; UI.go('chapter', E.ch); } } })),
       h('p', { class: 'count', text: `Question ${E.i + 1} / ${E.qs.length}` }),
       h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(100 * E.i / E.qs.length) }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * E.i / E.qs.length) + '%' } })),
       h('p', { class: 'prompt', html: q.prompt }),
-      q.figure ? UI.figure(q.figure) : null,
+      q.figure ? UI.figure(q.figure) : null, calc,
       h('div', { class: 'choices', role: 'group' }, q.choices.map((t, i) => h('button', { class: 'choice' + (p === i ? ' selected' : ''), 'aria-pressed': String(p === i), text: t, onclick: () => { Evaluation.pick(i); UI.refresh(h('div', { class: 'lp' + (q.figure ? ' evfig' : '') }, ...build())); } }))),
       h('button', { class: 'btn big', disabled: p === undefined, text: last ? 'Terminer' : 'Suivant', onclick: () => {
         if (last) { Evaluation.finish(); UI.go('evalDetail', E.ch, Chapters.rec(E.ch).evals.length - 1, true); }

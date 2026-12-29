@@ -61,4 +61,5 @@ UI.screens.train = function () {
       h('button', { class: 'btn alt', text: `Méthodes (★ ${MethodEngine.methodTotalStars()}/${MethodEngine.methodMaxStars()})`, onclick: () => UI.go('methods') }))));
   if (!UI.fits()) head.hidden = true;   // beaucoup de compétences : le sous-titre laisse la place
   if (!UI.fits()) list.className += ' duo';   // puis deux colonnes
+  if (!UI.fits()) list.className += ' serre';   // puis des lignes plus basses
 };

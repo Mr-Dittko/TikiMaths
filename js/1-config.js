@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 129,
+  BUILD: 130,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -37,6 +37,8 @@ const CONFIG = {
   EQ_GAMES: { ROUNDS: 5 },                     // énigmes à réussir (équations)
   EQ_BALANCE: { ROUNDS: 4, TRIES: 3, LINES: 3, MAX: 90, BOXES: 6 },   // balance de Tiki : missions par niveau, erreurs avant la solution, lignes affichées, plus grand nombre, boîtes
   PUIS_GAMES: { STREAK: 5, TRUE_CARDS: 10, TRUE_MIN: 9 },   // « Le bon exposant » : réussites de suite ; « Vrai ou Piège ? » : cartes, réussites pour gagner
+  TRIG_GAMES: { STREAK: 10 },   // « Touche le côté adjacent ! » : réussites de suite pour gagner
+  CALC: { DIGITS: 10, MAX: 40, BIG: 1e10, SMALL: 1e-6 },   // calculatrice : chiffres affichés, longueur d'un calcul, bornes de l'écriture avec une puissance de 10
   THAL_GAMES: { STREAK: 5, PAR_MIN: 8 },   // « Trio Thalès » : figures réussies de suite pour gagner ; « Parallèles ou piège ? » : cartes justes sur 10
   PYTH_GAMES: { STREAK: 10, REACH: 40, GAP: 6, SORT_MIN: 9 },   // SORT_MIN = cartes justes sur 10 pour gagner « Théorème ou Réciproque ? » et « Addition ou soustraction ? » ; touche l'hypoténuse : réussites de suite, distance maximale au côté et écart entre deux côtés (unités du dessin)
   // Lexique « Demande à Tiki » : mots proposés, mots d'une même question, lettres minimum, longueur maximum, fautes tolérées [longueur du mot, fautes]

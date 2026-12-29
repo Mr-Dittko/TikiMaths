@@ -23,6 +23,7 @@ UI.screens.lexique = function (o = {}) {
   UI.show(h('div', { class: 'lp lex' },
     h('header', { class: 'top' }, h('h1', { text: 'Demande à Tiki' }), o.back ? h('button', { class: 'btn alt backbtn', text: '↩ Retour', onclick: back }) : h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: back })),
     form, live, rest));
+  if (res.kind !== 'card' && !UI.fits()) { const l = document.querySelector('.lex'); if (l) l.className = 'lp lex themes'; }   // beaucoup de thèmes : boutons resserrés
   if (res.kind !== 'card' || UI.fits()) return;   // fiche longue : texte serré, puis un ou deux mots voisins en moins
   const box = document.querySelector('.lex'); if (box) { box.className = 'lp lex dense'; UI.squeeze([box.querySelector('.lexsee'), ...[...box.querySelectorAll('.lexchips .rv-tag')].slice(1).reverse(), box.querySelector('.lexchips'), box.querySelector('.qfig')]); }
 };
