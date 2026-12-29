@@ -10,24 +10,20 @@ UI.barBox = (schema, level) => {
 UI.chip = id => { const st = Chapters.status(id); return UI.h('span', { class: 'chip-status st-' + st, text: Chapters.STATUS_LABEL[st] }); };
 
 // ---------- Liste des chapitres ----------
-UI.screens.chapters = function () {
-  const h = UI.h;
-  const cards = CHAPTER_ORDER.map(id => {
+// Un onglet par thème, grandes tuiles sur deux colonnes. S'ouvre sur le thème du dernier chapitre utilisé
+UI.screens.chapters = function (theme) {
+  const h = UI.h, T = CHAPTER_THEMES.find(t => t.id === theme) || CHAPTER_THEMES.find(t => t.ids.includes(state.lastChapter)) || CHAPTER_THEMES[0];
+  const tiles = T.ids.map(id => {
     const c = CHAPTERS[id], steps = Chapters.steps(id), done = steps.filter(s => s.done).length;
-    return h('button', { class: 'card mcard', onclick: () => UI.go('chapter', id), 'aria-label': `${c.title}, ${done} étapes sur ${steps.length}` },
-      UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`),
-      h('span', { class: 'mc-name' }, h('strong', { text: c.title }), h('small', { text: c.tagline }), UI.chip(id)),
-      h('span', { class: 'mc-stars', 'aria-hidden': 'true', text: '›' }));
+    return h('button', { class: 'card chtile', onclick: () => UI.go('chapter', id), 'aria-label': `${c.title}, ${done} étapes sur ${steps.length}` },
+      UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`), h('strong', { text: c.title }), h('small', { text: c.tagline }), UI.chip(id));
   });
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: 'Chapitres' }), UI.gear()),
-    h('p', { class: 'muted chintro', text: 'Cours, entraînement et jeux, puis évaluation.' }),
-    h('div', { class: 'list chaps' }, cards),
+    h('div', { class: 'seg-row themes', role: 'group', 'aria-label': 'Thèmes' }, CHAPTER_THEMES.map(t => h('button', { class: 'choice' + (t === T ? ' selected' : ''), 'aria-pressed': String(t === T), text: t.label, onclick: () => UI.screens.chapters(t.id) }))),
+    h('div', { class: 'chtiles' }, tiles),
     CHAPTERS_SOON.length ? h('p', { class: 'muted small', text: 'Bientôt : ' + CHAPTERS_SOON.join(', ') + '.' }) : null));
-  if (!UI.fits()) document.querySelectorAll('#app .chaps small').forEach(e => { e.style.display = 'none'; });   // téléphone petit : titres seuls
-  if (!UI.fits()) document.querySelectorAll('#app .chintro').forEach(e => { e.hidden = true; });   // puis sans la phrase du haut
-  if (!UI.fits()) document.querySelectorAll('#app .chaps').forEach(e => { e.className += ' tight'; });   // puis lignes serrées
-  if (!UI.fits()) document.querySelectorAll('#app .chaps').forEach(e => { e.className += ' mini'; });   // puis nom et état côte à côte
+  if (!UI.fits()) document.querySelectorAll('#app .chtile small').forEach(e => { e.style.display = 'none'; });   // petit écran ou grand texte : titres seuls
 };
 
 // ---------- Parcours d'un chapitre ----------

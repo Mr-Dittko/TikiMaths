@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, CHAPTER_THEMES, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -638,7 +638,10 @@ const bk = (async () => {
     check('fractions : série par leçons (10 questions distinctes)', T.Chapters.seriesLessons('frac').every(L => T.Chapters.series('frac', [L.id]).length === 10) && T.Chapters.seriesLessons('frac').length === 19 && T.Chapters.series('frac', ['f18']).every(q => q.prompt.startsWith('Type brevet.')));
     check('fractions : série enregistrée sous la compétence (étape « S’entraîner »)', (() => { st.sessions = []; UI.launch({ serie: { id: 'frac', lids: ['f1'] } }); for (let k = 0; k < 10; k++) { T.Session.answer(0); T.Session.next(); } return st.sessions.length === 1 && st.sessions[0].cat === 'fraction' && T.Chapters.steps('frac')[1].done; })());
     check('fractions : cours, entraînement et évaluation', T.Chapters.steps('frac').map(x => x.key).join() === 'cours,train,eval');
-    UI.go('chapters'); check('liste des chapitres : pourcentages et fractions', fakeRoot.text.includes('Les pourcentages') && fakeRoot.text.includes('Les fractions'));
+    { const TH = T.CHAPTER_THEMES, C = T.CHAPTERS, st = T.getState(), last = st.lastChapter, see = id => { UI.go('chapters', id); return fakeRoot.text; };
+      check('thèmes : chaque chapitre dans un seul onglet', TH.flatMap(t => t.ids).sort().join() === [...T.CHAPTER_ORDER].sort().join());
+      check('chapitres : chaque onglet montre ses chapitres, et eux seuls', TH.every(t => { const x = see(t.id); return T.CHAPTER_ORDER.every(id => x.includes(C[id].tagline) === t.ids.includes(id)) && !/NaN|undefined/.test(x); }));
+      check('chapitres : ouverture sur le thème du dernier chapitre utilisé', T.CHAPTER_ORDER.every(id => { st.lastChapter = id; return see().includes(C[id].tagline); })); st.lastChapter = last; }
     UI.go('chapter', 'frac'); check('parcours fractions : évaluation proposée', fakeRoot.text.includes('Évaluation') && !fakeRoot.text.includes('arrivent') && st.lastChapter === 'frac');
     UI.go('home'); check('accueil : dernier chapitre ouvert', fakeRoot.text.includes('Mon chapitre : Les fractions'));
     UI.go('cours', 'frac'); check('cours fractions : liste sans NaN', fakeRoot.text.includes('La fraction comme quotient') && !/NaN|undefined/.test(fakeRoot.text));

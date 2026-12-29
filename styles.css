@@ -86,3 +86,9 @@ textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.
 /* QR code à projeter : le plus grand possible ; lien ouvert hors de l'app installée : code à recopier */
 .hwqr svg { display:block; width:min(100%, 52vh); margin:8px auto; border-radius:12px; }
 .hwapp { margin-top:12px; padding:8px 12px; border:2px dashed var(--line); border-radius:12px; text-align:center; } .hwapp p { margin:0 0 4px; } .hwapp strong { font:700 1.333rem/1.3 ui-monospace,Menlo,Consolas,monospace; user-select:all; -webkit-user-select:all; }
+/* Chapitres : quatre thèmes (deux par ligne), tuiles sur deux colonnes */
+.lp .seg-row.themes .choice { flex:1 1 40%; font-size:min(1rem, 5.2vw); overflow-wrap:normal; word-break:normal; }
+.chtiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.chtile { display:flex; flex-direction:column; align-items:center; gap:6px; margin:0; padding:12px 6px; min-width:0; min-height:150px; text-align:center; background:var(--card); border:2px solid var(--line); border-radius:14px; }
+.chtile strong { font-size:min(1rem, 4.6vw); overflow-wrap:normal; word-break:normal; line-height:1.25; } .chtile small { color:var(--muted); font-size:min(.889rem, 4.4vw); overflow-wrap:normal; word-break:normal; line-height:1.3; } .chtile .chip-status { align-self:center; margin-top:auto; }
+@media (min-width:600px) { .lp .seg-row.themes .choice { flex:1 1 20%; } .chtiles { grid-template-columns:repeat(3, 1fr); } .chtile strong, .chtile small, .lp .seg-row.themes .choice { font-size:min(1rem, 20px); } }

@@ -145,6 +145,13 @@ CHAPTERS.rel.evalByGrade[4] = [{ rel: ['coords', 'point'] }, { rel: 'chain' }, {
   { rel: ['program', 'translate4'] }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
 const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis', 'trig'];
+// Onglets de la liste des chapitres (validés le 29/12/2026) : chaque chapitre est dans un seul thème
+const CHAPTER_THEMES = [
+  { id: 'nombres', label: 'Nombres', ids: ['frac', 'rel', 'puis'] },
+  { id: 'algebre', label: 'Algèbre', ids: ['lit', 'eq'] },
+  { id: 'proportions', label: 'Proportions', ids: ['pct', 'prop'] },
+  { id: 'geometrie', label: 'Géométrie', ids: ['pyth', 'thales', 'trig'] }
+];
 const CHAPTERS_SOON = [];
 
 // Leçon à revoir après une erreur, pour les modèles qui ne sont pas ceux d'une page « À toi » (évaluations). Clé : « famille:modèle » ; liste = un identifiant par `o.k`
