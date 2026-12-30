@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 153 (30/12/2026). Tests : `node tests/run.js` → OK (4420 vérifications) ; plus rapide, mêmes vérifications en 4 parties : `node tests/parallele.js`. **Dernier chapitre terminé : Probabilités** (19 leçons, `docs/contenu/probabilites_decoupage.md`). **Chapitre suivant conseillé : « Longueurs, aires et volumes » (découpage à faire).** Message de reprise : `docs/PROMPT_REPRISE.md`.
+Dernière mise à jour : build 153 (30/12/2026). Tests : `node tests/run.js` → OK (4420 vérifications) ; plus rapide, mêmes vérifications en 4 parties : `node tests/parallele.js`. **Dernier chapitre terminé : Probabilités** (19 leçons, `docs/contenu/probabilites_decoupage.md`). **Chapitre en cours : « Longueurs, aires et volumes » : découpage proposé (25 leçons, 6 lots), en attente de validation, aucun code : `docs/contenu/aires_volumes_decoupage.md`.** Message de reprise : `docs/PROMPT_REPRISE.md`.
 
 **Énoncés cachés (build 153)** : `UI.writeExo` repliait l'énoncé quand le clavier manquait de place (28 exercices, 8 chapitres). Il resserre maintenant l'écran d'abord ; en dernier recours, il replie l'énoncé et affiche « Revoir l'énoncé ». Contrôle de tous les chapitres : `node outils/verif/enonces.js` (1 min), à lancer après tout ajout d'exercice.
 
