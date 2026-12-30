@@ -63,7 +63,7 @@ UI.leaveLesson = (id, lid) => { const s = Chapters.stepOf(id, lid, state.setting
 
 // Question de quiz : statique { p, c[4], a, e } (choix mélangés) ou description générée
 UI.quizItem = it => {
-  if (it.p) { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); const many = Array.isArray(it.a); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: many ? -1 : order.indexOf(it.a), answers: many ? it.a.map(x => order.indexOf(x)) : null, explain: it.e, figure: it.fig || null, calc: it.calc || (Calc.long(it.e) ? 'std' : false) }; }
+  if (it.p) { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); const many = Array.isArray(it.a); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: many ? -1 : order.indexOf(it.a), answers: many ? it.a.map(x => order.indexOf(x)) : null, explain: it.e, figure: it.fig || null, calc: it.calc ?? (Calc.long(it.e) ? 'std' : false) }; }
   return Chapters.make(it);
 };
 
@@ -126,7 +126,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
     const subs = pg.stepQ ? UI.stepSubs(q) : null, calcEl = q.calc ? UI.calcBtn(q.calc) : null; let si = 0;
-    if (pg.write && !pg.spec.lit && !pg.spec.eq && !pg.spec.pyth && !pg.spec.thal && !pg.spec.puis && !pg.spec.trig && !pg.spec.fonc && !pg.spec.stat && !pg.spec.proba && !pg.spec.aire) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
+    if (pg.write && !pg.spec.lit && !pg.spec.eq && !pg.spec.pyth && !pg.spec.thal && !pg.spec.puis && !pg.spec.trig && !pg.spec.fonc && !pg.spec.stat && !pg.spec.proba && !pg.spec.aire && !pg.spec.div) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
     if (pg.write && (q.write || (subs && subs.some(x => x.write)))) {   // l'élève écrit sa réponse avec le clavier de l'app
       body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), UI.writeExo(q, subs, unlock), q.figure ? 'hasfig' : ''));
     } else if (!subs && q.val === undefined) {   // pas de nombre à taper (comparaison de fractions) : 4 choix

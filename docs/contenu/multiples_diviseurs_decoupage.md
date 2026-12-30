@@ -1,6 +1,6 @@
 # Chapitre Multiples, diviseurs et nombres premiers : découpage (6e à 3e)
 
-> **Statut** : **proposé le 30/12/2026, en attente de l'accord du propriétaire.** Aucun code avant. Écrit par Claude, sans Gemini.
+> **Statut** : **validé le 30/12/2026 (« OK pour tout »).** Leçons déjà vues en classe : aucune. Lot 1 (dv1 à dv4) en ligne, build 161. Écrit par Claude, sans Gemini.
 > **Fil conducteur** : un nombre entier se range en rangées égales, donc il s'écrit comme un produit. En découpant le plus possible, on arrive aux nombres premiers. Avec eux, on partage en lots égaux et on prévoit quand deux évènements se retrouvent.
 > **Prérequis** : tables de multiplication, division posée. En 4e et en 3e : notation puissance (pu1).
 

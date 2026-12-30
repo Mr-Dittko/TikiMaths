@@ -11,7 +11,7 @@ const StatKit = {
   _step(...a) { return FoncKit._step(...a); },
   _stepNum(...a) { return FoncKit._stepNum(...a); },
   _others(v, l) { return LitKit._mix([...new Set(l)].filter(x => x !== v)); },
-  _de(w) { return /^[aeéhiouy]/i.test(w) ? 'd’' + w : 'de ' + w; },
+  _de(w) { return /^[aeéhiouyœ]/i.test(w) ? 'd’' + w : 'de ' + w; },
   _que(w) { return /^[aeéhiouy]/i.test(w) ? 'qu’' + w : 'que ' + w; },
 
   // ---------- dessins ----------

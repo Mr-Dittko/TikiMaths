@@ -99,6 +99,7 @@ const Chapters = {
     else if (spec.proba) { const k = Array.isArray(spec.proba) ? G._pick(spec.proba) : spec.proba; q = ProbaKit.question(k, spec.o); q.ref = { proba: k }; }
     else if (spec.fonc) { const k = Array.isArray(spec.fonc) ? G._pick(spec.fonc) : spec.fonc; q = FoncKit.question(k, spec.o); q.ref = { fonc: k }; }
     else if (spec.aire) { const k = Array.isArray(spec.aire) ? G._pick(spec.aire) : spec.aire; q = AireKit.question(k, spec.o); q.ref = { aire: k }; }
+    else if (spec.div) { const k = Array.isArray(spec.div) ? G._pick(spec.div) : spec.div; q = DivKit.question(k, spec.o); q.ref = { div: k }; }
     else if (spec.frac) { q = FracKit.question(spec.frac, spec.o); q.ref = spec.o ? { frac: spec.frac, o: spec.o } : { frac: spec.frac }; }
     else if (spec.coef) { q = CoefKit.question(spec.coef); q.ref = { coef: spec.coef }; }
     else if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }
@@ -129,7 +130,7 @@ const Chapters = {
   lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const s = p.serie || p.spec, k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out; },
   // Leçon à revoir pour une question (d'après sa description `ref`) : { id: chapitre, L: leçon } ou null
   lessonOf(ref) {
-    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', pyth: 'pyth', thal: 'thales', puis: 'puis', trig: 'trig', fonc: 'fonc', stat: 'stat', proba: 'proba', aire: 'aire', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
+    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', pyth: 'pyth', thal: 'thales', puis: 'puis', trig: 'trig', fonc: 'fonc', stat: 'stat', proba: 'proba', aire: 'aire', div: 'div', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
     const key = keys(ref)[0];
     if (!key) return null;
     const id = KIT[key.split(':')[0]], c = CHAPTERS[id], fixed = c.revise && c.revise[key];
@@ -144,7 +145,7 @@ const Chapters = {
     qs.forEach(q => { delete q.input; });   // test rapide : 4 choix
     if (qs.length < n) {
       const all = L.pages.filter(p => p.t === 'quiz' && p.title !== 'Rappel').flatMap(p => p.qs).filter(q => q.p && !Array.isArray(q.a));
-      qs = all.sort(() => Math.random() - 0.5).slice(0, n).map(it => { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: order.indexOf(it.a), explain: it.e, figure: it.fig || null, calc: it.calc || (Calc.long(it.e) ? 'std' : false) }; });
+      qs = all.sort(() => Math.random() - 0.5).slice(0, n).map(it => { const order = it.c.map((_, i) => i).sort(() => Math.random() - 0.5); return { prompt: it.p, choices: order.map(i => it.c[i]), answerIndex: order.indexOf(it.a), explain: it.e, figure: it.fig || null, calc: it.calc ?? (Calc.long(it.e) ? 'std' : false) }; });
     }
     return qs.length < n ? [] : qs;
   },
