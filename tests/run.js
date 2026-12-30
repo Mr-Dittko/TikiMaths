@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ProbaKit, ProbaGames, StatKit, StatGames, AireKit, DivKit, AireGames, HeightGames, FillGames, BuildGames, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, CHAPTER_THEMES, COURSE_STEPS, BREVET, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, FoncKit, FoncGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ProbaKit, ProbaGames, StatKit, StatGames, AireKit, DivKit, ChainGames, AireGames, HeightGames, FillGames, BuildGames, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, CHAPTER_THEMES, COURSE_STEPS, BREVET, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, FoncKit, FoncGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -790,7 +790,7 @@ const bk = (async () => {
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 108 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 108 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 111 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 111 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
@@ -2285,22 +2285,28 @@ const relDone = bk.then(() => {
     const F = R.fields(), d = Object.fromEntries(F.map(([k, n]) => [k, 2 ** n - 1])), b = []; for (const [k, n] of F) R._put(b, R._cap(d[k], n), n); const p = { i: 0 }; check('code court : un bloc de 32 cases pleines revient intact, code assez court', F.every(([k, n]) => R._get(b, p, n) === d[k]) && (b.length + 19) / 5 <= 240, (b.length + 19) / 5 + ''); }
   check('p19 en 4e : dans l’évaluation et les étapes de 4e', T.CHAPTERS.prop.course.find(l => l.id === 'p19').level === '4e' && C.evalSpecs('prop', 3).some(s => [].concat(s.prop).includes('convert')) && T.COURSE_STEPS.prop['4e'].flatMap(s => s[1]).join() === T.CHAPTERS.prop.course.filter(l => l.level === '4e').map(l => l.id).join());
   st.settings.grade = keep; T.ExerciseGenerators.grade = 4; }
-// --- Multiples, diviseurs et nombres premiers (dv1 à dv4) : chaque réponse est recalculée depuis l'énoncé seul ---
+// --- Multiples, diviseurs et nombres premiers (dv1 à dv7) : chaque réponse est recalculée depuis l'énoncé seul ---
 { const K = T.DivKit, C = T.Chapters, L = T.CHAPTERS.div.course, plain = t => String(t).replace(/<[^>]+>/g, ' ').replace(/[\u00a0\u202f]/g, ' ').replace(/(\d) (?=\d{3}(?!\d))/g, '$1').replace(/ +/g, ' ').trim(), N = t => (plain(t).match(/\d+/g) || []).map(Number), P = q => plain(q.prompt), num = t => N(t)[0];
   const divs = n => Array.from({ length: n }, (_, i) => i + 1).filter(d => n % d === 0), last = n => N(n)[0] % 10, only = (q, f) => q.choices.every((c, i) => !!f(plain(c)) === (i === q.answerIndex)), same = (a, b) => a.join() === b.join();
   const says = t => { const n = N(t); return /multiple|divisible/.test(t) ? n[0] % n[1] === 0 : n[1] % n[0] === 0; };   // vérité d'une phrase « … est un multiple de … »
+  const com = (a, b) => divs(a).filter(d => b % d === 0), low = (a, b) => { let m = b; while (m % a) m += b; return m; }, prob = ([n, d], t) => (/faut-il/.test(t) ? Math.ceil(n / d) : /peut-elle acheter|entiers|pleins|complètes/.test(t) ? Math.floor(n / d) : NaN);   // tout doit entrer, ou seulement les lots complets
   const calc = {
     a1: q => { const [a, n] = N(q.prompt), l = Array.from({ length: 40 }, (_, k) => a * k); return /plus petit multiple/.test(P(q)) ? l.find(x => x > n) : l.reverse().find(x => x < n); },
     d2: q => { const [n, d] = N(q.prompt); let k = 0; while ((n + k) % d) k++; return k; },
     a3: q => { const n = N(q.prompt)[0], shown = N(P(q).split(':')[1]), miss = divs(n).filter(d => !shown.includes(d)); return miss.length === 1 && shown.every(d => n % d === 0) ? miss[0] : NaN; },
     e3: q => divs(N(q.prompt)[0]).length,
     a4: q => { const [n, d] = N(q.prompt); return /reste/.test(P(q)) ? n % d : Math.floor(n / d); },
-    d4: q => { const [d, u, r] = N(q.prompt); return r < d ? d * u + r : NaN; }
+    d4: q => { const [d, u, r] = N(q.prompt); return r < d ? d * u + r : NaN; },
+    a5: q => prob(N(P(q)).slice(0, 2), P(q)), c5: q => { const n = N(P(q)); return n[2] === n[0] && n[3] === n[1] && n[3] * n[4] + n[5] === n[0] && n[5] < n[3] ? prob(n, P(q)) : NaN; },
+    d5: q => { const n = N(P(q)); return n[3] * n[4] + n[5] === n[0] && n[5] < n[1] ? Math.ceil(n[0] / n[1]) * n[1] - n[0] : NaN; },
+    a6: q => { const m = P(q).split(/Diviseurs de|Combien/), [A, B] = [m[1], m[2]].map(t => N(t)); return same(A.slice(1), divs(A[0])) && same(B.slice(1), divs(B[0])) ? com(A[0], B[0]).length : NaN; },
+    a7: q => low(...N(q.prompt).slice(0, 2)), e7: q => low(...N(q.prompt).slice(0, 2))
   };
   const subs = {
     b1: q => { const [n, a] = N(q.long); return [n - n % a, n % a, a - n % a]; },
     b3: q => { const n = N(q.long)[0], t = q.subs.slice(0, 2).map(s => n / num(s.t.replace('Complète', ''))); return N(q.long).every(x => x === n) ? [...t, divs(n).length] : []; },
-    b4: q => { const [n, d] = N(q.long); return [Math.floor(n / d), n - n % d, n % d]; }
+    b4: q => { const [n, d] = N(q.long); return [Math.floor(n / d), n - n % d, n % d]; },
+    b5: q => { const n = N(q.long); return [Math.floor(n[0] / n[1]), n[0] % n[1], prob(n, P(q))]; }
   };
   const other = {
     c1: q => only(q, says), d1: q => only(q, c => num(c) % num(q.prompt) === 0), e1: q => only(q, c => num(q.prompt) % num(c) === 0),
@@ -2312,30 +2318,44 @@ const relDone = bk.then(() => {
     c3: q => only(q, c => same(N(c), divs(num(q.prompt)))),
     d3: q => only(q, c => num(q.prompt) % num(c) !== 0),
     c4: q => { const [n, d] = N(q.prompt); return only(q, c => { const m = N(c); return m[0] === n && m[1] === d && m[1] * m[2] + m[3] === n && m[3] < d; }); },
-    e4: q => only(q, c => num(c) >= num(q.prompt))
+    e4: q => only(q, c => num(c) >= num(q.prompt)),
+    e5: q => { const n = N(P(q)), v = n[6], val = c => (/faut-il/.test(c) ? Math.ceil(n[0] / n[1]) : /pleins|pleines/.test(c) ? Math.floor(n[0] / n[1]) : /derni/.test(c) ? n[0] % n[1] : n[1]); return only(q, c => val(c) === v); },
+    b6: q => { const [a, b] = N(q.long), S = q.subs, one = (s, l) => s.choices.every((c, i) => same(N(c), l) === (i === s.right)) && four(s.choices), g = Math.max(...com(a, b)); return one(S[0], divs(a)) && one(S[1], com(a, b)) && num(S[2].choices[S[2].right]) === g && +S[2].write.target === g && four(S[2].choices) && num(q.choices[q.answerIndex]) === g; },
+    c6: q => { const [a, b] = N(q.prompt); return only(q, c => a % num(c) === 0 && b % num(c) === 0); },
+    d6: q => { const [a, b] = N(q.prompt); return only(q, c => same(N(c), com(a, b))); },
+    e6: q => { const [a, b] = N(q.prompt); return only(q, c => a % num(c) || b % num(c)); },
+    b7: q => { const [a, b, H] = N(q.long), S = q.subs, m = low(a, b), hour = c => { const n = N(c); return n[0] * 60 + (n[1] || 0) === H * 60 + m; }; return S[0].choices.every((c, i) => N(c).every((x, j) => x === b * (j + 1)) === (i === S[0].right)) && num(S[1].choices[S[1].right]) === m && +S[1].write.target === m && S[2].choices.every((c, i) => hour(c) === (i === S[2].right)) && only(q, hour) && S.every(s => four(s.choices)); },
+    c7: q => { const [a, b] = N(q.prompt); return only(q, c => num(c) % a === 0 && num(c) % b === 0); },
+    d7: q => { const [a, b] = N(P(q).split('communs')[1]); return only(q, c => N(c).every(x => x % a === 0 && x % b === 0)); }
   };
-  const kinds = [1, 2, 3, 4].flatMap(n => ['a', 'b', 'c', 'd', 'e'].map(k => k + n)), bad = /undefined|NaN|\[object|\d\.\d|--|\b1 (?:roses|savons|photos|images|œufs|joueurs|perles|salades)|de œufs|de (?=[aeiou]\w+ manque)/, four = c => c.length === 4 && new Set(c.map(plain)).size === 4;
-  check('divisibilité : 20 modèles, tous vérifiés', kinds.every(k => calc[k] || subs[k] || other[k]) && T.ExerciseGenerators.KINDS.medium.filter(m => m.cat === 'div' && m.grade === 1).length === 20);
+  const kinds = [1, 2, 3, 4, 5, 6, 7].flatMap(n => ['a', 'b', 'c', 'd', 'e'].map(k => k + n)), bad = /undefined|NaN|\[object|\d\.\d|--|\b1 (?:roses|savons|photos|images|œufs|joueurs|perles|salades)|de œufs|de (?=[aeiou]\w+ manque)/, four = c => c.length === 4 && new Set(c.map(plain)).size === 4;
+  check('divisibilité : 35 modèles, tous vérifiés', kinds.every(k => calc[k] || subs[k] || other[k]) && T.ExerciseGenerators.KINDS.medium.filter(m => m.cat === 'div' && m.grade === 1).length === 35);
   for (const k of kinds) { let ko = null; const seen = new Set(); for (let i = 0; i < 800 && !ko; i++) { const q = K.question(k), S = q.subs || [], r = q.choices[q.answerIndex]; seen.add(q.key); let ok;
       if (subs[k]) { const a = subs[k](q); ok = S.length === 3 && a.length === 3 && S.every((s, j) => num(s.choices[s.right]) === a[j] && four(s.choices) && +s.write.target === a[j]) && num(r) === a[2]; }
       else if (calc[k]) ok = num(r) === calc[k](q) && +q.write.target === num(r); else ok = other[k](q);
-      if (!ok || !four(q.choices) || q.calc || bad.test([P(q), ...q.choices, q.explain, ...S.flatMap(s => [s.t, ...s.choices, s.e])].map(plain).join(' # '))) ko = [P(q), q.choices, r]; }
+      if (!ok || !four(q.choices) || !!q.calc !== ['a5', 'b5'].includes(k) || bad.test([P(q), ...q.choices, q.explain, ...S.flatMap(s => [s.t, ...s.choices, s.e])].map(plain).join(' # '))) ko = [P(q), q.choices, r]; }
     check('divisibilité : modèle ' + k + ' recalculé, varié', !ko && seen.size > (k === 'e3' ? 15 : k === 'b3' ? 20 : 24), JSON.stringify(ko) + seen.size); }
   // Égalités écrites dans les explications et dans le cours
   const eqs = t => plain(String(t).replace(/<[^>]+>|\\"|"/g, '|').replace(/\[\[|\]\]/g, '')).match(/\d[\d+−×÷ ]*(?:= \d[\d+−×÷ ]*)+/g) || [], wrong = t => { const v = t.trim().replace(/[ +−×÷]+$/, '').split('=').map(x => Function('return ' + x.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/'))()); return v.some(x => x !== v[0]); }, less = t => (plain(t).match(/\d+ < \d+/g) || []).every(x => N(x)[0] < N(x)[1]);
   { let ko = null, n = 0; for (const k of kinds) for (let i = 0; i < 80; i++) { const q = K.question(k); for (const t of [q.explain, ...(q.subs || []).map(s => s.e)]) { if (!less(t)) ko = [k, t]; for (const e of eqs(t)) { n++; if (wrong(e)) ko = [k, e]; } } } check('divisibilité : égalités des explications vraies', !ko && n > 800, JSON.stringify(ko) + n); }
   { let ko = null, n = 0; for (const l of L) { const s = JSON.stringify(l.pages.map(p => ({ ...p, fig: 0, qs: (p.qs || []).map(q => ({ ...q, fig: 0, a: 0, c: Array.isArray(q.a) ? 0 : [q.c && q.c[0]] })) }))); if (!less(s.replace(/&lt;/g, '<'))) ko = [l.id, '<']; for (const e of eqs(s)) { n++; if (wrong(e)) ko = [l.id, e]; } } check('divisibilité : égalités du cours vraies', !ko && n > 55, JSON.stringify(ko) + n); }
   // Figures : jetons comptés, ligne graduée, division posée refaite à la main
-  { let ko = null; const F = L.flatMap(l => l.pages.map(p => p.fig).filter(f => f && f.geo).map(f => f.geo)); for (const g of F) { if (g.dots && g.els.filter(e => e.c === 'gp').length !== g.dots.reduce((t, [r, c]) => t + r * c, 0)) ko = g.alt; if (g.els.some(e => e.t && (e.x < 0 || e.x > g.W || e.y > g.H))) ko = g.alt; }
+  { let ko = null; const F = L.flatMap(l => l.pages.map(p => p.fig).filter(f => f && f.geo).map(f => f.geo)); for (const g of F) { if (g.fill && (g.els.filter(e => e.c === 'cu cs').length !== g.fill[0] || g.els.length % g.fill[1])) ko = g.alt; if (g.sets && !same(g.sets[1], [1, 2, 3, 6])) ko = g.alt; if (g.both && !g.both.every(v => v % 30 === 0)) ko = g.alt; if (g.dots && g.els.filter(e => e.c === 'gp').length !== g.dots.reduce((t, [r, c]) => t + r * c, 0)) ko = g.alt; if (g.els.some(e => e.t && (e.x < 0 || e.x > g.W || e.y > g.H))) ko = g.alt; }
     for (let i = 0; i < 500; i++) { const d = K._int(2, 99), n = K._int(d, 9999), g = K.long(n, d).geo, Q = g.parts.map(p => p[1]); if (+Q.join('') !== Math.floor(n / d) || Q.some(x => x > 9) || Q[0] === 0 || g.parts[g.parts.length - 1][2] !== n % d) ko = g.alt; }
-    check('divisibilité : figures justes', !ko && F.length === 5 && F.some(g => /295 par 18/.test(g.alt)), ko + ' ' + F.length); }
-  check('divisibilité : 4 leçons de 6e, thème Nombres, aucune évaluation ni jeu pour l’instant', L.map(l => l.id + l.level).join() === 'dv16e,dv26e,dv36e,dv46e' && T.CHAPTER_THEMES.find(t => t.id === 'nombres').ids.includes('div') && !C.steps('div').some(s => s.key === 'eval' || s.key === 'manip') && !/dv\d/.test(JSON.stringify(T.CONFIG.DAILY.SEEN)));
+    check('divisibilité : figures justes', !ko && F.length === 9 && F.some(g => /295 par 18/.test(g.alt)), ko + ' ' + F.length); }
+  check('divisibilité : 7 leçons de 6e, thème Nombres, étapes, évaluation sur toutes les leçons', L.map(l => l.id + l.level).join() === 'dv16e,dv26e,dv36e,dv46e,dv56e,dv66e,dv76e' && T.COURSE_STEPS.div['6e'].flatMap(s => s[1]).join() === L.map(l => l.id).join() && T.CHAPTERS.div.eval.length === 10 && L.every(l => T.CHAPTERS.div.eval.some(s => s.div.some(k => k.slice(1) === l.id.slice(2)))) && T.CHAPTER_THEMES.find(t => t.id === 'nombres').ids.includes('div') && C.steps('div').some(s => s.key === 'eval') && !/dv\d/.test(JSON.stringify(T.CONFIG.DAILY.SEEN)));
   check('divisibilité : pas de calculatrice dans les questions fixes de dv2 et dv4', L.filter(l => ['dv2', 'dv4'].includes(l.id)).every(l => l.pages.every(p => (p.qs || []).every(q => q.calc === false))));
+  // Jeu « La chaîne des nombres »
+  { const G = T.ChainGames, D = T.CONFIG.DIV_GAMES; let ko = null; const okLink = (a, b) => a !== b && (a % b === 0 || b % a === 0);
+    for (const start of D.STARTS) for (const goal of D.GOALS) { const c = G.solve({ start, goal }); if (!c || c[0] !== start || c.length < goal || new Set(c).size !== c.length || c.some((n, i) => n < 1 || n > D.MAX || (i && !okLink(c[i - 1], n)))) ko = [start, goal, c]; }
+    for (let a = 1; a <= 30; a++) for (let b = 1; b <= 30; b++) { const r = G.check([a], b); if (r.ok !== okLink(a, b) || /NaN|undefined|\./.test(r.why.slice(0, -1))) ko = [a, b, r]; }
+    for (let i = 0; i < 100; i++) if (new Set(G.rounds().map(r => r.start)).size !== D.GOALS.length) ko = 'départs';
+    check('jeu « La chaîne des nombres » : chaque départ a une solution, règle exacte', !ko && !G.check([6, 12], 6).ok, JSON.stringify(ko)); T.UI.go('manipDivChain', 'div', 0); check('jeu « La chaîne des nombres » : écran', /Touche un multiple ou un diviseur/.test(fakeRoot.text) && !/NaN|undefined/.test(fakeRoot.text)); }
   { const R = T.Recovery, base = JSON.parse(JSON.stringify(T.getState())); base.chapters.div.course = { dv1: true, dv4: true }; base.chapters.div.cahier = { dv2: true }; const c = R.parse(R.encode(base)).state.chapters.div; check('code court : Multiples et diviseurs gardés (version 15)', R.VERSION === 15 && c.course.dv1 && c.course.dv4 && !c.course.dv2 && R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 15); }
   { const old = JSON.parse(JSON.stringify(T.getState())); delete old.chapters.div; const s = T.Storage.migrate(old); check('migration : une ancienne sauvegarde reçoit le chapitre', s.chapters.div && typeof s.chapters.div.course === 'object'); } }
 // --- Lexique « Demande à Tiki » ---
 { const X = T.Lexicon, D = T.LEXICON, soon = T.LEXICON_SOON, hit = q => { const r = X.find(q); return r.kind === 'card' ? r.card.w : r.kind === 'soon' ? 'soon' : r.kind + ':' + (r.cards || []).map(c => c.w).join(); };
-  check('lexique : 156 fiches complètes, textes courts, sans tournure interdite', D.length === 156 && new Set(D.map(c => c.w)).size === 156 && D.every(c => c.def && c.ph && c.g >= 1 && c.g <= 4 && [c.def, c.ph, c.att || '', c.plus ? c.plus[1] : ''].every(t => t.length <= 150) && !/ça marche|tombe juste|change de (côté|signe)|\$|'/.test(JSON.stringify([c.def, c.ex, c.ph, c.att, c.plus]))), D.filter(c => [c.def, c.ph, c.att || ''].some(t => t.length > 150)).map(c => c.w).join());
+  check('lexique : 158 fiches complètes, textes courts, sans tournure interdite', D.length === 158 && new Set(D.map(c => c.w)).size === 158 && D.every(c => c.def && c.ph && c.g >= 1 && c.g <= 4 && [c.def, c.ph, c.att || '', c.plus ? c.plus[1] : ''].every(t => t.length <= 150) && !/ça marche|tombe juste|change de (côté|signe)|\$|'/.test(JSON.stringify([c.def, c.ex, c.ph, c.att, c.plus]))), D.filter(c => [c.def, c.ph, c.att || ''].some(t => t.length > 150)).map(c => c.w).join());
   check('lexique : chaque leçon existe, avec la bonne classe', D.every(c => { const f = X.lesson(c); return f && f.L.level === T.CONFIG.GRADE_LABELS[c.g - 1]; }), D.filter(c => { const f = X.lesson(c); return !f || f.L.level !== T.CONFIG.GRADE_LABELS[c.g - 1]; }).map(c => c.w).join());
   check('lexique : mots voisins connus ou annoncés', D.every(c => c.see.length && !c.see.includes(c.w) && c.see.every(w => X.card(w) || soon.includes(w))) && !soon.some(w => X.card(w)));
   { const own = {}, dup = []; D.forEach(c => [c.w, ...c.al, ...c.er].forEach(t => { const k = X.norm(t).join(' '); if (own[k] && own[k] !== c.w) dup.push(k); own[k] = c.w; })); soon.forEach(t => { if (own[X.norm(t).join(' ')]) dup.push(t); }); check('lexique : aucun synonyme ni faute en double', !dup.length, dup.join()); }
@@ -2410,6 +2430,7 @@ const relDone = bk.then(() => {
     check('travail : un caractère faux ou deux caractères voisins inversés sont toujours détectés', n === 372 && !miss && !sw, [miss, sw]);
     check('travail : saisie tolérante (minuscules, espaces, O et I, message entier)', H.parse(p.toLowerCase()).ok && H.parse(' ' + p.match(/.{3}/g).join(' ')).ok && H.parse(p.replace(/0/g, 'O').replace(/1/g, 'I')).ok && H.parse(T.UI.hwText({ g: 3, ks: ['trig:co1', 'eq:e7'], due: '2027-01-08' })).w.c === c);
     check('travail : code figé (un code déjà donné reste valable)', c === '610A-G1HG-01MG', c);
+    { let ko = null; const seen = new Set(), base = JSON.parse(JSON.stringify(T.getState())); for (const id of ['pct', ...T.CHAPTER_ORDER]) { base.chapters[id].course = { [T.CHAPTERS[id].course[0].id]: true }; const c2 = R.encode(base); seen.add(c2.split('-').pop().length); if (!/reprise/.test(H.parse(c2).error || '')) ko = c2; } check('travail : un code de reprise est reconnu, quelle que soit sa longueur', !ko && seen.has(4) && seen.size > 1, ko + [...seen]); }
     check('travail : codes refusés avec une explication', [ '', 'bonjour', R.encode(T.getState()), '0000-0000-0000' ].every(x => { const r = H.parse(x); return !r.ok && r.error.length > 20; }) && /reprise/.test(H.parse(R.encode(T.getState())).error) && !R.isShort(c)); }
   check('travail : dates en toutes lettres', H.date('2027-01-08') === 'vendredi 8 janvier' && H.date('2027-08-01') === 'dimanche 1er août' && H.soon(at(1)) === 'demain' && H.soon(today) === 'aujourd’hui' && H.soon(at(3)) === H.DAYS[new Date(at(3) + 'T12:00').getDay()] && H.soon(at(9)) === H.date(at(9)));
   let st = fresh(3); const A = mk(3, ['trig:co1', 'eq:e7'], at(4)), B = mk(3, ['pyth:py1'], at(2)), E = mk(3, ['rel:r11'], at(5));

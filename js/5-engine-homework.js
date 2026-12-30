@@ -32,10 +32,10 @@ const Homework = {
   // Code, ou message entier qui le contient → { ok, w } ou { ok: false, error }
   parse(text) {
     const raw = String(text || '').toUpperCase(), tidy = s => s.replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
-    const all = [raw, ...(raw.match(/\b[0-9A-Z]{4}[-–—][0-9A-Z]{4}[-–—][0-9A-Z]{4}\b(?![-–—])/g) || [])].map(tidy).filter(s => s.length === this.SIZE);
-    if (!all.length) return { ok: false, error: Recovery.isShort(raw) ? 'C’est un code de reprise : va dans Réglages, puis Sauvegarde.' : 'Le code de la classe a 12 caractères, comme K7QM-4TZ9-WH2P.' };
+    const swap = { ok: false, error: 'C’est un code de reprise : va dans Réglages, puis Sauvegarde.' }, all = [raw, ...(raw.match(/\b[0-9A-Z]{4}[-–—][0-9A-Z]{4}[-–—][0-9A-Z]{4}\b(?![-–—])/g) || [])].map(tidy).filter(s => s.length === this.SIZE);
+    if (!all.length) return { ok: false, error: Recovery.isShort(raw) ? swap.error : 'Le code de la classe a 12 caractères, comme K7QM-4TZ9-WH2P.' };
     let r = null; for (const s of all) { r = this._decode(s); if (r.ok) break; }
-    return r;
+    return !r.ok && Recovery.decode(raw).ok ? swap : r;   // la fin d'un code de reprise peut ressembler à un code de la classe
   },
   // Lien qui ouvre l'app avec le travail : le code est après « # », cette partie n'est jamais envoyée au serveur
   link(w) { return `${CONFIG.HOMEWORK.SITE}#t=${this.encode(w)}`; },

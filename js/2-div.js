@@ -191,11 +191,13 @@ const DivKit = {
   },
 
   // ---------- mise au propre ----------
-  tie(s) { return AireKit.tie(s).replace(/(\d) (?=(?:roses|savons|photos|images|œufs|joueurs|perles|salades|cahiers|compotes|briques|balles|melons|biscuits|coquillages|chaises|tulipes|choux|gommettes|cartes|bouquets|minutes|min|billes|dattes|euros|habitants|places|vélos|pins|centimètres|dizaines|unités|rangées|rangs|lignes)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/(\d) ([÷<>]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/(×\u00a0[\d■]+) ([+]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/([\d■]) ;/g, '$1\u00a0;').replace(/ ■/g, '\u00a0■').replace(/(^|[ (>])(est|dans|table de|divisible par|multiple de|diviseur de) (?=\d)/g, '$1$2\u00a0'); },
+  tie(s) { return AireKit.tie(s).replace(/(\d) (?=(?:roses|savons|photos|images|œufs|joueurs|perles|salades|cahiers|compotes|briques|balles|melons|biscuits|coquillages|chaises|tulipes|choux|gommettes|cartes|bouquets|minutes|min|billes|dattes|euros|habitants|places|vélos|pins|centimètres|dizaines|unités|rangées|rangs|lignes|passagers|invités|livres|touristes|caramels|élèves|personnes|pommes|feutres|gommes|cerceaux|dessins|saucisses|pains|assiettes|gobelets|enveloppes|vis|écrous|crayons|€|bus|boîtes|tables|étagères|barques|billets|morceaux|sachets)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/(\d) ([÷<>]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/(×\u00a0[\d■]+) ([+]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/([\d■]) ;/g, '$1\u00a0;').replace(/ ■/g, '\u00a0■').replace(/(^|[ (>])(est|dans|table de|divisible par|multiple de|diviseur de) (?=\d)/g, '$1$2\u00a0'); },
+  // Une longue liste passe à la ligne entre deux nombres, jamais au milieu d'un nombre
+  list(t) { return FoncKit.tight(t).replace(/;\u00a0/g, '; '); },
   question(kind, o) {
-    const q = this[kind](o || {}), T = s => this.tie(s), ch = t => FoncKit.tight(T(t));
+    const q = this[kind](o || {}), T = s => this.tie(s), ch = t => this.list(T(t));
     if (!q.write) delete q.write;
-    q.key = `DV:${q.prompt}${['a2', 'd1', 'e1', 'e4', 'd3', 'c1', 'c3'].includes(kind) ? [...q.choices].sort().join('/') : ''}`;
+    q.key = `DV:${q.prompt}${q.write || q.subs ? '' : [...q.choices].sort().join('/')}`;
     for (const k of ['prompt', 'explain', 'long']) if (q[k]) q[k] = T(q[k]);
     for (const w of [q.write, ...(q.subs || []).map(s => s.write)]) if (w && w.note) w.note = T(w.note);
     q.choices = q.choices.map(ch);
