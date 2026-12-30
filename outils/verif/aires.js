@@ -1,4 +1,4 @@
-// Chapitre Longueurs, aires et volumes : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/aires.js [dossier de captures] [largeur] [hauteur] [l1 à l4 = une leçon, x = écrans et lexique, y = séries et tests ; à lancer en parallèle] [classe]
+// Chapitre Longueurs, aires et volumes : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/aires.js [dossier de captures] [largeur] [hauteur] [l1 à l7 = une leçon, x = écrans et lexique, j = jeu, e = évaluation, y = séries et tests ; à lancer en parallèle] [classe]
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..'),out=process.argv[2],W=+process.argv[3]||360,Hh=+process.argv[4]||740,lot=process.argv[5],GR=+process.argv[6]||1;
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
@@ -29,9 +29,17 @@ for(const l of (lot&&!/^l\d+/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPT
      if(!did)break}
   }}}
 if(!lot||lot==='x'){
- for(const g of [1,2,3,4])for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','aire'],'chapitre'],[['cours','aire'],'cours'],[['manip','aire'],'manip'],[['serie','aire'],'serie'],[['train'],'reviser'],[['home'],'accueil'],[['lexique',{}],'lexique']]){await p.evaluate(([a,g])=>{state.settings.grade=g;state.lastChapter='aire';state.chapters.aire.course={av1:true};UI.go(...a)},[a,g]);await look(nm+g)}
- for(const w of ['périmètre','cercle','disque','rayon','diamètre','π']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
+ for(const g of [1,2,3,4])for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','aire'],'chapitre'],[['cours','aire'],'cours'],[['manip','aire'],'manip'],[['serie','aire'],'serie'],[['train'],'reviser'],[['home'],'accueil'],[['lexique',{}],'lexique'],[['evals'],'evals']]){await p.evaluate(([a,g])=>{state.settings.grade=g;state.lastChapter='aire';state.chapters.aire.course={av1:true};UI.go(...a)},[a,g]);await look(nm+g)}
+ for(const w of ['périmètre','cercle','disque','rayon','diamètre','π','aire','volume']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
  await p.evaluate(()=>UI.go('lexique',{theme:LEXICON_THEMES.length-1}));await look('lexique-theme')}
+// Jeu « Le jardin de Tiki » (vraies touches, deux erreurs et une solution demandée) et évaluation
+if(!lot||lot==='j'){for(let r=0;r<6;r++){await p.evaluate(()=>{state.chapters.aire.manip={};if(!window.__g){window.__g=AireGames.rounds;AireGames.rounds=()=>window.__r=window.__g.call(AireGames)}UI.go('manipAireGarden','aire',0)});const B=p.locator('#app .garden button'),put=async l=>{for(const [x,y] of l)await B.nth(y*6+x).click()};
+  for(let s=0;s<5;s++){await look('jeu-'+s);
+   if(s===1){for(let k=0;k<3;k++){await put([[0,0],[2,2]]);await look('jeu-pose');await click('Valider');await look('jeu-morceaux');await click('Effacer')}if(!await click('Voir un jardin'))bad.push('jeu : pas de solution proposée');await look('jeu-solution');await B.nth(0).click();if(await p.evaluate(()=>document.querySelectorAll('.garden .on').length)!==1)bad.push('jeu : solution non effacée');await click('Effacer')}
+   if(s===3){await put([[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2]]);await click('Valider');await look('jeu-trou');await click('Effacer');await put([[0,0],[1,0]]);await click('Valider');await look('jeu-faux');await click('Effacer')}
+   const sol=await p.evaluate(s=>AireGames.solve(window.__r[s]),s);await put(sol);await click('Valider');await look('jeu-ok'+s);if(!await p.evaluate(()=>!!document.querySelector('#app .msg.ok')))bad.push('jeu : verdict faux');if(!(await click('Jardin suivant')||await click('Terminer')))bad.push('jeu bloqué')}
+  await look('jeu-fin');if(!await p.evaluate(()=>state.chapters.aire.manip.m0))bad.push('jeu non gagné')}}
+if(!lot||lot==='e'){for(let r=0;r<16;r++){await p.evaluate(r=>{state.settings.grade=1+r%4;UI.go('evalIntro','aire')},r);await look('eval-intro'+(1+r%4));await click('Commencer');for(let s=0;s<10;s++){await look('eval-q'+(s+1));if(!await choose(r+s)){bad.push('évaluation bloquée');break}await look('eval-r'+(s+1));if(!(await click('Question suivante')||await click('Suivant')||await click('Suivante')||await click('Terminer')||await click('Voir')))break}await look('eval-fin')}}
 if(!lot||lot==='y'){
  for(let r=0;r<14;r++){await p.evaluate(()=>UI.launch({serie:{id:'aire',lids:CHAPTERS.aire.course.filter(x=>x.level).map(x=>x.id)},back:()=>UI.go('home')}));for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r))break;await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
  for(const l of IDS)for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','aire',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}}

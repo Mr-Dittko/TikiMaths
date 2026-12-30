@@ -24,7 +24,7 @@ const AireKit = {
     segs.forEach((s, i) => { if (s[0] === 'A') { const [x, y, l] = nrm(P[i], P[i + 1]); ext.push([(P[i][0] + P[i + 1][0]) / 2 + x * l / 2, (P[i][1] + P[i + 1][1]) / 2 + y * l / 2]); } });
     const xs = ext.map(p => p[0]), ys = ext.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, k = Math.min(bw / w, bh / h), W = 300, top = opt.top || (opt.flat ? 8 : 26), low = h * k + top;
     const f = v => Math.round(v * 10) / 10, X = x => f((x - x0) * k + (W - w * k) / 2), Y = y => f((y - y0) * k + top), els = [];
-    if (opt.grid) for (const [gx, gy] of opt.grid) els.push({ c: 'gc', d: `M${X(gx)} ${Y(gy)}H${X(gx + 1)}V${Y(gy + 1)}H${X(gx)}z` });
+    if (opt.grid) for (const [gx, gy, gw = 1] of opt.grid) els.push({ c: 'gc', d: `M${X(gx)} ${Y(gy)}H${X(gx + gw)}V${Y(gy + 1)}H${X(gx)}z` });
     els.push({ c: 'gs' + (opt.grid ? ' gn' : ''), d: `M${X(start[0])} ${Y(start[1])}` + segs.map((s, i) => (s[0] === 'A' ? `A${f(nrm(P[i], P[i + 1])[2] * k / 2)} ${f(nrm(P[i], P[i + 1])[2] * k / 2)} 0 0 1 ${X(s[1])} ${Y(s[2])}` : `L${X(s[1])} ${Y(s[2])}`)).join('') + 'z' });
     const put = (t, x, y, nx, ny) => els.push({ t, x: f(x + nx * 10), y: f(y + ny * 10 + (ny > 0.5 ? 10 : ny < -0.5 ? 0 : 5)), a: nx > 0.35 ? 'start' : nx < -0.35 ? 'end' : 'middle' });
     const ticks = (a, b, n) => { const [nx, ny] = nrm(a, b), mx = (X(a[0]) + X(b[0])) / 2, my = (Y(a[1]) + Y(b[1])) / 2; for (let i = 0; i < n; i++) { const d = (i - (n - 1) / 2) * 5, cx = mx - ny * d, cy = my + nx * d; els.push({ c: 'gk', d: `M${f(cx - nx * 6)} ${f(cy - ny * 6)}L${f(cx + nx * 6)} ${f(cy + ny * 6)}` }); } };
@@ -63,11 +63,11 @@ const AireKit = {
     return this.shape(`Un rectangle de ${t(W)} sur ${t(H)}. ${kind === 'bosse' ? 'Un carré est collé contre un côté' : `Un carré est retiré ${kind === 'coin' ? 'dans un coin' : 'au milieu d’un côté'}`}. Côté du carré : ${t(c)}.`, [0, 0], segs, { inner });
   },
   // Assemblage de carreaux : cases [x, y] ; le contour est suivi côté par côté
-  tiles(cells) {
+  tiles(cells, bh = 92) {
     const S = new Set(cells.map(c => c.join())), has = (x, y) => S.has(`${x},${y}`), E = new Map();
     for (const [x, y] of cells) { if (!has(x, y - 1)) E.set(`${x},${y}`, [x + 1, y]); if (!has(x + 1, y)) E.set(`${x + 1},${y}`, [x + 1, y + 1]); if (!has(x, y + 1)) E.set(`${x + 1},${y + 1}`, [x, y + 1]); if (!has(x - 1, y)) E.set(`${x},${y + 1}`, [x, y]); }
     const start = [...E.keys()][0].split(',').map(Number), segs = []; let p = start; do { p = E.get(p.join()); segs.push(['L', p[0], p[1]]); } while (p.join() !== start.join() && segs.length < 99);
-    const f = this.shape(`Figure de ${cells.length} carreaux sur un quadrillage : ${[...new Set(cells.map(c => c[1]))].sort().map(y => `${cells.filter(c => c[1] === y).length} sur la ligne ${y + 1}`).join(', ')}.`, start, segs, { grid: cells, bh: 92, flat: true }); f.geo.n = segs.length; f.geo.cells = cells; return f;
+    const f = this.shape(`Figure de ${cells.length} carreaux sur un quadrillage : ${[...new Set(cells.map(c => c[1]))].sort().map(y => `${cells.filter(c => c[1] === y).length} sur la ligne ${y + 1}`).join(', ')}.`, start, segs, { grid: cells, bh, flat: true }); f.geo.n = segs.length; f.geo.cells = cells; return f;
   },
   figText(bar) { return bar.geo.alt; },
 
@@ -232,7 +232,7 @@ const AireKit = {
   question(kind, o) {
     const q = this[kind](o || {}), T = s => this.tie(s), ch = t => FoncKit.tight(T(t)), g = q.figure && q.figure.geo;
     if (!q.write) delete q.write;
-    q.key = `AV:${q.prompt}${g ? JSON.stringify([g.alt, g.cells]) : ''}${['d1', 'd3'].includes(kind) ? [...q.choices].sort().join('/') : ''}`;
+    q.key = `AV:${q.prompt}${g ? JSON.stringify([g.alt, g.cells]) : ''}${['d1', 'd3', 'd6'].includes(kind) ? [...q.choices].sort().join('/') : ''}`;
     for (const k of ['prompt', 'explain', 'long']) if (q[k]) q[k] = T(q[k]);
     for (const w of [q.write, ...(q.subs || []).map(s => s.write)]) if (w && w.note) w.note = T(w.note);
     q.choices = q.choices.map(ch);

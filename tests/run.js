@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ProbaKit, ProbaGames, StatKit, StatGames, AireKit, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, CHAPTER_THEMES, COURSE_STEPS, BREVET, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, FoncKit, FoncGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ProbaKit, ProbaGames, StatKit, StatGames, AireKit, AireGames, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, CHAPTER_THEMES, COURSE_STEPS, BREVET, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, FoncKit, FoncGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -790,7 +790,7 @@ const bk = (async () => {
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 83 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 83 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 86 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 86 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
@@ -2094,12 +2094,13 @@ const relDone = bk.then(() => {
   { const R = T.Recovery, base = T.Storage.migrate({ version: 13 }); check('migration : chapitre Probabilités ajouté aux anciennes sauvegardes', base.chapters.proba && base.chapters.proba.evals.length === 0);
     base.chapters.proba.course = { pb1: true, pb3: true }; base.chapters.proba.manip = { m0: true }; const c = R.parse(R.encode(base)).state.chapters.proba; check('code court : Probabilités gardées (version 13)', c.course.pb1 && c.course.pb3 && !c.course.pb2 && c.manip.m0 && R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 13); }
   st.settings.grade = keep; T.ExerciseGenerators.grade = 4; }
-// --- Longueurs, aires et volumes (av1 à av4) : chaque réponse est recalculée depuis l'énoncé et les mesures écrites sur la figure ---
+// --- Longueurs, aires et volumes (av1 à av7) : chaque réponse est recalculée depuis l'énoncé et les mesures écrites sur la figure ---
 { const K = T.AireKit, C = T.Chapters, CH = T.CHAPTERS.aire, L = CH.course, st = T.getState(), keep = st.settings.grade, near = (a, b) => Math.abs(a - b) < 1e-6, sum = l => l.reduce((a, b) => a + b, 0);
   const plain = s => String(s).replace(/<[^>]+>/g, '|').replace(/(\d)\u00a0(?=\d{3})/g, '$1').replace(/[\u00a0\s]+/g, ' ').trim(), num = s => parseFloat(plain(s).replace(',', '.')), N = s => (plain(s).replace(/3,14 pour π/g, '').match(/\d+(?:,\d+)?/g) || []).map(num);
   const U = { km: 1e3, hm: 100, dam: 10, m: 1, dm: 0.1, cm: 0.01, mm: 0.001 }, UN = { kilomètres: 'km', hectomètres: 'hm', décamètres: 'dam', mètres: 'm', décimètres: 'dm', centimètres: 'cm', millimètres: 'mm' }, len = s => { const m = /(\d+(?:,\d+)?) (km|hm|dam|m|dm|cm|mm)(?![a-z²])/.exec(plain(s)); return num(m[1]) * U[m[2]]; };
   const conv = q => { const p = plain(q.prompt); return len(p) / U[UN[/en ([a-zé]+mètres|mètres)/.exec(p)[1]]]; }, P = q => plain(q.prompt), geo = q => q.figure.geo, texts = q => geo(q).els.filter(e => e.t).map(e => plain(e.t));
   const per = cells => sum(cells.map(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => !cells.some(c => c[0] === x + a && c[1] === y + b)).length)), ev = s => Function('return ' + plain(s).replace(/π/g, Math.PI).replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.'))();
+  const ar = s => { const m = /(\d+(?:,\d+)?) (m|dm|cm)²/.exec(plain(s)); return num(m[1]) * U[m[2]] ** 2; }, convA = q => { const p = P(q), m = / en (?:(m|dm|cm)²|(mètres|décimètres|centimètres) carrés)\./.exec(p); return ar(p) / U[m[1] || UN[m[2]]] ** 2; }, cub = H => sum(H.flat());
   const calc = {
     a1: conv, c1: conv,
     a2: q => { const n = N(q.prompt); return /carré/.test(P(q)) ? 4 * n[0] : 2 * (n[0] + n[1]); },
@@ -2109,26 +2110,39 @@ const relDone = bk.then(() => {
     a3: q => 3.14 * N(q.prompt)[0], c3: q => 3.14 * num(texts(q)[1]) * (/Rayon/.test(geo(q).alt) ? 2 : 1),
     e3: q => (/Un petit/.test(P(q)) ? null : N(q.prompt)[0] / 3.14),
     a4: q => { const n = N(q.prompt), p = P(q); return /côte à côte/.test(p) ? (2 * { Deux: 2, Trois: 3, Quatre: 4, Cinq: 5 }[p.split(' ')[0]] + 2) * n[0] : /Un carré/.test(p) ? 5 * n[0] : 2 * n[0] + (/Deux tri/.test(p) ? 4 : 3) * n[1]; },
+    a5: q => { const n = N(q.prompt); return /carré/.test(P(q)) ? n[0] * n[0] : n[0] * n[1]; },
+    c5: q => { if (geo(q).cells) return geo(q).cells.length; const n = N(geo(q).alt); return n[0] * n[1]; },
+    d5: q => { const n = N(q.prompt); return /carré est/.test(P(q)) ? Math.sqrt(n[0]) : n[0] / n[1]; },
+    a6: convA, c6: convA,
+    a7: q => cub(geo(q).solids[0]), c7: q => { const n = N(q.prompt).slice(1); return /Un pavé/.test(P(q)) ? n[0] * n[1] : sum(n.slice(1)); },
+    e7: q => { const n = N(q.prompt), H = geo(q).solids[0]; return H[0].length * H.length === n[1] && Math.max(...H.flat()) === n[0] ? n[0] * n[1] - cub(H) : NaN; },
     c4: q => N(q.prompt)[0] * (3.14 / 2 + 1), e4: q => { const n = N(q.prompt); return 2 * (n[0] + n[1]) + (/coin/.test(P(q)) ? 0 : 2 * n[2]); }
   };
   const subs = {
+    b5: q => { const n = N(q.long), S = n[0] * n[1]; return [S, S / n[2], S / n[2] * n[3]]; },
+    b6: q => { const n = N(q.long), sq = /carré a/.test(q.long), S = n[0] * n[sq ? 0 : 1]; return [S, S / 100, S / 100 * n[sq ? 1 : 2]]; },
+    b7: q => { const H = geo(q).solids[0], g = H.flat().filter(h => h > 0).length; return [g, cub(H) - g, cub(H)]; },
     b1: q => { const n = N(q.long); return [n[0] * 100, n[1] * n[2], n[0] * 100 - n[1] * n[2]]; },
     b2: q => { const g = k => num(new RegExp(k + ' = (\\d+)').exec(P(q))[1]), W = g('EF'), H = g('FA'); return [W - g('AB'), H - g('BC'), 2 * (W + H)]; },
     b3: q => { const n = N(q.long); return [2 * n[0], 6.28 * n[0], 6.28 * n[0] * n[1]]; },
     b4: q => { const n = N(q.long), tr = /deux lignes/.test(q.long), s = tr ? 2 * n[0] : n[0] + 2 * n[1], a = tr ? 3.14 * n[1] : 1.57 * n[0]; return [s, a, s + a]; }
   };
   const other = {
+    e5: q => { const n = N(q.prompt), v = /clôture|ruban|tour/.test(P(q)) ? 2 * (n[0] + n[1]) : n[0] * n[1]; return q.choices.every((c, i) => near(ev(c), v) === (i === q.answerIndex)); },
+    d6: q => { const v = q.choices.map(ar), r = v[q.answerIndex]; return near(r, /plus grande/.test(q.prompt) ? Math.max(...v) : Math.min(...v)) && new Set(v.map(x => x.toFixed(8))).size === 4; },
+    e6: q => { const [t, a, b, u] = K.SIZES2.find(s => P(q).startsWith(plain(s[0]))); return q.choices[q.answerIndex] === u + '²' && N(q.prompt).includes(a * b); },
+    d7: q => { const [a, b] = geo(q).solids.map(cub); return plain(q.choices[q.answerIndex]) === (a > b ? 'Le solide A' : b > a ? 'Le solide B' : 'Aucun : ils sont égaux'); },
     d1: q => { const v = q.choices.map(len), r = v[q.answerIndex]; return near(r, /plus grande/.test(q.prompt) ? Math.max(...v) : Math.min(...v)) && new Set(v.map(x => x.toFixed(6))).size === 4; },
     e1: q => { const [t, v, u] = K.SIZES.find(s => P(q).startsWith(plain(s[0]))); return UN[q.choices[q.answerIndex]] === u && N(q.prompt).includes(v); },
     d3: q => { const n = N(q.prompt)[0] * (/rayon/.test(q.prompt) ? 2 : 1); return q.choices.every((c, i) => near(ev(c), Math.PI * n) === (i === q.answerIndex)); },
     d4: q => { const t = texts(q).map(num), tr = /Deux lignes/.test(geo(q).alt), v = tr ? 2 * t[0] + Math.PI * t[1] : t[1] + 2 * t[0] + Math.PI * t[1] / 2; return q.choices.every((c, i) => near(ev(c), v) === (i === q.answerIndex)); }
   };
-  const kinds = [1, 2, 3, 4].flatMap(n => ['a', 'b', 'c', 'd', 'e'].map(k => k + n)), bad = /undefined|NaN|\[object|\d\.\d|--|\b1 (?:côtés|carreaux|fois)/, four = c => c.length === 4 && new Set(c.map(x => (/^[\d]/.test(x) ? x.replace(/\u00a0/g, ' ') : x))).size === 4;
-  check('longueurs : 20 modèles, tous vérifiés', kinds.every(k => calc[k] || subs[k] || other[k]) && T.ExerciseGenerators.KINDS.medium.filter(m => m.cat === 'aire' && m.grade === 1).length === 20);
+  const kinds = [1, 2, 3, 4, 5, 6, 7].flatMap(n => ['a', 'b', 'c', 'd', 'e'].map(k => k + n)), bad = /undefined|NaN|\[object|\d\.\d|--|\b1 (?:côtés|carreaux|fois|cubes|couches|rangées)/, four = c => c.length === 4 && new Set(c.map(x => (/^[\d]/.test(x) ? x.replace(/\u00a0/g, ' ') : x))).size === 4;
+  check('longueurs : 35 modèles, tous vérifiés', kinds.every(k => calc[k] || subs[k] || other[k]) && T.ExerciseGenerators.KINDS.medium.filter(m => m.cat === 'aire' && m.grade === 1).length === 35);
   for (const k of kinds) { let ko = null; const seen = new Set(); for (let i = 0; i < 500 && !ko; i++) { const q = K.question(k), S = q.subs || [], r = q.choices[q.answerIndex]; seen.add(q.key); let ok;
       if (subs[k]) { const a = subs[k](q); ok = S.length === 3 && S.every((s, j) => near(num(s.choices[s.right]), a[j]) && four(s.choices) && near(num(s.write.target), a[j])) && near(num(r), a[2]); }
       else if (calc[k]) { const a = calc[k](q); ok = a === null ? (() => { const n = N(q.prompt), f = n[1] / n[0]; return plain(r) === `${/du grand est/.test(P(q)) ? 'multiplié' : 'divisé'} par ${f}`; })() : near(num(r), a); } else ok = other[k](q);
-      if (q.write && !near(num(q.write.target), num(r))) ok = false; if (/^\d/.test(r) && !/[×π]/.test(r) && new Set(q.choices.map(c => (k === 'd1' ? len(c) : num(c)).toFixed(6))).size !== 4) ok = false;
+      if (q.write && !near(num(q.write.target), num(r))) ok = false; if (/^\d/.test(r) && !/[×π]/.test(r) && new Set(q.choices.map(c => (k === 'd1' ? len(c) : k === 'd6' ? ar(c) : num(c)).toFixed(6))).size !== 4) ok = false;
       if (!ok || !four(q.choices) || bad.test([plain(q.prompt), ...q.choices, q.explain, ...S.flatMap(s => [s.t, ...s.choices, s.e]), q.figure ? JSON.stringify(geo(q).els) .replace(/\d\.\d/g, '') : ''].join(' # '))) ko = [P(q), q.choices, r, q.figure && geo(q).alt]; }
     check('longueurs : modèle ' + k + ' recalculé, varié', !ko && seen.size > 20, JSON.stringify(ko) + seen.size); }
   // Égalités écrites dans les explications et dans le cours (≈ : à 0,005 près)
@@ -2142,7 +2156,16 @@ const relDone = bk.then(() => {
     const see = (g, k) => { const b = boxes(g); if (b.some(x => x[0] < 0 || x[0] + x[2] > g.W || x[1] < -1 || x[1] + x[3] > g.H + 2) || b.some((x, i) => b.some((y, j) => j > i && hit(x, y)))) ko = [k, g.alt]; };
     for (const k of kinds) for (let i = 0; i < 300 && !ko; i++) { const q = K.question(k); if (q.figure) see(geo(q), k); }
     for (const l of L) for (const p of l.pages) for (const f of [p.fig, ...(p.qs || []).map(q => q.fig)].filter(Boolean)) if (f.geo) see(f.geo, l.id); check('longueurs : textes des figures lisibles', !ko, JSON.stringify(ko)); }
-  check('longueurs : 4 leçons de 6e, thème Géométrie, étape Évaluation masquée', L.map(l => l.id + l.level).join() === 'av16e,av26e,av36e,av46e' && T.CHAPTER_THEMES.find(t => t.id === 'geometrie').ids.includes('aire') && !C.steps('aire').some(s => s.key === 'eval'));
+  check('longueurs : 7 leçons de 6e, thème Géométrie, évaluation sur les 7 leçons', L.map(l => l.id + l.level).join() === 'av16e,av26e,av36e,av46e,av56e,av66e,av76e' && CH.eval.length === 10 && L.every(l => CH.eval.some(s => [].concat(s.aire).some(k => k.endsWith(l.id.slice(2))))) && T.CHAPTER_THEMES.find(t => t.id === 'geometrie').ids.includes('aire') && C.steps('aire').some(s => s.key === 'eval'));
+  { const Q = JSON.stringify(L).replace(/\[\[|\]\]/g, '').replace(/(\d)\u00a0(?=\d{3})/g, '$1').replace(/\u00a0/g, ' ').match(/\d+(?:,\d+)? (?:dm|cm|m)² = \d+(?:,\d+)? (?:dm|cm|m)²/g) || []; check('aires : conversions du cours vraies', Q.length > 12 && Q.every(t => { const [a, b] = t.split(' = ').map(ar); return near(a, b); }), Q.length + ''); }
+  // Solides : aucune colonne cachée derrière une autre, cubes visibles recomptés
+  { let ko = null; const sees = H => { let n = 0; H.forEach((r, z) => r.forEach((h, x) => { for (let y = 0; y < h; y++) if (y === h - 1 || !(r[x + 1] > y) || !(z > 0 && H[z - 1][x] > y)) n++; })); return n; };
+    const see = (g, k) => g.solids.forEach(H => { if (!K.mono(H) || K.seen(H) !== sees(H) || Math.max(...H.flat()) < 1) ko = [k, g.alt]; }); for (const k of ['a7', 'b7', 'd7', 'e7']) for (let i = 0; i < 300; i++) see(geo(K.question(k)), k);
+    for (const p of L[6].pages) for (const f of [p.fig, ...(p.qs || []).map(q => q.fig)].filter(Boolean)) see(f.geo, 'av7'); check('volumes : tailles d’assemblage possibles (sinon boucle sans fin)', K.HEAPS.every(([c, r, h]) => c * r * h > 9)); check('volumes : aucune colonne cachée dans les figures', !ko, JSON.stringify(ko)); check('volumes : cubes visibles d’un pavé 3 × 2 × 2', K.seen(K.block(3, 2, 2)) === 10); }
+  { const G = T.AireGames, { COLS: w, ROWS: h } = T.CONFIG.AIRE_GAMES; let ko = null; const seen = new Set(), bad2 = [[0, 0], [1, 1]], tri = [[5, 4], [4, 4], [5, 3]];
+    check('jeu « Le jardin de Tiki » : morceaux, trou, aire et périmètre vérifiés', /morceaux/.test(G.check({ a: 2, p: 8 }, bad2).why) && !G.check({ a: 2, p: 8 }, bad2).ok && /trou/.test(G.check({ a: 8, p: 16 }, [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]]).why) && !G.hole([[0, 0], [1, 0], [0, 1]]) && G.check({ a: 3, p: 8 }, tri).ok && !G.check({ a: 3, p: 10 }, tri).ok && !G.check({ a: 4, p: 8 }, tri).ok);
+    for (let i = 0; i < 150 && !ko; i++) { const R = G.rounds(); if (R.length !== 5 || R[0].a !== R[1].a || !(R[1].p > R[0].p) || R[1].p !== R[2].p || !(R[2].a > R[0].a)) ko = ['progression', R]; else for (const t of R) { seen.add(t.a + '/' + t.p); const c = G.solve(t); if (!c || c.length !== t.a || new Set(c.map(String)).size !== t.a || c.some(([x, y]) => x < 0 || y < 0 || x >= w || y >= h) || per(c) !== t.p || !G.check(t, c).ok) ko = [t, c]; } }
+    check('jeu « Le jardin de Tiki » : chaque manche a une solution, manches variées', !ko && seen.size > 12, JSON.stringify(ko) + seen.size); T.UI.go('manipAireGarden', 'aire', 0); check('jeu « Le jardin de Tiki » : écran', /Dessine un jardin/.test(fakeRoot.text) && !/NaN|undefined/.test(fakeRoot.text)); }
   { let ko = null; for (const l of L) for (let i = 0; i < l.pages.length; i++) { T.UI.go('courseLesson', 'aire', l.id, i); if (/NaN|undefined|\[\[/.test(fakeRoot.text)) ko = [l.id, i]; } check('longueurs : chaque page s’affiche', !ko, JSON.stringify(ko)); }
   check('longueurs : série de 10 questions distinctes par leçon, test « je connais déjà »', L.every(l => C.series('aire', [l.id]).length === 10 && C.placement('aire', l.id).length === 3));
   check('longueurs : une erreur renvoie à la bonne leçon', kinds.every(k => { const x = C.lessonOf({ aire: k }); return x && x.id === 'aire' && x.L.id === 'av' + k.slice(1); }));
@@ -2152,7 +2175,7 @@ const relDone = bk.then(() => {
   st.settings.grade = keep; T.ExerciseGenerators.grade = 4; }
 // --- Lexique « Demande à Tiki » ---
 { const X = T.Lexicon, D = T.LEXICON, soon = T.LEXICON_SOON, hit = q => { const r = X.find(q); return r.kind === 'card' ? r.card.w : r.kind === 'soon' ? 'soon' : r.kind + ':' + (r.cards || []).map(c => c.w).join(); };
-  check('lexique : 137 fiches complètes, textes courts, sans tournure interdite', D.length === 137 && new Set(D.map(c => c.w)).size === 137 && D.every(c => c.def && c.ph && c.g >= 1 && c.g <= 4 && [c.def, c.ph, c.att || '', c.plus ? c.plus[1] : ''].every(t => t.length <= 150) && !/ça marche|tombe juste|change de (côté|signe)|\$|'/.test(JSON.stringify([c.def, c.ex, c.ph, c.att, c.plus]))), D.filter(c => [c.def, c.ph, c.att || ''].some(t => t.length > 150)).map(c => c.w).join());
+  check('lexique : 139 fiches complètes, textes courts, sans tournure interdite', D.length === 139 && new Set(D.map(c => c.w)).size === 139 && D.every(c => c.def && c.ph && c.g >= 1 && c.g <= 4 && [c.def, c.ph, c.att || '', c.plus ? c.plus[1] : ''].every(t => t.length <= 150) && !/ça marche|tombe juste|change de (côté|signe)|\$|'/.test(JSON.stringify([c.def, c.ex, c.ph, c.att, c.plus]))), D.filter(c => [c.def, c.ph, c.att || ''].some(t => t.length > 150)).map(c => c.w).join());
   check('lexique : chaque leçon existe, avec la bonne classe', D.every(c => { const f = X.lesson(c); return f && f.L.level === T.CONFIG.GRADE_LABELS[c.g - 1]; }), D.filter(c => { const f = X.lesson(c); return !f || f.L.level !== T.CONFIG.GRADE_LABELS[c.g - 1]; }).map(c => c.w).join());
   check('lexique : mots voisins connus ou annoncés', D.every(c => c.see.length && !c.see.includes(c.w) && c.see.every(w => X.card(w) || soon.includes(w))) && !soon.some(w => X.card(w)));
   { const own = {}, dup = []; D.forEach(c => [c.w, ...c.al, ...c.er].forEach(t => { const k = X.norm(t).join(' '); if (own[k] && own[k] !== c.w) dup.push(k); own[k] = c.w; })); soon.forEach(t => { if (own[X.norm(t).join(' ')]) dup.push(t); }); check('lexique : aucun synonyme ni faute en double', !dup.length, dup.join()); }

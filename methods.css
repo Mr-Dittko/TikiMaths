@@ -606,3 +606,8 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .mgraph.geo text { font-size:16px; font-weight:600; fill:var(--ink, currentColor); } .mgraph.geo .gv { font-weight:700; fill:var(--accent); }
 .lp .hasfig .mgraph.geo svg { max-width:300px; }
 .lp .list.sk.duo.serre.mini { gap:4px 8px; } .lp .list.sk.duo.serre.mini .card.skrow { min-height:46px; line-height:1.25; gap:0 8px; padding:0 10px; } .lp .list.sk.duo.serre.mini .card-icon { font-size:1.05rem; line-height:1.1; }
+/* Assemblages de cubes, jardin de Tiki */
+.geo .cu { stroke:var(--accent); stroke-width:1.6; stroke-linejoin:round; } .geo .cf { fill:var(--okbg); } .geo .ct { fill:var(--card); } .geo .cs { fill:var(--accent); fill-opacity:.3; }
+.garden { display:grid; justify-content:center; margin:8px 0; } .garden button, .garden span { width:46px; height:46px; min-height:0; margin:0; padding:0; border:1px solid var(--line); border-radius:0; background:var(--card); box-sizing:border-box; display:block; }
+.garden .on { background:var(--okbg); } .garden .gd-t { border-top:4px solid var(--accent); } .garden .gd-r { border-right:4px solid var(--accent); } .garden .gd-b { border-bottom:4px solid var(--accent); } .garden .gd-l { border-left:4px solid var(--accent); }
+.gdbtns { grid-template-columns:1fr 1.6fr; }
