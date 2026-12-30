@@ -11,7 +11,7 @@ if (OUT) fs.mkdirSync(OUT, { recursive: true });
 // Exécuté dans la page : liste des défauts visibles
 function scan(isTry) {
   const bad = [], vis = x => x && x.offsetHeight, R = x => x.getBoundingClientRect(), D = document.documentElement, app = document.querySelector('#app');
-  const h = D.scrollHeight - innerHeight, w = D.scrollWidth - innerWidth; if (h > 1 || w > 0) bad.push(`dépasse +${h}px/${w}`);
+  const h = D.scrollHeight - innerHeight, w = D.scrollWidth - innerWidth; if (h > 1 || w > 0) bad.push(`dépasse +${h}px/${w}`); { const x = [...document.querySelectorAll('#app button')].find(b => { const r = b.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 && !b.closest('.seg-row'); }); if (x) bad.push(`bouton hors de l’écran « ${x.textContent.trim().slice(0, 20)} »`); }
   if ([...app.querySelectorAll('table,svg')].some(x => { const c = x.closest('.block,.card,section') || x.parentElement, r = R(x), q = R(c); return r.width && (r.right > q.right + 1 || r.right > innerWidth - 8); })) bad.push('dessin trop large');
   const small = [...app.querySelectorAll('button,.pltap')].find(x => { const r = R(x); return r.width && r.height && r.height < 43.5 && !x.closest('.cloze') && !x.closest('.sr'); }); if (small) bad.push('petit bouton ' + small.textContent.slice(0, 20));
   // Nombre, mot, ou « est-il » coupé en deux lignes

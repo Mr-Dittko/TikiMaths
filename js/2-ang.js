@@ -261,7 +261,7 @@ const AngKit = {
 
   // ---------- mise au propre ----------
   // « l'angle ABC », « [AB) et », « mesure 65° » restent ensemble
-  tie(s) { return AireKit.tie(s).replace(/([Aa]ngles?) (?=(?:[A-Z]{3}|\d+)(?![A-Za-zà-ÿ]))/g, '$1\u00a0').replace(/(^|[ (>])(point|sommet|triangle|en|sur|de|et|à|mesure|côté|par) (?=[A-Z[(](?:[A-Z\])]|[ .,;:?<]|$))/g, '$1$2\u00a0').replace(/(mesure|de|à|et|lit) (?=\d+\u00a0?(?:°|cm))/g, '$1\u00a0').replace(/(\d) ([−+÷]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/([A-Z]{2})[ \u00a0]=[ \u00a0](?=\d)/g, '$1\u00a0=\u00a0').replace(/(\d°) ;/g, '$1\u00a0;').replace(/([A-Z]{2})[ \u00a0]=[ \u00a0](?=[A-Z]{2}(?![A-Z]))/g, '$1\u00a0=\u00a0'); },
+  tie(s) { return AireKit.tie(s).replace(/([Aa]ngles?) (?=(?:[A-Z]{3}|\d+)(?![A-Za-zà-ÿ]))/g, '$1\u00a0').replace(/(^|[ (>])(point|sommet|centre|triangle|en|sur|de|et|à|mesure|côté|par) (?=[A-Z[(](?:[A-Z\])]|[ .,;:?<]|$))/g, '$1$2\u00a0').replace(/(mesure|de|à|et|lit) (?=\d+\u00a0?(?:°|cm))/g, '$1\u00a0').replace(/(\d) ([−+÷]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/([A-Z]{2})[ \u00a0]=[ \u00a0](?=\d)/g, '$1\u00a0=\u00a0').replace(/(\d°) ;/g, '$1\u00a0;').replace(/([A-Z]{2})[ \u00a0]=[ \u00a0](?=[A-Z]{2}(?![A-Z]))/g, '$1\u00a0=\u00a0'); },
   question(kind, o) {
     const q = { ...this[kind](o || {}) }, T = s => this.tie(s), ch = t => FoncKit.tight(T(t));
     if (!q.write) delete q.write;

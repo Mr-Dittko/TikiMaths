@@ -64,7 +64,7 @@ UI.screens.evalDetail = function (id, i, fresh) {
       fresh && Chapters.status(id) === 'validated' ? h('div', {}, h('p', { class: 'verdict ok', text: '🏆 Chapitre validé !' }), Hero.chosen() ? h('div', { class: 'evolve' }, UI.avatar('small'), h('p', { text: `Ton personnage devient : ${Hero.stageName()} !` })) : null) : fresh && ok ? h('p', { class: 'muted', text: `Encore une réussite un autre jour pour valider le chapitre.` }) : null),
     errs ? h('button', { class: 'btn big', text: `Repasser mes erreurs (${errs})`, onclick: () => start('errors') }) : null,
     h('button', { class: 'btn' + (errs ? ' alt' : ' big'), text: 'Repasser tout (nouveaux nombres)', onclick: () => start('all') }),
-    h('button', { class: 'btn alt', text: `📖 Voir la correction (${a.items.length} questions)`, onclick: () => UI.go('evalReview', id, i, 0, fresh) }),
+    h('button', { class: 'btn alt', text: '📖 Voir la correction', onclick: () => UI.go('evalReview', id, i, 0, fresh) }),
     h('button', { class: 'btn alt', text: 'Retour', onclick: () => UI.go(fresh ? 'chapter' : 'evals', ...(fresh ? [id] : [])) }));
 };
 

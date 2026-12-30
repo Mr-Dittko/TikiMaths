@@ -42,3 +42,26 @@ UI.screens.manipAngSticks = function (id, idx) {
   };
   draw();
 };
+
+/* ===== 8 · UI JEU « LE QUATRIÈME SOMMET » (5e) : toucher un point du quadrillage ; la figure et ses diagonales apparaissent. Règles : 2-ang-games.js ===== */
+UI.screens.manipAngCorner = function (id, idx) {
+  const h = UI.h, G = CornerGames, C = CONFIG.ANG_GAMES, game = UI.fracGame(id, idx), T = s => AngKit.tie(s), R = G.rounds(), all = G.spots(), W = C.GRID_W, H = C.GRID_H;
+  let won = 0, on = null, end = null, bad = 0, help = false;
+  const next = () => { if (won + 1 >= R.length) return game.win('Tu sais terminer un parallélogramme\u00a0!'); won++; on = end = null; bad = 0; help = false; draw(); };
+  const tap = p => { if (end && end.ok) return; on = p; end = G.check(R[won], p); if (!end.ok) bad++; draw(); };
+  const draw = () => {
+    const t = R[won], done = end && end.ok, xy = ([x, y]) => `${x * 10 + 5} ${(H - 1 - y) * 10 + 5}`, line = (l, z) => 'M' + l.map(xy).join('L') + (z ? 'z' : ''), s = end && end.s, eq = (a, b) => a[0] === b[0] && a[1] === b[1];
+    const back = Array.from({ length: W }, (_, i) => `M${i * 10 + 5} 5V${H * 10 - 5}`).join('') + Array.from({ length: H }, (_, i) => `M5 ${i * 10 + 5}H${W * 10 - 5}`).join('');
+    const svg = h('div', { class: 'gridsvg', 'aria-hidden': 'true', html: `<svg viewBox="0 0 ${W * 10} ${H * 10}"><path class="g0" d="${back}"/>${s ? `<path class="g1" d="${line(s.order, true)}"/><path class="g2" d="${line([s.order[0], s.order[2]])}${line([s.order[1], s.order[3]])}"/>` : ''}</svg>` });
+    const cells = Array.from({ length: H }, (_, r) => H - 1 - r).flatMap(y => all.filter(p => p[1] === y)).map(p => { const old = t.P.some(q => eq(p, q)), mine = on && eq(p, on); return h('button', { class: 'dot' + (old ? ' old' : mine ? (done ? ' good' : ' bad') : ''), disabled: old || !!done, 'aria-label': `Point colonne ${p[0] + 1}, ligne ${p[1] + 1}${old ? ', déjà placé' : ''}`, onclick: () => tap(p) }); });
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manche ${won + 1} / ${R.length}` }),
+      h('p', { class: 'prompt', html: T(`Touche le quatrième sommet pour former <strong>${G.NAME[t.goal]}</strong>.`) }),
+      h('div', { class: 'gridgame', style: { gridTemplateColumns: `repeat(${W}, 1fr)` } }, svg, ...cells),
+      end ? h('p', { class: 'msg ' + (done ? 'ok' : 'ko'), role: 'status', text: T((done ? '✅ ' : '❌ ') + end.why) }) : null,
+      help && !done ? h('p', { text: T(G.help[t.goal]) }) : null,
+      done ? h('button', { class: 'btn big', text: won + 1 >= R.length ? 'Terminer' : 'Manche suivante', onclick: next }) : null,
+      !done && bad >= C.TRIES && !help ? h('button', { class: 'btn alt', text: 'Aide', onclick: () => { help = true; draw(); } }) : null));
+  };
+  draw();
+};

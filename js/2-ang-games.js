@@ -24,3 +24,32 @@ const StickGames = {
   check(t, l) { const [a, b, c] = this.sort(l), k = this.kind(l), s = `${a} + ${b} = ${a + b}`; return { ok: this.good(t.goal, l), k, why: { yes: `${s}, c’est plus que ${c}. Les arcs se coupent : c’est un triangle.`, short: `${s}, c’est moins que ${c}. C’est trop court : pas de triangle.`, flat: `${s}, c’est égal à ${c}. Les points sont alignés : pas de triangle.` }[k] }; },
   help: t => (t.goal === 'yes' ? 'Ajoute les deux plus petites longueurs. Leur somme doit dépasser la plus grande.' : 'Prends une grande baguette et deux petites. Ajoute les deux petites, puis compare.')
 };
+
+/* ===== 2 · DATA JEU « LE QUATRIÈME SOMMET » (5e) : sur un quadrillage, placer le point qui termine un quadrilatère. Tout point exact est accepté. Aucun DOM ; réglages : CONFIG.ANG_GAMES ===== */
+const CornerGames = {
+  NAME: { par: 'un parallélogramme', rec: 'un rectangle', los: 'un losange', car: 'un carré' },
+  // Parallélogramme formé par trois points P et un point D : les trois diagonales possibles partant de D ; null si aucun
+  shape(P, D) {
+    const flat = Math.abs((P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[1][1] - P[0][1]) * (P[2][0] - P[0][0])) < 1e-9; if (flat) return null;
+    for (const [i, j, k] of [[0, 1, 2], [1, 0, 2], [2, 0, 1]]) if (P[i][0] + D[0] === P[j][0] + P[k][0] && P[i][1] + D[1] === P[j][1] + P[k][1]) { const u = [D[0] - P[i][0], D[1] - P[i][1]], v = [P[k][0] - P[j][0], P[k][1] - P[j][1]]; return { order: [P[i], P[j], D, P[k]], same: u[0] ** 2 + u[1] ** 2 === v[0] ** 2 + v[1] ** 2, perp: u[0] * v[0] + u[1] * v[1] === 0 }; }
+    return null;
+  },
+  good(goal, s) { return !!s && (goal === 'par' || (goal === 'rec' ? s.same : goal === 'los' ? s.perp : s.same && s.perp)); },
+  spots() { const C = CONFIG.ANG_GAMES; return Array.from({ length: C.GRID_H * C.GRID_W }, (_, i) => [i % C.GRID_W, Math.floor(i / C.GRID_W)]); },
+  // Une manche par but de CONFIG.ANG_GAMES.CORNERS. La figure n'est pas posée à plat (sauf une fois sur trois), et n'est pas plus particulière que demandé
+  rounds() {
+    const C = CONFIG.ANG_GAMES, all = this.spots(), side = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return C.CORNERS.map(goal => { const flat = Math.random() < 1 / 3; for (;;) {
+      const P = LitKit._mix(all).slice(0, 3), ok = all.map(D => this.shape(P, D)).filter(s => this.good(goal, s)); if (!ok.length || Math.min(side(P[0], P[1]), side(P[1], P[2]), side(P[0], P[2])) < 2) continue;
+      if (goal === 'par' && all.some(D => { const s = this.shape(P, D); return s && (s.same || s.perp); })) continue; if ((goal === 'rec' || goal === 'los') && ok[0].same && ok[0].perp) continue;
+      const o = ok[0].order, area = Math.abs((o[1][0] - o[0][0]) * (o[3][1] - o[0][1]) - (o[1][1] - o[0][1]) * (o[3][0] - o[0][0])), level = o.some((p, i) => p[0] === o[(i + 1) % 4][0] || p[1] === o[(i + 1) % 4][1]); if (area < 5 || (level && !flat)) continue;
+      return { goal, P };
+    } });
+  },
+  check(t, D) {
+    const s = this.shape(t.P, D), ok = this.good(t.goal, s), n = this.NAME[t.goal];
+    if (!s) return { ok, s, why: 'Les diagonales n’ont pas le même milieu : ce n’est pas un parallélogramme.' };
+    if (ok) return { ok, s, why: { par: 'Les diagonales ont le même milieu : c’est un parallélogramme.', rec: 'Diagonales de même milieu et de même longueur : c’est un rectangle.', los: 'Diagonales de même milieu et perpendiculaires : c’est un losange.', car: 'Même milieu, même longueur, angle droit : c’est un carré.' }[t.goal] };
+    return { ok, s, why: `C’est un parallélogramme, mais pas ${n} : ses diagonales ${t.goal === 'los' || (t.goal === 'car' && s.same) ? 'ne sont pas perpendiculaires' : 'n’ont pas la même longueur'}.` };
+  },
+  help: { par: 'Choisis deux points : ce sera un côté. Refais le même déplacement à partir du troisième point.', rec: 'Cherche d’abord l’angle droit formé par les trois points.', los: 'Cherche d’abord deux côtés de même longueur, avec un sommet commun.', car: 'Cherche d’abord deux côtés égaux qui forment un angle droit.' }
+};

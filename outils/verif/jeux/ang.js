@@ -13,3 +13,9 @@ for(let r=0;r<10;r++){await p.evaluate(()=>{state.chapters.ang.manip={};if(!wind
   for(let s=0;s<N;s++){await look('baguettes-'+s);await pick(s,false);await look('baguettes-choix');await click('Vérifier');await look('baguettes-faux'+s);await pick(s,false);await click('Vérifier');await look('baguettes-faux2'+s);if(!await click('Aide'))bad.push('baguettes : pas d’aide');await look('baguettes-aide'+s);await pick(s,true);await look('baguettes-pret'+s);await click('Vérifier');await look('baguettes-ok'+s);if(!(await click('Manche suivante')||await click('Terminer'))){bad.push('baguettes bloqué');break}}
   await look('baguettes-fin');if(!await p.evaluate(()=>state.chapters.ang.manip.m1))bad.push('baguettes non gagné')}
 });
+module.exports.push(async({p,look,click,bad})=>{
+  // « Le quatrième sommet » (5e) : trois mauvais points, l'aide, puis un bon point, à chaque manche
+  for(let r=0;r<10;r++){await p.evaluate(()=>{state.chapters.ang.manip={};if(!window.__c){window.__c=CornerGames.rounds;CornerGames.rounds=()=>window.__r=window.__c.call(CornerGames)}UI.go('manipAngCorner','ang',2)});const N=await p.evaluate(()=>__r.length),tap=async(s,ok)=>{const n=await p.evaluate(([s,ok])=>{const t=__r[s],W=CONFIG.ANG_GAMES.GRID_W,H=CONFIG.ANG_GAMES.GRID_H,l=CornerGames.spots().filter(d=>!t.P.some(q=>q+''===d+'')&&CornerGames.check(t,d).ok===ok),d=l[Math.floor(Math.random()*l.length)];return (H-1-d[1])*W+d[0]},[s,ok]);await p.locator('#app .dot').nth(n).click()};
+  for(let s=0;s<N;s++){await look('sommet-'+s);for(let k=0;k<3;k++){await tap(s,false);await look('sommet-faux'+s+k)}if(!await click('Aide'))bad.push('sommet : pas d’aide');await look('sommet-aide'+s);await tap(s,true);await look('sommet-ok'+s);if(!(await click('Manche suivante')||await click('Terminer'))){bad.push('sommet bloqué');break}}
+  await look('sommet-fin');if(!await p.evaluate(()=>state.chapters.ang.manip.m2))bad.push('sommet non gagné')}
+});
