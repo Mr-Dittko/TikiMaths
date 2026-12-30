@@ -42,3 +42,24 @@ UI.screens.manipAireHeight = function (id, idx) {
   };
   draw();
 };
+/* « Combien de fois ? » (4e) : prévoir le nombre de remplissages, puis voir le grand récipient se remplir. Manches dans FillGames (2-aire-games.js). */
+UI.screens.manipAireFill = function (id, idx) {
+  const h = UI.h, G = FillGames, game = UI.fracGame(id, idx), T = s => AireKit.tie(s), kinds = G.KINDS;
+  let won = 0, g = G.make(kinds[0]), sel = null, box = null, tell = null, timer = null;
+  const next = () => { clearInterval(timer); if (won >= kinds.length) return game.win('Tu sais comparer deux volumes !'); g = G.make(kinds[won]); sel = null; draw(); };
+  const show = n => { box.innerHTML = UI.geoHtml(G.figure(g, n).geo); tell.textContent = `Versé : ${n} fois`; };
+  const pour = () => {
+    let n = 0; clearInterval(timer); if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return show(g.n);
+    timer = setInterval(() => { if (!box.isConnected || n >= g.n) return clearInterval(timer); show(++n); }, CONFIG.AIRE_GAMES.FILL_MS / g.n);
+  };
+  const choose = v => { sel = v; if (v === g.n) won++; draw(); pour(); };
+  const draw = () => {
+    const done = sel !== null, ok = sel === g.n; box = h('div', { class: 'fillgame', html: UI.geoHtml(G.figure(g, 0).geo) }); tell = h('p', { class: 'count', role: 'status', text: done ? 'Versé : 0 fois' : 'Le petit récipient est plein d’eau.' });
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Récipients réussis : ${won} / ${kinds.length}` }), h('p', { class: 'prompt', text: T(g.ask) }), box, tell,
+      h('div', { class: 'choices hcalc' }, g.list.map(n => h('button', { class: 'choice' + (done ? (n === g.n ? ' correct' : n === sel ? ' wrong' : '') : ''), text: `${n} fois`, disabled: done, onclick: () => choose(n) }))),
+      done ? h('p', { class: 'msg ' + (ok ? 'ok' : 'ko'), role: 'status', text: T((ok ? '✅ ' : '❌ ') + g.why) }) : null,
+      done ? h('button', { class: 'btn big', text: ok && won >= kinds.length ? 'Terminer' : ok ? 'Récipients suivants' : 'Nouveaux récipients', onclick: next }) : null));
+  };
+  draw();
+};

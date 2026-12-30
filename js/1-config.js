@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 157,
+  BUILD: 158,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -36,7 +36,7 @@ const CONFIG = {
   REL_GAMES: { ROUNDS: 5 },                    // missions à réussir par manipulation (nombres relatifs)
   EQ_GAMES: { ROUNDS: 5 },                     // énigmes à réussir (équations)
   PROBA_GAMES: { GOAL: 9, EVENTS: 3, BAGS: [[8], [12], [20], [8, 12], [12, 20]], ONE: 3, RACE: [[6, 6], [4, 4], [4, 6]], FINISH: 12 },   // « Place l'évènement » (probabilités) : évènements à bien placer pour gagner, évènements par situation ; « Compose le sac » : tailles de sac possibles à chaque manche, premières manches avec une seule couleur demandée ; « La course des sommes » : faces des deux dés à chaque manche, longueur de la piste
-  AIRE_GAMES: { COLS: 6, ROWS: 5, TRIES: 3, LEAN: 0.35, GAP: 30, NEAR: 32 },   // « Le jardin de Tiki » : carreaux par rangée, rangées, erreurs avant de proposer une solution ; « Touche la hauteur » : écart minimal entre les pieds (part de la hauteur), entre deux numéros, distance du doigt (unités du dessin)
+  AIRE_GAMES: { COLS: 6, ROWS: 5, TRIES: 3, LEAN: 0.35, GAP: 30, NEAR: 32, FILL_MS: 2600 },   // « Le jardin de Tiki » : carreaux par rangée, rangées, erreurs avant de proposer une solution ; « Touche la hauteur » : écart minimal entre les pieds (part de la hauteur), entre deux numéros, distance du doigt (unités du dessin) ; « Combien de fois ? » : durée du remplissage
   STAT_GAMES: { ROUNDS: 5, MOVE: 3, MOVES: 7, HIGH: 7, HIGH_GUESS: 11, BOX: 210, CUBE: 24, MID: [5, 5, 7, 4, 6], MID_HIGH: 60, WHICH: [4, 4, 4, 5, 5] },   // « Égalise les barres » (statistiques) : manches, manches jouées en déplaçant, déplacements au plus, hauteurs maximales, hauteur du dessin et d'un cube (px). « Trouve le milieu » : nombre de cartes par manche, plus grand nombre. « Quelle série ? » : nombre de valeurs par manche
   FONC_GAMES: { ROUNDS: 5, TRIES: 3, IA_MIN: 9, LINE_FIGS: 5, LINE_MIN: 9 },   // machine à nombres (fonctions) : formules à trouver, nombres à envoyer par machine ; « Image ou antécédent ? » : cartes justes sur 10 pour gagner ; « À chaque droite sa fonction » : dessins (deux cartes chacun), cartes justes pour gagner
   EQ_BALANCE: { ROUNDS: 4, TRIES: 3, LINES: 3, MAX: 90, BOXES: 6 },   // balance de Tiki : missions par niveau, erreurs avant la solution, lignes affichées, plus grand nombre, boîtes

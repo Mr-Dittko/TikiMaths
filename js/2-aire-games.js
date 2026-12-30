@@ -1,4 +1,4 @@
-/* ===== 2 · DATA JEUX « LE JARDIN DE TIKI » (6e) et « TOUCHE LA HAUTEUR » (5e, en bas du fichier) =====
+/* ===== 2 · DATA JEUX « LE JARDIN DE TIKI » (6e), « TOUCHE LA HAUTEUR » (5e) et « COMBIEN DE FOIS ? » (4e) =====
    « Le jardin de Tiki » : toucher des carreaux de 1 m de côté pour obtenir une aire et un périmètre donnés. Aucun DOM.
    Un jardin = liste de carreaux [x, y]. Une manche : { a: aire en m², p: périmètre en m, why: ce que la manche fait remarquer }. */
 const AireGames = {
@@ -71,4 +71,26 @@ const HeightGames = {
     return k === 's' ? 'Ce segment est un côté : il n’est pas perpendiculaire à la base.' : 'Ce segment part du bon sommet, mais il n’est pas perpendiculaire à la base.';
   },
   calcs(g) { const v = x => AireKit._v(x), b = v(g.b), h = v(g.h), c = v(g.c), P = g.kind === 'par', l = P ? [`${b} × ${h}`, `${b} × ${h} ÷ 2`, `${b} × ${c}`, `2 × (${b} + ${c})`] : [`${b} × ${h} ÷ 2`, `${b} × ${h}`, `${b} × ${c} ÷ 2`, `${c} × ${h} ÷ 2`], good = l[0], S = AireKit._r(g.b * g.h / (P ? 1 : 2)); return { list: AireKit._mix(l), good, why: `Aire : ${good} = ${v(S)}, en ${g.u}².` }; }
+};
+// « Combien de fois ? » (4e) : prévoir combien de petits récipients pleins remplissent le grand.
+// Manche : { kind, n: nombre de fois, small et big: { k: dessin de AireKit.vessel, w, h, d: dimensions, name, txt: [lignes] }, ask, why, list: 4 choix }
+const FillGames = {
+  KINDS: ['coneCyl', 'cube', 'cylR', 'pyrBox', 'coneTall', 'coneBig'],
+  make(kind) {
+    const A = AireKit, r = A._int(2, 5), h = A._int(r + 3, 3 * r + 2), c = A._int(2, 6), u = 'cm', cy = (r, h) => ({ k: 'cyl', w: 2 * r, h, d: 2 * r, v: 3 * r * r * h, name: 'cylindre', txt: [`rayon ${r} ${u}`, `hauteur ${h} ${u}`] }), co = (r, h) => ({ ...cy(r, h), k: 'cone', v: r * r * h, name: 'cône' }), cu = c => ({ k: 'box', w: c, h: c, d: c, v: c ** 3, name: 'cube', txt: [`arête ${c} ${u}`] });
+    const L = A._int(4, 8), l = A._int(3, L), H = A._int(4, 10), px = (k, name, m) => ({ k, w: L, h: H, d: l, v: L * l * H * m, name, txt: [`base ${L} × ${l} ${u}`, `hauteur ${H} ${u}`] }), t = A._p([2, 3]);
+    const g = { coneCyl: () => [co(r, h), cy(r, h), [2, 4, 6], 'Même base et même hauteur : le volume du cône est le tiers de celui du cylindre.'],
+      pyrBox: () => [px('pyr', 'pyramide', 1), px('box', 'pavé droit', 3), [2, 4, 6], 'Même base et même hauteur : le volume de la pyramide est le tiers de celui du pavé.'],
+      cube: () => [cu(c), cu(t * c), t === 2 ? [2, 4, 16] : [3, 9, 81], `L’arête est multipliée par ${t}, donc le volume est multiplié par ${t}³ = ${t ** 3}.`],
+      cylR: () => [cy(r, h), cy(t * r, h), t === 2 ? [2, 3, 8] : [3, 6, 27], `Le rayon est multiplié par ${t}, donc l’aire de la base est multipliée par ${t}² = ${t * t}. La hauteur ne change pas.`],
+      coneTall: () => [co(r, h), cy(r, t * h), t === 2 ? [2, 3, 5] : [3, 6, 27], `Trois cônes remplissent un cylindre de ${h} ${u} de haut. Ici, la hauteur est multipliée par ${t} : 3 × ${t} = ${3 * t}.`],
+      coneBig: () => [cy(r, h), cy(2 * r, 2 * h), [2, 4, 16], 'Toutes les longueurs sont multipliées par 2, donc le volume est multiplié par 2³ = 8.'] }[kind](), [small, big, wrong, why] = g, n = big.v / small.v;
+    return { kind, n, small, big, why, ask: `Combien de fois faut-il verser le petit ${small.name === 'pyramide' ? 'récipient (une pyramide)' : `récipient (un ${small.name})`} pour remplir le grand (un ${big.name}) ?`, list: [n, ...wrong].sort((a, b) => a - b) };
+  },
+  rounds() { return this.KINDS.map(k => this.make(k)); },
+  // done : nombre de petits récipients déjà versés
+  figure(g, done = 0) {
+    const A = AireKit, wide = o => o.w + (o.k === 'box' || o.k === 'pyr' ? o.d * A.DEPTH[0] : 0), tall = o => o.h + (o.k === 'box' || o.k === 'pyr' ? o.d * A.DEPTH[1] : o.w * 0.13), low = g.big.k === 'cyl' ? g.big.w * 0.13 : 0, s = Math.min(130 / wide(g.big), 124 / tall(g.big)), B = Math.round(tall(g.big) * s) + 8, D = B + Math.round(low * s) + 20, one = (o, x, lv) => [...A.vessel(o.k, x, B, o.w * s, o.h * s, o.d * s, lv), ...o.txt.map((t, i) => ({ t, x, y: D + 18 * i, a: 'middle' }))];
+    return { m: 'draw', geo: { W: 300, H: D + 6 + 18 * (g.big.txt.length - 1), els: [...one(g.small, 74, 1), ...one(g.big, 222, done / g.n)], alt: `Petit récipient, plein : ${g.small.name}, ${g.small.txt.join(', ')}. Grand récipient : ${g.big.name}, ${g.big.txt.join(', ')}.` } };
+  }
 };

@@ -1,14 +1,14 @@
 # Message pour reprendre dans une nouvelle discussion
 
-À jour le 30/12/2026 (build 157). Copier le texte sous la ligne.
+À jour le 30/12/2026 (build 158). Copier le texte sous la ligne.
 
 ---
 
-On continue TikiMaths : chapitre « Longueurs, aires et volumes » (6e à 3e). Les lots 1 à 4 (av1 à av16 : toute la 6e et toute la 5e) sont en ligne.
+On continue TikiMaths : chapitre « Longueurs, aires et volumes » (6e à 3e). Les lots 1 à 5 (av1 à av20 : la 6e, la 5e et la 4e) sont en ligne.
 
-Lis d'abord CLAUDE.md, puis docs/ETAT_DU_PROJET.md (début, § 0 bis, 4 et 5), docs/REGLES_CONTENU.md, docs/contenu/aires_volumes_decoupage.md (validé) et docs/contenu/aires_volumes_lot4.md. Point de départ : build 157, sur main.
+Lis d'abord CLAUDE.md, puis docs/ETAT_DU_PROJET.md (début, § 0 bis, 4 et 5), docs/REGLES_CONTENU.md, docs/contenu/aires_volumes_decoupage.md (validé) et docs/contenu/aires_volumes_lot5.md. Point de départ : build 158, sur main.
 
-À faire maintenant : le lot 5, tel qu'il est décrit dans le découpage. OK pour l'écrire.
+À faire maintenant : le lot 6 (le dernier), tel qu'il est décrit dans le découpage. OK pour l'écrire.
 
 Tu écris tout toi-même, sans Gemini, un lot à la fois.
 - Varie les exemples, les nombres et les dessins d'une leçon à l'autre.
