@@ -1,12 +1,12 @@
 # Message pour reprendre dans une nouvelle discussion
 
-À jour le 30/12/2026 (build 162). Copier le texte sous la ligne, après avoir complété les crochets.
+À jour le 30/12/2026 (build 163). Copier le texte sous la ligne, après avoir complété les crochets.
 
 ---
 
 On continue TikiMaths avec un nouveau chapitre : [nom du chapitre] (classes : [6e à 3e]). Le chapitre « Longueurs, aires et volumes » est terminé et en ligne.
 
-Lis d'abord CLAUDE.md, puis docs/ETAT_DU_PROJET.md (début, § 0 bis, 4 et 5), docs/REGLES_CONTENU.md, et docs/contenu/aires_volumes_decoupage.md comme modèle de découpage. Point de départ : build 162, sur main.
+Lis d'abord CLAUDE.md, puis docs/ETAT_DU_PROJET.md (début, § 0 bis, 4 et 5), docs/REGLES_CONTENU.md, et docs/contenu/aires_volumes_decoupage.md comme modèle de découpage. Point de départ : build 163, sur main.
 
 À faire maintenant : le découpage seulement, puis attends mon accord.
 

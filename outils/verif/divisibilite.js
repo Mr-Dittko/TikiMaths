@@ -1,4 +1,4 @@
-// Chapitre Multiples, diviseurs et nombres premiers : parcourt chaque page en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/divisibilite.js [dossier de captures] [largeur] [hauteur] [l1 à l7 = une leçon, x = écrans et lexique, j = jeu, e = évaluation, y = séries et tests ; à lancer en parallèle] [classe]
+// Chapitre Multiples, diviseurs et nombres premiers : parcourt chaque page en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/divisibilite.js [dossier de captures] [largeur] [hauteur] [l1 à l12 = une leçon, x = écrans et lexique, j = jeu, e = évaluation, y = séries et tests ; à lancer en parallèle] [classe]
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..'),out=process.argv[2],W=+process.argv[3]||360,Hh=+process.argv[4]||740,lot=process.argv[5],GR=+process.argv[6]||1;
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
@@ -34,6 +34,13 @@ if(!lot||lot==='x'){
  for(const g of [1,2,3,4])for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','div'],'chapitre'],[['cours','div'],'cours'],[['manip','div'],'manip'],[['serie','div'],'serie'],[['train'],'reviser'],[['home'],'accueil'],[['lexique',{}],'lexique'],[['evals'],'evals']]){await p.evaluate(([a,g])=>{state.settings.grade=g;state.lastChapter='div';state.chapters.div.course={dv1:true};UI.go(...a)},[a,g]);await look(nm+g)}
  for(const w of ['multiple','diviseur','diviseur commun','multiple commun','critère de divisibilité','division euclidienne','dividende','reste']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
  await p.evaluate(()=>UI.go('lexique',{theme:LEXICON_THEMES.findIndex(t=>t.t==='Nombres entiers')}));await look('lexique-theme')}
+// Jeu « Le chiffre caché » : faux, oubli, aide, solution
+if(!lot||lot==='j'){for(let r=0;r<20;r++){await p.evaluate(()=>{state.chapters.div.manip={};if(!window.__k){window.__k=HiddenGames.rounds;HiddenGames.rounds=()=>window.__h=window.__k.call(HiddenGames)}UI.go('manipDivHidden','div',1)});const tap=n=>p.locator('#app .chain button').nth(n).click(),N=await p.evaluate(()=>__h.length);
+  for(let s=0;s<N;s++){await look('cache-'+s);const g=await p.evaluate(s=>HiddenGames.good(__h[s]),s),f=[0,1,2,3,4,5,6,7,8,9].filter(x=>!g.includes(x)),turn=async l=>{for(const x of l)await tap(x)};
+   if(s%2===0){for(const x of f.slice(r%3,r%3+2)){await turn([x]);await click('Valider');await look('cache-faux');await turn([x])}await turn([f[0]]);if(!await click('Aide'))bad.push('chiffre caché : pas d’aide');await turn([f[0]]);await look('cache-aide'+s)}
+   if(g.length>1){await turn(g.slice(1));await click('Valider');await look('cache-oubli');await turn([g[0]])}else await turn(g);
+   await click('Valider');await look('cache-ok'+s);if(!(await click('Manche suivante')||await click('Terminer'))){bad.push('chiffre caché bloqué');break}}
+  await look('cache-fin');if(!await p.evaluate(()=>state.chapters.div.manip.m1))bad.push('chiffre caché non gagné')}}
 // Jeu « La chaîne des nombres » : erreurs, aide, retrait, puis une solution
 if(!lot||lot==='j'){for(let r=0;r<8;r++){await p.evaluate(()=>{state.chapters.div.manip={};if(!window.__g){window.__g=ChainGames.rounds;ChainGames.rounds=()=>window.__r=window.__g.call(ChainGames)}UI.go('manipDivChain','div',0)});const tap=n=>p.locator('#app .chain button').nth(n-1).click();
   for(let s=0;s<3;s++){await look('jeu-'+s);const no=await p.evaluate(s=>{const c=[__r[s].start],o=ChainGames.next(c);return Array.from({length:30},(_,i)=>i+1).filter(n=>n!==c[0]&&!o.includes(n)).slice(0,3)},s);
@@ -47,6 +54,6 @@ if(!lot||lot==='e'){for(let r=0;r<12;r++){await p.evaluate(r=>{state.settings.gr
 // Écran Réviser : aucun nom de compétence ne dépasse de sa case
 if(!lot||lot==='x'){await p.evaluate(()=>UI.go('train'));const o=await p.evaluate(()=>[...document.querySelectorAll('#app .skrow')].filter(b=>{const e=b.getBoundingClientRect().right,r=document.createRange();r.selectNodeContents(b);return [...r.getClientRects()].some(c=>c.right>e-2)}).map(b=>b.textContent));if(o.length)bad.push('Réviser : nom trop long '+o.join())}
 if(!lot||lot==='y'){
- for(let r=0;r<14;r++){await p.evaluate(r=>UI.launch({serie:{id:'div',lids:CHAPTERS.div.course.filter(x=>x.level==='6e').map(x=>x.id)},back:()=>UI.go('home')}),r);for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r))break;await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
+ for(let r=0;r<14;r++){await p.evaluate(r=>UI.launch({serie:{id:'div',lids:CHAPTERS.div.course.filter(x=>x.level===(r%2?'6e':'5e')).map(x=>x.id)},back:()=>UI.go('home')}),r);for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r))break;await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
  for(const l of IDS)for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','div',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}}
 console.log(`${lot||'tout'} : ${n} écrans, ${bad.length} défaut(s)`,[...new Set(bad)].slice(0,25),errs.slice(0,3));await b.close();srv.close()})();

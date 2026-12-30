@@ -21,3 +21,24 @@ UI.screens.manipDivChain = function (id, idx) {
   };
   start();
 };
+/* ===== JEU « LE CHIFFRE CACHÉ » (5e) : cocher tous les chiffres possibles, puis valider ===== */
+UI.screens.manipDivHidden = function (id, idx) {
+  const h = UI.h, G = HiddenGames, C = CONFIG.DIV_GAMES, game = UI.fracGame(id, idx), T = s => DivKit.tie(s), R = G.rounds();
+  let won = 0, picks = [], end = null, bad = 0, help = false;
+  const next = () => { if (won + 1 >= R.length) return game.win('Tu sais utiliser les critères de 3 et de 9\u00a0!'); won++; picks = []; end = null; bad = 0; help = false; draw(); };
+  const draw = () => {
+    const t = R[won], done = end && end.ok;
+    const key = d => { const on = picks.includes(d); return h('button', { class: on ? 'now' : '', text: String(d), disabled: done, 'aria-pressed': String(on), onclick: () => { picks = on ? picks.filter(x => x !== d) : [...picks, d].sort((a, b) => a - b); end = null; draw(); } }); };
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manche ${won + 1} / ${R.length}` }),
+      h('p', { class: 'prompt', html: T(`Touche tous les chiffres possibles pour que ce nombre soit <strong>${G.goal(t)}</strong>.`) }),
+      h('p', { class: 'hidnum', 'aria-label': `Nombre : ${G.show(t, ' chiffre caché ')}`, text: G.show(t) }),
+      h('div', { class: 'garden chain five', role: 'group', 'aria-label': 'Chiffres de 0 à 9' }, Array.from({ length: 10 }, (_, d) => key(d))),
+      h('p', { class: 'msg ' + (end ? (end.ok ? 'ok' : 'ko') : ''), role: 'status', text: T(end ? (end.ok ? '✅ ' : '❌ ') + end.why : 'Il peut y avoir un ou plusieurs chiffres.') }),
+      done ? h('p', { text: T(`Nombres possibles : ${G.good(t).map(d => G.show(t, d)).join(' ; ')}`) }) : help ? h('p', { text: T(G.help(t)) }) : null,
+      done ? h('button', { class: 'btn big', text: won + 1 >= R.length ? 'Terminer' : 'Manche suivante', onclick: next })
+        : h('div', { class: 'plbtns gdbtns' }, bad >= C.HIDDEN_TRIES ? h('button', { class: 'btn alt', text: 'Aide', disabled: help, onclick: () => { help = true; end = null; draw(); } }) : null,
+          h('button', { class: 'btn', text: 'Valider', disabled: !picks.length, onclick: () => { end = G.check(t, picks); if (!end.ok) bad++; draw(); } }))));
+  };
+  draw();
+};
