@@ -1,6 +1,6 @@
 # Chapitre Statistiques : découpage (6e à 3e)
 
-> **Statut** : proposé le 29/12/2026, **en attente de l'accord du propriétaire**. Aucun code avant. Écrit par Claude, sans Gemini.
+> **Statut** : **validé par le propriétaire le 30/12/2026** (« OK pour le découpage »), choix 1 à 5 compris. Aucun lot écrit : le prochain est le lot 1 (st1 à st5). Leçons vues en classe : question posée, réponse encore attendue. Écrit par Claude, sans Gemini.
 > **Pourquoi ce chapitre** : avec les probabilités, c'est le grand thème du brevet encore absent de l'app. L'ordre du 28/12/2026 est terminé. Suite conseillée : Probabilités (le lien avec les fréquences sera déjà vu).
 > **Fil conducteur** : une série de données se résume. On la range, on la représente, puis on dit en une phrase ce que chaque nombre veut dire.
 
@@ -69,12 +69,17 @@ En 6e, 5e et 4e : 5 leçons au plus par classe, une liste suffit.
 - ⑮ : moyenne environ 24 °C ; médiane 24 ; étendue 11,6 ; température de 2019 : 17,4 + 18,5 = 35,9 °C. L'autre calcul possible, 29 − 18,5 = 10,5 °C, est à écarter : ce n'est pas un maximum réaliste en juin. La leçon le dira.
 - Brevet 2026, première partie, question 6 (médiane de 8 ; 19 ; 12 ; 3 ; 12 ; 25 ; 3 ; 11 ; 1) : 11. Placée dans « Je vérifie » de st8.
 
+## Données des deux brevets (recopiées des sujets, recueils APMEP 2025 et 2024)
+- **⑭ partie 1**, durées en minutes : 135 ; 82 ; 104 ; 200 ; 102 ; 17 ; 143 ; 118 ; 62. Questions : nombre d'élèves, temps moyen, étendue, puis « Plus de 50 % des élèves de ce groupe passent au moins 1 h 30 min par jour sur les réseaux sociaux. »
+- **⑭ partie 2** : 640 élèves au collège, 400 réponses (vérifier : plus de 60 %). Tableur, colonnes B à E : moins d'une heure ; entre 1 h et 1 h 29 ; entre 1 h 30 et 1 h 59 ; 2 h ou plus. Colonne F : total. Ligne 2, 6e : 30 ; 18 ; 29 ; 13. Ligne 3, 5e : 12 ; 21 ; 52 ; 35. Ligne 4, 4e : 1 ; 23 ; 19 ; 37. Ligne 5, 3e : 7 ; 39 ; 18 ; 46. Ligne 6, total : case vide en B6 ; 101 ; 118 ; 131 ; 400. Questions : formule en F2 à recopier vers le bas, nombre d'élèves à moins de 1 h, pourcentage à moins de 1 h 30.
+- **⑮**, températures maximales (°C) à Strasbourg le 25 juin, de 2010 à 2018 : 29 ; 23,1 ; 22,6 ; 17,4 ; 23,4 ; 25,7 ; 25,2 ; 26 ; 24, en B2:J2. Médiane en B5, étendue en B6. Questions : formule de la moyenne en B4, valeur approchée au degré près, interpréter la médiane, température de 2019 si l'étendue devient 18,5 °C.
+
 ## Déjà dans l'app / à créer
 - **Déjà là** : fiche de méthode « Statistiques en barres » (moyenne, étendue, médiane, valeur manquante) et 15 questions d'entraînement ; diagramme en barres ; faux tableur (fn15) ; pourcentages ; proportionnalité.
 - **À créer** : diagramme circulaire, diagramme en barres avec graduation, histogramme, boîte à moustaches, tableau d'effectifs, liste de nombres à ranger au doigt.
-- **À corriger** : des questions d'entraînement déjà en ligne arrivent trop tôt (moyenne, médiane et étendue dès la 6e). Proposition : moyenne à partir de la 5e, médiane de la 4e, étendue de la 3e.
+- **À corriger au lot 1** : des questions d'entraînement déjà en ligne arrivent trop tôt (moyenne, médiane et étendue dès la 6e). Validé : moyenne à partir de la 5e, médiane de la 4e, étendue de la 3e. Fichiers : `2-exercises-auto.js`, `2-exercises-plus.js`, `2-exercises-hard.js` (champ `grade` : 1 = 6e, 4 = 3e) ; vérifier aussi `2-methods-stats.js`.
 
-## Choix proposés au propriétaire
+## Choix validés (30/12/2026), sauf le n° 6, en attente
 1. st15 (quartiles) facultative jusqu'en 2028, comme la fonction carré : ses questions restent dans sa leçon.
 2. Moyenne avec un tableau en 4e (BO 2026), alors que les attendus de 2019 la plaçaient en 5e.
 3. Corriger la classe des questions déjà en ligne.
