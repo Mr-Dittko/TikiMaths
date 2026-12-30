@@ -4,6 +4,7 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 
 | Script | Rôle | Résultat attendu |
 |---|---|---|
+| **`chapitre.js`** | **un seul outil pour tous les chapitres**, à utiliser pour les nouveaux : `chapitre.js ang` (tout, environ 1 min), `chapitre.js ang an11,an12,x dossier` (parties et captures). Les jeux d'un chapitre : `jeux/<chapitre>.js` | `0 défaut(s), 0 erreur(s)` |
 | `fit2.js` | tous les écrans principaux tiennent sans défiler | `viewport 740 tabbar 0` puis `[]` (filtrer avec `grep -v "^ok"`) |
 | `bl.js` | remplit tous les textes à trous et feuillette tous les bilans de toutes les leçons | `[]` (l'ordre des mots est aléatoire : relancer 2-3 fois) |
 | `cq2.js` | pages « À toi » (étapes, mauvaises réponses) de l5/l10/l11/l12 | `[]` |
@@ -16,9 +17,10 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 | `calculatrice.js` | tous les écrans où la calculatrice est proposée, avant et après la réponse (arguments : largeur, hauteur, tirages, chapitres) | `0 défaut(s) {} []` |
 | `enonces.js` | tous les chapitres : l’énoncé de chaque exercice « À toi » reste lisible à chaque étape (arguments : largeur, hauteur, tirages par page, taille de texte, dossier de captures) | `0 défaut(s) {} []` |
 | `statistiques.js` | chapitre Statistiques, même principe : `l1` à `l5`, `x`, `y`, `e` | `0 défaut(s) [] []` |
-| `angles.js` | chapitre Angles, même principe : `l1` à `l10`, `x`, `j`, `e`, `y` | `0 défaut(s) [] []` |
 | `cahier.js` | étagère, sommaires et tous les bilans du Cahier | `0 défaut(s) [] []` |
 | `daily.js` | « Mes 5 minutes » sur 12 jours, en 5e, 4e et 3e | `0 défaut(s) [] []` |
 | `sv2.js` | aller-retour du code de reprise dans un vrai navigateur | classe et leçons restaurées |
 
 Ces scripts modifient parfois `crs.png` : `git checkout crs.png` avant de commiter. Leurs chemins sont écrits pour `/home/user/TikiMaths`.
+
+Planches de relecture, tirages, fautes de frappe du lexique, tailles de texte : `node outils/relecture.js` (sans argument : mode d'emploi). Ajouts répétitifs d'un lot et numéro de build : `node outils/preparer.js build`. Les anciens parcours par chapitre (`aires.js`, `divisibilite.js`…) restent pour leurs jeux.

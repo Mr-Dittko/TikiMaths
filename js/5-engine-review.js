@@ -51,7 +51,7 @@ const Review = {
     [...CHAPTERS.proba.eval, ...CHAPTERS.proba.evalByGrade[3], ...CHAPTERS.proba.evalByGrade[4]].forEach((sp, i) => add('proba', `chap.eval.proba.${i}`, `Probabilités · Évaluation : modèle E${5 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.proba.manip.forEach((m, i) => add('proba', `chap.manip.proba.${i + 1}`, `Probabilités · Manipulation : ${m.title}`, { text: m.text }));
     [...CHAPTERS.div.eval, ...CHAPTERS.div.evalByGrade[2], ...CHAPTERS.div.evalByGrade[3], ...CHAPTERS.div.evalByGrade[4]].forEach((sp, i) => add('div', `chap.eval.div.${i}`, `Multiples et diviseurs · Évaluation : modèle E${6 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
-    CHAPTERS.ang.eval.forEach((sp, i) => add('ang', `chap.eval.ang.${i}`, `Angles · Évaluation : modèle E6-${i + 1}`, { q: () => Chapters.make(sp) }));
+    [CHAPTERS.ang.eval, ...[2, 3, 4].map(g => CHAPTERS.ang.evalByGrade[g] || [])].flatMap((l, k) => l.map((sp, j) => [sp, 10 * k + j])).forEach(([sp, i]) => add('ang', `chap.eval.ang.${i}`, `Angles · Évaluation : modèle E${6 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.ang.manip.forEach((m, i) => add('ang', `chap.manip.ang.${i + 1}`, `Angles · Manipulation : ${m.title}`, { text: m.text }));
     CHAPTERS.div.manip.forEach((m, i) => add('div', `chap.manip.div.${i + 1}`, `Multiples et diviseurs · Manipulation : ${m.title}`, { text: m.text }));
     CHAPTERS.aire.eval.forEach((sp, i) => add('aire', `chap.eval.aire.${i}`, `Aires et volumes · Évaluation : modèle E6-${i + 1}`, { q: () => Chapters.make(sp) }));

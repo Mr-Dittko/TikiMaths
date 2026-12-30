@@ -73,7 +73,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const back = UI.lessonBack;   // ouverte par « Revoir la leçon » : on ne touche pas à la position mémorisée
   if (!back) Chapters.visit(id, lid, i);
   const seen = Chapters.passed(id, lid, i);   // page déjà validée : on peut naviguer sans répondre de nouveau
-  let nChunks = 1, textPage = null, cahBtns = null;
+  let nChunks = 1, textPage = null, cahBtns = null, refit = null;
   const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? (back ? '↩ Revenir' : '✅ Terminer la leçon') : 'Suivant ➜', onclick: () => {
     if (sub < nChunks - 1) UI.go('courseLesson', id, lid, i, sub + 1);
     else if (last && back) { Chapters.markCourse(id, lid); back(); }
@@ -116,6 +116,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     // si ça ne tient plus à l'écran, les premières étapes se replient (on garde les dernières)
     const draw = () => { all = false; paint(); if (at && shown >= at && !figEl.className.includes('arrowon')) figEl.className += ' arrowon'; while (!UI.fits() && from < shown - 1) { from++; paint(); } if (shown >= pg.steps.length) unlock(); };
     body.push(block('discover', '✍️ ' + pg.title, [pg.intro ? h('p', { html: pg.intro }) : null, pg.bar ? UI.barBox(pg.bar, 'full') : figEl, box, pg.calc ? UI.calcBtn(pg.calc) : null])); draw();
+    refit = () => { from = 0; draw(); };   // page déjà vue : toutes les étapes sont là, on mesure une fois la page affichée
   } else if (pg.t === 'lesson') {
     body.push(block('discover', pg.title, [h('p', { html: pg.html }), h('button', { class: 'btn', text: '▶ Lancer la manipulation', onclick: () => UI.go('lesson', MethodKit.sample(pg.k), c.method, done => { if (done) Chapters.markLesson(id, pg.k); UI.go('courseLesson', id, lid, done ? i + 1 : i); }) })]));
     unlock();
@@ -256,6 +257,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     h('div', { class: 'pagefoot' },
       h('div', { class: 'row' }, i > 0 || sub > 0 ? h('button', { class: 'btn alt', text: '← Précédent', onclick: () => (sub > 0 ? UI.go('courseLesson', id, lid, i, sub - 1) : UI.go('courseLesson', id, lid, i - 1)) }) : back ? null : h('button', { class: 'btn alt', text: 'Je connais déjà', onclick: () => UI.go('placement', id, lid) })),
       nextBtn)));
+  if (refit) refit();
   // Texte trop long pour l'écran : il est coupé en plusieurs écrans (calcul mis en cache selon la taille de la fenêtre)
   if (textPage && !UI.fits()) {
     const key = `${lid}.${i}.${window.innerWidth}x${window.innerHeight}`;

@@ -3,7 +3,7 @@
 > Build 168, 30/12/2026. Écrit et relu par Claude, sans Gemini. Découpage : `angles_triangles_quadrilateres_decoupage.md`.
 
 ## Fichiers
-`2-ang2.js` (25 modèles de plus dans `AngKit`), `2-course-ang2.js` (cours). Écrans : `outils/verif/angles.js` (`l6` à `l10`, `e` = évaluation).
+`2-ang2.js` (25 modèles de plus dans `AngKit`), `2-course-ang2.js` (cours). Écrans : `outils/verif/chapitre.js ang`.
 
 ## Leçons
 | Leçon | Exemples du cours | Modèles | Piège | Statut |
