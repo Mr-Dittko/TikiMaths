@@ -47,15 +47,15 @@
 
 
   // ---------------- STATISTIQUES (statistiques / proportionnalité) ----------------
-  add('easy', { grade: 1, cat: 'stats', make(g) {
+  add('easy', { grade: 2, cat: 'stats', make(g) {
     const m = g._randInt(8, 30), a = g._randInt(m - 6, m + 6), b = g._randInt(m - 6, m + 6), c = 3 * m - a - b;
     return { prompt: `Fleurs comptées sur 3 parterres : ${a}, ${b} et ${c}. Quelle est la moyenne ?`, val: m, explain: `Somme = ${a + b + c}, puis ${a + b + c} ÷ 3 = ${m}.${Utils.mentalDiv(a + b + c, 3)}`, deltas: [-3, -2, -1, 1, 2, 3], schema: MethodKit.mean([a, b, c]) };
   } });
-  add('easy', { grade: 1, cat: 'stats', make(g) {
+  add('easy', { grade: 4, cat: 'stats', make(g) {
     const v = uniq(g, 5, 12, 60), mx = Math.max(...v), mn = Math.min(...v);
     return { prompt: `Hauteurs de 5 plantes (cm) : ${v.join(', ')}. Quelle est l’étendue ?`, val: mx - mn, explain: `Étendue = plus grande − plus petite valeur = ${mx} − ${mn} = ${mx - mn}.`, deltas: [-10, -5, -2, 2, 5, 10], schema: MethodKit.range(v) };
   } });
-  add('medium', { grade: 2, cat: 'stats', make(g) {
+  add('medium', { grade: 3, cat: 'stats', make(g) {
     const n = g._pick([5, 7]), v = uniq(g, n, 3, 40), s = [...v].sort((a, b) => a - b), val = s[(n - 1) / 2];
     return { prompt: `Poids (kg) de ${n} animaux : ${shuffle(v).join(', ')}. Quelle est la médiane ?`, val, explain: `On range : ${s.join(', ')}. La valeur du milieu est ${val}.`, deltas: [-6, -3, -1, 1, 3, 6], schema: MethodKit.median(v) };
   } });

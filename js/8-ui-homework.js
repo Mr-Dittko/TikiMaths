@@ -75,12 +75,13 @@ UI.screens.hwGrade = function () {
 UI.hwLessons = (id, g) => Chapters.seriesLessons(id).filter(L => Chapters.minGrade(L) <= g && Homework.can(`${id}:${L.id}`));
 UI.screens.hwPick = function () {
   const h = UI.h, M = UI._mk; if (!M) return UI.go('teacher');
-  const n = M.ks.length, ids = CHAPTER_ORDER.filter(id => UI.hwLessons(id, M.g).length);
-  UI.show(h('div', { class: 'lp' }, UI.hwTop('2. Les leçons', () => UI.go('hwGrade')), h('p', { text: `Classe de ${CONFIG.GRADE_LABELS[M.g - 1]} : ouvre un chapitre, puis coche ses leçons (${CONFIG.HOMEWORK.LESSONS} au maximum).` }),
+  const n = M.ks.length, ids = CHAPTER_ORDER.filter(id => UI.hwLessons(id, M.g).length), help = h('p', { text: `Classe de ${CONFIG.GRADE_LABELS[M.g - 1]} : ouvre un chapitre, puis coche ses leçons (${CONFIG.HOMEWORK.LESSONS} au maximum).` });
+  UI.show(h('div', { class: 'lp' }, UI.hwTop('2. Les leçons', () => UI.go('hwGrade')), help,
     h('div', { class: 'list tight two' }, ids.map(id => { const k = M.ks.filter(x => x.startsWith(id + ':')).length; return h('button', { class: 'choice serow' + (k ? ' selected' : ''), text: CHAPTERS[id].title + (k ? ` (${k})` : ''), onclick: () => UI.go('hwLessons', id) }); })),
     n ? h('ul', { class: 'dres' }, M.ks.map(k => h('li', { class: 'ok' }, h('strong', { text: UI.hwLesson(k).title })))) : null,
     h('button', { class: 'btn big', disabled: !n, text: n ? `Suivant (${UI.hwPlural(n)})` : 'Choisis au moins une leçon', onclick: () => UI.go('hwDate') })));
   if (!UI.fits()) document.querySelector('.lp').className += ' dense';
+  if (n) UI.squeeze([help]);   // la consigne s'efface quand des leçons sont déjà cochées et que la place manque
 };
 UI.screens.hwLessons = function (id) {
   const h = UI.h, M = UI._mk; if (!M) return UI.go('teacher');

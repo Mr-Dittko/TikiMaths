@@ -22,7 +22,7 @@ UI.screens.methods = function () {
 UI.screens.method = function (id) {
   const h = UI.h, me = METHODS[id], m = state.methods[id], extra = CONFIG.METHODS.EXTRA[id];
   const star = (on, label, cls) => h('span', { class: 'star' + (on ? ' on ' + (cls || '') : '') }, h('b', { 'aria-hidden': 'true', text: '★' }), h('small', { text: label }), h('span', { class: 'sr', text: on ? ' obtenue' : ' pas encore' }));
-  const lessons = Object.keys(me.lessons).map(k => h('button', { class: 'btn alt left', text: me.lessons[k], onclick: () => UI.go('lesson', MethodKit.sample(k), id, () => UI.go('method', id)) }));
+  const lessons = Object.keys(me.lessons).map(k => h('button', { class: 'btn alt left', text: me.lessons[k] + (MethodKit.KIND_GRADES[id] ? ` (${CONFIG.GRADE_LABELS[MethodKit.KIND_GRADES[id][k] - 1]})` : ''), onclick: () => UI.go('lesson', MethodKit.sample(k), id, () => UI.go('method', id)) }));
   // Deux onglets pour que chaque écran tienne dans la fenêtre : « À retenir » puis « S'entraîner »
   const body = h('div'); let tab = UI._methodTab && UI._methodTab[id] || 'learn', part = 0;
   const tabs = h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Sections' });

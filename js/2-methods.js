@@ -257,12 +257,18 @@ const MethodKit = {
   // focus = un type précis (point faible, « Les repères ») : 4 questions du même type, aide qui s'estompe
   workshop(id = 'pct', focus) {
     const plan = focus ? ['full', 'half', 'none', 'transfer'].map(sc => [focus, undefined, sc]) : this.WORKSHOP[id];
-    return plan.map(([kind, op, scaffold]) => { const q = this.question(Array.isArray(kind) ? ExerciseGenerators._pick(kind) : kind, op, id); return { ...q, scaffold, why: this.whyText(q.schema) }; });
+    return plan.map(([kind, op, scaffold]) => { const q = this.question(focus ? kind : this._forGrade(id, kind), op, id); return { ...q, scaffold, why: this.whyText(q.schema) }; });
   },
 
   // Rappel espacé (flash-quiz) : une question facile de la méthode (jamais les enchaînements, trop longs pour un flash)
   REVIEW: { pct: ['part', 'part', 'whole'], proba: ['frac', 'frac', 'compl'], propor: ['coef', 'coef', 'pass'], stats: ['mean', 'range', 'median'], interet: ['day', 'simple', 'simple'] },
-  review(id = 'pct') { return { ...this.question(ExerciseGenerators._pick(this.REVIEW[id]), undefined, id), isMethodReview: true }; },
+  // Classe de chaque type de question (seulement les fiches où elle varie) : on tire un type déjà vu, sinon le plus simple
+  KIND_GRADES: { stats: { mean: 2, missing: 3, median: 3, add: 4, range: 4 } },
+  _forGrade(id, kinds) {
+    const list = [].concat(kinds), K = this.KIND_GRADES[id]; if (!K) return ExerciseGenerators._pick(list);
+    const ok = list.filter(k => K[k] <= ExerciseGenerators.grade); return ok.length ? ExerciseGenerators._pick(ok) : Object.keys(K)[0];
+  },
+  review(id = 'pct') { return { ...this.question(this._forGrade(id, this.REVIEW[id]), undefined, id), isMethodReview: true }; },
 
   // Exemple tiré au hasard pour revoir une leçon depuis le Carnet
   sample(kind) { return this.build(kind).schema; }

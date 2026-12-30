@@ -553,7 +553,7 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .calckeys { display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; } .calckey { min-height:44px; padding:0; border:2px solid var(--line); border-radius:10px; background:var(--card); font-size:1.111rem; font-weight:700; } .calckey.op { background:transparent; color:var(--accent); border-color:var(--accent); } .calckey.eq { grid-column:span 2; background:var(--accent); color:var(--onaccent); border-color:var(--accent); }
 .lp .list.sk.duo.serre { gap:5px 8px; } .lp .list.sk.duo.serre .card.skrow { min-height:54px; padding:1px 10px; }
 .lp .wtight .btn.calcbtn { margin:2px 0; }
-.lp.lex.themes .lexchips { gap:5px; margin:3px 0; } .lp.lex.themes .lexchips .rv-tag { margin:0; padding:4px 9px; min-height:44px; font-size:1rem; } .lp.lex.themes h2 { margin:4px 0; }
+.lp.lex.themes .lexchips { gap:3px 5px; margin:3px 0; } .lp.lex.themes .lexchips .rv-tag { margin:0; padding:4px 9px; min-height:44px; font-size:1rem; } .lp.lex.themes h2 { margin:4px 0; }
 .calckeys.full .calckey.eq { grid-column:span 3; }
 
 /* Fonctions : petit quadrillage, tableau de valeurs, plaque découpée, machine à nombres */
@@ -567,3 +567,11 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .mgraph .multi polyline:nth-of-type(1) { stroke:var(--th1); } .mgraph .multi polyline:nth-of-type(2) { stroke:var(--th2); } .mgraph .multi polyline:nth-of-type(3) { stroke:var(--th3); }
 /* Tableur : lettres et numéros grisés, cellule de la formule encadrée */
 .lp .thtab.sheet :is(th, td), .thtab.sheet :is(th, td) { padding:4px 6px; min-width:32px; height:30px; } .thtab.sheet th { background:var(--line); color:var(--ink, currentColor); font-weight:600; min-width:26px; } .thtab.sheet td.hit { outline:3px solid var(--accent); outline-offset:-3px; }
+/* Statistiques : diagramme en barres gradué, diagramme circulaire (nom écrit à côté de chaque part), cubes du jeu */
+.stfig .br { fill:var(--accent); } .stfig .tk { stroke:var(--muted); stroke-width:1.5; } .stfig svg { overflow:visible; }
+.stfig .pz { stroke:var(--card); stroke-width:2.5; stroke-linejoin:round; } .stfig .pz0 { fill:var(--st1); } .stfig .pz1 { fill:var(--st2); } .stfig .pz2 { fill:var(--st3); } .stfig .pz3 { fill:var(--st4); }
+.mgraph.stfig .pv { font-weight:700; fill:var(--ink, currentColor); paint-order:stroke; stroke:var(--card); stroke-width:4px; stroke-linejoin:round; }
+:root { --st1:#2a78d6; --st2:#d9820f; --st3:#0f8f6f; --st4:#8b5fc7; }
+.lvbox { display:flex; justify-content:center; align-items:flex-end; gap:8px; margin:10px 0; } .lvbar { flex:1 1 0; max-width:64px; min-width:44px; min-height:44px; padding:6px 4px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; background:none; border:2px solid var(--line); border-radius:12px; color:inherit; font:inherit; font-size:1.1rem; height:256px; }
+.lvbar.on { border-color:var(--accent); background:var(--okbg); } .lvcol { display:flex; flex-direction:column-reverse; width:100%; align-items:center; } .cube { display:block; width:34px; background:var(--accent); border:1.5px solid var(--card); border-radius:5px; } .cube.up { transform:translateY(-10px); background:var(--th3); }
+.thtab.valtab:has(th[scope="col"]) :is(th, td), .lp .thtab.valtab:has(th[scope="col"]) :is(th, td) { padding:5px 3px; font-size:.96rem; } .thtab.valtab:has(th[scope="col"]) td { font-weight:400; }

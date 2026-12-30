@@ -6,7 +6,7 @@
    Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral, version 6 les Équations, version 7 Pythagore, version 8 Thalès, version 9 Puissances, version 10 Trigonométrie. La plus petite version suffisante est utilisée (le code reste court).
    ÉVOLUTION : les listes ci-dessous ne font que GROSSIR (ajouter À LA FIN, sans dépasser la largeur réservée) ; un test le vérifie. Changer un champ = nouvelle VERSION. */
 const Recovery = {
-  VERSION: 11,
+  VERSION: 12,
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
@@ -64,6 +64,11 @@ const Recovery = {
       course: ['fn1', 'fn2', 'fn3', 'fn4', 'fn5', 'fn6', 'fn7', 'fn8', 'fn9', 'fn10', 'fn11', 'fn12', 'fn13', 'fn14', 'fn15', 'fn16', 'fn17', 'fn18', 'fnm', '', '', '', '', ''],
       cahier: ['fn1', 'fn2', 'fn3', 'fn4', 'fn5', 'fn6', 'fn7', 'fn8', 'fn9', 'fn10', 'fn11', 'fn12', 'fn13', 'fn14', 'fn15', 'fn16', 'fn17', 'fn18', 'fnm', '', '', '', '', ''],
       lessons: [],
+      manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
+    stat: { since: 12,   // bloc ajouté par la version 12 (24 cases : 17 leçons prévues, la fiche mémo et un peu de marge)
+      course: ['st1', 'st2', 'st3', 'st4', 'st5', 'st6', 'st7', 'st8', 'st9', 'st10', 'st11', 'st12', 'st13', 'st14', 'st15', 'st16', 'st17', 'stm', '', '', '', '', '', ''],
+      cahier: ['st1', 'st2', 'st3', 'st4', 'st5', 'st6', 'st7', 'st8', 'st9', 'st10', 'st11', 'st12', 'st13', 'st14', 'st15', 'st16', 'st17', 'stm', '', '', '', '', '', ''],
+      lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
   // Champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.
   fields(ver = this.VERSION) {
@@ -113,7 +118,7 @@ const Recovery = {
   // Saisie tolérante : majuscules, tirets et espaces ignorés, O→0, I/L→1, U→V. null si ce n'est pas un code court.
   normalize(text) {
     const t = String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
-    return /^[0-9A-Z]{16,160}$/.test(t) && [...t].every(c => this.ALPHA.includes(c)) ? t : null;
+    return /^[0-9A-Z]{16,240}$/.test(t) && [...t].every(c => this.ALPHA.includes(c)) ? t : null;
   },
   isShort(text) { return !/^\s*TM1\./.test(String(text || '')) && !!this.normalize(text); },
   decode(text) {

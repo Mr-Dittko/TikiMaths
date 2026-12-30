@@ -9,6 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
+    if (bar.stbars || bar.pie) return StatKit.figText(bar);
     if (bar.cut || (bar.graph && (bar.graph.curves || bar.graph.names))) return FoncKit.figText(bar);
     if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => g.marks ? `Droite passant par l’origine et par un point : abscisse ${g.guide[0]}, ordonnée ${g.guide[1]}.` : `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
     if (bar.sim) { const s = bar.sim, name = s.shape === 'tri' ? 'triangle' : 'rectangle'; return `Deux ${name}s : au départ ${s.from.join(' et ')}, à l’arrivée ${s.to.map(x => (x === '?' ? 'une longueur à trouver' : x)).join(' et ')}. Opération : ${s.op}.${s.no ? ' Barré : la forme est déformée.' : ''}`; }
@@ -185,6 +186,8 @@ Object.assign(UI, {
     if (bar.arrows) return this.methodArrowsHtml(bar);
     if (bar.scale) return this.methodScaleHtml(bar);
     if (bar.graph || bar.graphs) return this.methodGraphHtml(bar);
+    if (bar.stbars) return this.statBarsHtml(bar.stbars);
+    if (bar.pie) return this.statPieHtml(bar.pie);
     if (bar.cut) return this.methodCutHtml(bar.cut);
     if (bar.sim) return this.methodSimHtml(bar);
     if (bar.axis) return this.methodAxisHtml(bar);
@@ -278,6 +281,26 @@ Object.assign(UI, {
     const tags = (g.ln || []).map(z => `<text class="nm" x="${x(z[0])}" y="${y(z[1]) + 5}" text-anchor="middle">${z[2]}</text>`).join(''), pm = v => (v > 0 ? '+' : '−') + Math.abs(v);
     const step = g.step ? (([a, b, u, v]) => `<path class="gd" d="M${x(a)} ${y(b)}H${x(a + u)}V${y(b + v)}"/><circle cx="${x(a)}" cy="${y(b)}" r="3.5"/><circle cx="${x(a + u)}" cy="${y(b + v)}" r="3.5"/><text class="nm" x="${x(a + u / 2) + 2}" y="${y(b) + (v > 0 ? 16 : -6)}" text-anchor="middle">${pm(u)}</text><text class="nm" x="${x(a + u) + 7}" y="${y(b + v / 2) + 5}">${pm(v)}</text>`)(g.step) : '';
     return `<svg class="plane${(g.ln || []).length > 1 ? ' multi' : ''}" viewBox="0 0 ${W} ${H}">${grid}${axes}${lines}${guide}${nums}${dots}${step}${tags}</svg>`;
+  },
+  // Diagramme en barres : axe gradué (nombres écrits tous les `ys`, un trait tous les `my`), une barre par valeur
+  statBarsHtml(b) {
+    const W = 300, H = 188, L = 38, B = 38, T = 22, R = 6, n = b.items.length, w = (W - L - R) / n, bw = Math.min(34, w * 0.62), y = v => Math.round((H - B - v / b.ymax * (H - B - T)) * 10) / 10, x = i => Math.round((L + (i + 0.5) * w) * 10) / 10;
+    const at = Array.from({ length: Math.round(b.ymax / b.my) + 1 }, (_, i) => i * b.my), big = v => Math.abs(v / b.ys - Math.round(v / b.ys)) < 1e-9;
+    const grid = at.map(v => `<line class="gr${big(v) ? '' : ' grm'}" x1="${L}" y1="${y(v)}" x2="${W - R}" y2="${y(v)}"/><line class="tk" x1="${L - (big(v) ? 5 : 3)}" y1="${y(v)}" x2="${L}" y2="${y(v)}"/>${big(v) ? `<text x="${L - 7}" y="${y(v) + 5}" text-anchor="end">${v}</text>` : ''}`).join('');
+    const bars = b.items.map(([name, v], i) => { const r = Math.min(3, H - B - y(v)); return `${v ? `<path class="br" d="M${x(i) - bw / 2} ${y(0)}V${y(v) + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${y(0)}z"/>` : ''}<text x="${x(i)}" y="${H - B + 15}" text-anchor="middle">${name}</text>`; }).join('');
+    const guide = b.guide === undefined ? '' : `<path class="gd" d="M${x(b.guide) + bw / 2} ${y(b.items[b.guide][1])}H${L}"/>`;
+    return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${grid}${bars}<path class="ax" d="M${L} ${T}V${y(0)}H${W - R}"/>${guide}<text class="nm" x="2" y="12">${b.yl}</text><text class="nm" x="${W - R}" y="${H - 5}" text-anchor="end">${b.xl}</text></svg></div>`;
+  },
+  // Diagramme circulaire : le nom de chaque part est écrit à côté (jamais la couleur seule)
+  statPieHtml(p) {
+    const W = 300, H = 180, cx = W / 2, cy = H / 2, r = 66, f = v => Math.round(v * 10) / 10; let a = p.start * 90;
+    const P = (d, k) => [f(cx + k * Math.sin(d * Math.PI / 180)), f(cy - k * Math.cos(d * Math.PI / 180))];
+    const out = p.parts.map(([name, v], i) => {
+      const d = v * 3.6, m = a + d / 2, [x1, y1] = P(a, r), [x2, y2] = P(a + d, r), [tx, ty] = P(m, r + 9), side = Math.sin(m * Math.PI / 180), an = Math.abs(side) < 0.25 ? 'middle' : side > 0 ? 'start' : 'end', dy = an === 'middle' ? (ty < cy ? -1 : 11) : 5; a += d;
+      const [qx, qy] = P(m, r * 0.64), val = p.hide === i ? '?' : p.show ? `${StatKit._v(v)} %` : '';
+      return `<path class="pz pz${i}" d="M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 ${d > 180 ? 1 : 0} 1 ${x2} ${y2}z"/><text class="nm" x="${tx}" y="${f(ty + dy)}" text-anchor="${an}">${name}</text>${val ? `<text class="pv" x="${qx}" y="${f(qy + 5)}" text-anchor="middle">${val}</text>` : ''}`;
+    }).join('');
+    return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${out}</svg></div>`;
   },
   methodGraphHtml(bar) {
     const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = two ? 26 : 36, B = two ? 20 : 38, T = two ? 6 : 22, R = 8;

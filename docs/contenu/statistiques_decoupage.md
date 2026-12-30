@@ -1,6 +1,6 @@
 # Chapitre Statistiques : découpage (6e à 3e)
 
-> **Statut** : **validé par le propriétaire le 30/12/2026** (« OK pour le découpage »), choix 1 à 5 compris. Aucun lot écrit : le prochain est le lot 1 (st1 à st5). Leçons vues en classe : question posée, réponse encore attendue. Écrit par Claude, sans Gemini.
+> **Statut** : **validé par le propriétaire le 30/12/2026** (« OK pour le découpage »), choix 1 à 5 compris. **Lot 1 en ligne** (build 144, `statistiques_lot1.md`). Prochain : lot 2 (st6 à st10), après accord. Leçons vues en classe : question posée, réponse encore attendue. Écrit par Claude, sans Gemini.
 > **Pourquoi ce chapitre** : avec les probabilités, c'est le grand thème du brevet encore absent de l'app. L'ordre du 28/12/2026 est terminé. Suite conseillée : Probabilités (le lien avec les fréquences sera déjà vu).
 > **Fil conducteur** : une série de données se résume. On la range, on la représente, puis on dit en une phrase ce que chaque nombre veut dire.
 

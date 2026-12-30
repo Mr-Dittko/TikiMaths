@@ -93,7 +93,7 @@ const MethodEngine = {
     });
   },
 
-  methodWorkshop(id, focus) { return MethodKit.workshop(id, focus); },
+  methodWorkshop(id, focus) { ExerciseGenerators.grade = state.settings.grade; return MethodKit.workshop(id, focus); },
 
   // Fin de l'atelier : 3 bonnes réponses sur 4 = ★ argent
   finishMethodWorkshop(id, correct) {

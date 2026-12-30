@@ -95,6 +95,7 @@ const Chapters = {
     else if (spec.thal) { const k = Array.isArray(spec.thal) ? G._pick(spec.thal) : spec.thal; q = ThalKit.question(k); q.ref = { thal: k }; }
     else if (spec.puis) { const k = Array.isArray(spec.puis) ? G._pick(spec.puis) : spec.puis; q = PuisKit.question(k); q.ref = { puis: k }; }
     else if (spec.trig) { const k = Array.isArray(spec.trig) ? G._pick(spec.trig) : spec.trig; q = TrigKit.question(k, spec.o); q.ref = { trig: k }; }
+    else if (spec.stat) { const k = Array.isArray(spec.stat) ? G._pick(spec.stat) : spec.stat; q = StatKit.question(k, spec.o); q.ref = { stat: k }; }
     else if (spec.fonc) { const k = Array.isArray(spec.fonc) ? G._pick(spec.fonc) : spec.fonc; q = FoncKit.question(k, spec.o); q.ref = { fonc: k }; }
     else if (spec.frac) { q = FracKit.question(spec.frac, spec.o); q.ref = spec.o ? { frac: spec.frac, o: spec.o } : { frac: spec.frac }; }
     else if (spec.coef) { q = CoefKit.question(spec.coef); q.ref = { coef: spec.coef }; }
@@ -126,7 +127,7 @@ const Chapters = {
   lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const s = p.serie || p.spec, k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out; },
   // Leçon à revoir pour une question (d'après sa description `ref`) : { id: chapitre, L: leçon } ou null
   lessonOf(ref) {
-    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', pyth: 'pyth', thal: 'thales', puis: 'puis', trig: 'trig', fonc: 'fonc', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
+    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', pyth: 'pyth', thal: 'thales', puis: 'puis', trig: 'trig', fonc: 'fonc', stat: 'stat', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
     const key = keys(ref)[0];
     if (!key) return null;
     const id = KIT[key.split(':')[0]], c = CHAPTERS[id], fixed = c.revise && c.revise[key];
