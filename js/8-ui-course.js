@@ -310,14 +310,18 @@ UI.writeExo = function (q, subs, unlock) {
   const h = UI.h, steps = subs || [{ write: q.write, e: q.explain }], pad = LitWrite.keys(q), zone = h('div');
   const prompt = h('p', { class: 'prompt', html: q.prompt });
   const fig = q.figure ? UI.figure(q.figure) : null;
-  let si = 0;
+  let si = 0, answered = false, story = false;
+  const full = () => UI.fracs(`${q.long || q.prompt}${/<\/table>$/.test(q.long || '') ? '' : '<br>'}<strong>${steps[si].t}</strong>`), brief = () => UI.fracs(`<strong>${steps[si].t}</strong>`);
+  // Énoncé replié : ce bouton l'échange avec le clavier (la réponse déjà tapée est gardée)
+  const back = h('button', { class: 'link', text: '▼ Revoir l’énoncé', hidden: true, onclick: () => { story = !story; zone.hidden = story; prompt.innerHTML = story ? full() : brief(); back.textContent = story ? '▲ Revenir à la réponse' : '▼ Revoir l’énoncé'; } });
   const show = () => {
     const cur = steps[si], w = cur.write, more = si < steps.length - 1;
     let text = '', wrong = 0;
-    if (cur.t) prompt.innerHTML = UI.fracs(`${q.long || q.prompt}${/<\/table>$/.test(q.long || '') ? '' : '<br>'}<strong>${cur.t}</strong>`);
+    answered = false; back.hidden = true;
+    if (cur.t) prompt.innerHTML = full();
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' }), inputs = h('div');
     const done = (right, note) => {
-      inputs.hidden = true;
+      inputs.hidden = true; answered = true; back.hidden = true;
       fb.replaceChildren(...[h('p', { class: 'verdict ' + (right ? 'ok' : 'ko'), text: right ? '✅ Bravo !' : '❌ Pas tout à fait' }),
         right ? (note ? h('p', { text: note }) : null) : h('p', { text: `Bonne réponse : ${w ? w.show || w.target : cur.choices ? cur.choices[cur.right] : `${cur.answer.n < 0 ? '−' : ''}${Math.abs(cur.answer.n)}/${cur.answer.d}`}` }),
         h('p', { class: 'explain', html: cur.e }),
@@ -356,14 +360,15 @@ UI.writeExo = function (q, subs, unlock) {
     zone.replaceChildren(inputs, fb);
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit);
   };
-  // Écran trop court : on retire d’abord le titre du bloc, puis l’histoire (la question de l’étape reste)
+  // Écran trop court : on retire d’abord le titre du bloc, on réduit le dessin, puis les marges (touches à 44 px).
+  // En dernier, l’histoire se replie ; tant que l’élève n’a pas répondu, un bouton la rend (contrôle : outils/verif/enonces.js)
   const fit = () => {
-    const head = zone.parentNode && zone.parentNode.querySelector('.blk-h');
+    const blk = zone.parentNode, head = blk && blk.querySelector('.blk-h');
     if (!UI.fits() && head) head.hidden = true;
-    if (!UI.fits() && fig) fig.className += ' wfig';                 // puis on réduit le dessin
-    if (!UI.fits() && steps[si].t) prompt.innerHTML = UI.fracs(`<strong>${steps[si].t}</strong>`);
-    if (!UI.fits() && zone.parentNode && !/wtight/.test(zone.parentNode.className)) zone.parentNode.className += ' wtight';   // en dernier : touches à 44 px, marges réduites
+    if (!UI.fits() && fig && !/wfig/.test(fig.className)) fig.className += ' wfig';
+    if (!UI.fits() && blk && !/wtight/.test(blk.className)) blk.className += ' wtight';
+    if (!UI.fits() && steps[si].t && !story) { prompt.innerHTML = brief(); back.hidden = answered; }
   };
   show();
-  return [prompt, fig, q.calc ? UI.calcBtn(q.calc) : null, zone].filter(Boolean);
+  return [prompt, fig, back, q.calc ? UI.calcBtn(q.calc) : null, zone].filter(Boolean);
 };

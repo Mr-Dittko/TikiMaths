@@ -1,8 +1,10 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 152 (30/12/2026). Tests : `node tests/run.js` → OK (4419 vérifications) ; plus rapide, mêmes vérifications en 4 parties : `node tests/parallele.js`. **Dernier chapitre terminé : Probabilités** (19 leçons, `docs/contenu/probabilites_decoupage.md`). **Chapitre suivant : à choisir par le propriétaire.** Message de reprise : `docs/PROMPT_REPRISE.md`.
+Dernière mise à jour : build 153 (30/12/2026). Tests : `node tests/run.js` → OK (4420 vérifications) ; plus rapide, mêmes vérifications en 4 parties : `node tests/parallele.js`. **Dernier chapitre terminé : Probabilités** (19 leçons, `docs/contenu/probabilites_decoupage.md`). **Chapitre suivant : à choisir par le propriétaire.** Message de reprise : `docs/PROMPT_REPRISE.md`.
 
-**Probabilités, lot 5 (build 152)** : pb17 (3e, facultative), pb18 et pb19 (brevet), fiche mémo `pbm`, évaluation de 3e, `evalTop` retiré. Fichiers : `2-proba3b.js` (modèles), `2-course-proba3b.js` (cours). **Piège trouvé** : dans un exercice en étapes, le clavier peut faire replier l'énoncé long (`UI.squeeze`) ; en pb3, pb7, pb9, pb10 et pb12, l'exercice 2 est passé en réponses à choisir. Les autres chapitres n'ont pas été contrôlés sur ce point. Notes : `docs/contenu/probabilites_lot5.md`.
+**Énoncés cachés (build 153)** : `UI.writeExo` repliait l'énoncé quand le clavier manquait de place (28 exercices, 8 chapitres). Il resserre maintenant l'écran d'abord ; en dernier recours, il replie l'énoncé et affiche « Revoir l'énoncé ». Contrôle de tous les chapitres : `node outils/verif/enonces.js` (1 min), à lancer après tout ajout d'exercice.
+
+**Probabilités, lot 5 (build 152)** : pb17 (3e, facultative), pb18 et pb19 (brevet), fiche mémo `pbm`, évaluation de 3e, `evalTop` retiré. Fichiers : `2-proba3b.js` (modèles), `2-course-proba3b.js` (cours). **Piège trouvé** : dans un exercice en étapes, le clavier peut faire replier l'énoncé long (`UI.squeeze`) ; en pb3, pb7, pb9, pb10 et pb12, l'exercice 2 est passé en réponses à choisir. Notes : `docs/contenu/probabilites_lot5.md`.
 
 **Probabilités, lot 4 (build 151)** : pb12 à pb16 (3e), jeu « La course des sommes », lexique (tableau à double entrée, simulation), étoile « Expérience » gagnée avec pb15 (`CONFIG.METHODS.EXTRA`). Dessins : `ProbaKit.dbl` (double entrée), `freqs` (courbe de fréquence), `scr` (blocs Scratch). Fichiers : `2-proba3.js` (modèles), `2-course-proba3.js` (cours) ; `2-simulation-lesson.js` supprimé (repris dans pb15). Notes : `docs/contenu/probabilites_lot4.md`.
 
