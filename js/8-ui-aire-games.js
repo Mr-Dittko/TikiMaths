@@ -63,3 +63,26 @@ UI.screens.manipAireFill = function (id, idx) {
   };
   draw();
 };
+// « Assemble le solide » (3e) : deux morceaux et un signe, puis « Valider »
+UI.screens.manipAireBuild = function (id, idx) {
+  const h = UI.h, G = BuildGames, game = UI.fracGame(id, idx), T = s => AireKit.tie(s), kinds = G.rounds();
+  let won = 0, g = G.make(kinds[0]), a = null, op = null, b = null, done = null;
+  const next = () => { if (won >= kinds.length) return game.win('Tu sais décomposer un solide !'); g = G.make(kinds[won]); clear(); };
+  const clear = () => { a = op = b = done = null; draw(); };
+  const pick = p => { if (a === null) a = p; else if (op === null) a = p; else b = p; draw(); };
+  const sign = s => { op = s; draw(); };
+  const check = () => { done = { ok: G.right(g, a, op, b), tip: G.tip(g, a, op, b) }; if (done.ok) won++; draw(); };
+  const draw = () => {
+    const slot = x => x || '…', btn = (t, on, fn, dis) => h('button', { class: 'choice' + (on ? ' selected' : ''), 'aria-pressed': on ? 'true' : 'false', text: t, disabled: dis, onclick: fn });
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Solides réussis : ${won} / ${kinds.length}` }), h('p', { class: 'prompt', text: 'Quels volumes faut-il ajouter ou retirer ?' }),
+      h('div', { class: 'fillgame', html: UI.geoHtml(G.figure(g).geo) }),
+      h('p', { class: 'hsum', role: 'status', text: `${slot(a)} ${op || '…'} ${slot(b)}` }),
+      done ? null : h('div', { class: 'choices hcalc' }, G.PIECES.map(p => btn(p, p === b || (b === null && p === a), () => pick(p), false))),
+      done ? null : h('div', { class: 'choices hcalc' }, [['+', '+ ajouter'], ['−', '− retirer']].map(([s, t]) => btn(t, op === s, () => sign(s), a === null))),
+      done ? h('p', { class: 'msg ' + (done.ok ? 'ok' : 'ko'), role: 'status', text: T(done.ok ? `✅ ${G.sum(g)}` : `❌ ${done.tip}`) }) : null,
+      done ? h('button', { class: 'btn big', text: done.ok ? (won >= kinds.length ? 'Terminer' : 'Solide suivant') : 'Réessayer', onclick: done.ok ? next : clear })
+        : h('div', { class: 'hcalc' }, h('button', { class: 'btn ghost', text: 'Effacer', disabled: a === null, onclick: clear }), h('button', { class: 'btn', text: 'Valider', disabled: b === null, onclick: check }))));
+  };
+  draw();
+};

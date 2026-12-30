@@ -1,4 +1,4 @@
-/* ===== 2 · DATA JEUX « LE JARDIN DE TIKI » (6e), « TOUCHE LA HAUTEUR » (5e) et « COMBIEN DE FOIS ? » (4e) =====
+/* ===== 2 · DATA JEUX « LE JARDIN DE TIKI » (6e), « TOUCHE LA HAUTEUR » (5e), « COMBIEN DE FOIS ? » (4e) et « ASSEMBLE LE SOLIDE » (3e) =====
    « Le jardin de Tiki » : toucher des carreaux de 1 m de côté pour obtenir une aire et un périmètre donnés. Aucun DOM.
    Un jardin = liste de carreaux [x, y]. Une manche : { a: aire en m², p: périmètre en m, why: ce que la manche fait remarquer }. */
 const AireGames = {
@@ -93,4 +93,23 @@ const FillGames = {
     const A = AireKit, wide = o => o.w + (o.k === 'box' || o.k === 'pyr' ? o.d * A.DEPTH[0] : 0), tall = o => o.h + (o.k === 'box' || o.k === 'pyr' ? o.d * A.DEPTH[1] : o.w * 0.13), low = g.big.k === 'cyl' ? g.big.w * 0.13 : 0, s = Math.min(130 / wide(g.big), 124 / tall(g.big)), B = Math.round(tall(g.big) * s) + 8, D = B + Math.round(low * s) + 20, one = (o, x, lv) => [...A.vessel(o.k, x, B, o.w * s, o.h * s, o.d * s, lv), ...o.txt.map((t, i) => ({ t, x, y: D + 18 * i, a: 'middle' }))];
     return { m: 'draw', geo: { W: 300, H: D + 6 + 18 * (g.big.txt.length - 1), els: [...one(g.small, 74, 1), ...one(g.big, 222, done / g.n)], alt: `Petit récipient, plein : ${g.small.name}, ${g.small.txt.join(', ')}. Grand récipient : ${g.big.name}, ${g.big.txt.join(', ')}.` } };
   }
+};
+// « Assemble le solide » (3e) : choisir deux morceaux, et dire s'il faut ajouter ou retirer
+// Manche : { kind: clé de AireKit.SOLIDS, d: dimensions, u, a, b: les deux morceaux, op: '+' | '−', A, B, V: volumes divisés par π }
+const BuildGames = {
+  PIECES: ['cylindre', 'cône', 'demi-boule', 'boule'],
+  rounds() { return ['silo', ...LitKit._mix(['creux', 'gelule', 'mortier', 'glace', LitKit._p(['toupie', 'fusee'])])]; },
+  make(kind) { const S = AireKit.SOLIDS[kind], d = AireKit.dims(kind), [A, B] = AireKit._two(kind, d); return { kind, d, u: AireKit._p(['cm', 'dm', 'm']), a: S.a, b: S.b, op: S.op, A, B, V: S.op === '+' ? A + B : A - B }; },
+  figure(g) { return AireKit.solidFig(g.kind, g.d, g.u, { bh: 118 }); },
+  // L'ordre ne compte pas pour une somme
+  right(g, a, op, b) { return op === g.op && (a === g.a && b === g.b || op === '+' && a === g.b && b === g.a); },
+  // Erreur nommée quand elle est reconnue ; sinon la description du solide
+  tip(g, a, op, b) {
+    const P = [a, b]; if (g.kind === 'gelule' && P.includes('demi-boule')) return 'Il y a deux demi-boules : ensemble, elles forment une boule.';
+    if (/silo|glace|mortier/.test(g.kind) && P.includes('boule')) return 'Il n’y a que la moitié d’une boule.';
+    if (op !== g.op && P.includes(g.a) && P.includes(g.b)) return g.op === '−' ? 'Le solide est creusé : il faut retirer.' : 'Les morceaux sont collés : il faut ajouter.';
+    if (op === '−' && a === g.b && b === g.a) return 'On retire le creux du cylindre, pas l’inverse.';
+    return 'Regarde chaque partie : quelle est sa forme ?';
+  },
+  sum(g) { const v = x => AireKit._v(x) + 'π', N = s => s[0].toUpperCase() + s.slice(1), S = [`${g.kind === 'toupie' ? 'Premier cône' : N(g.a)} : ${v(g.A)}`, `${g.kind === 'toupie' ? 'Deuxième cône' : N(g.b)} : ${v(g.B)}`]; return `${S.join('. ')}. ${v(g.A)} ${g.op} ${v(g.B)} = ${v(g.V)}. Le volume est ${v(g.V)} ${g.u}³.`; }
 };

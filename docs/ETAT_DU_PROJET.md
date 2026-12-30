@@ -1,6 +1,8 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 158 (30/12/2026). Tests : `node tests/run.js` ; plus rapide, mêmes vérifications en 4 parties : `node tests/parallele.js` → OK. **Dernier chapitre terminé : Probabilités** (19 leçons). **Chapitre en cours : « Longueurs, aires et volumes »** (25 leçons, 6 lots, découpage validé : `docs/contenu/aires_volumes_decoupage.md`) : lots 1 à 5 en ligne (6e, 5e et 4e complètes), **lot 6, le dernier, à écrire après l'accord du propriétaire**. Message de reprise : `docs/PROMPT_REPRISE.md`.
+Dernière mise à jour : build 159 (30/12/2026). Tests : `node tests/run.js` ; plus rapide, mêmes vérifications en 4 parties : `node tests/parallele.js` → OK. **Dernier chapitre terminé : « Longueurs, aires et volumes »** (25 leçons, de la 6e à la 3e, fiche mémo, 4 jeux, une évaluation par classe ; découpage : `docs/contenu/aires_volumes_decoupage.md`). **Chapitre suivant : au choix du propriétaire.** Message de reprise : `docs/PROMPT_REPRISE.md`.
+
+**Longueurs, aires et volumes, lot 6 (build 159)** : av21 à av25 (3e, dont deux brevets), 25 modèles, jeu « Assemble le solide », évaluation de 3e (`evalTop` retiré), fiche mémo `avm`, lexique (boule, sphère). Fichiers : `2-aire3.js` (`AireKit.ball`, `turned` : solides empilés ou creusés, `solidFig`, `octo`, `glass`), `2-course-aire3.js`, et la suite de `2-aire-games.js` et `8-ui-aire-games.js` (`BuildGames`). Notes : `docs/contenu/aires_volumes_lot6.md`.
 
 **Longueurs, aires et volumes, lot 5 (build 158)** : av17 à av20 (4e), 20 modèles, jeu « Combien de fois ? », évaluation de 4e (10 questions, aussi pour la 3e en attendant), lexique (pyramide, cône, génératrice). Fichiers : `2-aire4.js` (`AireKit.pyr`, `cone`, `same2` et `same3` : figures agrandies, `vessel` : récipient avec niveau d'eau), `2-course-aire4.js`, et la suite de `2-aire-games.js` et `8-ui-aire-games.js` (`FillGames`). Notes : `docs/contenu/aires_volumes_lot5.md`.
 

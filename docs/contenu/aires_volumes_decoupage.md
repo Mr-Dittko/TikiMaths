@@ -1,6 +1,6 @@
 # Chapitre Longueurs, aires et volumes : découpage (6e à 3e)
 
-> **Statut** : **validé le 30/12/2026 (« OK pour tout »)** : 25 leçons, 6 lots, évaluation en 6e, deux brevets, p19 passée en 4e. Leçons vues en classe : **aucune**. Écrit par Claude, sans Gemini. **Lot 1 en ligne (build 154)** : `aires_volumes_lot1.md`. **Lot 2 en ligne (build 155)** : `aires_volumes_lot2.md`. **Lot 3 en ligne (build 156)** : `aires_volumes_lot3.md`. **Lot 4 en ligne (build 157)** : `aires_volumes_lot4.md`. **Lot 5 en ligne (build 158)** : `aires_volumes_lot5.md`. Suite : lot 6.
+> **Statut** : **validé le 30/12/2026 (« OK pour tout »)** : 25 leçons, 6 lots, évaluation en 6e, deux brevets, p19 passée en 4e. Leçons vues en classe : **aucune**. Écrit par Claude, sans Gemini. **Lot 1 en ligne (build 154)** : `aires_volumes_lot1.md`. **Lot 2 en ligne (build 155)** : `aires_volumes_lot2.md`. **Lot 3 en ligne (build 156)** : `aires_volumes_lot3.md`. **Lot 4 en ligne (build 157)** : `aires_volumes_lot4.md`. **Lot 5 en ligne (build 158)** : `aires_volumes_lot5.md`. **Lot 6 en ligne (build 159)** : `aires_volumes_lot6.md`. Chapitre complet.
 > **Fil conducteur** : mesurer, c'est compter des unités (des centimètres, des carrés, des cubes). Une formule sert à compter plus vite. Ensuite, presque tout s'écrit « aire de la base × hauteur ».
 > **Prérequis** : multiplier des décimaux, remplacer une lettre par un nombre. En 4e et en 3e : rapport k (p16), Pythagore.
 
