@@ -46,7 +46,7 @@ Object.assign(AireKit, {
       alt: `Parallélogramme. Base : ${t(b)}. Hauteur : ${t(h)}.${o.side ? ` Autre côté : ${t(c)}.` : ''}` });
   },
   // Relance un tirage tant qu'un texte manque de place
-  _fit(make) { for (let i = 0; i < 60; i++) { const q = make(); if (q && !(q.figure && q.figure.geo.tight)) return q; } return make(); },
+  _fit(make) { for (let i = 0; i < 400; i++) { const q = make(); if (q && !(q.figure && q.figure.geo.tight)) return q; } return make(); },
   _rot() { return this._p([0, 0, 0, 180, 90, -90, 20, -25, 155]); },
   _kind() { return this._p(['in', 'in', 'in', 'in', 'in', 'out', 'out', 'out', 'right', 'right']); },
   _tri(k = this._kind()) { for (;;) { const [x0, h, c] = this._p(this.TRIP), b = k === 'right' ? x0 : k === 'in' ? this._int(Math.ceil(x0 + h / 3), Math.ceil(x0 + 1.4 * h)) : this._int(Math.ceil(h / 2), Math.ceil(1.6 * h)), x = k === 'right' ? 0 : k === 'in' ? x0 : -x0; if (new Set([b, h, c]).size < 3 || b < 2 || b > 26 || (k === 'out' && x0 > 1.2 * b)) continue; return { b, h, c, x, k }; } },
