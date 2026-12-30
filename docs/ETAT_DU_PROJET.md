@@ -1,6 +1,8 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 151 (30/12/2026). Tests : `node tests/run.js` → OK (4395 vérifications) ; plus rapide, mêmes vérifications en 4 parties : `node tests/parallele.js`. **Dernier chapitre terminé : Statistiques** (17 leçons). **Chapitre en cours : Probabilités** (19 leçons, 5 lots : `docs/contenu/probabilites_decoupage.md`, validé le 30/12/2026). Lots 1 à 4 en ligne ; **lot 5 (brevet, fiche mémo, évaluation de 3e) : attendre l'accord du propriétaire**. Message de reprise : `docs/PROMPT_REPRISE.md`.
+Dernière mise à jour : build 152 (30/12/2026). Tests : `node tests/run.js` → OK (4419 vérifications) ; plus rapide, mêmes vérifications en 4 parties : `node tests/parallele.js`. **Dernier chapitre terminé : Probabilités** (19 leçons, `docs/contenu/probabilites_decoupage.md`). **Chapitre suivant : à choisir par le propriétaire.** Message de reprise : `docs/PROMPT_REPRISE.md`.
+
+**Probabilités, lot 5 (build 152)** : pb17 (3e, facultative), pb18 et pb19 (brevet), fiche mémo `pbm`, évaluation de 3e, `evalTop` retiré. Fichiers : `2-proba3b.js` (modèles), `2-course-proba3b.js` (cours). **Piège trouvé** : dans un exercice en étapes, le clavier peut faire replier l'énoncé long (`UI.squeeze`) ; en pb3, pb7, pb9, pb10 et pb12, l'exercice 2 est passé en réponses à choisir. Les autres chapitres n'ont pas été contrôlés sur ce point. Notes : `docs/contenu/probabilites_lot5.md`.
 
 **Probabilités, lot 4 (build 151)** : pb12 à pb16 (3e), jeu « La course des sommes », lexique (tableau à double entrée, simulation), étoile « Expérience » gagnée avec pb15 (`CONFIG.METHODS.EXTRA`). Dessins : `ProbaKit.dbl` (double entrée), `freqs` (courbe de fréquence), `scr` (blocs Scratch). Fichiers : `2-proba3.js` (modèles), `2-course-proba3.js` (cours) ; `2-simulation-lesson.js` supprimé (repris dans pb15). Notes : `docs/contenu/probabilites_lot4.md`.
 
@@ -8,7 +10,7 @@ Dernière mise à jour : build 151 (30/12/2026). Tests : `node tests/run.js` →
 
 **Probabilités, lot 2 (build 149)** : pb4 à pb7 (5e), jeu « Compose le sac », évaluation de 5e (10 questions), lexique (expérience aléatoire, issue, évènement, équiprobabilité). Fichiers : `2-proba5.js` (modèles), `2-course-proba5.js` (cours). Notes : `docs/contenu/probabilites_lot2.md`. 
 
-**Probabilités, lot 3 (build 150)** : pb8 à pb10 (4e), pb11 (4e, facultative), évaluation de 4e (10 questions), lexique (évènement contraire). Fichiers : `2-proba4.js` (modèles), `2-course-proba4.js` (cours). Notes : `docs/contenu/probabilites_lot3.md`. En attendant l'évaluation de 3e (lot 5), un élève de 3e reçoit celle de 4e : au lot 5, remplacer `CHAPTERS.proba.evalByGrade[4]` et retirer `evalTop`.
+**Probabilités, lot 3 (build 150)** : pb8 à pb10 (4e), pb11 (4e, facultative), évaluation de 4e (10 questions), lexique (évènement contraire). Fichiers : `2-proba4.js` (modèles), `2-course-proba4.js` (cours). Notes : `docs/contenu/probabilites_lot3.md`.
 
 **À savoir avant d'écrire un lot** (leçons tirées des Fonctions) : réponses courtes, sans « A(x) = » devant (sinon coupées à 360 px) ; pas de données inutiles à côté d'un graphique, l'écran déborde ; un tarif ou une série par ligne ; dans un exercice en étapes, `long` = énoncé sans la question finale ; une leçon facultative garde ses modèles hors de `KINDS` et de l'évaluation ; tableau de tableur : `FoncKit.sheet(lignes, 'B2')` ; vérification des écrans : partir de `outils/verif/fonctions.js` ; lancer tests et vérifications en parallèle.
 
