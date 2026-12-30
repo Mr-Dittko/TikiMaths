@@ -53,3 +53,15 @@ const CornerGames = {
   },
   help: { par: 'Choisis deux points : ce sera un côté. Refais le même déplacement à partir du troisième point.', rec: 'Cherche d’abord l’angle droit formé par les trois points.', los: 'Cherche d’abord deux côtés de même longueur, avec un sommet commun.', car: 'Cherche d’abord deux côtés égaux qui forment un angle droit.' }
 };
+
+/* ===== 2 · DATA JEU « ÉGAUX OU PAS ? » (4e) : deux triangles codés, choisir le cas d'égalité ou « on ne peut pas savoir » ; un contre-exemple apparaît ensuite. Aucun DOM ===== */
+const TwinGames = {
+  CASES: ['sss', 'sas', 'asa', 'no'],
+  // Une manche par codage ; les deux codages qui ne suffisent pas y sont toujours
+  rounds() { let l; do l = LitKit._mix(CONFIG.ANG_GAMES.TWINS); while (!['sss', 'sas', 'asa'].includes(l[0])); return l.map(c => ({ c, fig: AngKit._twins(c, { bh: 112 }).f })); },
+  answer(t) { return AngKit.CASE[t.c] ? t.c : 'no'; },
+  label(k) { return AngKit.CASE[k]; },
+  check(t, k) { const ok = k === this.answer(t); return { ok, why: ok ? (k === 'no' ? AngKit.WHY[t.c] : `Ces triangles sont égaux. ${AngKit.WHY[t.c]}`) : k === 'no' ? 'Regarde encore : ce codage suffit.' : t.c === 'aaa' ? 'Aucune longueur n’est codée.' : t.c === 'ssa' && k === 'sas' ? 'Regarde bien l’angle : est-il formé par les deux côtés codés ?' : 'Compte les côtés codés, puis les angles codés.' }; },
+  // Deux triangles différents qui ont pourtant ce codage
+  counter(t) { return t.c === 'aaa' ? { fig: AngKit.small(), text: 'La preuve : ABC et AMN ont les mêmes angles, mais pas la même taille.' } : t.c === 'ssa' ? { fig: AngKit.swing(), text: 'La preuve : BC = BD et l’angle A est commun, mais ABC et ABD sont différents.' } : null; }
+};

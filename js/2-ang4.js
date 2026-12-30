@@ -105,7 +105,7 @@ Object.assign(AngKit, {
   P18: { d: 'Si les diagonales ont le même milieu, alors c’est un parallélogramme.', s: 'Si les côtés opposés sont égaux deux à deux, alors c’est un parallélogramme.', D: 'Si c’est un parallélogramme, alors ses diagonales ont le même milieu.', S: 'Si c’est un parallélogramme, alors ses côtés opposés sont égaux deux à deux.' },
   d18() {
     const n = this._names(4), [A, B, C, D] = n, k = this._p(['d', 's', 'D', 'S']), N = n.join(''), P = this.P18, a = this._int(4, 19), b = a + this._int(2, 5), T = { d: `Je sais que [${A}${C}] et [${B}${D}] ont le même milieu. Je veux prouver que ${N} est un parallélogramme.`, s: `Je sais que ${A}${B} = ${C}${D} = ${a} cm et ${B}${C} = ${A}${D} = ${b} cm. Je veux prouver que ${N}, non croisé, est un parallélogramme.`, D: `Je sais que ${N} est un parallélogramme de centre O. Je veux prouver que O${A} = O${C}.`, S: `Je sais que ${N} est un parallélogramme. Je veux prouver que ${A}${B} = ${C}${D}.` };
-    return LitKit._q(`${T[k]} Quelle propriété dois-je utiliser ?`, P[k], Object.keys(P).filter(x => x !== k).map(x => P[x]), k === 'd' || k === 's' ? 'Ce que je sais vient après « si », ce que je prouve après « alors ».' : 'Je sais déjà que c’est un parallélogramme : c’est écrit après « si ».');
+    return LitKit._q(`${T[k]} Quelle propriété utiliser ?`, P[k], Object.keys(P).filter(x => x !== k).map(x => P[x]), k === 'd' || k === 's' ? 'Ce que je sais vient après « si », ce que je prouve après « alors ».' : 'Je sais déjà que c’est un parallélogramme : c’est écrit après « si ».');
   },
   e18() {
     const n = this._names(4), [A, B, C, D] = n, a = this._int(4, 25), b = a + this._p([-2, 2, 3, 5]), k = Math.random() < 0.5;

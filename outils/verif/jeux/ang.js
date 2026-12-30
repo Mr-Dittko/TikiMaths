@@ -19,3 +19,9 @@ module.exports.push(async({p,look,click,bad})=>{
   for(let s=0;s<N;s++){await look('sommet-'+s);for(let k=0;k<3;k++){await tap(s,false);await look('sommet-faux'+s+k)}if(!await click('Aide'))bad.push('sommet : pas d’aide');await look('sommet-aide'+s);await tap(s,true);await look('sommet-ok'+s);if(!(await click('Manche suivante')||await click('Terminer'))){bad.push('sommet bloqué');break}}
   await look('sommet-fin');if(!await p.evaluate(()=>state.chapters.ang.manip.m2))bad.push('sommet non gagné')}
 });
+module.exports.push(async({p,look,click,bad})=>{
+  // « Égaux ou pas ? » (4e) : les trois mauvaises réponses, puis la bonne, à chaque manche
+  for(let r=0;r<10;r++){await p.evaluate(()=>{state.chapters.ang.manip={};if(!window.__d){window.__d=TwinGames.rounds;TwinGames.rounds=()=>window.__t=window.__d.call(TwinGames)}UI.go('manipAngTwins','ang',3)});const N=await p.evaluate(()=>__t.length);
+  for(let s=0;s<N;s++){await look('egaux-'+s);const g=await p.evaluate(s=>TwinGames.CASES.indexOf(TwinGames.answer(__t[s])),s);for(let k=0;k<4;k++)if(k!==g){await p.locator('#app .choice').nth(k).click();await look('egaux-faux'+s+k)}await p.locator('#app .choice').nth(g).click();await look('egaux-ok'+s);if(!(await click('Manche suivante')||await click('Terminer'))){bad.push('egaux bloqué');break}}
+  await look('egaux-fin');if(!await p.evaluate(()=>state.chapters.ang.manip.m3))bad.push('egaux non gagné')}
+});

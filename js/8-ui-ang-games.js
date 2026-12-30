@@ -65,3 +65,22 @@ UI.screens.manipAngCorner = function (id, idx) {
   };
   draw();
 };
+
+/* ===== 8 · UI JEU « ÉGAUX OU PAS ? » (4e) : choisir le cas d'égalité. Règles : 2-ang-games.js ===== */
+UI.screens.manipAngTwins = function (id, idx) {
+  const h = UI.h, G = TwinGames, game = UI.fracGame(id, idx), T = s => AngKit.tie(s), R = G.rounds();
+  let won = 0, end = null, wrong = [];
+  const next = () => { if (won + 1 >= R.length) return game.win('Tu connais les cas d’égalité\u00a0!'); won++; end = null; wrong = []; draw(); };
+  const draw = () => {
+    const t = R[won], done = end && end.ok, c = done && G.counter(t);
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manche ${won + 1} / ${R.length}` }),
+      c ? null : h('p', { class: 'prompt', text: 'Quel codage prouve que ces triangles sont égaux\u00a0?' }),
+      UI.figure(c ? c.fig : t.fig),
+      done ? null : h('div', { class: 'choices long' }, G.CASES.map(k => h('button', { class: 'choice' + (wrong.includes(k) ? ' wrong' : ''), disabled: wrong.includes(k), text: G.label(k), onclick: () => { end = G.check(t, k); if (!end.ok) wrong.push(k); draw(); } }))),
+      end ? h('p', { class: 'msg ' + (done ? 'ok' : 'ko'), role: 'status', text: T((done ? '✅ ' : '❌ ') + end.why) }) : null,
+      c ? h('p', { text: T(c.text) }) : null,
+      done ? h('button', { class: 'btn big', text: won + 1 >= R.length ? 'Terminer' : 'Manche suivante', onclick: next }) : null));
+  };
+  draw();
+};
