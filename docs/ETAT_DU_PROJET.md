@@ -1,8 +1,10 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 145 (30/12/2026). Tests : `node tests/run.js` → OK (4195 vérifications). **Dernier chapitre terminé : Fonctions**. **Chapitre en cours : Statistiques**, découpage validé le 30/12/2026 (`docs/contenu/statistiques_decoupage.md`) : 17 leçons, 4 lots. **Lots 1 et 2 en ligne (st1 à st10). À faire après accord : lot 3 (st11 à st15)**. Message de reprise : `docs/PROMPT_REPRISE.md`.
+Dernière mise à jour : build 146 (30/12/2026). Tests : `node tests/run.js` → OK (4234 vérifications). **Dernier chapitre terminé : Fonctions**. **Chapitre en cours : Statistiques**, découpage validé le 30/12/2026 (`docs/contenu/statistiques_decoupage.md`) : 17 leçons, 4 lots. **Lots 1 à 3 en ligne (st1 à st15). À faire après accord : lot 4 (st16, st17, fiche mémo, évaluation de 3e)**. Message de reprise : `docs/PROMPT_REPRISE.md`.
 
 **À savoir avant d'écrire un lot** (leçons tirées des Fonctions) : réponses courtes, sans « A(x) = » devant (sinon coupées à 360 px) ; pas de données inutiles à côté d'un graphique, l'écran déborde ; un tarif ou une série par ligne ; dans un exercice en étapes, `long` = énoncé sans la question finale ; une leçon facultative garde ses modèles hors de `KINDS` et de l'évaluation ; tableau de tableur : `FoncKit.sheet(lignes, 'B2')` ; vérification des écrans : partir de `outils/verif/fonctions.js` ; lancer tests et vérifications en parallèle.
+
+**Statistiques, lot 3 (build 146)** : st11 à st15 (3e, st15 facultative), jeu « Quelle série ? », 2 fiches de lexique (étendue, histogramme), dessins `hist` et `boxp`. Fichiers : `2-stat3.js`, `2-course-stat3.js`. Notes : `docs/contenu/statistiques_lot3.md`.
 
 **Statistiques, lot 2 (build 145)** : st6 à st10 (4e), jeu « Trouve le milieu », évaluation de 4e, 2 fiches de lexique. En attendant l'évaluation de 3e (lot 4), un élève de 3e passe celle de 4e (`evalTop: 3`). Fichiers : `2-stat4.js`, `2-course-stat4.js`. Notes : `docs/contenu/statistiques_lot2.md`.
 

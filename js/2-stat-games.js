@@ -28,5 +28,9 @@ const StatGames = {
   },
   // Rangs (à partir de 0) des cartes du milieu
   center(t) { return t.odd ? [(t.n - 1) / 2] : [t.n / 2 - 1, t.n / 2]; },
-  whyMid(t) { const h = Math.floor(t.n / 2), v = StatKit._v(t.m); return t.odd ? `${t.n} cartes : ${h} avant, ${h} après. La médiane est ${v}.` : `Les deux cartes du milieu sont ${t.a[h - 1]} et ${t.a[h]} : (${t.a[h - 1]} + ${t.a[h]}) ÷ 2 = ${v}. La médiane est ${v}.`; }
+  whyMid(t) { const h = Math.floor(t.n / 2), v = StatKit._v(t.m); return t.odd ? `${t.n} cartes : ${h} avant, ${h} après. La médiane est ${v}.` : `Les deux cartes du milieu sont ${t.a[h - 1]} et ${t.a[h]} : (${t.a[h - 1]} + ${t.a[h]}) ÷ 2 = ${v}. La médiane est ${v}.`; },
+  // « Quelle série ? » (3e) : une seule des 4 séries a la moyenne et l'étendue annoncées ; les autres n'ont que la bonne moyenne, que la bonne étendue, ou aucune des deux
+  which(i) { const n = CONFIG.STAT_GAMES.WHICH[i] || 5, o = StatKit._which(n), L = LitKit._mix([0, 1, 2, 3]); return { n, m: o.m, e: o.e, L: L.map(k => o.L[k]), right: L.indexOf(0) }; },
+  // Moyenne et étendue d'une série, calculs écrits
+  about(l) { const s = StatKit._sum(l), M = Math.max(...l), m = Math.min(...l); return { m: s / l.length, e: M - m, t: [`Moyenne : ${s} ÷ ${l.length} = ${StatKit._v(s / l.length)}`, `Étendue : ${M} − ${m} = ${M - m}`] }; }
 };

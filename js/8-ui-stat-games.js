@@ -48,3 +48,19 @@ UI.screens.manipStatMid = function (id, idx) {
   };
   draw();
 };
+
+// « Quelle série ? » : toucher la série qui a la moyenne et l'étendue annoncées ; une erreur montre les calculs de la série touchée
+UI.screens.manipStatWhich = function (id, idx) {
+  const h = UI.h, G = StatGames, C = CONFIG.STAT_GAMES, game = UI.fracGame(id, idx), T = s => StatKit.tie(s), say = (cls, head, l) => h('p', { class: 'msg ' + cls, role: 'status' }, head, G.about(l).t.map(x => [h('br'), T(x)]));
+  let won = 0, t = G.which(0), pick = null;
+  const draw = () => {
+    const ok = pick === t.right, done = pick !== null;
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manches réussies : ${won} / ${C.ROUNDS}` }), h('p', { class: 'prompt', text: T(`Une série a pour moyenne ${t.m} et pour étendue ${t.e}. Touche-la.`) }),
+      h('div', { class: 'choices', role: 'group' }, t.L.map((l, i) => h('button', { class: 'choice' + (done && i === t.right ? ' ok' : done && i === pick ? ' ko' : ''), disabled: done, text: T(l.join(' ; ')), onclick: () => { pick = i; if (i === t.right) won++; draw(); } }))),
+      done ? say(ok ? 'ok' : 'ko', ok ? '✅ C’est la bonne série.' : '❌ La série touchée ne convient pas.', t.L[pick]) : null,
+      done && !ok ? say('ok', 'La bonne série :', t.L[t.right]) : null,
+      done ? h('button', { class: 'btn big', text: !ok ? 'Nouvel essai' : won >= C.ROUNDS ? 'Terminer' : 'Manche suivante', onclick: () => { if (won >= C.ROUNDS) return game.win('Tu sais décrire une série avec sa moyenne et son étendue !'); t = G.which(won); pick = null; draw(); } }) : null));
+  };
+  draw();
+};

@@ -351,7 +351,7 @@ UI.writeExo = function (q, subs, unlock) {
       fr = UI.fracInput(cur.answer, check);
       inputs.append(h('div', { class: 'answer-row has-frin' }, fr.el), go);
     } else {
-      inputs.append(h('div', { class: 'choices' + (cur.choices.every(t => String(t).length <= 16) ? ' short' : ''), role: 'group' }, cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => done(n === cur.right) }))));
+      inputs.append(h('div', { class: 'choices' + (cur.choices.every(t => String(t).length <= 16 && !/^=?[A-Z]{4}/.test(t)) ? ' short' : ''), role: 'group' }, cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => done(n === cur.right) }))));
     }
     zone.replaceChildren(inputs, fb);
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit);

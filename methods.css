@@ -578,3 +578,4 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .stfig .pc { fill:none; stroke:var(--muted); stroke-width:1.5; }
 .mcards { display:flex; justify-content:center; gap:3px; margin:4px 0 12px; } .mcards > * { flex:1 1 44px; min-width:44px; max-width:56px; height:56px; padding:0; display:flex; align-items:center; justify-content:center; border:2px solid var(--line); border-radius:10px; background:var(--card); color:inherit; font:inherit; font-size:1.2rem; font-weight:700; }
 .mcards .gone { border-style:dashed; background:none; } .mcards button { border-color:var(--accent); } .mcards .on { background:var(--okbg); border-color:var(--accent); border-width:3px; }
+.stfig .hs { stroke:var(--card); stroke-width:1.5; } .stfig .bw { fill:none; stroke:var(--accent); stroke-width:2.5; } .stfig .bx { fill:var(--okbg); stroke:var(--accent); stroke-width:2.5; } .stfig .bm { stroke:var(--accent); stroke-width:4; }

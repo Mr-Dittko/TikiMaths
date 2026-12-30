@@ -9,7 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
-    if (bar.stbars || bar.pie) return StatKit.figText(bar);
+    if (bar.stbars || bar.pie || bar.hist || bar.boxp) return StatKit.figText(bar);
     if (bar.cut || (bar.graph && (bar.graph.curves || bar.graph.names))) return FoncKit.figText(bar);
     if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => g.marks ? `Droite passant par l’origine et par un point : abscisse ${g.guide[0]}, ordonnée ${g.guide[1]}.` : `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
     if (bar.sim) { const s = bar.sim, name = s.shape === 'tri' ? 'triangle' : 'rectangle'; return `Deux ${name}s : au départ ${s.from.join(' et ')}, à l’arrivée ${s.to.map(x => (x === '?' ? 'une longueur à trouver' : x)).join(' et ')}. Opération : ${s.op}.${s.no ? ' Barré : la forme est déformée.' : ''}`; }
@@ -187,6 +187,8 @@ Object.assign(UI, {
     if (bar.scale) return this.methodScaleHtml(bar);
     if (bar.graph || bar.graphs) return this.methodGraphHtml(bar);
     if (bar.stbars) return this.statBarsHtml(bar.stbars);
+    if (bar.hist) return this.statHistHtml(bar.hist);
+    if (bar.boxp) return this.statBoxHtml(bar.boxp);
     if (bar.pie) return this.statPieHtml(bar.pie);
     if (bar.cut) return this.methodCutHtml(bar.cut);
     if (bar.sim) return this.methodSimHtml(bar);
@@ -290,6 +292,20 @@ Object.assign(UI, {
     const bars = b.items.map(([name, v], i) => { const r = Math.min(3, H - B - y(v)); return `${v ? `<path class="br" d="M${x(i) - bw / 2} ${y(0)}V${y(v) + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${y(0)}z"/>` : ''}<text x="${x(i)}" y="${H - B + 15}" text-anchor="middle">${name}</text>`; }).join('');
     const guide = b.guide === undefined ? '' : `<path class="gd" d="M${x(b.guide) + bw / 2} ${y(b.items[b.guide][1])}H${L}"/>`;
     return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${grid}${bars}<path class="ax" d="M${L} ${T}V${y(0)}H${W - R}"/>${guide}<text class="nm" x="2" y="12">${b.yl}</text><text class="nm" x="${W - R}" y="${H - 5}" text-anchor="end">${b.xl}</text></svg></div>`;
+  },
+  // Histogramme : classes de même largeur, rectangles collés, bornes écrites sous l'axe
+  statHistHtml(b) {
+    const W = 300, H = 188, L = 34, B = 38, T = 22, R = 14, n = b.vals.length, w = (W - L - R) / n, f = v => Math.round(v * 10) / 10, y = v => f(H - B - v / b.ymax * (H - B - T)), x = i => f(L + i * w);
+    const grid = Array.from({ length: Math.round(b.ymax / b.my) + 1 }, (_, i) => i * b.my).map(v => { const big = v % b.ys === 0; return `<line class="gr${big ? '' : ' grm'}" x1="${L}" y1="${y(v)}" x2="${W - R}" y2="${y(v)}"/>${big ? `<text x="${L - 7}" y="${y(v) + 5}" text-anchor="end">${v}</text>` : ''}`; }).join('');
+    const bars = b.vals.map((v, i) => `<rect class="br hs" x="${x(i)}" y="${y(v)}" width="${f(w)}" height="${f(y(0) - y(v))}"/>`).join(''), ends = Array.from({ length: n + 1 }, (_, i) => `<line class="tk" x1="${x(i)}" y1="${y(0)}" x2="${x(i)}" y2="${y(0) + 5}"/><text x="${x(i)}" y="${H - B + 18}" text-anchor="middle">${StatKit._v(b.from + i * b.w)}</text>`).join('');
+    return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${grid}${bars}<path class="ax" d="M${L} ${T}V${y(0)}H${W - R}"/>${ends}<text class="nm" x="2" y="12">Effectif</text><text class="nm" x="${W - R}" y="${H - 3}" text-anchor="end">${b.xl}</text></svg></div>`;
+  },
+  // Boîtes à moustaches au-dessus d'un axe gradué : une ligne par série, son nom à gauche
+  statBoxHtml(b) {
+    const W = 300, L = b.items.length > 1 ? 30 : 14, R = 14, row = 44, H = b.items.length * row + 36, f = v => Math.round(v * 10) / 10, x = v => f(L + (v - b.from) / (b.to - b.from) * (W - L - R)), Y = H - 28, k = Math.round((b.to - b.from) / b.my);
+    const axis = Array.from({ length: k + 1 }, (_, i) => b.from + i * b.my).map(v => { const big = (v - b.from) % b.ls === 0; return `${big ? `<line class="gr" x1="${x(v)}" y1="4" x2="${x(v)}" y2="${Y}"/>` : ''}<line class="tk" x1="${x(v)}" y1="${Y}" x2="${x(v)}" y2="${Y + (big ? 7 : 4)}"/>${big ? `<text x="${x(v)}" y="${Y + 21}" text-anchor="middle">${v}</text>` : ''}`; }).join('');
+    const box = b.items.map(([n, q], i) => { const c = i * row + 24, [a, q1, m, q3, z] = q.map(x); return `${n ? `<text class="nm" x="4" y="${c + 5}">${n}</text>` : ''}<path class="bw" d="M${a} ${c}H${q1}M${q3} ${c}H${z}M${a} ${c - 8}V${c + 8}M${z} ${c - 8}V${c + 8}"/><rect class="bx" x="${q1}" y="${c - 14}" width="${f(q3 - q1)}" height="28"/><path class="bm" d="M${m} ${c - 14}V${c + 14}"/>`; }).join('');
+    return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${axis}<path class="ax" d="M${L} ${Y}H${W - R}"/>${box}</svg></div>`;
   },
   // Diagramme circulaire : le nom de chaque part est écrit à côté (jamais la couleur seule)
   statPieHtml(p) {
