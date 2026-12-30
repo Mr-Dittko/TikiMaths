@@ -1,4 +1,4 @@
-// Chapitre Probabilités : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/probabilites.js [dossier de captures] [largeur] [hauteur] [l1 à l7 = une leçon, x = écrans, lexique et fiche de méthode, j = « Place l’évènement », b = « Compose le sac », y = séries et tests, e = évaluation ; à lancer en parallèle] [classe]
+// Chapitre Probabilités : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/probabilites.js [dossier de captures] [largeur] [hauteur] [l1 à l11 = une leçon, x = écrans, lexique et fiche de méthode, j = « Place l’évènement », b = « Compose le sac », y = séries et tests, e = évaluation ; à lancer en parallèle] [classe]
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..'),out=process.argv[2],W=+process.argv[3]||360,Hh=+process.argv[4]||740,lot=process.argv[5],GR=+process.argv[6]||1;
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
@@ -31,7 +31,7 @@ for(const l of (lot&&!/^l\d+/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPT
 if(!lot||lot==='x'){
  for(const g of [1,2,3,4])for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','proba'],'chapitre'],[['cours','proba'],'cours'],[['manip','proba'],'manip'],[['serie','proba'],'serie'],[['train'],'reviser'],[['home'],'accueil'],[['lexique',{}],'lexique']]){await p.evaluate(([a,g])=>{state.settings.grade=g;state.lastChapter='proba';state.chapters.proba.course={pb1:true};UI.go(...a)},[a,g]);await look(nm+g)}
  for(const g of [1,3,4])for(let r=0;r<4;r++){await p.evaluate(g=>{state.settings.grade=g;UI._methodTab={proba:'train'};UI.go('method','proba')},g);await look('methode'+g)}
- for(const w of ['probabilité','hasard','expérience aléatoire','issue','évènement','équiprobabilité','fréquence']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
+ for(const w of ['probabilité','hasard','expérience aléatoire','issue','évènement','équiprobabilité','fréquence','évènement contraire']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
  await p.evaluate(()=>UI.go('lexique',{theme:LEXICON_THEMES.length-1}));await look('lexique-theme')}
 // Jeu : segment touché à l'écran (vrai toucher), flèches, une erreur, puis jusqu'à la victoire
 if(!lot||lot==='j'){for(let r=0;r<8;r++){await p.evaluate(()=>{state.chapters.proba.manip={};if(!window.__o){window.__o=ProbaGames.situation;ProbaGames.situation=(...a)=>window.__s=window.__o.apply(ProbaGames,a)}UI.go('manipProbaPlace','proba',0)});let end=false;
@@ -51,6 +51,6 @@ if(!lot||lot==='b'){for(let r=0;r<8;r++){await p.evaluate(()=>{state.chapters.pr
   if(!await p.evaluate(()=>state.chapters.proba.manip.m1))bad.push('sac non gagné')}}
 if(!lot||lot==='e'){for(let r=0;r<12;r++){await p.evaluate(r=>{state.settings.grade=1+r%4;UI.go('evalIntro','proba')},r);await look('eval-intro'+(1+r%4));await click('Commencer');for(let s=0;s<10;s++){await look('eval-q'+(s+1));if(!await choose(r+s)){bad.push('évaluation bloquée');break}await look('eval-r'+(s+1));if(!(await click('Question suivante')||await click('Suivant')||await click('Suivante')||await click('Terminer')||await click('Voir')))break}n++}}
 if(!lot||lot==='y'){
- for(let r=0;r<14;r++){await p.evaluate(()=>UI.launch({serie:{id:'proba',lids:CHAPTERS.proba.course.filter(x=>x.level==='5e').map(x=>x.id)},back:()=>UI.go('home')}));for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r))break;await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
- for(const l of IDS.slice(3))for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','proba',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}}
+ for(let r=0;r<14;r++){await p.evaluate(()=>UI.launch({serie:{id:'proba',lids:CHAPTERS.proba.course.filter(x=>x.level==='4e').map(x=>x.id)},back:()=>UI.go('home')}));for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r))break;await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
+ for(const l of IDS.slice(7))for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','proba',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}}
 console.log(`${lot||'tout'} : ${n} écrans, ${bad.length} défaut(s)`,[...new Set(bad)].slice(0,25),errs.slice(0,3));await b.close();srv.close()})();

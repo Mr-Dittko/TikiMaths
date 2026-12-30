@@ -9,7 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
-    if (bar.pscale || bar.bag || bar.wheel || bar.pcards) return ProbaKit.figText(bar);
+    if (bar.pscale || bar.bag || bar.wheel || bar.pcards || bar.target || bar.venn) return ProbaKit.figText(bar);
     if (bar.stbars || bar.pie || bar.hist || bar.boxp) return StatKit.figText(bar);
     if (bar.cut || (bar.graph && (bar.graph.curves || bar.graph.names))) return FoncKit.figText(bar);
     if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => g.marks ? `Droite passant par l’origine et par un point : abscisse ${g.guide[0]}, ordonnée ${g.guide[1]}.` : `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
@@ -191,6 +191,8 @@ Object.assign(UI, {
     if (bar.bag) return this.probaBagHtml(bar.bag);
     if (bar.wheel) return this.probaWheelHtml(bar.wheel);
     if (bar.pcards) return this.probaCardsHtml(bar.pcards);
+    if (bar.target) return this.probaTargetHtml(bar.target);
+    if (bar.venn) return this.probaVennHtml(bar.venn);
     if (bar.stbars) return this.statBarsHtml(bar.stbars);
     if (bar.hist) return this.statHistHtml(bar.hist);
     if (bar.boxp) return this.statBoxHtml(bar.boxp);
@@ -349,6 +351,19 @@ Object.assign(UI, {
     const n = o.l.length, W = 300, c = n > 7 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / c), s = 42;
     const t = o.l.map((l, i) => { const r = Math.floor(i / c), len = Math.min(c, n - r * c), x = W / 2 + (i % c - (len - 1) / 2) * s, y = 4 + r * 50; return `<rect class="pcd${o.on.includes(i) ? ' on' : ''}" x="${x - 18}" y="${y}" width="36" height="44" rx="6"/><text class="pcl" x="${x}" y="${y + 29}" text-anchor="middle">${l}</text>`; }).join('');
     return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${rows * 50 + 2}">${t}</svg></div>`;
+  },
+  // Cible : quadrillée (c, r, on), rectangulaire (W, H, w, h) ou ronde (R, r) ; longueurs en cm
+  probaTargetHtml(o) {
+    const V = 300, m = V / 2, wrap = (h, s) => `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${V} ${h}">${s}</svg></div>`, T = (x, y, t, a = 'middle') => `<text class="pv" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`, L = (x, y, X, Y) => `<path class="tgl" d="M${x} ${y}L${X} ${Y}"/>`;
+    if (o.on) { const s = Math.min(34, Math.floor(150 / o.r)), x0 = m - o.c * s / 2; return wrap(o.r * s + 4, Array.from({ length: o.c * o.r }, (_, i) => `<rect class="tgc${o.on.includes(i) ? ' on' : ''}" x="${x0 + (i % o.c) * s}" y="${2 + Math.floor(i / o.c) * s}" width="${s}" height="${s}"/>`).join('')); }
+    if (o.R) { const R = 64, r = R * o.r / o.R, y = R + 3; return wrap(2 * R + 6, `<circle class="tgc" cx="${m}" cy="${y}" r="${R}"/><circle class="tgc on" cx="${m}" cy="${y}" r="${r}"/>${L(m, y, m + R * 0.8, y - R * 0.6)}${T(m + R * 0.8 + 6, y - R * 0.6, `${o.R} cm`, 'start')}${L(m, y, m - r, y)}<path class="tgd" d="M${m - r} ${y}L${m - R} ${y}"/>${T(m - R - 6, y + 5, `${o.r} cm`, 'end')}`); }
+    const k = Math.min(190 / o.W, 116 / o.H), W = o.W * k, H = o.H * k, w = o.w * k, h = o.h * k, x = m - W / 2, X = m - w / 2, Y = 2 + (H - h) / 2, big = w >= 62 && h >= 22;   // la dimension de la zone est écrite dedans, ou juste dessous
+    return wrap(H + 24, `<rect class="tgc" x="${x}" y="2" width="${W}" height="${H}"/><rect class="tgc on" x="${X}" y="${Y}" width="${w}" height="${h}"/>${T(m, big ? Y + h / 2 + 5 : Math.min(Y + h + 16, H - 3), `${o.w} × ${o.h}`)}${T(m, H + 19, `${o.W} cm`)}${T(x - 6, 2 + H / 2 + 5, `${o.H} cm`, 'end')}`);
+  },
+  // Deux évènements A et B : issues de A seul, communes, de B seul, puis les autres à l'extérieur
+  probaVennHtml(o) {
+    const col = (l, x) => { const two = l.length > 3, c = two ? Math.ceil(l.length / 2) : l.length; return l.map((v, i) => `<text class="nm" x="${x + (two ? (i < c ? -11 : 11) : 0)}" y="${77 + ((two ? i % c : i) - (c - 1) / 2) * 22}" text-anchor="middle">${v}</text>`).join(''); };
+    return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 300 172"><rect class="tgc" x="22" y="2" width="256" height="168" rx="10"/><circle class="vna" cx="117" cy="72" r="58"/><circle class="vnb" cx="183" cy="72" r="58"/><text class="pcl" x="48" y="34" text-anchor="middle">A</text><text class="pcl" x="252" y="34" text-anchor="middle">B</text>${col(o.a, 90)}${col(o.ab, 150)}${col(o.b, 210)}${o.o.map((v, i) => `<text class="nm" x="${150 + (i - (o.o.length - 1) / 2) * 28}" y="156" text-anchor="middle">${v}</text>`).join('')}</svg></div>`;
   },
   methodGraphHtml(bar) {
     const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = two ? 26 : 36, B = two ? 20 : 38, T = two ? 6 : 22, R = 8;

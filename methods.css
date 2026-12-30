@@ -587,6 +587,8 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .pltap { display:block; min-height:96px; padding:4px 0; border:2px dashed var(--accent); border-radius:14px; touch-action:manipulation; } .pltap .mbar { margin:0; }
 .plbtns { display:grid; grid-template-columns:56px 1fr 56px; gap:8px; margin:10px 0; } .plbtns .btn { margin:0; min-height:48px; padding:6px; }
 .stfig .pcd { fill:var(--card); stroke:var(--muted); stroke-width:1.5; } .stfig .pcd.on { fill:var(--okbg); stroke:var(--accent); stroke-width:3; } .mgraph.stfig .pcl { font-size:20px; font-weight:700; fill:var(--ink, currentColor); }
+.stfig .tgc { fill:var(--card); stroke:var(--muted); stroke-width:1.5; } .stfig .tgc.on { fill:var(--st1); } .mgraph.stfig circle.tgc { fill:var(--card); stroke:var(--muted); } .mgraph.stfig circle.tgc.on { fill:var(--st1); } .stfig .tgl { stroke:var(--ink, currentColor); stroke-width:2.5; } .stfig .tgd { stroke:var(--ink, currentColor); stroke-width:1.5; stroke-dasharray:4 4; }
+.mgraph.stfig circle.vna, .mgraph.stfig circle.vnb { fill:var(--accent); fill-opacity:.12; stroke:var(--accent); stroke-width:2.5; } .mgraph.stfig circle.vnb { stroke-dasharray:7 4; }
 .pbag { display:grid; justify-content:center; gap:6px; margin:10px 0; padding:8px; border:2px dashed var(--muted); border-radius:18px; } .pbag button, .pbag span { width:46px; height:46px; padding:0; border:2px solid var(--line); border-radius:50%; font:inherit; font-weight:700; font-size:1.1rem; color:#fff; display:flex; align-items:center; justify-content:center; }
 .pbag .cb { background:#1d5fbf; } .pbag .cr { background:#c62828; } .pbag .cj { background:#f4c430; color:#2b2000; }
 .pllist { list-style:none; margin:6px 0; padding:0; line-height:1.35; }

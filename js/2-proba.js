@@ -29,6 +29,7 @@ const ProbaKit = {
   // Roue : une lettre par secteur ; win : lettre des secteurs colorés
   wheel(letters, win, key) { return { m: 'draw', wheel: { l: [...letters], win, key } }; },
   figText(bar) {
+    if (bar.target || bar.venn) return this.figText4(bar);
     if (bar.pcards || (bar.wheel && bar.wheel.p)) return this.figText5(bar);
     if (bar.pscale) { const s = bar.pscale; return `Segment gradué de 0 à 1, partagé en ${s.div} intervalles égaux.${s.pts.map(([v, l]) => ` Point ${l} : ${v === 0 ? 'sur 0' : v === 1 ? 'sur 1' : v === 0.5 ? 'au milieu' : `à ${Math.round(v * 100) / 100}`.replace('.', ',')}.`).join('')}`; }
     if (bar.bag) return `Dessin du contenu : ${bar.bag.items.map(([c, n]) => `${n} ${bar.bag.w} ${c}`).join(', ')}.`;
@@ -178,15 +179,19 @@ const ProbaKit = {
   },
 
   // ---------- mise au propre ----------
-  tie(s) { return StatKit.tie(s).replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(?:issues?|cartes?|lettres|effectifs|résultats|boules?|billes?|jetons?|cubes?|gommes?|stylos?|secteurs?|faces?|lancers|tours|tickets|billets|chansons|photos)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/(^|[ (>])(de|du|sur|parmi|et|à) (?=\d)/g, '$1$2\u00a0'); },
+  tie(s) { return StatKit.tie(s).replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(?:issues?|cartes?|lettres|effectifs|résultats|boules?|billes?|jetons?|cubes?|gommes?|stylos?|secteurs?|faces?|lancers|tours|tickets|billets|chansons|photos)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/(^|[ (>])(de|du|sur|parmi|et|à) (?=\d)/g, '$1$2\u00a0').replace(/(de\u00a0\d+) (?=à\u00a0\d)/g, '$1\u00a0').replace(/([AB]) ([∩∪]) (?=B)/g, '$1\u00a0$2\u00a0'); },
   question(kind, o) {
     const q = this[kind](o || {}), T = s => this.tie(s), ch = t => FoncKit.tight(T(t));
     if (!q.write) delete q.write;
-    q.key = `PB:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${['d1', 'e1', 'a5', 'd5'].includes(kind) ? [...q.choices].sort().join('/') : ''}`;   // même énoncé, ce sont les choix qui changent
+    q.key = `PB:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${['d1', 'e1', 'a5', 'd5', 'd9'].includes(kind) ? [...q.choices].sort().join('/') : ''}`;   // même énoncé, ce sont les choix qui changent
     for (const k of ['prompt', 'explain', 'long']) if (q[k]) q[k] = T(q[k]);
     for (const w of [q.write, ...(q.subs || []).map(s => s.write)]) if (w && w.note) w.note = T(w.note);
     q.choices = q.choices.map(ch);
     for (const s of q.subs || []) { s.choices = s.choices.map(ch); s.t = T(s.t); s.e = T(s.e); }
+    if (/^[bcd]10$/.test(kind)) {   // aires : 5 000 s'écrit avec une espace
+      const M = s => s.replace(/\d{4,}/g, x => x.replace(/(\d)(?=(\d{3})+$)/g, '$1\u00a0'));
+      for (const x of [q, ...(q.subs || [])]) { for (const k of ['prompt', 'explain', 'long', 't', 'e']) if (x[k]) x[k] = M(x[k]); x.choices = x.choices.map(M); if (x.write) x.write.show = M(x.write.show); }
+    }
     return q;
   }
 };
