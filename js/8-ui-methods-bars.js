@@ -9,7 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
-    if (bar.pscale || bar.bag || bar.wheel || bar.pcards || bar.target || bar.venn) return ProbaKit.figText(bar);
+    if (bar.pscale || bar.bag || bar.wheel || bar.pcards || bar.target || bar.venn || bar.pfreq) return ProbaKit.figText(bar);
     if (bar.stbars || bar.pie || bar.hist || bar.boxp) return StatKit.figText(bar);
     if (bar.cut || (bar.graph && (bar.graph.curves || bar.graph.names))) return FoncKit.figText(bar);
     if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => g.marks ? `Droite passant par l’origine et par un point : abscisse ${g.guide[0]}, ordonnée ${g.guide[1]}.` : `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
@@ -193,6 +193,7 @@ Object.assign(UI, {
     if (bar.pcards) return this.probaCardsHtml(bar.pcards);
     if (bar.target) return this.probaTargetHtml(bar.target);
     if (bar.venn) return this.probaVennHtml(bar.venn);
+    if (bar.pfreq) return this.probaFreqHtml(bar.pfreq);
     if (bar.stbars) return this.statBarsHtml(bar.stbars);
     if (bar.hist) return this.statHistHtml(bar.hist);
     if (bar.boxp) return this.statBoxHtml(bar.boxp);
@@ -364,6 +365,12 @@ Object.assign(UI, {
   probaVennHtml(o) {
     const col = (l, x) => { const two = l.length > 3, c = two ? Math.ceil(l.length / 2) : l.length; return l.map((v, i) => `<text class="nm" x="${x + (two ? (i < c ? -11 : 11) : 0)}" y="${77 + ((two ? i % c : i) - (c - 1) / 2) * 22}" text-anchor="middle">${v}</text>`).join(''); };
     return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 300 172"><rect class="tgc" x="22" y="2" width="256" height="168" rx="10"/><circle class="vna" cx="117" cy="72" r="58"/><circle class="vnb" cx="183" cy="72" r="58"/><text class="pcl" x="48" y="34" text-anchor="middle">A</text><text class="pcl" x="252" y="34" text-anchor="middle">B</text>${col(o.a, 90)}${col(o.ab, 150)}${col(o.b, 210)}${o.o.map((v, i) => `<text class="nm" x="${150 + (i - (o.o.length - 1) / 2) * 28}" y="156" text-anchor="middle">${v}</text>`).join('')}</svg></div>`;
+  },
+  // Fréquence selon le nombre d'essais : graduations de 0,1 en 0,1 ; probabilité en pointillés
+  probaFreqHtml(o) {
+    const W = 300, H = 186, L = 34, B = 36, T = 20, R = 14, x = v => Math.round((L + v / o.N * (W - L - R)) * 10) / 10, y = v => Math.round((H - B - v * (H - B - T)) * 10) / 10, sg = v => String(v).replace('.', ','), big = v => ProbaKit._big(v);
+    const gr = Array.from({ length: 11 }, (_, i) => `<line class="gr${i % 2 ? ' grm' : ''}" x1="${L}" y1="${y(i / 10)}" x2="${W - R}" y2="${y(i / 10)}"/>${i % 2 ? '' : `<text x="${L - 5}" y="${y(i / 10) + 5}" text-anchor="end">${sg(i / 10)}</text>`}`).join('') + [0, 0.25, 0.5, 0.75, 1].map(i => `<text x="${x(i * o.N)}" y="${H - B + 15}" text-anchor="middle">${big(i * o.N)}</text>`).join('');
+    return `<div class="mbar mgraph stfig pfreq" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${gr}<path class="ax" d="M${L} ${T}V${H - B}H${W - R}"/><polyline points="${o.pts.map(p => `${x(p[0])},${y(p[1])}`).join(' ')}"/>${o.p === null ? '' : `<path class="pdash" d="M${L} ${y(o.p)}H${W - R}"/>`}<text class="nm" x="2" y="12">Fréquence</text><text class="nm" x="${W - R}" y="${H - 4}" text-anchor="end">Nombre d’essais</text></svg></div>`;
   },
   methodGraphHtml(bar) {
     const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = two ? 26 : 36, B = two ? 20 : 38, T = two ? 6 : 22, R = 8;

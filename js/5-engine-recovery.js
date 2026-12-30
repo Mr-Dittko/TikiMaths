@@ -153,6 +153,7 @@ const Recovery = {
       if (d[id + '.eval']) r.evals = [{ t: now, kind: 'full', ok: d[id + '.eval'], total: 100, sec: 0, passed: d[id + '.eval'] >= CONFIG.EVAL_PASS_PCT, items: [{ p: 'Note restaurée depuis ton code', g: '—', c: '—', e: '', ok: true, ref: null }] }];
     }
     this.METHOD_IDS.forEach((m, i) => { if (!m) return; const v = (d.methods >> (3 * (4 - i))) & 7; s.methods[m].lesson = !!(v & 1); s.methods[m].workshop = !!(v & 2); s.methods[m].gold = !!(v & 4); });
+    for (const [m, x] of Object.entries(CONFIG.METHODS.EXTRA)) if (s.chapters[m] && s.chapters[m].course[x.lid]) s.methods[m].exp = true;   // 4e étoile : retrouvée d'après la leçon terminée
     return Storage.migrate(s);
   },
   // Code court → { ok, state } (n'applique rien : c'est à l'appelant de le faire)

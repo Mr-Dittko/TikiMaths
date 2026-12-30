@@ -1,6 +1,6 @@
 # Chapitre Probabilités : découpage (6e à 3e)
 
-> **Statut** : **validé par le propriétaire le 30/12/2026** (choix 1 à 5). Lot 1 en ligne (build 148), notes : `probabilites_lot1.md`. Lot 2 en ligne (build 149), notes : `probabilites_lot2.md`. Lot 3 en ligne (build 150), notes : `probabilites_lot3.md`. Écrit par Claude, sans Gemini.
+> **Statut** : **validé par le propriétaire le 30/12/2026** (choix 1 à 5). Lot 1 en ligne (build 148), notes : `probabilites_lot1.md`. Lot 2 en ligne (build 149), notes : `probabilites_lot2.md`. Lot 3 en ligne (build 150), notes : `probabilites_lot3.md`. Lot 4 en ligne (build 151), notes : `probabilites_lot4.md`. Écrit par Claude, sans Gemini.
 > **Fil conducteur** : on liste ce qui peut arriver, on compte, on écrit un nombre entre 0 et 1. Puis on répète l'expérience et on compare avec les fréquences.
 > **Prérequis** : fréquences (st3, st4), fractions égales, pourcentages. Nombres premiers et multiples pour les brevets.
 

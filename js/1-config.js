@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 150,
+  BUILD: 151,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -35,7 +35,7 @@ const CONFIG = {
   WRITE_TRIES: 2,                              // réponses fausses avant d'afficher la correction (réponse écrite)
   REL_GAMES: { ROUNDS: 5 },                    // missions à réussir par manipulation (nombres relatifs)
   EQ_GAMES: { ROUNDS: 5 },                     // énigmes à réussir (équations)
-  PROBA_GAMES: { GOAL: 9, EVENTS: 3, BAGS: [[8], [12], [20], [8, 12], [12, 20]], ONE: 3 },   // « Place l'évènement » (probabilités) : évènements à bien placer pour gagner, évènements par situation ; « Compose le sac » : tailles de sac possibles à chaque manche, premières manches avec une seule couleur demandée
+  PROBA_GAMES: { GOAL: 9, EVENTS: 3, BAGS: [[8], [12], [20], [8, 12], [12, 20]], ONE: 3, RACE: [[6, 6], [4, 4], [4, 6]], FINISH: 12 },   // « Place l'évènement » (probabilités) : évènements à bien placer pour gagner, évènements par situation ; « Compose le sac » : tailles de sac possibles à chaque manche, premières manches avec une seule couleur demandée ; « La course des sommes » : faces des deux dés à chaque manche, longueur de la piste
   STAT_GAMES: { ROUNDS: 5, MOVE: 3, MOVES: 7, HIGH: 7, HIGH_GUESS: 11, BOX: 210, CUBE: 24, MID: [5, 5, 7, 4, 6], MID_HIGH: 60, WHICH: [4, 4, 4, 5, 5] },   // « Égalise les barres » (statistiques) : manches, manches jouées en déplaçant, déplacements au plus, hauteurs maximales, hauteur du dessin et d'un cube (px). « Trouve le milieu » : nombre de cartes par manche, plus grand nombre. « Quelle série ? » : nombre de valeurs par manche
   FONC_GAMES: { ROUNDS: 5, TRIES: 3, IA_MIN: 9, LINE_FIGS: 5, LINE_MIN: 9 },   // machine à nombres (fonctions) : formules à trouver, nombres à envoyer par machine ; « Image ou antécédent ? » : cartes justes sur 10 pour gagner ; « À chaque droite sa fonction » : dessins (deux cartes chacun), cartes justes pour gagner
   EQ_BALANCE: { ROUNDS: 4, TRIES: 3, LINES: 3, MAX: 90, BOXES: 6 },   // balance de Tiki : missions par niveau, erreurs avant la solution, lignes affichées, plus grand nombre, boîtes
@@ -110,7 +110,7 @@ const CONFIG = {
   METHODS: {
     SNOOZE_AFTER_PASSES: 2,// après N refus d'affilée, on n'insiste plus pendant SNOOZE_HOURS
     SNOOZE_HOURS: 24,
-    EXTRA: { proba: { key: 'exp', label: 'Expérience' } }, // 4e étoile de « probabilités » : la simulation (loi des grands nombres)
+    EXTRA: { proba: { key: 'exp', label: 'Expérience', lid: 'pb15', title: 'Fréquence et probabilité' } }, // 4e étoile de « probabilités » : gagnée en terminant cette leçon (même identifiant de chapitre)
     WORKSHOP_PASS: 3,      // bonnes réponses sur 4 pour valider l'atelier (★ argent)
     GOLD_WINDOW: 8, GOLD_CORRECT: 6, // ★ or : 6 bonnes réponses sur les 8 dernières questions de la méthode
     LESSON_OK: 3, LESSON_PCT: 70,    // une leçon est maîtrisée : au moins 3 réussites et 70 %

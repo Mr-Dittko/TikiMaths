@@ -1,0 +1,85 @@
+/* ===== 2 · DATA COURS « PROBABILITÉS » : 3e (pb12 à pb16). Suite de 2-course-proba4.js. Notes : docs/contenu/probabilites_lot4.md ===== */
+{ const K = ProbaKit, G = (h, r) => StatKit.grid(h, r), N = n => K._nums(n), D = (...a) => K.dbl(...a), two = (x, y) => `${x}${y}`, S = (r, h) => FoncKit.sheet(r, h);
+CHAPTERS.proba.programme += ' Niveau 3e : expériences à deux épreuves avec un tableau à double entrée, « au moins un », fréquence et probabilité, simulation (programme de cycle 4, 2020, et attendus de 3e).';
+const COIN = [[10, 0.7], [20, 0.6], [30, 0.633], [40, 0.575], [50, 0.56], [60, 0.55], [80, 0.538], [100, 0.55], [130, 0.531], [160, 0.519], [200, 0.485], [250, 0.488], [300, 0.493], [350, 0.503], [400, 0.51], [500, 0.504], [600, 0.497], [700, 0.501], [800, 0.504], [900, 0.499], [1000, 0.503]];
+const L3 = [
+ProbaLesson('pb12', '3e', 'Deux épreuves : lister les issues', 'le tableau à double entrée', {
+  aim: 'Tu sauras lister toutes les issues d’une expérience à deux épreuves, avec un tableau.',
+  recall: [['On lance un dé à 8 faces. Combien cette expérience a-t-elle d’issues ?', ['8', '1', '2', '16'], 'Chaque face donne une issue.'], ['Un tableau a 4 lignes et 7 colonnes. Combien de cases a-t-il ?', ['28', '11', '22', '47'], '4 × 7 = 28']],
+  see: [['Une pièce, puis un dé', `Je lance une pièce, puis un dé à 6 faces.<br>C’est une expérience à <strong>deux épreuves</strong>.<br>Je fais un <strong>tableau à double entrée</strong> : une ligne par côté de la pièce, une colonne par face du dé.${D(['P', 'F'], N(6), two)}La case P4 veut dire : « pile », puis 4.`],
+    ['Compter les issues', `Chaque case est une issue.<br>2 × 6 = 12<br>L’expérience a 12 issues.<br>Combien d’issues donnent « face », puis un nombre plus grand que 4 ?${D(['P', 'F'], N(6), two, (r, c) => r === 'F' && c > 4)}Il y en a deux : F5 et F6.`]],
+  walk: [['Deux roues', 'Une roue a trois secteurs : A, B et C. Une autre a deux secteurs : 1 et 2. Je les fais tourner. Quelles sont les issues ?', ['Je fais un tableau avec 3 lignes et 2 colonnes.', 'Il a 3 × 2 = 6 cases, donc 6 issues.', 'J’écris les issues, ligne par ligne :<br>A1 ; A2 ; B1 ; B2 ; C1 ; C2']]],
+  kinds: ['a12', 'b12'], more: ['c12', 'd12', 'e12'], write: [true, true],
+  proof: [['Pourquoi multiplier ?', 'La première épreuve a m issues : le tableau a m lignes.<br>La seconde a n issues : chaque ligne a n cases.<br>Le tableau a donc m × n cases.<br>Chaque issue est écrite dans une seule case.<br>L’expérience a m × n issues.<br><em>Propriété démontrée.</em>']],
+  trap: [[`Une famille a deux enfants. Zoé compte trois issues : deux filles, deux garçons, ou un de chaque.<br>C’est faux : elle oublie l’ordre des naissances.${D(['F', 'G'], ['F', 'G'], two, (r, c) => r !== c)}FG : une fille, puis un garçon.<br>GF : un garçon, puis une fille.<br>Il y a 4 issues.`]],
+  cloze: [['Dans un tableau à double entrée, chaque {{a}} est une issue.', 'case', ['ligne', 'colonne', 'épreuve'], 'Ex. : B3 veut dire « la lettre B, puis le nombre 3 ».'],
+    ['Un tableau de 5 lignes et 4 colonnes donne {{a}} issues.', '20', ['9', '10', '25'], 'Ex. : 3 lignes et 8 colonnes donnent 24 issues.']],
+  note: ['deux épreuves', ['<strong>Titre :</strong> Expérience à deux épreuves.', 'Je fais un tableau à [[double entrée]].', 'Chaque case est une [[issue]].', 'Une pièce, puis un dé à 4 faces :<br>2 × 4 = [[8]] issues', 'P1 ; P2 ; P3 ; P4 ; F1 ; F2 ; F3 ; F4', 'L’ordre compte : FG et GF sont deux issues.']],
+  wide: true,
+  check: [['On tire une carte parmi 5 cartes différentes, on la remet, puis on en tire une autre. Combien d’issues y a-t-il ?', ['25', '10', '5', '20'], 'La carte est remise : 5 lignes et 5 colonnes, donc 5 × 5 = 25.'],
+    ['On lance un dé rouge, puis un dé bleu, à 6 faces chacun. Quelles phrases sont vraies ?', ['Il y a 36 issues', '(1 ; 4) et (4 ; 1) sont deux issues', 'Il y a 12 issues', '(3 ; 3) compte pour deux issues'], '6 × 6 = 36. L’issue (3 ; 3) est écrite dans une seule case.', [0, 1]]]
+}),
+ProbaLesson('pb13', '3e', 'Deux épreuves : calculer', 'compter les cases du tableau', {
+  aim: 'Tu sauras calculer une probabilité avec un tableau à double entrée.',
+  recall: [['Quelle fraction est égale à ⟦6|36⟧ ?', ['⟦1|6⟧', '⟦1|3⟧', '⟦6|1⟧', '⟦2|9⟧'], 'On divise le numérateur et le dénominateur par 6.'], ['Un sac contient 2 billes vertes et 3 billes noires. Quelle est la probabilité de tirer une verte ?', ['⟦2|5⟧', '⟦2|3⟧', '⟦3|5⟧', '⟦1|2⟧'], '2 billes sur 5 sont vertes.']],
+  see: [['Un tirage avec remise', `Une urne contient une boule bleue et deux boules violettes.<br>Je tire une boule, je la remets, puis j’en tire une autre : c’est un tirage <strong>avec remise</strong>.<br>Une ligne et une colonne par boule :${D(['B', 'V', 'V'], ['B', 'V', 'V'], two)}Le tableau a 9 cases.`],
+    ['Compter les cases', `Quelle est la probabilité de tirer deux boules violettes ?${D(['B', 'V', 'V'], ['B', 'V', 'V'], two, (r, c) => r + c === 'VV')}Les 9 cases ont la même probabilité.<br>4 cases conviennent.<br>La probabilité est ⟦4|9⟧.`]],
+  walk: [['La somme de deux dés', `Je lance deux dés équilibrés à 6 faces et j’additionne. Quelle est la probabilité d’obtenir 9 ?${D(N(6), N(6), (a, b) => a + b, (a, b) => a + b === 9, '+')}`, ['Le tableau a 6 × 6 = 36 cases.', 'Le nombre 9 est écrit dans 4 cases.', 'La probabilité est :<br>⟦4|36⟧ = ⟦1|9⟧']]],
+  kinds: ['a13', 'b13'], more: ['c13', 'd13', 'e13'], write: [false, true],
+  proof: [['Pourquoi compter ?', 'Le premier dé est équilibré : aucune ligne n’est avantagée.<br>Le second aussi : aucune colonne n’est avantagée.<br>Toutes les cases ont donc la même probabilité.<br>Je peux compter les cases qui conviennent.<br><em>Règle admise. Il faut une ligne par face, ou par boule : avec deux boules violettes, je fais deux lignes.</em>']],
+  trap: [['Je lance deux dés à 6 faces et j’additionne.<br>Tom dit : « Il y a 11 sommes, de 2 à 12. Chacune a une chance sur 11. »<br>C’est faux : les sommes n’ont pas toutes la même probabilité.<br>La somme 2 est dans une seule case : sa probabilité est ⟦1|36⟧.<br>La somme 7 est dans 6 cases : sa probabilité est ⟦6|36⟧.']],
+  cloze: [['Je remets la boule avant le second tirage : c’est un tirage avec {{a}}.', 'remise', ['pause', 'échange', 'partage'], 'Ex. : l’urne contient les mêmes boules aux deux tirages.'],
+    ['Avec deux dés à 6 faces, la somme la plus probable est {{a}}.', '7', ['2', '6', '12'], 'Ex. : 6 cases du tableau donnent cette somme.']],
+  note: ['probabilité et tableau', ['<strong>Titre :</strong> Deux épreuves : calculer une probabilité.', 'Je lance deux dés équilibrés à 6 faces et j’additionne.', 'Le tableau a 6 × 6 = [[36]] cases.', 'La somme 10 est écrite dans [[3]] cases.', 'Sa probabilité est ⟦3|36⟧ = [[⟦1|12⟧]].', 'Les sommes n’ont pas toutes la même probabilité.']],
+  check: [['On lance deux dés équilibrés à 4 faces et on additionne. Quelle est la probabilité d’obtenir 5 ?', ['⟦1|4⟧', '⟦1|7⟧', '⟦5|16⟧', '⟦1|16⟧'], '1 + 4 ; 2 + 3 ; 3 + 2 ; 4 + 1 : 4 cases sur 16, soit ⟦4|16⟧ = ⟦1|4⟧.'],
+    [`Brevet 2026. Une base contient 50 000 images.<div class="tight">${G(['Type d’image', 'Nombre'], [['Objets du quotidien', '28 000'], ['Animaux', '12 000'], ['Véhicules', '8 000'], ['Autres', '?']])}</div>On en tire une au hasard. Quelle est la probabilité que ce soit un objet du quotidien ?`, ['0,56', '0,28', '0,44', '0,25'], '28 000 ÷ 50 000 = 0,56.']]
+}),
+ProbaLesson('pb14', '3e', '« Au moins un »', 'passer par le contraire', {
+  aim: 'Tu sauras calculer la probabilité d’obtenir « au moins un », en passant par l’évènement contraire.',
+  recall: [['Combien vaut 1 − ⟦4|9⟧ ?', ['⟦5|9⟧', '⟦3|9⟧', '⟦4|9⟧', '⟦1|5⟧'], 'On écrit 1 sous la forme ⟦9|9⟧, puis on soustrait.'], ['La probabilité de perdre est 0,27. Quelle est la probabilité de ne pas perdre ?', ['0,73', '0,83', '0,27', '0,77'], 'Les deux évènements sont contraires : 1 − 0,27 = 0,73.']],
+  see: [['Le sens de « au moins un »', `Une urne contient une boule rouge et deux boules bleues. Je fais deux tirages avec remise.<br>« Au moins une rouge » veut dire une rouge ou deux rouges.${D(['R', 'B', 'B'], ['R', 'B', 'B'], two, (r, c) => (r + c).includes('R'))}5 cases sur 9 conviennent.<br>La probabilité est ⟦5|9⟧.`],
+    ['Passer par le contraire', `Le contraire de « au moins une rouge » est « aucune rouge ».${D(['R', 'B', 'B'], ['R', 'B', 'B'], two, (r, c) => r + c === 'BB')}4 cases sur 9 n’ont aucune rouge :<br>⟦4|9⟧<br>Je soustrais :<br>1 − ⟦4|9⟧ = ⟦5|9⟧<br>C’est plus rapide quand le tableau est grand.`]],
+  walk: [['Deux enfants', 'On suppose qu’un enfant a autant de chances d’être une fille qu’un garçon. Une famille a deux enfants. Quelle est la probabilité qu’elle ait au moins une fille ?', ['Il y a 4 issues :<br>FF ; FG ; GF ; GG', 'Le contraire est « deux garçons ». Une seule issue convient : GG.', 'La probabilité d’avoir deux garçons est ⟦1|4⟧.', 'La probabilité cherchée est :<br>1 − ⟦1|4⟧ = ⟦3|4⟧']]],
+  kinds: ['a14', 'b14'], more: ['c14', 'd14', 'e14'], write: [true, true],
+  proof: [['Pourquoi soustraire ?', 'Avec deux essais, je peux gagner 0 fois, 1 fois ou 2 fois.<br>« Au moins une fois » : 1 fois ou 2 fois.<br>« Aucune fois » : 0 fois.<br>Chaque issue réalise un seul de ces deux évènements : ils sont contraires.<br>La somme de leurs probabilités est donc 1.<br><em>Démontré avec la propriété des évènements contraires.</em>']],
+  trap: [[`Je lance deux dés à 4 faces. Combien d’issues ont au moins un 4 ?<br>Eva en compte 6 : elle oublie (4 ; 4).${D(N(4), N(4), (a, b) => `(${a} ; ${b})`, (a, b) => a === 4 || b === 4)}« Au moins un 4 » veut dire un 4 ou deux 4.<br>Il y a 7 issues sur 16.`]],
+  cloze: [['Le contraire de « au moins un » est « {{a}} ».', 'aucun', ['un seul', 'deux', 'plusieurs'], 'Ex. : « au moins un but » et « zéro but » sont contraires.'],
+    ['« Au moins une fille » veut dire une fille {{a}} deux filles.', 'ou', ['puis', 'sans', 'contre'], 'Ex. : FF, FG et GF conviennent.']],
+  note: ['au moins un', ['<strong>Titre :</strong> « Au moins un ».', 'Je lance deux fois une pièce équilibrée.', 'Le contraire de « au moins un pile » est « [[aucun]] pile ».', 'Probabilité d’obtenir FF : ⟦1|4⟧', 'Probabilité d’au moins un pile :<br>1 − ⟦1|4⟧ = [[⟦3|4⟧]]']],
+  check: [['Une archère tire deux flèches. La probabilité de rater les deux est 0,09. Quelle est la probabilité de toucher la cible au moins une fois ?', ['0,91', '0,18', '0,09', '0,82'], '1 − 0,09 = 0,91'],
+    ['Une roue a 5 secteurs égaux, dont un gagnant. On la fait tourner deux fois. Quelle est la probabilité de gagner au moins une fois ?', ['⟦9|25⟧', '⟦2|5⟧', '⟦8|25⟧', '⟦16|25⟧'], 'Perdre deux fois : 4 × 4 = 16 cases sur 25. Donc 1 − ⟦16|25⟧ = ⟦9|25⟧.']]
+}),
+ProbaLesson('pb15', '3e', 'Fréquence et probabilité', 'de plus en plus d’essais', {
+  aim: 'Tu sauras faire le lien entre la fréquence observée et la probabilité, quand on répète une expérience.',
+  recall: [['Sur 40 lancers, « pile » est sorti 10 fois. Quelle est sa fréquence ?', ['0,25', '0,4', '0,1', '4'], '10 ÷ 40 = 0,25'], ['Quelle valeur est la plus proche de ⟦1|6⟧ ?', ['0,17', '0,6', '1,6', '0,06'], '1 ÷ 6 ≈ 0,17']],
+  see: [['Peu de lancers', `Trois élèves lancent 10 fois une pièce équilibrée.${G(['Élève', 'Ana', 'Bilal', 'Chloé'], [['Fréquence de « pile »', 0.3, 0.7, 0.6]])}Les fréquences sont très différentes.<br>Pourtant, la probabilité est la même pour tous : 0,5.<br>Avec 10 lancers, le hasard peut donner des résultats éloignés.`],
+    ['Beaucoup de lancers', 'Un ordinateur simule 1 000 lancers. Voici la fréquence de « pile ».<br>Au début, elle bouge beaucoup.<br>Ensuite, elle se <strong>stabilise</strong> près de la probabilité 0,5, en pointillés.', K.freqs(1000, COIN, 0.5)]],
+  walk: [['Dix mille lancers', `On lance 10 000 fois un dé à 6 faces.${G(['Face', 1, 2, 3, 4, 5, 6], [['Fréq.', 0.17, 0.16, 0.17, 0.17, 0.16, 0.17]])}Le dé semble-t-il équilibré ?`, ['Pour un dé équilibré, chaque face a pour probabilité ⟦1|6⟧, environ 0,17.', 'Il y a beaucoup de lancers : les fréquences doivent être proches des probabilités.', 'Elles vont de 0,16 à 0,17 : c’est très proche.', 'Le dé semble équilibré. Ce n’est pas une certitude.']]],
+  kinds: ['a15', 'b15'], more: ['c15', 'd15', 'e15'], write: [true, true],
+  proof: [['Pourquoi cette règle ?', 'Je compare l’effet d’un seul « pile » de plus.<br>Sur 10 lancers, la fréquence change de ⟦1|10⟧ = 0,1.<br>Sur 1 000 lancers, elle change de 1 ÷ 1 000 = 0,001.<br>Plus il y a de lancers, moins un lancer compte.<br><em>Règle admise. Cet exemple aide à la comprendre, il ne la démontre pas.</em>']],
+  trap: [['Samir lance 10 fois un dé. Le 6 sort 4 fois.<br>Il dit : « La fréquence est 0,4 au lieu de 0,17. Le dé est truqué ! »<br>Il va trop vite : avec 10 lancers, un dé équilibré peut donner ce résultat.<br>Il doit continuer. Si la fréquence reste proche de 0,4 après 1 000 lancers, le dé est sans doute truqué.']],
+  cloze: [['Après beaucoup de lancers, la fréquence se {{a}} près de la probabilité.', 'stabilise', ['termine', 'partage', 'double'], 'Ex. : 0,6 ; puis 0,53 ; puis 0,502.'],
+    ['Avec {{a}} de lancers, la fréquence peut être loin de la probabilité.', 'peu', ['énormément', 'beaucoup', 'des milliers'], 'Ex. : 4 fois « face » en 4 lancers.']],
+  note: ['fréquence et probabilité', ['<strong>Titre :</strong> Fréquence et probabilité.', 'Je lance une pièce équilibrée. « Face » a pour probabilité 0,5.', 'Après 10 lancers, 8 « face » : la fréquence est [[0,8]].', 'Après 1 000 lancers, 512 « face » : la fréquence est [[0,512]].', 'Quand le nombre de lancers augmente, la fréquence se [[stabilise]] près de la probabilité.']],
+  wide: true,
+  check: [['Léa simule 10 tirages, Noa en simule 1 000. Qui a le plus de chances d’obtenir une fréquence proche de la probabilité ?', ['Noa', 'Léa', 'Elles ont les mêmes chances', 'On ne peut pas comparer'], 'Noa a fait beaucoup plus de tirages.'],
+    ['On lance 5 000 fois une pièce. La fréquence de « pile » est 0,71. Quelles phrases sont vraies ?', ['La pièce semble truquée', '« Face » a pour fréquence 0,29', 'La pièce semble équilibrée', 'Il y a eu 71 « pile »'], 'Après 5 000 lancers, 0,71 est trop loin de 0,5. Et 1 − 0,71 = 0,29.', [0, 1]]]
+}),
+ProbaLesson('pb16', '3e', 'Simuler le hasard', 'au tableur et avec Scratch', {
+  aim: 'Tu sauras simuler une expérience aléatoire au tableur et avec Scratch.',
+  recall: [['On lance deux dés à 6 faces et on additionne. Quelle est la plus petite somme possible ?', ['2', '1', '0', '6'], '1 + 1 = 2'], ['Au tableur, par quel signe commence une formule ?', ['=', '+', ':', '×'], 'Sans ce signe, le tableur affiche le texte saisi.']],
+  see: [['Au tableur', `<strong>Simuler</strong>, c’est imiter une expérience avec un ordinateur.<br>Pour lancer un dé à 6 faces, je saisis en A1 :<br>${K._alea(1, 6)}<br>Le tableur affiche un nombre entier au hasard, de 1 à 6.<br>J’étire la formule : chaque cellule est un nouveau lancer.${S([[4, 1, 6, 3, 3, 5]], 'A1')}`],
+    ['Avec Scratch', `Le bloc vert donne un nombre au hasard.${K._prog(6, 100, 'dé = (6)')}Ce programme simule 100 lancers. Le compteur compte les 6.`]],
+  walk: [['La somme de deux dés', `Je simule 1 000 fois la somme de deux dés à 6 faces.${S([['Dé 1', 'Dé 2', 'Somme'], [2, 5, 7], [6, 3, 9]], 'C2')}`, [`En A2, puis en B2, je saisis :<br>${K._alea(1, 6)}`, 'En C2, j’additionne :<br>=A2+B2', 'J’étire les trois formules jusqu’à la ligne 1001.', 'Je compte les 7 :<br>=NB.SI(C2:C1001;7)<br>Je divise par 1 000 : c’est la fréquence du 7.']]],
+  kinds: ['a16', 'b16'], more: ['c16', 'd16', 'e16'], write: [false, false], col: true,
+  trap: [[`Mehdi veut simuler la somme de deux dés à 6 faces. Il saisit :<br>${K._alea(2, 12)}<br>C’est faux : les 11 sommes auraient alors la même probabilité.<br>Avec deux dés, la somme 7 est plus probable que la somme 2.<br>Il faut deux nombres au hasard, de 1 à 6, puis leur somme.`]],
+  cloze: [['Simuler, c’est {{a}} une expérience avec un ordinateur.', 'imiter', ['arrêter', 'éviter', 'dessiner'], 'Ex. : 500 lancers de dé en une seconde.'],
+    ['Pour un dé à 8 faces, les bornes sont 1 et {{a}}.', '8', ['7', '9', '10'], 'Ex. : pour un dé à 20 faces, ce sont 1 et 20.']],
+  note: ['simuler le hasard', ['<strong>Titre :</strong> Simuler le hasard.', 'Dé à 12 faces, au tableur :<br>=ALEA.ENTRE.BORNES([[1;12]])', 'Avec Scratch : nombre aléatoire entre [[1]] et 12.', 'Pour la somme de deux dés, je simule [[deux]] nombres, puis j’additionne.', 'Avec beaucoup de lancers, la fréquence est proche de la probabilité.']],
+  wide: true,
+  check: [['Une pièce est simulée au tableur : 0 pour « pile », 1 pour « face ». Quelle formule convient ?', [K._alea(0, 1), K._alea(0, 2), K._alea(1, 1), K._alea(1, 6)], 'Deux nombres seulement sont possibles : 0 et 1.'],
+    [`Une cellule contient ${K._alea(5, 9)}. Quelles phrases sont vraies ?`, ['Le nombre 5 peut s’afficher', '5 nombres sont possibles', '4 nombres sont possibles', 'Le nombre 7,5 peut s’afficher'], 'Les nombres possibles sont 5 ; 6 ; 7 ; 8 ; 9.', [0, 1]]]
+})
+];
+probaTidy(L3); CHAPTERS.proba.course.push(...L3);
+}

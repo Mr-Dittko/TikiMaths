@@ -31,7 +31,7 @@ UI.screens.method = function (id) {
     tabs.replaceChildren(...[['learn', '📖 À retenir'], ['train', '🎯 S’entraîner']].map(([k, t]) => h('button', { class: 'choice' + (tab === k ? ' selected' : ''), 'aria-pressed': String(tab === k), text: t, onclick: () => { tab = k; part = 0; paint(); } })));
     if (tab === 'train') {
       body.replaceChildren(...[h('h2', { text: 'Leçons' }), h('div', { class: 'list' }, lessons),
-        h('p', { class: 'muted', text: `Atelier : 4 questions, l’aide s’efface peu à peu. ${CONFIG.METHODS.WORKSHOP_PASS} bonnes réponses = ★.` }),
+        h('p', { class: 'muted', text: `Atelier : 4 questions, l’aide s’efface peu à peu. ${CONFIG.METHODS.WORKSHOP_PASS} bonnes réponses = ★.${extra && !m.exp ? ` ★ ${extra.label} : termine la leçon « ${extra.title} » (3e).` : ''}` }),
         h('button', { class: 'btn big', text: m.workshop ? 'Refaire un atelier' : 'Commencer l’atelier', onclick: () => UI.go('workshop', id) })]);
       return;
     }

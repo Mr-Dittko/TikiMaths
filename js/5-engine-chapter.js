@@ -72,7 +72,7 @@ const Chapters = {
   },
   STATUS_LABEL: { new: 'Nouveau', learning: 'En cours', validated: '✅ Validé', refresh: '↻ À rafraîchir' },
 
-  markCourse(id, lid) { const r = this.rec(id), P = r.pos[lid]; r.course[lid] = true; if (P) P.at = 0; Storage.save(); },
+  markCourse(id, lid) { const r = this.rec(id), P = r.pos[lid]; r.course[lid] = true; if (P) P.at = 0; const x = CONFIG.METHODS.EXTRA[id], star = !!(x && x.lid === lid && state.methods[id] && !state.methods[id].exp); if (star) state.methods[id].exp = true; Storage.save(); return star; },   // vrai si une étoile de méthode vient d'être gagnée
   // Bilans à recopier au cahier : [{ lid, level, num, title, page, done }]
   cahiers(id) { const r = this.rec(id); return CHAPTERS[id].course.map((l, n) => ({ l, n, page: l.pages.findIndex(x => x.t === 'cahier') })).filter(x => x.page >= 0).map(x => ({ lid: x.l.id, level: x.l.level, num: x.n + 1, title: x.l.pages[x.page].title, page: x.page, done: !!r.cahier[x.l.id] })); },
   markCahier(id, lid) { this.rec(id).cahier[lid] = true; Storage.save(); },

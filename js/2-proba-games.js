@@ -44,6 +44,18 @@ const ProbaGames = {
       return { n, want };
     }
   },
+  // ---------- « La course des sommes » (3e) : la somme de deux dés avance d'une case à chaque lancer ----------
+  raceRound(i) { const [m, n] = CONFIG.PROBA_GAMES.RACE[i % CONFIG.PROBA_GAMES.RACE.length], sums = Array.from({ length: m + n - 1 }, (_, k) => k + 2); return { m, n, sums, pos: Object.fromEntries(sums.map(s => [s, 0])), throws: 0, last: null, win: null }; },
+  // Un lancer : la somme obtenue avance ; la première au bout de la piste gagne
+  raceThrow(t, rnd = Math.random) {
+    if (t.win !== null) return t; const a = 1 + Math.floor(rnd() * t.m), b = 1 + Math.floor(rnd() * t.n), s = a + b, pos = { ...t.pos, [s]: t.pos[s] + 1 };
+    return { ...t, pos, throws: t.throws + 1, last: [a, b], win: pos[s] >= CONFIG.PROBA_GAMES.FINISH ? s : null };
+  },
+  // Nombre de cases du tableau qui donnent la somme s
+  raceCells(t, s) { let k = 0; for (let a = 1; a <= t.m; a++) for (let b = 1; b <= t.n; b++) if (a + b === s) k++; return k; },
+  raceOpts(t, s) { const k = this.raceCells(t, s), W = LitKit._mix([k - 2, k - 1, k + 1, k + 2, k + 3, s].filter(x => x > 0 && x !== k)); return [k, ...new Set(W)].slice(0, 4).sort((a, b) => a - b); },
+  raceBest(t) { const f = t.sums.map(s => this.raceCells(t, s)), m = Math.max(...f); return t.sums.filter((_, i) => f[i] === m); },
+  raceWhy(t, s) { const k = this.raceCells(t, s), B = this.raceBest(t), many = B.length > 1, c = `${k} case${k > 1 ? 's' : ''} sur ${t.m * t.n}`; return `La somme ${s} est dans ${c}. ${B.includes(s) ? `C’est le plus grand nombre de cases.` : `${many ? `Les sommes ${B.slice(0, -1).join(', ')} et ${B[B.length - 1]} sont` : `La somme ${B[0]} est`} dans ${this.raceCells(t, B[0])} cases : ${many ? 'elles ont' : 'elle a'} plus de chances.`}`; },
   bagOk(t, b) { return t.want.every(w => b.filter(c => c === w.c[0]).length === w.k); },
   // Combien de boules de chaque couleur, et pourquoi
   bagWhy(t) { return t.want.map(w => `${w.c.charAt(0).toUpperCase() + w.c.slice(1)} : ⟦${w.n[0]}|${w.n[1]}⟧${w.n[1] === t.n ? '' : ` = ⟦${w.k}|${t.n}⟧`}, donc ${w.k} boule${w.k > 1 ? 's' : ''}.`); }

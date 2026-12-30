@@ -1,4 +1,4 @@
-/* ===== 8 · UI JEUX « PLACE L'ÉVÈNEMENT » et « COMPOSE LE SAC » (probabilités) : toucher le segment gradué pour placer l'évènement (ou les flèches), puis valider. Situations dans 2-proba-games.js. ===== */
+/* ===== 8 · UI JEUX « PLACE L'ÉVÈNEMENT », « COMPOSE LE SAC » et « LA COURSE DES SOMMES » (probabilités) : toucher le segment gradué pour placer l'évènement (ou les flèches), puis valider. Situations dans 2-proba-games.js. ===== */
 UI.screens.manipProbaPlace = function (id, idx) {
   const h = UI.h, G = ProbaGames, C = CONFIG.PROBA_GAMES, game = UI.fracGame(id, idx), T = s => ProbaKit.tie(s);
   let won = 0, level = 0, s = G.situation(0), i = 0, pos = null, end = null;
@@ -39,4 +39,31 @@ UI.screens.manipProbaBag = function (id, idx) {
         : h('button', { class: 'btn big', text: 'Valider', disabled: b.every(c => c === 'b'), onclick: () => { end = { ok: G.bagOk(t, b) }; if (end.ok) won++; draw(); } })));
   };
   start(G.bagRound(0));
+};
+
+// « La course des sommes » : choisir une somme, lancer deux dés jusqu'à l'arrivée, puis compter les cases du tableau. Manches dans 2-proba-games.js
+UI.screens.manipProbaRace = function (id, idx) {
+  const h = UI.h, G = ProbaGames, C = CONFIG.PROBA_GAMES, R = C.RACE.length, game = UI.fracGame(id, idx), T = s => ProbaKit.tie(s), N = n => ProbaKit._nums(n);
+  let won = 0, t, pick, ask = false, opts = null, end = null;
+  const start = () => { t = G.raceRound(won); pick = null; ask = false; opts = null; end = null; draw(); };
+  const roll = n => { for (let i = 0; i < n && t.win === null; i++) t = G.raceThrow(t); draw(); };
+  const track = () => h('div', { class: 'race', role: 'group', 'aria-label': 'Piste de course' }, t.sums.map(s => h('div', { class: 'rl' + (s === pick ? ' me' : '') + (s === t.win ? ' first' : '') },
+    h('b', { text: String(s) }), h('span', { class: 'rt', 'aria-hidden': 'true' }, h('i', { style: { width: 100 * t.pos[s] / C.FINISH + '%' } })), h('small', { text: String(t.pos[s]), 'aria-label': `${t.pos[s]} sur ${C.FINISH}` }))));
+  const draw = () => {
+    const dice = t.m === t.n ? `deux dés à ${t.m} faces` : `un dé à ${t.m} faces et un dé à ${t.n} faces`, over = t.win !== null;
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manches réussies : ${won} / ${R}` }),
+      pick === null ? h('p', { class: 'prompt', text: T(`On lance ${dice} et on additionne. Quelle somme va gagner la course ?`) })
+        : ask ? h('p', { class: 'prompt', text: T(`Combien de cases du tableau donnent la somme ${pick} ?`) })
+          : h('p', { class: 'prompt', role: 'status', text: T(over ? `La somme ${t.win} gagne en ${t.throws} lancers.${pick === t.win ? ' C’est la tienne !' : ` La tienne est à ${t.pos[pick]}.`}` : t.last ? `Lancer ${t.throws} : ${t.last[0]} + ${t.last[1]} = ${t.last[0] + t.last[1]}` : `Ta somme : ${pick}. La première à ${C.FINISH} gagne.`) }),
+      pick === null ? h('div', { class: 'rpick', role: 'group', 'aria-label': 'Choisir une somme' }, t.sums.map(s => h('button', { class: 'choice', text: String(s), onclick: () => { pick = s; draw(); } }))) : null,
+      pick !== null && !ask ? track() : null,
+      pick !== null && !ask && !over ? h('div', { class: 'g-row three' }, [['1 lancer', 1], ['10 lancers', 10], ['Arrivée', 9999]].map(([x, n]) => h('button', { class: 'btn alt', text: x, onclick: () => roll(n) }))) : null,
+      over && !ask ? h('button', { class: 'btn big', text: 'Comprendre avec le tableau', onclick: () => { ask = true; opts = G.raceOpts(t, pick); draw(); } }) : null,
+      ask ? h('div', { html: ProbaKit.dbl(N(t.m), N(t.n), (a, b) => a + b, end ? (a, b) => a + b === pick : null, '+') }) : null,
+      ask && !end ? h('div', { class: 'choices short', role: 'group' }, opts.map(v => h('button', { class: 'choice', text: String(v), onclick: () => { end = { ok: v === G.raceCells(t, pick), v }; if (end.ok) won++; draw(); } }))) : null,
+      end ? h('p', { class: 'msg ' + (end.ok ? 'ok' : 'ko'), role: 'status', text: T((end.ok ? '✅ ' : `❌ Ta réponse : ${end.v}. `) + G.raceWhy(t, pick)) }) : null,
+      end ? h('button', { class: 'btn big', text: !end.ok ? 'Nouvel essai' : won >= R ? 'Terminer' : 'Course suivante', onclick: () => (won >= R ? game.win('Tu sais pourquoi certaines sommes sortent plus souvent : elles occupent plus de cases !') : start()) }) : null));
+  };
+  start();
 };

@@ -29,6 +29,7 @@ const ProbaKit = {
   // Roue : une lettre par secteur ; win : lettre des secteurs colorés
   wheel(letters, win, key) { return { m: 'draw', wheel: { l: [...letters], win, key } }; },
   figText(bar) {
+    if (bar.pfreq) return this.figText3(bar);
     if (bar.target || bar.venn) return this.figText4(bar);
     if (bar.pcards || (bar.wheel && bar.wheel.p)) return this.figText5(bar);
     if (bar.pscale) { const s = bar.pscale; return `Segment gradué de 0 à 1, partagé en ${s.div} intervalles égaux.${s.pts.map(([v, l]) => ` Point ${l} : ${v === 0 ? 'sur 0' : v === 1 ? 'sur 1' : v === 0.5 ? 'au milieu' : `à ${Math.round(v * 100) / 100}`.replace('.', ',')}.`).join('')}`; }
@@ -183,7 +184,7 @@ const ProbaKit = {
   question(kind, o) {
     const q = this[kind](o || {}), T = s => this.tie(s), ch = t => FoncKit.tight(T(t));
     if (!q.write) delete q.write;
-    q.key = `PB:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${['d1', 'e1', 'a5', 'd5', 'd9'].includes(kind) ? [...q.choices].sort().join('/') : ''}`;   // même énoncé, ce sont les choix qui changent
+    q.key = `PB:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${['d1', 'e1', 'a5', 'd5', 'd9', 'd12', 'd13', 'd16'].includes(kind) ? [...q.choices].sort().join('/') : ''}`;   // même énoncé, ce sont les choix qui changent
     for (const k of ['prompt', 'explain', 'long']) if (q[k]) q[k] = T(q[k]);
     for (const w of [q.write, ...(q.subs || []).map(s => s.write)]) if (w && w.note) w.note = T(w.note);
     q.choices = q.choices.map(ch);
