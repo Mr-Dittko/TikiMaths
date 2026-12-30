@@ -90,13 +90,15 @@ UI.screens.settingsSave = function () {
   const { h, msg, code, copy, share, shareFile, paste, openFile, restore, short } = settingsHelpers(() => UI.screens.settingsSave());
   const tab = UI._saveTab || 'save', setTab = t => { UI._saveTab = t; UI.screens.settingsSave(); };
   const tabs = h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Sauvegarde' }, [['save', 'Sauvegarder'], ['restore', 'Restaurer']].map(([id, label]) => h('button', { class: 'choice' + (tab === id ? ' selected' : ''), 'aria-pressed': String(tab === id), text: label, onclick: () => setTab(id) })));
+  // Code long (beaucoup de chapitres commencés) : écriture plus petite, boutons côte à côte, pour tenir sur un écran
+  const value = short(), long = value.length > CONFIG.LONG_CODE;
+  const copyBtn = h('button', { class: 'btn' + (long ? ' alt' : ''), text: long ? '📋 Copier' : '📋 Copier le code', onclick: copy }), fileBtn = h('button', { class: 'btn alt', text: long ? '📄 Fichier' : '📄 Envoyer le fichier complet', onclick: shareFile });
   const body = tab === 'save' ? [
-    h('div', { class: 'bigcode', 'aria-label': 'Ton code de reprise', text: short() }),
-    h('p', { class: 'muted small', text: 'Note ce code sur papier. Il garde ta classe, ton personnage, tes leçons, bilans et notes (pas les questions à revoir).' }),
+    h('div', { class: 'bigcode' + (long ? ' long' : ''), 'aria-label': 'Ton code de reprise', text: value }),
+    h('p', { class: 'muted small', text: long ? 'Ton code est long : envoie-le plutôt que de le recopier.' : 'Note ce code sur papier. Il garde ta classe, ton personnage, tes leçons, bilans et notes (pas les questions à revoir).' }),
     h('button', { class: 'btn big', text: '📤 Envoyer mon code', onclick: share }),
-    h('p', { class: 'muted small', text: 'iPhone : AirDrop. Android : Partage rapide, Samsung, Bluetooth. Ou Messages, mail…' }),
-    h('button', { class: 'btn', text: '📋 Copier le code', onclick: copy }),
-    h('button', { class: 'btn alt', text: '📄 Envoyer le fichier complet', onclick: shareFile }), msg
+    long ? null : h('p', { class: 'muted small', text: 'iPhone : AirDrop. Android : Partage rapide, Samsung, Bluetooth. Ou Messages, mail…' }),
+    ...(long ? [h('div', { class: 'serall' }, copyBtn, fileBtn)] : [copyBtn, fileBtn]), msg
   ] : [
     h('p', { class: 'muted small', text: 'Écris le code (tirets et majuscules facultatifs), colle-le ou ouvre un fichier .tikimaths.' }),
     code,

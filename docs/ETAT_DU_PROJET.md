@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 165 (30/12/2026). Tests : `node tests/run.js` ; plus rapide, mêmes vérifications en 4 parties : `node tests/parallele.js` → OK. **Dernier chapitre terminé : « Multiples, diviseurs et nombres premiers »** (22 leçons, de la 6e à la 3e, dont 2 brevets ; fiche mémo, 4 jeux, une évaluation par classe ; découpage : `docs/contenu/multiples_diviseurs_decoupage.md` ; détail : `multiples_diviseurs_lot1.md` à `_lot5.md` ; aucune leçon vue en classe). Avant lui : « Longueurs, aires et volumes » (`docs/contenu/aires_volumes_decoupage.md`). Chapitre suivant : à choisir par le propriétaire. **Attention** : le code de reprise est en version 15, la dernière possible sur 4 bits ; un chapitre de plus demandera un nouveau format. Message de reprise : `docs/PROMPT_REPRISE.md`.
+Dernière mise à jour : build 166 (30/12/2026). Tests : `node tests/run.js` ; plus rapide, mêmes vérifications en 4 parties : `node tests/parallele.js` → OK. **Dernier chapitre terminé : « Multiples, diviseurs et nombres premiers »** (22 leçons, de la 6e à la 3e, dont 2 brevets ; fiche mémo, 4 jeux, une évaluation par classe ; découpage : `docs/contenu/multiples_diviseurs_decoupage.md` ; détail : `multiples_diviseurs_lot1.md` à `_lot5.md` ; aucune leçon vue en classe). Avant lui : « Longueurs, aires et volumes » (`docs/contenu/aires_volumes_decoupage.md`). Chapitre suivant : à choisir par le propriétaire. **Code de reprise : nouveau format (build 166)**, sans limite de chapitres : il n'écrit que les chapitres commencés. Un nouveau chapitre = une entrée à la fin de `Recovery.CH` avec `since: 16`, et c'est tout ; une leçon de plus s'ajoute à la fin de sa liste. Les codes des versions 1 à 15 restent lus. Un code récent sur une app ancienne demande la mise à jour. Message de reprise : `docs/PROMPT_REPRISE.md`.
 
 **Calculatrice partout où un calcul est long (build 160, demande du propriétaire)** : la liste des modèles est dans `CONFIG.CALC.MODELS`, appliquée par `2-calc-models.js` ; les questions fixes (« Rappel », « Je vérifie ») sont reconnues par `Calc.long` d'après leur explication. Les exercices à choix et « Je connais déjà » l'affichent aussi (le bouton y était oublié). Hors trigonométrie, clavier `KEYS_STD` : √, x², x³, π. Un test signale tout nouveau modèle à calcul long sans calculatrice ; écrans : `outils/verif/calculatrice.js`. **Sans calculatrice, exprès** : puissances, relatifs, fractions, littéral et équations (le calcul est la compétence travaillée).
 
@@ -73,7 +73,7 @@ Dernière mise à jour : build 165 (30/12/2026). Tests : `node tests/run.js` ; p
   - après le dernier « À toi », bouton « M'entraîner sur cette leçon » (série de la leçon, puis retour) ;
   - à l'accueil, « S'entraîner » est renommé **« Réviser »** (« S'entraîner » reste l'étape d'un chapitre).
 - Calcul littéral : c18 est facultative et hors évaluation de 3e (décision du propriétaire).
-- Code de reprise, places libres : fractions 0, relatifs 1, calcul littéral 0, proportionnalité 3, pourcentages 4.
+- Code de reprise : plus de limite de place depuis le build 166 (63 cases par liste). Le « Travail de la classe » reste limité à 32 leçons par chapitre.
 - En attente : relecture du clavier sur téléphone.
 
 **Historique récent** : calcul littéral, découpage et corrections dans `docs/contenu/calcul_litteral_*.md` (builds 89 à 93 ; préférences : `docs/REGLES_CONTENU.md` § 10 ; tandem : `contenu/PROMPT_GEMINI_tandem.md`). Clavier de l’app : builds 95 à 98 (§ 5). Builds 99 et 100 : « graduation » et « intervalle ».
@@ -91,7 +91,7 @@ Ordre à suivre :
 
 **Préfixe et code** : exemple des relatifs : `rel` (leçons `r1…`, fiche mémo `rm`). Modèle à suivre : la proportionnalité (`2-course-prop*.js`, `2-prop*.js`, `2-prop-games.js`, `8-ui-prop-games.js`, `evalByGrade`). En plus de la liste du § 4 :
 - `CHAPTER_ORDER`, `CHAPTERS`, retirer le chapitre de `CHAPTERS_SOON`, compétence dans `2-skills.js` ;
-- `5-engine-recovery.js` : nouveau bloc `since: 4`, sans toucher aux listes existantes ; vérifier la longueur du code de reprise ;
+- `5-engine-recovery.js` : nouveau bloc `since: 16` à la fin de `CH`, sans toucher aux listes existantes ;
 - `5-engine-review.js` : leçons, jeux et modèles d'évaluation dans la relecture ;
 - `8-ui-chapter.js` : table `SCREEN` (type de jeu → écran) ;
 - clé `spec` des exercices : à ajouter dans `Chapters.make` (comme `prop` et `frac`).

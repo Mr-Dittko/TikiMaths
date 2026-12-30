@@ -2,11 +2,16 @@
    Il garde l'ESSENTIEL : classe, personnage, collection, série de jours, par chapitre les leçons faites / bilans écrits / exercices / manipulations,
    jours de réussite, meilleure note d'évaluation, étoiles des méthodes. PERDU (le fichier .tikimaths garde tout) : questions à revoir, dates de révision des leçons, historique des séries,
    position exacte dans une leçon, détail des évaluations, pseudo-notes de relecture.
-   Format (bits) : version 4 · clé de contrôle 15 · champs fixes (voir fields). Alphabet « Crockford » (sans I, L, O, U ; O→0, I/L→1 acceptés).
-   Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral, version 6 les Équations, version 7 Pythagore, version 8 Thalès, version 9 Puissances, version 10 Trigonométrie. La plus petite version suffisante est utilisée (le code reste court).
-   ÉVOLUTION : les listes ci-dessous ne font que GROSSIR (ajouter À LA FIN, sans dépasser la largeur réservée) ; un test le vérifie. Changer un champ = nouvelle VERSION. */
+   Alphabet « Crockford » (sans I, L, O, U ; O→0, I/L→1 acceptés).
+   FORMAT ACTUEL (build 166), en bits : 4 zéros · clé de contrôle 15 · format 4 · réglages et jours · images · méthodes · quels chapitres sont commencés · puis ces chapitres SEULEMENT.
+   Chaque liste écrit d'abord sa longueur utile (6 bits), puis un bit « tout est fait », sinon une case par leçon. Un nouveau chapitre ou une leçon de plus ne change donc PAS le format.
+   ANCIENS CODES (versions 1 à 15, builds 63 à 165) : toujours lus, jamais écrits (voir `fields` et `since`).
+   ÉVOLUTION : les listes et l'ordre des chapitres ne font que GROSSIR, À LA FIN (63 leçons et 63 chapitres au plus) ; un test le vérifie. Un nouveau chapitre porte `since: 16`. */
 const Recovery = {
-  VERSION: 15,
+  VERSION: 15,      // dernière version de l'ancien format, figée
+  FORMAT: 1,        // format actuel : à augmenter seulement si l'ordre ou la taille des champs change
+  KEY: 0x1555,      // distingue la clé de contrôle de celle des anciens codes
+  MIN_CHARS: 16,    // un code de reprise est toujours plus long qu'un code de la classe (12)
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
@@ -85,7 +90,7 @@ const Recovery = {
       cahier: ['dv1', 'dv2', 'dv3', 'dv4', 'dv5', 'dv6', 'dv7', 'dv8', 'dv9', 'dv10', 'dv11', 'dv12', 'dv13', 'dv14', 'dv15', 'dv16', 'dv17', 'dv18', 'dv19', 'dv20', 'dv21', 'dv22', 'dvm', '', '', '', '', '', '', '', '', ''],
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
-  // Champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.
+  // Anciens codes : champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.
   fields(ver = this.VERSION) {
     const f = [['grade', 2], ['asked', 1], ['hero', 3], ['heroAsked', 1], ['streak', 9], ['best', 9], ['pics', 8]];
     const block = id => { const L = this.CH[id]; f.push([id + '.course', L.course.length], [id + '.cahier', L.cahier.length], [id + '.lessons', L.lessons.length], [id + '.manip', L.manip.length], [id + '.pass', 2], [id + '.eval', 7]); };
@@ -95,13 +100,13 @@ const Recovery = {
     ids.filter(id => this.CH[id].since && this.CH[id].since <= ver).forEach(block);
     return f;
   },
-  // Plus petite version capable de garder la progression (un code sans fractions reste en version 1)
-  _versionFor(d) {
-    return Object.keys(this.CH).reduce((v, id) => (this.CH[id].since && ['course', 'cahier', 'manip', 'pass', 'eval'].some(k => d[id + '.' + k]) ? Math.max(v, this.CH[id].since) : v), 1);
-  },
-  // Jusqu'à 32 cases : toujours en entier positif (>>> 0)
-  _flags(list, has) { return list.reduce((a, k, i) => a | (k && has(k) ? 1 << (list.length - 1 - i) : 0), 0) >>> 0; },
-  _unflags(list, v) { const o = {}; list.forEach((k, i) => { if (k && (v >> (list.length - 1 - i)) & 1) o[k] = true; }); return o; },
+  // Liste de cases (0 ou 1, la première en tête)
+  _flags(list, has) { return list.map(k => (k && has(k) ? 1 : 0)); },
+  // Cases → leçons faites. Ancien format : un entier ; format actuel : une liste
+  _unflags(list, v) { const o = {}; list.forEach((k, i) => { if (k && (Array.isArray(v) ? v[i] : (v >> (list.length - 1 - i)) & 1)) o[k] = true; }); return o; },
+  _putList(bits, l) { const n = l.lastIndexOf(1) + 1, u = l.slice(0, n), all = u.every(Boolean); this._put(bits, n, 6); if (n) { bits.push(all ? 1 : 0); if (!all) bits.push(...u); } },
+  // null : la liste contient une case que cette app ne connaît pas encore
+  _getList(bits, pos, list) { const n = this._get(bits, pos, 6); if (!n) return []; if (!list[n - 1]) return null; const all = this._get(bits, pos, 1); return Array.from({ length: n }, () => all || this._get(bits, pos, 1)); },
   _put(bits, v, n) { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); },
   _get(bits, pos, n) { let v = 0; for (let i = 0; i < n; i++) v = ((v << 1) | (bits[pos.i++] || 0)) >>> 0; return v; },
   _cap(v, n) { return Math.max(0, Math.min(2 ** n - 1, Math.floor(Number.isFinite(v) ? v : 0))); },
@@ -122,19 +127,37 @@ const Recovery = {
     return d;
   },
   // Partie → code « K7QM-4TZ9-… »
+  HEAD: [['grade', 2], ['asked', 1], ['hero', 3], ['heroAsked', 1], ['streak', 9], ['best', 9]],
+  LISTS: ['course', 'cahier', 'lessons', 'manip'],
   encode(st) {
-    const d = this.extract(st), body = [], ver = this._versionFor(d);
-    for (const [k, n] of this.fields(ver)) this._put(body, this._cap(d[k] || 0, n), n);
-    while ((4 + 15 + body.length) % 5) body.push(0);
-    const bits = []; this._put(bits, ver, 4); this._put(bits, this._crc(body), 15); bits.push(...body);
+    const d = this.extract(st), body = [], ids = Object.keys(this.CH), put = (v, n) => this._put(body, this._cap(v || 0, n), n);
+    put(this.FORMAT, 4); for (const [k, n] of this.HEAD) put(d[k], n);
+    this._putList(body, d.pics); put(d.methods, 15);
+    const on = ids.map(id => (this.LISTS.some(k => d[id + '.' + k].includes(1)) || d[id + '.pass'] || d[id + '.eval'] ? 1 : 0)); this._putList(body, on);
+    ids.forEach((id, i) => { if (!on[i]) return; for (const k of this.LISTS) this._putList(body, d[id + '.' + k]); put(d[id + '.pass'], 2); put(d[id + '.eval'] ? 1 : 0, 1); if (d[id + '.eval']) put(d[id + '.eval'], 7); });
+    while ((19 + body.length) % 5 || 19 + body.length < 5 * this.MIN_CHARS) body.push(0);
+    const bits = []; this._put(bits, 0, 4); this._put(bits, this._crc(body) ^ this.KEY, 15); bits.push(...body);
     let s = '';
-    for (let i = 0; i < bits.length; i += 5) s += this.ALPHA[(bits[i] << 4) | (bits[i + 1] << 3) | (bits[i + 2] << 2) | (bits[i + 3] << 1) | bits[i + 4]];
+    for (let i = 0; i < bits.length; i += 5) s += this.ALPHA[this._get(bits, { i }, 5)];
     return s.match(/.{1,4}/g).join('-');
+  },
+  // Format actuel → mêmes valeurs qu'`extract` ; null si le code vient d'une app plus récente
+  _read(body) {
+    const p = { i: 0 }, get = n => this._get(body, p, n), d = {}, ids = Object.keys(this.CH);
+    if (get(4) !== this.FORMAT) return null;
+    for (const [k, n] of this.HEAD) d[k] = get(n);
+    if (!(d.pics = this._getList(body, p, this.PICS))) return null;
+    d.methods = get(15);
+    const on = this._getList(body, p, ids); if (!on) return null;
+    for (const [i, id] of ids.entries()) { if (!on[i]) continue;
+      for (const k of this.LISTS) if (!(d[id + '.' + k] = this._getList(body, p, this.CH[id][k]))) return null;
+      d[id + '.pass'] = get(2); d[id + '.eval'] = get(1) ? get(7) : 0; }
+    return p.i <= body.length ? d : null;
   },
   // Saisie tolérante : majuscules, tirets et espaces ignorés, O→0, I/L→1, U→V. null si ce n'est pas un code court.
   normalize(text) {
     const t = String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V');
-    return /^[0-9A-Z]{16,240}$/.test(t) && [...t].every(c => this.ALPHA.includes(c)) ? t : null;
+    return /^[0-9A-Z]{16,900}$/.test(t) && [...t].every(c => this.ALPHA.includes(c)) ? t : null;
   },
   isShort(text) { return !/^\s*TM1\./.test(String(text || '')) && !!this.normalize(text); },
   decode(text) {
@@ -142,8 +165,9 @@ const Recovery = {
     if (!t) return { ok: false, error: 'Ce n’est pas un code TikiMaths.' };
     const bits = []; for (const c of t) this._put(bits, this.ALPHA.indexOf(c), 5);
     const pos = { i: 0 }, ver = this._get(bits, pos, 4), crc = this._get(bits, pos, 15), body = bits.slice(19);
-    if (ver < 1 || ver > this.VERSION) return { ok: false, error: 'Code créé avec une autre version : mets l’app à jour.' };
-    if (crc !== this._crc(body)) return { ok: false, error: 'Code incorrect : un caractère est faux. Vérifie chaque caractère.' };
+    const size = this.fields(ver).reduce((a, [, n]) => a + n, 19);
+    if (crc !== (this._crc(body) ^ (ver ? 0 : this.KEY)) || (ver && t.length !== Math.ceil(size / 5))) return { ok: false, error: 'Code incorrect : un caractère est faux. Vérifie chaque caractère.' };
+    if (!ver) { const d = this._read(body); return d ? { ok: true, d } : { ok: false, error: 'Code créé avec une app plus récente : Réglages, puis « Forcer la mise à jour ».' }; }
     const d = {}, p = { i: 0 };
     for (const [k, n] of this.fields(ver)) d[k] = this._get(body, p, n);
     return { ok: true, d };
