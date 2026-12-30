@@ -1,4 +1,5 @@
-/* ===== 2 · DATA JEU « LE JARDIN DE TIKI » (aires, 6e) : toucher des carreaux de 1 m de côté pour obtenir une aire et un périmètre donnés. Aucun DOM. =====
+/* ===== 2 · DATA JEUX « LE JARDIN DE TIKI » (6e) et « TOUCHE LA HAUTEUR » (5e, en bas du fichier) =====
+   « Le jardin de Tiki » : toucher des carreaux de 1 m de côté pour obtenir une aire et un périmètre donnés. Aucun DOM.
    Un jardin = liste de carreaux [x, y]. Une manche : { a: aire en m², p: périmètre en m, why: ce que la manche fait remarquer }. */
 const AireGames = {
   NEXT: [[1, 0], [-1, 0], [0, 1], [0, -1]],
@@ -33,4 +34,41 @@ const AireGames = {
     while (more.length < 2) { const x = LitKit._int(7, 10), y = this.low(x) + 2 * LitKit._int(more.length ? 0 : 1, 3); if (y <= 2 * x && ![...more.map(m => m.a), b].includes(x)) more.push({ a: x, p: y, why: 'L’aire compte les carreaux, le périmètre mesure le contour.' }); }
     return [{ a, p, why: 'Des carreaux bien serrés donnent un contour court.' }, { a, p: p2, why: `Même aire qu’avant, mais un périmètre plus grand : ${p2} m au lieu de ${p} m.` }, { a: b, p: p2, why: `Même périmètre qu’avant, mais une aire plus grande : ${b} m² au lieu de ${a} m².` }, ...more];
   }
+};
+// « Touche la hauteur » : un triangle ou un parallélogramme, une base en couleur, trois segments numérotés qui partent du sommet opposé
+// Manche : { kind: 'in' | 'right' | 'out' (triangles) | 'par', b, h, c, x, rot, flip, top: sommet, cands: [{ to: abscisse sur la base, k: 'h' hauteur | 's' côté | 'x' autre }] mélangés }
+const HeightGames = {
+  KINDS: ['in', 'par', 'right', 'out', 'par', 'in'], ROT: [0, 90, 180, -90, 25, -30, 155, -120],
+  make(kind, first) {
+    const A = AireKit, C = CONFIG.AIRE_GAMES;
+    for (let i = 0; i < 400; i++) {
+      const T = kind === 'par' ? A._par() : A._tri(kind);
+      const { b, h, x } = T, far = Math.max(b, x, b + (kind === 'par' ? x : 0)) - Math.min(0, x), feet = kind === 'in' ? [[x, 'h'], [0, 's'], b - x > 1.1 * h ? [x + (b - x) / 2, 'x'] : [b, 's']] : kind === 'par' ? [[x, 'h'], [0, 's'], [b, 'x']] : kind === 'right' ? [[0, 'h'], [b / 2, 'x'], [b, 's']] : [[x, 'h'], [0, 's'], [b, 's']];
+      if (far > 2.4 * h || far < 0.7 * h || feet.slice(1).some(f => Math.abs(f[0] - feet[0][0]) < C.LEAN * h)) continue;
+      const g = { kind, b, h, c: T.c, x, u: A._p(['cm', 'm']), rot: first ? 0 : A._p(this.ROT), flip: Math.random() < 0.5, cands: A._mix(feet).map(([to, k]) => ({ to, k })) }, tag = this.tags(this.figure(g)); if (this.measured(g).geo.tight) continue;   // place pour écrire les mesures
+      if (tag.every((p, m) => tag.every((q, n) => n <= m || Math.hypot(p[0] - q[0], p[1] - q[1]) >= C.GAP))) return g;
+    }
+    return this.make(kind === 'par' ? 'par' : 'in', first);
+  },
+  rounds() { return this.KINDS.map((k, i) => this.make(k, i === 0)); },
+  _size: { bw: 220, bh: 160 },
+  tags(fig) { return fig.geo.px.lines.slice(-3).map(([a, b]) => [a[0] + (b[0] - a[0]) * 0.72, a[1] + (b[1] - a[1]) * 0.72]); },
+  // Avant la réponse : base en couleur et trois segments ; `pick` : segment touché
+  figure(g, pick = -1) {
+    const top = [g.x, -g.h], poly = g.kind === 'par' ? [[0, 0], top, [g.b + g.x, -g.h], [g.b, 0]] : [[0, 0], top, [g.b, 0]], good = g.cands.findIndex(c => c.k === 'h'), over = pick >= 0;
+    const f = AireKit.lay({ poly, rot: g.rot, flip: g.flip, ...this._size, segs: [...(g.kind === 'out' ? [{ a: [0, 0], b: [g.x, 0], c: 'gd' }] : []), { a: [0, 0], b: [g.b, 0], c: 'gb' }, ...g.cands.map((c, i) => ({ a: top, b: [c.to, 0], c: 'gq' + (over && i === good ? ' ok' : over && i === pick ? ' ko' : '') }))], sq: over ? [[[g.x, 0], [g.x > 0 && g.kind !== 'right' ? 0 : g.b, 0], top]] : [], alt: `${g.kind === 'par' ? 'Parallélogramme' : 'Triangle'}, base en orange, trois segments numérotés.` });
+    this.tags(f).forEach(([x, y], i) => { const r = v => Math.round(v * 10) / 10; f.geo.els.push({ c: 'gn2', d: `M${r(x - 12)} ${r(y)}a12 12 0 1 1 24 0a12 12 0 1 1 -24 0z` }, { t: String(i + 1), x: r(x), y: r(y + 6), a: 'middle' }); }); return f;
+  },
+  // Avec les mesures, pour choisir le calcul
+  measured(g) { const o = { ...g, side: true, ...this._size }; return g.kind === 'par' ? AireKit.parFig(o) : AireKit.triFig(o); },
+  // Segment le plus proche du doigt (coordonnées du dessin)
+  touch(g, x, y) {
+    const d = this.figure(g).geo.px.lines.slice(-3).map(([a, b]) => { const u = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((x - a[0]) * u[0] + (y - a[1]) * u[1]) / (u[0] ** 2 + u[1] ** 2))); return Math.hypot(x - a[0] - t * u[0], y - a[1] - t * u[1]); }), i = d.indexOf(Math.min(...d));
+    return d[i] <= CONFIG.AIRE_GAMES.NEAR ? i : -1;
+  },
+  why(g, i) {
+    const k = g.cands[i].k; if (k === 'h') return g.kind === 'right' ? 'Il est perpendiculaire à la base. Ici, la hauteur est un côté du triangle.' : g.kind === 'out' ? 'Il est perpendiculaire à la base prolongée. La hauteur est en dehors du triangle.' : 'Il est perpendiculaire à la base.';
+    return k === 's' ? 'Ce segment est un côté : il n’est pas perpendiculaire à la base.' : 'Ce segment part du bon sommet, mais il n’est pas perpendiculaire à la base.';
+  },
+  calcs(g) { const v = x => AireKit._v(x), b = v(g.b), h = v(g.h), c = v(g.c), P = g.kind === 'par', l = P ? [`${b} × ${h}`, `${b} × ${h} ÷ 2`, `${b} × ${c}`, `2 × (${b} + ${c})`] : [`${b} × ${h} ÷ 2`, `${b} × ${h}`, `${b} × ${c} ÷ 2`, `${c} × ${h} ÷ 2`], good = l[0], S = AireKit._r(g.b * g.h / (P ? 1 : 2)); return { list: AireKit._mix(l), good, why: `Aire : ${good} = ${v(S)}, en ${g.u}².` }; }
 };

@@ -1,4 +1,4 @@
-/* ===== 8 · UI JEU « LE JARDIN DE TIKI » (aires, 6e) : toucher les carreaux pour obtenir une aire et un périmètre donnés. Toute forme exacte est acceptée. Manches et vérifications dans 2-aire-games.js. ===== */
+/* ===== 8 · UI JEUX D'AIRES : « LE JARDIN DE TIKI » (6e) et, plus bas, « TOUCHE LA HAUTEUR » (5e). Le jardin : toucher les carreaux pour obtenir une aire et un périmètre donnés. Toute forme exacte est acceptée. Manches et vérifications dans 2-aire-games.js. ===== */
 UI.screens.manipAireGarden = function (id, idx) {
   const h = UI.h, G = AireGames, C = CONFIG.AIRE_GAMES, game = UI.fracGame(id, idx), T = s => AireKit.tie(s), R = G.rounds();
   let won = 0, on = new Set(), tries = 0, end = null;
@@ -19,4 +19,26 @@ UI.screens.manipAireGarden = function (id, idx) {
       !ok && tries >= C.TRIES && !(end && end.shown) ? h('button', { class: 'btn alt', text: 'Voir un jardin possible', onclick: show }) : null));
   };
   start();
+};
+/* « Touche la hauteur » (5e) : toucher la hauteur liée à la base en couleur, puis choisir le calcul de l'aire. Figures dans HeightGames (2-aire-games.js). */
+UI.screens.manipAireHeight = function (id, idx) {
+  const h = UI.h, G = HeightGames, game = UI.fracGame(id, idx), T = s => AireKit.tie(s), kinds = G.KINDS;
+  let won = 0, g = G.make(kinds[0], true), pick = -1, calc = null, sel = null;
+  const next = () => { if (won >= kinds.length) return game.win('Tu sais trouver la hauteur, puis calculer une aire !'); g = G.make(kinds[won]); pick = -1; calc = null; sel = null; draw(); };
+  const choose = i => { if (pick >= 0 || i < 0) return; pick = i; draw(); };
+  const draw = () => {
+    const over = pick >= 0, ok = over && g.cands[pick].k === 'h', done = sel !== null, good = done && sel === calc.good, fig = calc ? G.measured(g) : G.figure(g, pick), W = fig.geo.W, H = fig.geo.H;
+    const box = h('div', { class: 'pygame hgame' + (over ? ' over' : ''), html: UI.geoHtml(fig.geo), onclick: e => { if (over) return; const r = box.querySelector('svg').getBoundingClientRect(), k = Math.min(r.width / W, r.height / H); choose(G.touch(g, (e.clientX - r.left - (r.width - k * W) / 2) / k, (e.clientY - r.top - (r.height - k * H) / 2) / k)); } });
+    const say = (yes, t) => h('p', { class: 'msg ' + (yes ? 'ok' : 'ko'), role: 'status', text: T((yes ? '✅ ' : '❌ ') + t) });
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Figures réussies : ${won} / ${kinds.length}` }),
+      h('p', { class: 'prompt', text: calc ? 'Quel calcul donne l’aire de cette figure ?' : 'La base est en orange. Quel segment est la hauteur ?' }), box,
+      over ? null : h('div', { class: 'hpick', role: 'group', 'aria-label': 'Segments' }, g.cands.map((c, i) => h('button', { class: 'choice', text: String(i + 1), 'aria-label': `Segment ${i + 1}`, onclick: () => choose(i) }))),
+      over && !calc ? say(ok, G.why(g, pick)) : null,
+      calc ? h('div', { class: 'choices hcalc' }, calc.list.map(t => h('button', { class: 'choice' + (done ? (t === calc.good ? ' correct' : t === sel ? ' wrong' : '') : ''), text: T(t), disabled: done, onclick: () => { sel = t; if (t === calc.good) won++; draw(); } }))) : null,
+      done ? say(good, calc.why) : null,
+      over && !calc ? h('button', { class: 'btn big', text: ok ? 'Calculer l’aire' : 'Nouvelle figure', onclick: () => { if (ok) { calc = G.calcs(g); draw(); } else next(); } }) : null,
+      done ? h('button', { class: 'btn big', text: good && won >= kinds.length ? 'Terminer' : 'Figure suivante', onclick: next }) : null));
+  };
+  draw();
 };

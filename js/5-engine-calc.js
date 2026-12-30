@@ -1,17 +1,17 @@
 /* ===== 5 · MOTEUR CALCULATRICE : lit et calcule ce que l'élève tape (toujours en degrés). Aucun DOM, aucun « eval ». =====
-   Touches : chiffres, virgule, + − × ÷ ( ), ² √ cos cos⁻¹ (4e), et en 3e sin, tan et leurs réciproques. Une parenthèse oubliée à la fin est fermée toute seule. */
+   Touches : chiffres, virgule, π, + − × ÷ ( ), ² √ cos cos⁻¹ (4e), et en 3e sin, tan et leurs réciproques. Une parenthèse oubliée à la fin est fermée toute seule. */
 const Calc = {
   FN: ['cos⁻¹(', 'sin⁻¹(', 'tan⁻¹(', 'cos(', 'sin(', 'tan(', '√('],   // une touche de fonction écrit aussi sa parenthèse ; « effacer » retire le tout
   KEYS: [['cos', 'cos('], ['cos⁻¹', 'cos⁻¹('], ['√', '√('], ['x²', '²'], ['⌫', 'del'],
-    ['7'], ['8'], ['9'], ['('], [')'], ['4'], ['5'], ['6'], ['×'], ['÷'], ['1'], ['2'], ['3'], ['+'], ['−'], ['0'], [','], ['C', 'clear'], ['=', 'eq']],
+    ['7'], ['8'], ['9'], ['('], [')'], ['4'], ['5'], ['6'], ['×'], ['÷'], ['1'], ['2'], ['3'], ['+'], ['−'], ['0'], [','], ['π'], ['C', 'clear'], ['=', 'eq']],
   // Calculatrice de 3e : une ligne de plus, avec sin et tan
   KEYS3: [['cos', 'cos('], ['sin', 'sin('], ['tan', 'tan('], ['√', '√('], ['⌫', 'del'], ['cos⁻¹', 'cos⁻¹('], ['sin⁻¹', 'sin⁻¹('], ['tan⁻¹', 'tan⁻¹('], ['x²', '²'], ['C', 'clear'],
-    ['7'], ['8'], ['9'], ['('], [')'], ['4'], ['5'], ['6'], ['×'], ['÷'], ['1'], ['2'], ['3'], ['+'], ['−'], ['0'], [','], ['=', 'eq']],
-  LABEL: { sin: 'Sinus', 'sin⁻¹': 'Angle à partir du sinus', tan: 'Tangente', 'tan⁻¹': 'Angle à partir de la tangente', '⌫': 'Effacer', C: 'Tout effacer', '=': 'Égal', '×': 'Multiplier', '÷': 'Diviser', '+': 'Plus', '−': 'Moins', ',': 'Virgule', '(': 'Ouvrir la parenthèse', ')': 'Fermer la parenthèse', 'x²': 'Au carré', '√': 'Racine carrée', cos: 'Cosinus', 'cos⁻¹': 'Angle à partir du cosinus' },
+    ['7'], ['8'], ['9'], ['('], [')'], ['4'], ['5'], ['6'], ['×'], ['÷'], ['1'], ['2'], ['3'], ['+'], ['−'], ['0'], [','], ['π'], ['=', 'eq']],
+  LABEL: { π: 'Pi', sin: 'Sinus', 'sin⁻¹': 'Angle à partir du sinus', tan: 'Tangente', 'tan⁻¹': 'Angle à partir de la tangente', '⌫': 'Effacer', C: 'Tout effacer', '=': 'Égal', '×': 'Multiplier', '÷': 'Diviser', '+': 'Plus', '−': 'Moins', ',': 'Virgule', '(': 'Ouvrir la parenthèse', ')': 'Fermer la parenthèse', 'x²': 'Au carré', '√': 'Racine carrée', cos: 'Cosinus', 'cos⁻¹': 'Angle à partir du cosinus' },
   ERR: { syntax: 'Calcul à terminer ou à corriger.', zero: 'On ne peut pas diviser par 0.', root: 'Un nombre strictement négatif n’a pas de racine carrée.', acos: 'Le cosinus d’un angle ne dépasse pas 1 : vérifie l’ordre de la division.', asin: 'Le sinus d’un angle ne dépasse pas 1 : vérifie l’ordre de la division.', tan: 'La tangente d’un angle de 90° n’existe pas.' },
   // Résultat : { v } ou { err: 'syntax' | 'zero' | 'root' | 'acos' | 'asin' | 'tan' }
   value(src) {
-    const s = String(src).replace(/\s/g, ''), tok = s.match(/(?:cos|sin|tan)(?:⁻¹)?\(|√\(|\d+(?:,\d*)?|,\d+|[+−×÷()²]/g);
+    const s = String(src).replace(/\s/g, ''), tok = s.match(/(?:cos|sin|tan)(?:⁻¹)?\(|√\(|\d+(?:,\d*)?|,\d+|[+−×÷()²π]/g);
     if (!tok || tok.join('') !== s) return { err: 'syntax' };
     let i = 0; const stop = err => { throw { calc: err }; };
     const close = x => { if (i < tok.length) { if (tok[i] !== ')') stop('syntax'); i++; } return x; };   // parenthèse finale facultative
@@ -20,6 +20,7 @@ const Calc = {
       const t = tok[i++]; let v;
       if (t === undefined) stop('syntax');
       if (/^[\d,]/.test(t)) v = parseFloat(t.replace(',', '.'));
+      else if (t === 'π') v = Math.PI;
       else if (t === '(') v = close(sum());
       else if (t === '√(') { v = close(sum()); if (v < 0) stop('root'); v = Math.sqrt(v); }
       else if (t === 'sin(') v = snap(Math.sin(close(sum()) * Math.PI / 180));
@@ -37,7 +38,7 @@ const Calc = {
       for (;;) {
         if (tok[i] === '×') { i++; v *= signed(); }
         else if (tok[i] === '÷') { i++; const d = signed(); if (d === 0) stop('zero'); v /= d; }
-        else if (/^(\(|√\(|cos|sin|tan)/.test(tok[i] || '')) v *= atom();   // « 8cos(35) »
+        else if (/^(\(|√\(|cos|sin|tan|π)/.test(tok[i] || '')) v *= atom();   // « 8cos(35) », « 25π »
         else return v;
       }
     };
