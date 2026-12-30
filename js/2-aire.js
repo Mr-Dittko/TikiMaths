@@ -228,11 +228,11 @@ const AireKit = {
   },
 
   // ---------- mise au propre ----------
-  tie(s) { return StatKit.tie(s).replace(/(pour|par|appelle|rayon|largeur) (?=[πRl](?![a-zà-ÿ’]))/g, '$1\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(?:ha|km|hm|dam|m|dm|cm|mm|carrés?|carreaux|côtés?|tours?|morceaux|longueurs?|largeurs?|triangles?|fois)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/(^|[ (>])(de|sur|par|et|en|à) (?=[\dπ])/g, '$1$2\u00a0').replace(/(π|\d) × (?=[\dπ])/g, '$1\u00a0×\u00a0').replace(/(\d) ÷ (?=[\dπ])/g, '$1\u00a0÷\u00a0').replace(/ en (?=(?:ha|(?:km|m|dm|cm|mm)²))/g, ' en\u00a0'); },
+  tie(s) { return StatKit.tie(s).replace(/(pour|par|appelle|rayon|largeur) (?=[πRl](?![a-zà-ÿ’]))/g, '$1\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(?:ha|km|hm|dam|m|dm|cm|mm|L|dL|cL|mL|carrés?|carreaux|côtés?|tours?|morceaux|longueurs?|largeurs?|triangles?|fois)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/(^|[ (>])(de|sur|par|et|en|à) (?=[\dπ])/g, '$1$2\u00a0').replace(/(π|\d)[ \u00a0]×[ \u00a0](?=[\dπ])/g, '$1\u00a0×\u00a0').replace(/([=≈]) (?=[\dπ])/g, '$1\u00a0').replace(/(\d) ÷ (?=[\dπ])/g, '$1\u00a0÷\u00a0').replace(/ en (?=(?:ha|[cm]?L|(?:km|m|dm|cm|mm)[²³])(?![a-zà-ÿ]))/g, ' en\u00a0'); },
   question(kind, o) {
     const q = this[kind](o || {}), T = s => this.tie(s), ch = t => FoncKit.tight(T(t)), g = q.figure && q.figure.geo;
     if (!q.write) delete q.write;
-    q.key = `AV:${q.prompt}${g ? JSON.stringify([g.alt, g.cells]) : ''}${['d1', 'd3', 'd6'].includes(kind) ? [...q.choices].sort().join('/') : ''}`;
+    q.key = `AV:${q.prompt}${g ? JSON.stringify([g.alt, g.cells]) : ''}${['d1', 'd3', 'd6', 'c14'].includes(kind) ? [...q.choices].sort().join('/') : ''}`;
     for (const k of ['prompt', 'explain', 'long']) if (q[k]) q[k] = T(q[k]);
     for (const w of [q.write, ...(q.subs || []).map(s => s.write)]) if (w && w.note) w.note = T(w.note);
     q.choices = q.choices.map(ch);

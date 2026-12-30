@@ -28,8 +28,9 @@ const Lexicon = {
     const put = (id, v) => { if (id >= 0 && (best[id] === undefined || v < best[id])) best[id] = v; };
     for (const { k, id, name, bad } of this._index()) {
       const t = k.join(' '); if (name && t.startsWith(s)) put(id, 0); else if (t.startsWith(s) || (name && k.some(w => w.startsWith(s)))) put(id, 0.5);
-      const d = this.dist(s, t); if (d <= (bad ? 1 : this._max(s.length))) put(id, d);
-      for (const w of q) for (const x of name ? k : k.length === 1 ? k : []) if (w.length > 3 && x !== 'nombre' && x !== 'calcul') { const e = this.dist(w, x); if (e <= this._max(w.length)) put(id, e + 0.6); }
+      const d = this.dist(s, t); if (d <= (bad ? 1 : this._max(s.length))) put(id, name && k.length > 1 ? d / 2 : d);   // toute l'expression, à une lettre près, passe avant un seul mot commun (« droit »)
+      const same = name ? k.filter(x => q.includes(x)).length : 0;   // deux mots communs (« angle droit ») passent avant un seul (« droit »)
+      for (const w of q) for (const x of name ? k : k.length === 1 ? k : []) if (w.length > 3 && x !== 'nombre' && x !== 'calcul') { const e = this.dist(w, x); if (e <= this._max(w.length)) put(id, e + (same > 1 ? 0.4 : 0.6)); }
     }
     return Object.keys(best).sort((a, b) => best[a] - best[b] || LEXICON[a].w.length - LEXICON[b].w.length).slice(0, max).map(i => LEXICON[i]);
   },

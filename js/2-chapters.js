@@ -146,12 +146,12 @@ const CHAPTERS = {
     eval: [['c1', 'd1'], ['a2', 'c2'], ['a3', 'e3'], ['a4', 'c4'], ['d4', 'e4'], ['a5', 'd5'], ['c5', 'e5'], ['a6', 'd6'], ['c6', 'e6'], ['a7', 'c7', 'd7', 'e7']].map(k => ({ proba: k })),
     evalByGrade: {} },
 
-  // Longueurs, aires et volumes : 6e (av1 à av7) et 5e (av8 à av12) ; la suite vient avec les lots suivants. Évaluation de 6e, la même pour toutes les classes en attendant (`evalTop`)
+  // Longueurs, aires et volumes : 6e (av1 à av7) et 5e (av8 à av16) ; la suite vient avec les lots suivants. Évaluations de 6e et de 5e ; la 4e et la 3e ont celle de 5e en attendant (`evalTop`)
   aire: { id: 'aire', icon: '📦', title: 'Longueurs, aires et volumes', tagline: 'Mesurer un contour, une surface, un solide', grade: 1, skill: 'aire', lessons: [],
     manip: [{ type: 'aireGarden', title: 'Le jardin de Tiki', text: '6e : dessine un jardin d’aire et de périmètre donnés.' }, { type: 'aireHeight', title: 'Touche la hauteur', text: '5e : trouve la hauteur, puis le calcul de l’aire.' }],
-    evalTop: 1,
-    eval: [['a1', 'c1'], ['a2', 'd2'], ['a3', 'c3'], ['d3', 'e3'], ['a4', 'c4'], ['a5', 'd5'], ['c5', 'e5'], ['a6', 'c6'], ['d6', 'e6'], ['a7', 'c7', 'e7']].map(k => ({ aire: k })),
-    evalByGrade: {} }
+    evalTop: 2,
+    eval: [['a8', 'c8'], ['e8', 'd8'], ['a9', 'd9'], ['a10', 'c10'], ['a11', 'c11'], ['a12', 'c12'], ['a13', 'd13'], ['a14', 'c14'], ['a15', 'd15'], ['a16', 'd16']].map(k => ({ aire: k })),   // 5e
+    evalByGrade: { 1: [['a1', 'c1'], ['a2', 'd2'], ['a3', 'c3'], ['d3', 'e3'], ['a4', 'c4'], ['a5', 'd5'], ['c5', 'e5'], ['a6', 'c6'], ['d6', 'e6'], ['a7', 'c7', 'e7']].map(k => ({ aire: k })) } }
 };
 CHAPTERS.stat.evalByGrade[3] = [['a4', 'b4'], ['a5', 'c5'], ['a6', 'c6'], ['d6', 'e6'], ['a7', 'e7'], 'd7', ['a8', 'c8'], ['d8', 'e8'], ['a9', 'd9'], ['a10', 'd10']].map(k => ({ stat: k }));
 CHAPTERS.stat.evalByGrade[4] = [['a11', 'c11'], ['d11', 'e11'], ['a12', 'c12'], ['d12', 'e12'], ['a13', 'c13'], ['d13', 'e13'], ['a14', 'd14', 'e17'], ['c14', 'e14', 'c16'], ['a16', 'e16'], ['c17', 'd17', 'a17']].map(k => ({ stat: k }));
@@ -187,7 +187,7 @@ const CHAPTER_THEMES = [
 // Étapes du cours (validées le 29/12/2026) : { chapitre: { classe: [[nom, leçons]] } }, leçons dans l'ordre du cours.
 // Obligatoires dès CONFIG.COURSE_STEPS_FROM leçons dans une classe ; sinon la classe forme une seule étape. Un test le vérifie.
 const COURSE_STEPS = {
-  aire: { '6e': [['Mesurer un contour', ['av1', 'av2', 'av3', 'av4']], ['Mesurer une surface, un solide', ['av5', 'av6', 'av7']]] },
+  aire: { '6e': [['Mesurer un contour', ['av1', 'av2', 'av3', 'av4']], ['Mesurer une surface, un solide', ['av5', 'av6', 'av7']]], '5e': [['Calculer une aire', ['av8', 'av9', 'av10']], ['Aires composées et problèmes', ['av11', 'av12']], ['Calculer un volume', ['av13', 'av14', 'av15', 'av16']]] },
   frac: {
     '6e': [['Découvrir les fractions', ['f1', 'f1b']], ['Fractions égales et encadrement', ['f2', 'f3']], ['Calculer et comparer', ['f4', 'f5', 'f6']]],
     '4e': [['Reconnaître des fractions égales', ['f10', 'f11']], ['Multiplier et diviser', ['f12', 'f13', 'f14', 'f15']]]
@@ -211,7 +211,7 @@ const COURSE_STEPS = {
   stat: { '3e': [['Étendue et comparaison', ['st11', 'st12']], ['Histogramme et tableur', ['st13', 'st14']], ['Les quartiles (facultatif)', ['st15']]] }
 };
 // Titre court en haut des pages d'une leçon, quand le titre complet passerait sur deux lignes
-const SHORT_TITLES = { aire: { av1: 'Les longueurs', av3: 'Périmètre d’un disque', av4: 'Figure composée', av5: 'Aire du rectangle', av7: 'Volume en cubes', av8: 'Aire d’un triangle', av9: 'Aire du parallélogramme', av10: 'Aire d’un disque', av11: 'Aire composée', av12: 'Problèmes d’aires' }, proba: { pb1: 'De 0 à 1', pb2: 'Calculer', pb3: 'Répéter', pb4: 'Issue, évènement', pb5: 'Équiprobabilité', pb6: 'Un évènement', pb7: 'Les fréquences', pb8: 'Le contraire', pb9: 'Issues inégales', pb10: 'Avec des aires', pb11: 'Et, ou', pb12: 'Lister les issues', pb13: 'Deux épreuves', pb14: 'Au moins un', pb15: 'Stabilisation', pb16: 'Simuler', pb17: 'Calculer avec « ou »', pb19: 'Brevet : deux boîtes' }, pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b', fn13: 'Trouver la fonction', fn14: 'Comparer', fn16: 'La fonction carré', fn17: 'Brevet : 2 fonctions', fn18: 'Brevet : trois tarifs' }, stat: { st1: 'Tableau et barres', st2: 'Diagramme circulaire', st3: 'Les effectifs', st4: 'La fréquence', st5: 'La moyenne', st6: 'Construire un disque', st7: 'Moyenne et tableau', st8: 'La médiane', st9: 'Médiane et tableau', st10: 'Moyenne ou médiane', st11: 'L’étendue', st12: 'Comparer', st13: 'L’histogramme', st14: 'Au tableur', st15: 'Les quartiles', st16: 'Brevet : les réseaux', st17: 'Brevet : météo' } };
+const SHORT_TITLES = { aire: { av1: 'Les longueurs', av3: 'Périmètre d’un disque', av4: 'Figure composée', av5: 'Aire du rectangle', av7: 'Volume en cubes', av8: 'Aire d’un triangle', av9: 'Aire du parallélogramme', av10: 'Aire d’un disque', av11: 'Aire composée', av12: 'Problèmes d’aires', av13: 'Volume du pavé droit', av14: 'Litres et m³', av15: 'Volume d’un prisme', av16: 'Volume d’un cylindre' }, proba: { pb1: 'De 0 à 1', pb2: 'Calculer', pb3: 'Répéter', pb4: 'Issue, évènement', pb5: 'Équiprobabilité', pb6: 'Un évènement', pb7: 'Les fréquences', pb8: 'Le contraire', pb9: 'Issues inégales', pb10: 'Avec des aires', pb11: 'Et, ou', pb12: 'Lister les issues', pb13: 'Deux épreuves', pb14: 'Au moins un', pb15: 'Stabilisation', pb16: 'Simuler', pb17: 'Calculer avec « ou »', pb19: 'Brevet : deux boîtes' }, pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b', fn13: 'Trouver la fonction', fn14: 'Comparer', fn16: 'La fonction carré', fn17: 'Brevet : 2 fonctions', fn18: 'Brevet : trois tarifs' }, stat: { st1: 'Tableau et barres', st2: 'Diagramme circulaire', st3: 'Les effectifs', st4: 'La fréquence', st5: 'La moyenne', st6: 'Construire un disque', st7: 'Moyenne et tableau', st8: 'La médiane', st9: 'Médiane et tableau', st10: 'Moyenne ou médiane', st11: 'L’étendue', st12: 'Comparer', st13: 'L’histogramme', st14: 'Au tableur', st15: 'Les quartiles', st16: 'Brevet : les réseaux', st17: 'Brevet : météo' } };
 // Leçons de brevet : toujours à part, en évidence
 const BREVET = { frac: ['f17', 'f18'], prop: ['p20'], rel: ['r18'], lit: ['c23'], eq: ['e18'], pyth: ['py11'], thales: ['th12'], puis: ['pu13'], trig: ['co12'], fonc: ['fn17', 'fn18'], stat: ['st16', 'st17'], proba: ['pb18', 'pb19'] };
 const CHAPTERS_SOON = [];

@@ -1,4 +1,4 @@
-// Chapitre Longueurs, aires et volumes : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/aires.js [dossier de captures] [largeur] [hauteur] [l1 à l12 = une leçon, x = écrans et lexique, j et h = jeux, e = évaluation, y = séries et tests ; à lancer en parallèle] [classe]
+// Chapitre Longueurs, aires et volumes : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/aires.js [dossier de captures] [largeur] [hauteur] [l1 à l16 = une leçon, x = écrans et lexique, j et h = jeux, e = évaluation, y = séries et tests ; à lancer en parallèle] [classe]
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..'),out=process.argv[2],W=+process.argv[3]||360,Hh=+process.argv[4]||740,lot=process.argv[5],GR=+process.argv[6]||1;
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
@@ -30,7 +30,7 @@ for(const l of (lot&&!/^l\d+/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPT
   }}}
 if(!lot||lot==='x'){
  for(const g of [1,2,3,4])for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','aire'],'chapitre'],[['cours','aire'],'cours'],[['manip','aire'],'manip'],[['serie','aire'],'serie'],[['train'],'reviser'],[['home'],'accueil'],[['lexique',{}],'lexique'],[['evals'],'evals']]){await p.evaluate(([a,g])=>{state.settings.grade=g;state.lastChapter='aire';state.chapters.aire.course={av1:true};UI.go(...a)},[a,g]);await look(nm+g)}
- for(const w of ['périmètre','cercle','disque','rayon','diamètre','π','aire','volume','hauteur d’une figure','base d’une figure','médiane d’un triangle','parallélogramme']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
+ for(const w of ['périmètre','cercle','disque','rayon','diamètre','π','aire','volume','hauteur d’une figure','base d’une figure','médiane d’un triangle','parallélogramme','pavé droit','contenance','prisme droit','cylindre']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
  await p.evaluate(()=>UI.go('lexique',{theme:LEXICON_THEMES.length-1}));await look('lexique-theme')}
 // Jeu « Le jardin de Tiki » (vraies touches, deux erreurs et une solution demandée) et évaluation
 if(!lot||lot==='j'){for(let r=0;r<6;r++){await p.evaluate(()=>{state.chapters.aire.manip={};if(!window.__g){window.__g=AireGames.rounds;AireGames.rounds=()=>window.__r=window.__g.call(AireGames)}UI.go('manipAireGarden','aire',0)});const B=p.locator('#app .garden button'),put=async l=>{for(const [x,y] of l)await B.nth(y*6+x).click()};
