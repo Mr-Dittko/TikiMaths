@@ -1,6 +1,6 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 147 (30/12/2026). Tests : `node tests/run.js` → OK (4254 vérifications). **Dernier chapitre terminé : Statistiques** (17 leçons, `docs/contenu/statistiques_decoupage.md`). **Aucun chapitre en cours.** Suite conseillée, à valider par le propriétaire : Probabilités (découpage à écrire d'abord). Message de reprise : `docs/PROMPT_REPRISE.md`.
+Dernière mise à jour : build 147 (30/12/2026). Tests : `node tests/run.js` → OK (4254 vérifications). **Dernier chapitre terminé : Statistiques** (17 leçons, `docs/contenu/statistiques_decoupage.md`). **Chapitre en cours : Probabilités**, découpage proposé le 30/12/2026 (19 leçons, 5 lots : `docs/contenu/probabilites_decoupage.md`), **en attente de l'accord du propriétaire** : aucune leçon ni code avant. Message de reprise : `docs/PROMPT_REPRISE.md`.
 
 **À savoir avant d'écrire un lot** (leçons tirées des Fonctions) : réponses courtes, sans « A(x) = » devant (sinon coupées à 360 px) ; pas de données inutiles à côté d'un graphique, l'écran déborde ; un tarif ou une série par ligne ; dans un exercice en étapes, `long` = énoncé sans la question finale ; une leçon facultative garde ses modèles hors de `KINDS` et de l'évaluation ; tableau de tableur : `FoncKit.sheet(lignes, 'B2')` ; vérification des écrans : partir de `outils/verif/fonctions.js` ; lancer tests et vérifications en parallèle.
 
