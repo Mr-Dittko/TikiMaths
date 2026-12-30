@@ -121,6 +121,8 @@ UI.splitLines = function (tp) {
 UI.squeeze = function (els) { for (const e of els) { if (UI.fits()) return; if (e) e.hidden = true; } };
 // Encore trop long : textes et marges serrés (classe `dense`)
 UI.tighten = function () { if (UI.fits()) return; const e = document.querySelector('.lp'); if (e && !/ dense/.test(e.className)) e.className += ' dense'; };
+// Encore trop haut : marges du bloc réduites, puis son titre caché
+UI.tightBlock = function (el) { const b = el && el.closest && el.closest('.blk'); if (UI.fits() || !b) return; UI.tighten(); if (!UI.fits()) b.className += ' wtight'; UI.squeeze([b.querySelector('.blk-h'), document.querySelector('.lp > .count')]); };
 UI._chunks = {};
 UI.joinLines = ls => UI.fracs(ls.join('').replace(/(<br\s*\/?>)+$/i, ''));   // fractions empilées aussi quand le texte est coupé en écrans
 

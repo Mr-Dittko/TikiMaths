@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 159,
+  BUILD: 160,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -42,7 +42,14 @@ const CONFIG = {
   EQ_BALANCE: { ROUNDS: 4, TRIES: 3, LINES: 3, MAX: 90, BOXES: 6 },   // balance de Tiki : missions par niveau, erreurs avant la solution, lignes affichées, plus grand nombre, boîtes
   PUIS_GAMES: { STREAK: 5, TRUE_CARDS: 10, TRUE_MIN: 9 },   // « Le bon exposant » : réussites de suite ; « Vrai ou Piège ? » : cartes, réussites pour gagner
   TRIG_GAMES: { STREAK: 10 },   // « Touche le côté adjacent ! » : réussites de suite pour gagner
-  CALC: { DIGITS: 10, MAX: 40, BIG: 1e10, SMALL: 1e-6 },   // calculatrice : chiffres affichés, longueur d'un calcul, bornes de l'écriture avec une puissance de 10
+  CALC: { DIGITS: 10, MAX: 40, BIG: 1e10, SMALL: 1e-6,
+    // Modèles de questions avec un calcul long : la calculatrice y est proposée (2-calc-models.js). Trigonométrie : dans ses modèles
+    MODELS: {
+      aire: 'a3 b3 c3 e3 b4 c4 a5 b5 d5 b6 a8 b8 d8 e8 a9 b9 d9 d11 a12 b12 e12 a13 b13 d13 e13 b14 e14 a15 b15 d15 e15 c16 a17 b17 d17 e17 c18 a19 b19 c19 d19 e19 c20 d20 e20 c21 d22 b23 d23 e23 a24 b24 c24 d24 d25',
+      pyth: 'b4 a5 b5 a6 b6 b7 b8 a9 b9 c9 b11', thal: 'a3 b3 b4 a5 b5 b6 a7 a8 b8 a10 b10 a11 b11 b12',
+      stat: 'a4 b4 c4 e4 a6 b6 c6 d6 a7 b7 d7 e7 d13 e16 a17', proba: 'b2 c2 c6 e6 b7 d7 e7 c10 e10 b18 d19', fonc: 'c13 b14 e14 a18',
+      prop: 'coef speed cross enlarge convert harvest fill', frac: 'cross', coef: 'of up down back evolup evoldown'
+    } },   // calculatrice : chiffres affichés, longueur d'un calcul, bornes de l'écriture avec une puissance de 10
   THAL_GAMES: { STREAK: 5, PAR_MIN: 8 },   // « Trio Thalès » : figures réussies de suite pour gagner ; « Parallèles ou piège ? » : cartes justes sur 10
   PYTH_GAMES: { STREAK: 10, REACH: 40, GAP: 6, SORT_MIN: 9 },   // SORT_MIN = cartes justes sur 10 pour gagner « Théorème ou Réciproque ? » et « Addition ou soustraction ? » ; touche l'hypoténuse : réussites de suite, distance maximale au côté et écart entre deux côtés (unités du dessin)
   // Lexique « Demande à Tiki » : mots proposés, mots d'une même question, lettres minimum, longueur maximum, fautes tolérées [longueur du mot, fautes]
