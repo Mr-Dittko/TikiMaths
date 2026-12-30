@@ -1,6 +1,6 @@
 # Chapitre Angles, triangles et quadrilatères : découpage (6e à 3e)
 
-> **Statut** : **validé le 30/12/2026 (« OK pour tout »), aucune leçon vue en classe. Lot 1 en ligne (build 167), lot 2 en ligne (build 168).** Écrit par Claude, sans Gemini. Point de départ : build 166.
+> **Statut** : **validé le 30/12/2026 (« OK pour tout »), aucune leçon vue en classe. Lot 1 en ligne (build 167), lot 2 en ligne (build 168), lot 3 en ligne (build 170).** Écrit par Claude, sans Gemini. Point de départ : build 166.
 > **Fil conducteur** : une figure ne se croit pas sur parole. On lit le codage, on cite une propriété, on conclut. En 6e on mesure et on calcule ; en 5e on prouve avec les angles et les parallélogrammes ; en 4e et en 3e on compare deux triangles.
 > **Prérequis** : soustraire de 180, équerre et compas. En 3e : Thalès, Pythagore et sa réciproque, cosinus (chapitres en ligne).
 
@@ -70,7 +70,7 @@ Et une fiche mémo (`anm`), une page par classe (deux en 6e et en 5e). Soit **29
 | 3 | an11 à an15 (5e) | jeu « Trois baguettes » ; lexique : alternes-internes, correspondants, sécante, inégalité triangulaire |
 | 4 | an16 à an20 (5e) | jeu « Le quatrième sommet », évaluation de 5e ; lexique : diagonale, quadrilatère |
 | 5 | an21 à an24 (4e) | jeu « Égaux ou pas ? », évaluation de 4e ; lexique : triangles égaux, cas d'égalité |
-| 6 | an25 à an29 (3e) | jeu « Trouve le semblable », évaluation de 3e, fiche mémo ; lexique : triangles semblables ; dernière relecture |
+| 6 | an25 à an29 (3e) | jeu « Trouve le semblable », évaluation de 3e, fiche mémo ; lexique : triangles semblables ; dernière relecture ; **puis rappeler au propriétaire de passer `outils/verif/chapitre.js` sur les anciens chapitres** |
 
 - **Ouvre l'angle** (6e) : on demande 130°. L'élève ouvre l'angle avec des boutons, sans rapporteur ; puis le rapporteur apparaît et montre l'écart. Réussi à 10° près.
 - **Trois baguettes** (5e) : choisir trois baguettes parmi cinq pour former un triangle, puis trois qui n'en forment pas. Les arcs de cercle se croisent, ou non. Tout choix exact est accepté.

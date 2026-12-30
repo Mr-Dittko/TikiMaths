@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 169,
+  BUILD: 170,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -38,7 +38,8 @@ const CONFIG = {
   EQ_GAMES: { ROUNDS: 5 },                     // énigmes à réussir (équations)
   PROBA_GAMES: { GOAL: 9, EVENTS: 3, BAGS: [[8], [12], [20], [8, 12], [12, 20]], ONE: 3, RACE: [[6, 6], [4, 4], [4, 6]], FINISH: 12 },   // « Place l'évènement » (probabilités) : évènements à bien placer pour gagner, évènements par situation ; « Compose le sac » : tailles de sac possibles à chaque manche, premières manches avec une seule couleur demandée ; « La course des sommes » : faces des deux dés à chaque manche, longueur de la piste
   // « Ouvre l'angle » : mesures demandées à chaque manche, départs, ouverture en degrés (petit et grand pas), bornes, écart accepté, essais avant l'aide
-  ANG_GAMES: { OPEN: [[40, 50, 60], [110, 120, 130], [20, 30, 70], [140, 150, 160]], FROM: [15, 85, 95, 172], SMALL: 3, BIG: 14, MIN: 5, MAX: 178, NEAR: 10, TRIES: 2 },
+  ANG_GAMES: { OPEN: [[40, 50, 60], [110, 120, 130], [20, 30, 70], [140, 150, 160]], FROM: [15, 85, 95, 172], SMALL: 3, BIG: 14, MIN: 5, MAX: 178, NEAR: 10, TRIES: 2,
+    STICKS: ['yes', 'no', 'yes', 'no'], STICK_MIN: 3, STICK_MAX: 15, STICK_OK: 3 },   // « Trois baguettes » : but de chaque manche, longueurs, nombre minimal de bons et de mauvais choix (sur 10)
   DIV_GAMES: { MAX: 30, GOALS: [5, 8, 11], STARTS: [6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 28, 30], TRIES: 3, TRAIL: 6,
     HIDDEN: [{ by: [3], size: 3 }, { by: [9], size: 3 }, { by: [2, 3], size: 3 }, { by: [9], size: 4 }], HIDDEN_TRIES: 2,
     TREE: [{ size: 3, max: 80 }, { size: 4, max: 150 }, { size: 5, max: 200 }], TREE_PRIME: 13, TREE_TRIES: 2,

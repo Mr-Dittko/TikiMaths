@@ -140,7 +140,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
         if (figEl && !UI.fits()) figEl.className += ' wfig';
         UI.tighten();
         unlock(); UI.squeeze([calcEl]); } }));
-      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), figEl, calcEl, h('div', { class: 'choices' + (pg.grid ? ' short' : ''), role: 'group' }, btns), fb].filter(Boolean), q.figure ? 'hasfig' : ''));
+      body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), [h('p', { class: 'prompt', html: q.prompt }), figEl, calcEl, h('div', { class: 'choices' + (!UI.twoCols(q.choices) ? ' long' : pg.grid ? ' short' : ''), role: 'group' }, btns), fb].filter(Boolean), q.figure ? 'hasfig' : ''));
     } else {
     if (subs) bar = false;   // le schéma est une aide à la demande (il donnerait déjà la réponse de l'étape 1)
     const paint = () => barBox.replaceChildren(...(bar && q.schema ? [UI.barBox(q.schema, pg.scaffold === 'full' ? 'full' : 'half')] : []));
@@ -181,7 +181,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
       promptEl.innerHTML = UI.fracs(`${q.long || q.prompt}${/<\/table>$/.test(q.long || '') ? '' : '<br>'}<strong>${cur.t}</strong>`);   // `long` : énoncé sans sa question finale
       row.className = 'answer-row' + (frin ? ' has-frin' : inRow ? ' inrow' : '');
       row.hidden = false; go.hidden = !!cur.choices;
-      if (cur.choices) { row.className = 'answer-row two' + (!pg.grid && cur.choices.some(t => t.length > 14) ? ' one' : ''); row.replaceChildren(...cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => submit(n) }))); return; }
+      if (cur.choices) { row.className = 'answer-row two' + (!UI.twoCols(cur.choices) || !pg.grid && cur.choices.some(t => t.length > 14) ? ' one' : ''); row.replaceChildren(...cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => submit(n) }))); return; }
       row.replaceChildren(...[frin ? frin.el : input, frin ? null : UI.unitEl(cur.unit !== undefined ? cur.unit : q.unit, input), inRow ? go : null].filter(Boolean));
     };
     setPrompt();
@@ -243,7 +243,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
         if (k + 1 >= qs.length) { unlock(); UI.squeeze([calcEl]); } };
       countEl = h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` });
       const figEl = q.figure ? UI.figure(q.figure) : null, calcEl = q.calc ? UI.calcBtn(q.calc) : null;   // dessin de l’énoncé (balance)
-      const short = pg.grid || (q.answers || q.prompt.length > 80) && q.choices.every(t => t.length <= (q.answers ? 12 : 6));   // longue question, réponses courtes : 2 colonnes
+      const short = pg.grid && UI.twoCols(q.choices) || (q.answers || q.prompt.length > 80) && q.choices.every(t => t.length <= (q.answers ? 12 : 6));   // longue question, réponses courtes : 2 colonnes
       box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), ...[figEl, many ? h('p', { class: 'muted small multi-hint', text: 'Coche toutes les bonnes réponses.' }) : null, calcEl, h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), valider, fb].filter(Boolean));
       if (k) { if (figEl && !UI.fits()) figEl.className += ' wfig'; UI.tighten(); UI.tightBlock(box); UI.squeeze([countEl]); }   // question suivante : la page est déjà affichée, on peut mesurer
     };
@@ -359,7 +359,7 @@ UI.writeExo = function (q, subs, unlock) {
       fr = UI.fracInput(cur.answer, check);
       inputs.append(h('div', { class: 'answer-row has-frin' }, fr.el), go);
     } else {
-      inputs.append(h('div', { class: 'choices' + (cur.choices.every(t => String(t).length <= 16 && !/^=?[A-Z]{4}/.test(t)) ? ' short' : ''), role: 'group' }, cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => done(n === cur.right) }))));
+      inputs.append(h('div', { class: 'choices' + (!UI.twoCols(cur.choices) ? ' long' : cur.choices.every(t => String(t).length <= 16 && !/^=?[A-Z]{4}/.test(t)) ? ' short' : ''), role: 'group' }, cur.choices.map((t, n) => h('button', { class: 'choice', text: t, onclick: () => done(n === cur.right) }))));
     }
     zone.replaceChildren(inputs, fb);
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fit);

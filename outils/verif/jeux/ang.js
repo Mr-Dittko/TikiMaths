@@ -6,3 +6,10 @@ for(let r=0;r<10;r++){await p.evaluate(()=>{state.chapters.ang.manip={};if(!wind
    for(let k=0;k<40&&Math.abs(v-t.goal)>1;k++)await go(Math.abs(v-t.goal)>=8?(v<t.goal?3:2):(v<t.goal?1:0));await look('ouvre-pret'+s);await click('Vérifier');await look('ouvre-ok'+s);if(!(await click('Manche suivante')||await click('Terminer'))){bad.push('ouvre bloqué');break}}
   await look('ouvre-fin');if(!await p.evaluate(()=>state.chapters.ang.manip.m0))bad.push('ouvre non gagné')}
 }];
+
+// Jeu « Trois baguettes » : mauvais choix, aide, puis bon choix
+module.exports.push(async({p,look,click,bad})=>{
+for(let r=0;r<10;r++){await p.evaluate(()=>{state.chapters.ang.manip={};if(!window.__b){window.__b=StickGames.rounds;StickGames.rounds=()=>window.__s=window.__b.call(StickGames)}UI.go('manipAngSticks','ang',1)});const N=await p.evaluate(()=>__s.length),pick=async(s,ok)=>{const ids=await p.evaluate(([s,ok])=>{const t=__s[s],l=StickGames.trios(t.list).filter(x=>StickGames.good(t.goal,x)===ok);const c=l[Math.floor(Math.random()*l.length)];return c.map(v=>t.list.indexOf(v))},[s,ok]);for(const i of ids)await p.locator('#app .rod').nth(i).click()};
+  for(let s=0;s<N;s++){await look('baguettes-'+s);await pick(s,false);await look('baguettes-choix');await click('Vérifier');await look('baguettes-faux'+s);await pick(s,false);await click('Vérifier');await look('baguettes-faux2'+s);if(!await click('Aide'))bad.push('baguettes : pas d’aide');await look('baguettes-aide'+s);await pick(s,true);await look('baguettes-pret'+s);await click('Vérifier');await look('baguettes-ok'+s);if(!(await click('Manche suivante')||await click('Terminer'))){bad.push('baguettes bloqué');break}}
+  await look('baguettes-fin');if(!await p.evaluate(()=>state.chapters.ang.manip.m1))bad.push('baguettes non gagné')}
+});
