@@ -16,6 +16,7 @@ function scan(isTry) {
   const small = [...app.querySelectorAll('button,.pltap')].find(x => { const r = R(x); return r.width && r.height && r.height < 43.5 && !x.closest('.cloze') && !x.closest('.sr'); }); if (small) bad.push('petit bouton ' + small.textContent.slice(0, 20));
   // Nombre, mot, ou « est-il » coupé en deux lignes
   const tw = document.createTreeWalker(app, 4); for (let t; (t = tw.nextNode());) { const e = t.parentElement; if (!vis(e) || e.closest('svg,.sr')) continue; for (const m of t.data.matchAll(/\d+(?:,\d+)?|\p{L}+(?:-(?:t-)?(?:il|ils|elle|elles|on|je|tu|ce)(?!\p{L}))?/gu)) { if (m[0].length < 2) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); if (new Set([...r.getClientRects()].filter(c => c.width).map(c => Math.round(c.top))).size > 1) { bad.push(`coupé « ${m[0]} »`); break; } } }
+  { const x = [...app.querySelectorAll('.nb')].find(e => vis(e) && /flex|grid/.test(getComputedStyle(e.parentElement).display)); if (x) bad.push(`phrase éclatée autour de « ${x.textContent} »`); }
   // Textes d'une figure : dans le cadre, et jamais l'un sur l'autre
   for (const s of app.querySelectorAll('svg')) { const b = R(s); if (!b.width) continue; const T = [...s.querySelectorAll('text')].filter(x => x.textContent.trim()).map(x => [x.textContent.trim(), R(x)]).filter(x => x[1].width);
     const off = T.find(([, r]) => r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 4 || r.bottom > b.bottom + 4); if (off) bad.push(`texte hors du cadre « ${off[0]} »`);

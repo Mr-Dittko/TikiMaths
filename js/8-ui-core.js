@@ -6,8 +6,11 @@ const UI = {
 
   // Fractions : « a/b » s'écrit avec la barre horizontale (numérateur au-dessus du dénominateur). ⟦num|den⟧ pour les fractions composées.
   _frac(n, d) { return `<span class="frac" role="math" aria-label="${n.replace(/<[^>]+>/g, '')} sur ${d.replace(/<[^>]+>/g, '')}"><span class="fn" aria-hidden="true">${n}</span><span class="fd" aria-hidden="true">${d}</span></span>`; },
+  // « est-il », « reste-t-il » : jamais coupés en fin de ligne (balises et dessins laissés tels quels)
+  INV: /[A-Za-zÀ-ÿœ]-(?:t-)?(?:ils?|elles?|on|je|tu|ce|nous|vous)(?![A-Za-zÀ-ÿœ])/,
+  nb(html) { return UI.INV.test(html) ? html.replace(/<svg[\s\S]*?<\/svg>|<span class="nb">.*?<\/span>|<\/?[A-Za-z][^<>]*>|([A-Za-zÀ-ÿœ]+-(?:t-)?(?:ils?|elles?|on|je|tu|ce|nous|vous)(?![A-Za-zÀ-ÿœ]))/g, (m, w) => w ? `<span class="nb">${w}</span>` : m) : html; },
   fracs(html) {
-    const s = String(html == null ? '' : html);
+    const s = UI.nb(String(html == null ? '' : html));
     if (s.indexOf('/') < 0 && s.indexOf('⟦') < 0) return s;
     // « (−4)/3 » : le signe moins reste au numérateur ; « −4/3 » : le signe se place devant la barre
     const U = /^(km|m|cm|mm|g|kg|l|L|h|s|min|€|ou|et)$/, tok = '\\(−(?:\\d+(?:,\\d+)?|[a-z])\\)|[−-]?\\d+(?:,\\d+)?|[A-Za-zÀ-ÿ]{1,8}', bare = t => t.replace(/^\((.*)\)$/, '$1');
@@ -19,7 +22,7 @@ const UI = {
   // Texte d'un élément (fractions comprises) ; _raw garde le texte brut pour pouvoir le préfixer (✓ / ✗)
   setText(el, v) {
     el._raw = String(v);
-    if (/⟦|\)\/|\/\(|\d\/\d|[A-Za-zÀ-ÿ]\/\d|\d\/[A-Za-zÀ-ÿ]|[A-Za-zÀ-ÿ]{2,}\/[A-Za-zÀ-ÿ]{2,}/.test(el._raw) && UI.fracs(esc(el._raw)) !== esc(el._raw)) el.innerHTML = UI.fracs(esc(el._raw)); else el.textContent = el._raw;
+    if (/⟦|\)\/|\/\(|\d\/\d|[A-Za-zÀ-ÿ]\/\d|\d\/[A-Za-zÀ-ÿ]|[A-Za-zÀ-ÿ]{2,}\/[A-Za-zÀ-ÿ]{2,}/.test(el._raw) && UI.fracs(esc(el._raw)) !== esc(el._raw) || UI.INV.test(el._raw)) el.innerHTML = UI.fracs(esc(el._raw)); else el.textContent = el._raw;
   },
 
   // h('button', { class: 'btn', text: 'OK', onclick: fn }, enfants…) — html : contenu HTML généré par l'app (énoncés, explications)

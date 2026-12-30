@@ -123,3 +123,4 @@ textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.
 .cbopen { position:absolute; inset:0; width:auto; opacity:0; pointer-events:none; transform-origin:left center; justify-content:center; gap:24px; animation:cbopen .45s ease-in; } .cbopen .cb-lb { font-size:1.2rem; }
 @keyframes cbopen { 0%, 25% { opacity:1; transform:perspective(900px) rotateY(0); } 90% { opacity:1; } 100% { opacity:0; transform:perspective(900px) rotateY(-95deg); } }
 .cpage .frac, .cfig { background:var(--paper); position:relative; } .cpage .thtab { margin:0; background:var(--paper); position:relative; line-height:1.3; } .cpage .thtab, .cpage .thtab :is(th, td) { font-size:min(.833rem, 4vw); } .cpage .thtab :is(th, td) { padding:4px 3px; } .cfig * { max-width:100%; }
+.nb { white-space:nowrap; }   /* « est-il » en un seul morceau */

@@ -267,7 +267,8 @@ const FoncKit = {
   // ---------- mise au propre ----------
   tie(s) { return EqKit.tie(String(s)).replace(/(\d) (?=(?:°C|km\/h|km|min|cm²|cm|m³|mL|m|h|L|jours|séances|pages|repas|heures|minutes|kilomètres|carreaux|€|%)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/\b([Pp]oint|valeur de|fonction de|lettre) (?=[A-Zx](?![a-zà-ÿ]))/g, '$1\u00a0').replace(/\b([A-Zx])[ \u00a0]=[ \u00a0]/g, '$1\u00a0=\u00a0').replace(/\((−?\d+(?:,\d+)?)[ \u00a0];[ \u00a0](−?\d+(?:,\d+)?)\)/g, '($1\u00a0;\u00a0$2)').replace(/\b([A-Zf-k]\([^()<]{1,4}\))[ \u00a0]=[ \u00a0]/g, '$1\u00a0=\u00a0').replace(/(^|[ \u00a0>(])([ab])[ \u00a0]=[ \u00a0]/g, '$1$2\u00a0=\u00a0').replace(/\b(fonction|[Pp]ar) (?=[f-kp](?![a-zà-ÿ’]))/g, '$1\u00a0').replace(/([f-k]) de (?=[x\d−])/g, '$1\u00a0de\u00a0').replace(/([f-k])[ \u00a0]:[ \u00a0]x[ \u00a0]↦[ \u00a0]/g, '$1\u00a0:\u00a0x\u00a0↦\u00a0').replace(/(^|[ >])x (?=(?:cm|m)(?![a-zà-ÿ]))/g, '$1x\u00a0').replace(/x² = /g, 'x²\u00a0=\u00a0').replace(/hauteur (?=[\d−])/g, 'hauteur\u00a0').replace(/(−\d+) et (?=−?\d)/g, '$1\u00a0et\u00a0'); },
   // Réponse courte : jamais coupée ; un calcul long se coupe avant le dernier ×
-  tight(t) { return t.length <= 13 ? t.replace(/ /g, '\u00a0') : /^[\d(]/.test(t) && !/[a-zà-ÿ]/i.test(t) ? t.replace(/ /g, '\u00a0').replace(/\u00a0×(?=[^×]*$)/, ' ×') : t; },
+  // Équation un peu longue : coupure après le signe égal ; mots : coupure entre deux mots
+  tight(t) { return t.length > 11 && /[a-z]/.test(t) && / = /.test(t) && !/[a-zà-ÿ]{2}/i.test(t) ? EqKit.tieEq(t) : t.length <= 13 && !/[a-zà-ÿ]{4}/i.test(t) ? t.replace(/ /g, '\u00a0') : /^[\d(]/.test(t) && !/[a-zà-ÿ]/i.test(t) ? t.replace(/ /g, '\u00a0').replace(/\u00a0×(?=[^×]*$)/, ' ×') : t; },
   question(kind, o) {
     const q = this[kind](o || {}), T = s => this.tie(s), ch = t => this.tight(T(t));
     delete q.rd; if (!q.write) delete q.write;

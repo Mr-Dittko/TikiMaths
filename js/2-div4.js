@@ -180,10 +180,10 @@ Object.assign(DivKit, {
     const [x, y] = this._p(l); return { g, x, y, a: g * x, b: g * y, G: this._fac(g) };
   },
   _story(S, L) { return `${L[0]} ${S.a} ${L[1]} et ${S.b} ${L[2]}. On veut des ${L[3]} identiques, sans reste.`; },
-  _pair4(S) { return `${S.a} = ${this._dec(S.a)} et ${S.b} = ${this._dec(S.b)}`; },
+  _pair4(S, et = ' et ') { return `${S.a} = ${this._dec(S.a)}${et}${S.b} = ${this._dec(S.b)}`; },
   a17() {
     const S = this._big(), p = S.G[0];
-    return this._num(`${this._pair4(S)}. Quel est le plus grand diviseur commun à ${S.a} et ${S.b} ?`, S.g, [S.g / p, S.G[S.G.length - 1], S.g * 2, S.g * p, Math.min(S.a, S.b)], `Facteurs communs : ${this._times(S.G)} = ${S.g}`, 'Multiplie tous les facteurs communs, avec leurs répétitions.');
+    return this._num(`${this._pair4(S, ' et<br>')}.<br>Quel est le plus grand diviseur commun à ${S.a} et ${S.b} ?`, S.g, [S.g / p, S.G[S.G.length - 1], S.g * 2, S.g * p, Math.min(S.a, S.b)], `Facteurs communs : ${this._times(S.G)} = ${S.g}`, 'Multiplie tous les facteurs communs, avec leurs répétitions.');
   },
   b17() {
     const S = this._big(), L = this._p(this.LOTS17), T = `${this._story(S, L)} On sait que ${S.b} = ${this._dec(S.b)}.`, W = `Combien ${StatKit._de(L[1])} y a-t-il alors dans chaque ${L[4]} ?`, wr = [S.y, S.x + 1, S.x - 1, S.x + 2], last = this._num(`On prépare ${S.g} ${L[3]}. Combien ${StatKit._de(L[1])} par ${L[4]} ?`, S.x, wr, `${S.a} = ${S.g} × ${S.x}`, `Partage ${S.a} en ${S.g}.`);
@@ -198,7 +198,7 @@ Object.assign(DivKit, {
   },
   d17() {
     const S = this._big(), O = l => this._times([...l].sort((a, b) => a - b)), X = this._fac(S.x), Y = this._fac(S.y), R = O(S.G), W = this._mix([...new Set([O([...S.G, X[0]]), O([...S.G, Y[0]]), S.G.length > 2 ? O(S.G.slice(1)) : String(S.G[1]), O([...S.G, ...X])])].filter(s => s !== R)).slice(0, 3);
-    return LitKit._q(`${this._pair4(S)}. Quel calcul donne le plus grand diviseur commun ?`, R, W, `${R} est dans les deux décompositions. On ne peut rien ajouter.`);
+    return LitKit._q(`${this._pair4(S, ' et<br>')}.<br>Quel calcul donne le plus grand diviseur commun ?`, R, W, `${R} est dans les deux décompositions. On ne peut rien ajouter.`);
   },
   e17() {
     const S = this._big(), L = this._p(this.LOTS17), C = (u, v) => `${u} ${L[1]} et ${v} ${L[2]}`;

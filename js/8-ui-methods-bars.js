@@ -274,7 +274,7 @@ Object.assign(UI, {
     const axes = `<path class="ax" d="M${x(-r)} ${y(0)}H${x(r) + 8}m-6 -4l6 4l-6 4M${x(0)} ${y(-r)}V${y(r) - 8}m-4 6l4 -6l4 6"/><text x="${x(0) - 4}" y="${y(0) + 13}" text-anchor="end">O</text>`;
     const guides = P.guide ? P.pts.map(p => `<path class="gd" d="M${x(p.x)} ${y(0)}V${y(p.y)}H${x(0)}"/>`).join('') : '';
     const left = p => p.x < 0 || p.x >= r;   // étiquette du côté qui ne gêne pas les nombres des axes
-    const pts = P.pts.map(p => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="5"/><text class="nm" x="${x(p.x) + (left(p) ? -7 : 7)}" y="${y(p.y) - 6}" text-anchor="${left(p) ? 'end' : 'start'}">${p.l}</text>`).join('');
+    const pts = P.pts.map(p => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="5"/><text class="nm" x="${x(p.x) + (left(p) ? -7 : 7)}" y="${y(p.y) + (p.y === -1 ? 17 : -6)}" text-anchor="${left(p) ? 'end' : 'start'}">${p.l}</text>`).join('');
     return `<div class="mbar mplane" aria-hidden="true"><svg viewBox="0 0 ${W} ${W}">${grid}${axes}${guides}${nums}${pts}</svg></div>`;
   },
 
@@ -296,7 +296,7 @@ Object.assign(UI, {
   },
   // Diagramme en barres : axe gradué (nombres écrits tous les `ys`, un trait tous les `my`), une barre par valeur
   statBarsHtml(b) {
-    const W = 300, H = 188, L = 38, B = 38, T = 22, R = 6, n = b.items.length, w = (W - L - R) / n, bw = Math.min(34, w * 0.62), y = v => Math.round((H - B - v / b.ymax * (H - B - T)) * 10) / 10, x = i => Math.round((L + (i + 0.5) * w) * 10) / 10;
+    const W = 300, H = 188, L = b.ymax >= 1000 ? 46 : 38, B = 38, T = 22, R = 6, n = b.items.length, w = (W - L - R) / n, bw = Math.min(34, w * 0.62), y = v => Math.round((H - B - v / b.ymax * (H - B - T)) * 10) / 10, x = i => Math.round((L + (i + 0.5) * w) * 10) / 10;
     const at = Array.from({ length: Math.round(b.ymax / b.my) + 1 }, (_, i) => i * b.my), big = v => Math.abs(v / b.ys - Math.round(v / b.ys)) < 1e-9;
     const grid = at.map(v => `<line class="gr${big(v) ? '' : ' grm'}" x1="${L}" y1="${y(v)}" x2="${W - R}" y2="${y(v)}"/><line class="tk" x1="${L - (big(v) ? 5 : 3)}" y1="${y(v)}" x2="${L}" y2="${y(v)}"/>${big(v) ? `<text x="${L - 7}" y="${y(v) + 5}" text-anchor="end">${v}</text>` : ''}`).join('');
     const bars = b.items.map(([name, v], i) => { const r = Math.min(3, H - B - y(v)); return `${v ? `<path class="br" d="M${x(i) - bw / 2} ${y(0)}V${y(v) + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${y(0)}z"/>` : ''}<text x="${x(i)}" y="${H - B + 15}" text-anchor="middle">${name}</text>`; }).join('');
@@ -305,7 +305,7 @@ Object.assign(UI, {
   },
   // Histogramme : classes de même largeur, rectangles collés, bornes écrites sous l'axe
   statHistHtml(b) {
-    const W = 300, H = 188, L = 34, B = 38, T = 22, R = 14, n = b.vals.length, w = (W - L - R) / n, f = v => Math.round(v * 10) / 10, y = v => f(H - B - v / b.ymax * (H - B - T)), x = i => f(L + i * w);
+    const W = 300, H = 188, L = 34, B = 38, T = 22, R = 20, n = b.vals.length, w = (W - L - R) / n, f = v => Math.round(v * 10) / 10, y = v => f(H - B - v / b.ymax * (H - B - T)), x = i => f(L + i * w);
     const grid = Array.from({ length: Math.round(b.ymax / b.my) + 1 }, (_, i) => i * b.my).map(v => { const big = v % b.ys === 0; return `<line class="gr${big ? '' : ' grm'}" x1="${L}" y1="${y(v)}" x2="${W - R}" y2="${y(v)}"/>${big ? `<text x="${L - 7}" y="${y(v) + 5}" text-anchor="end">${v}</text>` : ''}`; }).join('');
     const bars = b.vals.map((v, i) => `<rect class="br hs" x="${x(i)}" y="${y(v)}" width="${f(w)}" height="${f(y(0) - y(v))}"/>`).join(''), ends = Array.from({ length: n + 1 }, (_, i) => `<line class="tk" x1="${x(i)}" y1="${y(0)}" x2="${x(i)}" y2="${y(0) + 5}"/><text x="${x(i)}" y="${H - B + 18}" text-anchor="middle">${StatKit._v(b.from + i * b.w)}</text>`).join('');
     return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${grid}${bars}<path class="ax" d="M${L} ${T}V${y(0)}H${W - R}"/>${ends}<text class="nm" x="2" y="12">Effectif</text><text class="nm" x="${W - R}" y="${H - 3}" text-anchor="end">${b.xl}</text></svg></div>`;
@@ -374,7 +374,7 @@ Object.assign(UI, {
   },
   // Fréquence selon le nombre d'essais : graduations de 0,1 en 0,1 ; probabilité en pointillés
   probaFreqHtml(o) {
-    const W = 300, H = 186, L = 34, B = 36, T = 20, R = 14, x = v => Math.round((L + v / o.N * (W - L - R)) * 10) / 10, y = v => Math.round((H - B - v * (H - B - T)) * 10) / 10, sg = v => String(v).replace('.', ','), big = v => ProbaKit._big(v);
+    const W = 300, H = 186, L = 34, B = 36, T = 20, R = 22, x = v => Math.round((L + v / o.N * (W - L - R)) * 10) / 10, y = v => Math.round((H - B - v * (H - B - T)) * 10) / 10, sg = v => String(v).replace('.', ','), big = v => ProbaKit._big(v);
     const gr = Array.from({ length: 11 }, (_, i) => `<line class="gr${i % 2 ? ' grm' : ''}" x1="${L}" y1="${y(i / 10)}" x2="${W - R}" y2="${y(i / 10)}"/>${i % 2 ? '' : `<text x="${L - 5}" y="${y(i / 10) + 5}" text-anchor="end">${sg(i / 10)}</text>`}`).join('') + [0, 0.25, 0.5, 0.75, 1].map(i => `<text x="${x(i * o.N)}" y="${H - B + 15}" text-anchor="middle">${big(i * o.N)}</text>`).join('');
     return `<div class="mbar mgraph stfig pfreq" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${gr}<path class="ax" d="M${L} ${T}V${H - B}H${W - R}"/><polyline points="${o.pts.map(p => `${x(p[0])},${y(p[1])}`).join(' ')}"/>${o.p === null ? '' : `<path class="pdash" d="M${L} ${y(o.p)}H${W - R}"/>`}<text class="nm" x="2" y="12">Fréquence</text><text class="nm" x="${W - R}" y="${H - 4}" text-anchor="end">Nombre d’essais</text></svg></div>`;
   },

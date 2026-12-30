@@ -168,7 +168,7 @@ Object.assign(ProbaKit, {
   },
 
   // ---------- pb16 : simuler ----------
-  _alea(a, b) { return `=ALEA.ENTRE.BORNES(${a};${b})`; },
+  _alea(a, b) { return `=ALEA.ENTRE.\u200bBORNES(${a};${b})`; },
   a16() {
     const sheet = Math.random() < 0.5, S = (a, b) => (sheet ? this._alea(a, b) : `nombre aléatoire entre ${a} et ${b}`), n = this._p([4, 6, 8, 10, 12, 20]), a0 = this._int(2, 9), b0 = a0 + this._int(4, 12), [t, a, b] = this._p([[`le lancer d’un dé à ${n} faces`, 1, n], [`le tirage d’un jeton numéroté de 1 à ${n + 5}`, 1, n + 5], [`le choix d’un nombre entier de ${a0} à ${b0}`, a0, b0]]);
     return LitKit._q(`${sheet ? 'Au tableur, quelle formule' : 'Avec Scratch, quel bloc'} simule ${t} ?`, S(a, b), [S(a - 1, b), S(a, b - 1), S(a, b + 1)], `Le plus petit nombre possible est ${a}, le plus grand est ${b}.`);

@@ -31,7 +31,7 @@ StatLesson('st12', '3e', 'Comparer deux séries', 'moyenne et étendue', {
   note: ['comparer deux séries', ['<strong>Titre :</strong> Comparer deux séries.', 'Ana : 8 ; 9 ; 10. Moyenne [[9]], étendue [[2]].', 'Noé : 3 ; 9 ; 15. Moyenne [[9]], étendue [[12]].', 'Les moyennes sont égales.', 'Ana a la plus petite étendue : elle est la plus [[régulière]].']],
   wide: true,
   check: [['Sam et Zoé ont la même moyenne. L’étendue des notes de Sam est 3, celle de Zoé est 11. Qui a les notes les plus régulières ?', ['Sam', 'Zoé', 'Aucun des deux', 'On ne peut pas savoir'], 'La plus petite étendue est celle de Sam : ses notes sont proches les unes des autres.'],
-    ['Équipe A : moyenne 52 points, étendue 30. Équipe B : moyenne 47 points, étendue 8. Quelles affirmations sont justes ?', ['En moyenne, A marque plus de points.', 'L’équipe B est plus régulière.', 'A marque toujours plus que B.', 'B a marqué 47 points à chaque match.'], '52 > 47 pour les moyennes. 8 < 30 pour les étendues.', [0, 1]]]
+    ['Équipe A : moyenne 52 points, étendue 30. Équipe B : moyenne 47 points, étendue 8. Quelles affirmations sont justes ?', ['En moyenne, A marque plus de points.', 'L’équipe B est plus régulière.', 'A gagne tous les matchs.', 'B marque toujours 47 points.'], '52 > 47 pour les moyennes. 8 < 30 pour les étendues.', [0, 1]]]
 }),
 StatLesson('st13', '3e', 'Lire et tracer un histogramme', 'des classes, des rectangles collés', {
   aim: 'Tu sauras ranger des données dans des classes, puis lire et tracer un histogramme.',
