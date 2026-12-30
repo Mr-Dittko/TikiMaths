@@ -42,3 +42,27 @@ UI.screens.manipDivHidden = function (id, idx) {
   };
   draw();
 };
+/* ===== JEU « L'ARBRE À FACTEURS » (4e) : choisir un nombre au bout d'une branche, écrire un de ses facteurs ===== */
+UI.screens.manipDivTree = function (id, idx) {
+  const h = UI.h, G = TreeGames, game = UI.fracGame(id, idx), T = s => DivKit.tie(s), R = G.rounds();
+  let won = 0, miss = 0, tree = [R[0]], sel = '', text = '', end = null, over = false;
+  const next = () => { if (won + 1 >= R.length) return game.win('Tu sais décomposer un nombre en facteurs premiers\u00a0!'); won++; miss = 0; tree = [R[won]]; sel = ''; text = ''; end = null; over = false; draw(); };
+  const cut = () => { end = G.cut(tree, sel, +text); text = ''; if (end.ok) miss = 0; else if (++miss >= CONFIG.DIV_GAMES.TREE_TRIES && !DivKit._prime(G.at(tree, sel)[0])) end.why += ' Essaie 2, 3, 5, 7, 11 ou 13.'; if (end.ok) sel = null; draw(); };
+  const draw = () => {
+    const L = G.leaves(tree), cur = sel === null ? null : G.at(tree, sel)[0];
+    const press = k => { text = k === '⌫' ? text.slice(0, -1) : (text + k).replace(/^0+(?=\d)/, '').slice(0, 3); end = null; draw(); };
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manche ${won + 1} / ${R.length}` }),
+      h('p', { class: 'prompt', html: T(over ? `<strong>${tree[0]}</strong> est décomposé.` : cur === null ? 'Touche un nombre à casser, ou termine.' : `Écris un facteur pour casser <strong>${cur}</strong>.`) }),
+      tree.length > 1 ? h('div', { class: 'treebox', html: UI.geoHtml(DivKit.tree(tree).geo) }) : null,
+      over ? null : h('div', { class: 'treeleaves', role: 'group', 'aria-label': 'Nombres au bout des branches' }, L.map(([p, n]) => h('button', { class: 'choice' + (p === sel ? ' selected' : ''), 'aria-pressed': String(p === sel), text: String(n), onclick: () => { sel = p; text = ''; end = null; draw(); } }))),
+      over || cur === null ? null : h('p', { class: 'treeline', role: 'status', text: T(`${cur} = ${text || '…'} × ■`) }),
+      over || cur === null ? null : h('div', { class: 'treepad' }, [...'01234⌫56789'].map(k => h('button', { class: 'choice', text: k, 'aria-label': k === '⌫' ? 'Effacer' : k, onclick: () => press(k) })), h('button', { class: 'choice go', text: 'OK', disabled: !text, onclick: cut })),
+      end ? h('p', { class: 'msg ' + (end.ok ? 'ok' : 'ko'), role: 'status', text: T((end.ok ? '✅ ' : '❌ ') + end.why) }) : null,
+      over ? h('p', { text: 'Un autre arbre donne les mêmes facteurs.' }) : null,
+      over ? h('button', { class: 'btn big', text: won + 1 >= R.length ? 'Terminer' : 'Manche suivante', onclick: next })
+        : h('div', { class: 'plbtns treebtns' }, h('button', { class: 'btn alt', text: 'Recommencer', disabled: tree.length < 2, onclick: () => { tree = [R[won]]; sel = ''; text = ''; end = null; draw(); } }),
+          h('button', { class: 'btn', text: 'Tout est premier', onclick: () => { end = G.done(tree); over = end.ok; if (!over) sel = null; draw(); } }))));
+  };
+  draw();
+};

@@ -37,3 +37,22 @@ const HiddenGames = {
   },
   help(t) { const [a, ...r] = t.digits.filter((_, i) => i !== t.at), k = t.by[t.by.length - 1]; return `Sans le chiffre caché : ${[a, ...r].join(' + ')} = ${this.sum(t)}. Quels chiffres faut-il ajouter pour obtenir un multiple de ${k} ?${t.by.includes(2) ? ' Le chiffre caché est aussi celui des unités.' : ''}`; }
 };
+/* ===== JEU « L'ARBRE À FACTEURS » (4e) : casser un nombre en deux facteurs, puis recommencer jusqu'aux nombres premiers. Tous les arbres exacts sont acceptés. ===== */
+const TreeGames = {
+  // Une manche par nombre de facteurs premiers ; nombres différents
+  rounds() { const seen = []; return CONFIG.DIV_GAMES.TREE.map(({ size, max }) => { const l = []; for (let n = 12; n <= max; n++) { const F = DivKit._fac(n); if (F.length === size && new Set(F).size > 1 && F[F.length - 1] <= CONFIG.DIV_GAMES.TREE_PRIME && !seen.includes(n)) l.push(n); } const v = LitKit._p(l); seen.push(v); return v; }); },
+  // Feuilles de l'arbre, de gauche à droite : [chemin, nombre]
+  leaves(t, path = '') { return t.length > 1 ? [...this.leaves(t[1], path + 0), ...this.leaves(t[2], path + 1)] : [[path, t[0]]]; },
+  at(t, path) { return [...path].reduce((k, i) => k[+i + 1], t); },
+  // Casser la feuille `path` avec le facteur d
+  cut(t, path, d) {
+    const k = this.at(t, path), n = k[0];
+    if (DivKit._prime(n)) return { ok: false, why: `${n} est premier : on ne peut plus le casser.` };
+    if (d === 0) return { ok: false, why: '0 n’est un facteur d’aucun de ces nombres.' };
+    if (d === 1 || d === n) return { ok: false, why: `${n} = 1 × ${n} : cela ne casse pas le nombre.` };
+    if (d > n || n % d) return { ok: false, why: d > n ? `${d} est plus grand que ${n}.` : `${n} = ${d} × ${Math.floor(n / d)} + ${n % d} : ${d} n’est pas un diviseur de ${n}.` };
+    k.push([d], [n / d]); return { ok: true, why: `${n} = ${d} × ${n / d}` };
+  },
+  // L'élève pense avoir fini
+  done(t) { const bad = this.leaves(t).map(l => l[1]).find(n => !DivKit._prime(n)); return bad ? { ok: false, why: `Pas encore : ${bad} n’est pas premier.` } : { ok: true, why: `${t[0]} = ${DivKit._dec(t[0])}` }; }
+};
