@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 172,
+  BUILD: 173,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -39,7 +39,7 @@ const CONFIG = {
   PROBA_GAMES: { GOAL: 9, EVENTS: 3, BAGS: [[8], [12], [20], [8, 12], [12, 20]], ONE: 3, RACE: [[6, 6], [4, 4], [4, 6]], FINISH: 12 },   // « Place l'évènement » (probabilités) : évènements à bien placer pour gagner, évènements par situation ; « Compose le sac » : tailles de sac possibles à chaque manche, premières manches avec une seule couleur demandée ; « La course des sommes » : faces des deux dés à chaque manche, longueur de la piste
   // « Ouvre l'angle » : mesures demandées à chaque manche, départs, ouverture en degrés (petit et grand pas), bornes, écart accepté, essais avant l'aide
   ANG_GAMES: { OPEN: [[40, 50, 60], [110, 120, 130], [20, 30, 70], [140, 150, 160]], FROM: [15, 85, 95, 172], SMALL: 3, BIG: 14, MIN: 5, MAX: 178, NEAR: 10, TRIES: 2,
-    STICKS: ['yes', 'no', 'yes', 'no'], STICK_MIN: 3, STICK_MAX: 15, STICK_OK: 3, CORNERS: ['par', 'rec', 'los', 'car'], GRID_W: 7, GRID_H: 6, TWINS: ['sss', 'sas', 'asa', 'aaa', 'ssa'] },   // « Trois baguettes » : but de chaque manche, longueurs, nombre minimal de bons et de mauvais choix (sur 10) ; « Le quatrième sommet » : but de chaque manche, points du quadrillage ; « Égaux ou pas ? » : un codage par manche
+    STICKS: ['yes', 'no', 'yes', 'no'], STICK_MIN: 3, STICK_MAX: 15, STICK_OK: 3, CORNERS: ['par', 'rec', 'los', 'car'], GRID_W: 7, GRID_H: 6, TWINS: ['sss', 'sas', 'asa', 'aaa', 'ssa'], ALIKE: 4 },   // « Trois baguettes » : but de chaque manche, longueurs, nombre minimal de bons et de mauvais choix (sur 10) ; « Le quatrième sommet » : but de chaque manche, points du quadrillage ; « Égaux ou pas ? » : un codage par manche ; « Trouve le semblable » : nombre de manches
   DIV_GAMES: { MAX: 30, GOALS: [5, 8, 11], STARTS: [6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 28, 30], TRIES: 3, TRAIL: 6,
     HIDDEN: [{ by: [3], size: 3 }, { by: [9], size: 3 }, { by: [2, 3], size: 3 }, { by: [9], size: 4 }], HIDDEN_TRIES: 2,
     TREE: [{ size: 3, max: 80 }, { size: 4, max: 150 }, { size: 5, max: 200 }], TREE_PRIME: 13, TREE_TRIES: 2,
@@ -56,7 +56,7 @@ const CONFIG = {
       div: 'a5 b5 a9 b9 c9 e9 a17 b17 c17 e17 a18 b18 c18 d18 e18 a19 b19 c19 d19 e19 a20 b20 c20 d20 e20 a21 b21 c21 d21 e21 a22 b22 c22 d22 e22',   // dv5 : on travaille le sens du quotient et du reste ; dv9 : tester un diviseur ; dv17 à dv22 : grands nombres
       aire: 'a3 b3 c3 e3 b4 c4 a5 b5 d5 b6 a8 b8 d8 e8 a9 b9 d9 d11 a12 b12 e12 a13 b13 d13 e13 b14 e14 a15 b15 d15 e15 c16 a17 b17 d17 e17 c18 a19 b19 c19 d19 e19 c20 d20 e20 c21 d22 b23 d23 e23 a24 b24 c24 d24 d25',
       pyth: 'b4 a5 b5 a6 b6 b7 b8 a9 b9 c9 b11', thal: 'a3 b3 b4 a5 b5 b6 a7 a8 b8 a10 b10 a11 b11 b12',
-      stat: 'a4 b4 c4 e4 a6 b6 c6 d6 a7 b7 d7 e7 d13 e16 a17', proba: 'b2 c2 c6 e6 b7 d7 e7 c10 e10 b18 d19', fonc: 'c13 b14 e14 a18', ang: 'e24',
+      stat: 'a4 b4 c4 e4 a6 b6 c6 d6 a7 b7 d7 e7 d13 e16 a17', proba: 'b2 c2 c6 e6 b7 d7 e7 c10 e10 b18 d19', fonc: 'c13 b14 e14 a18', ang: 'e24 b26 d26 a27 b27 c27 d27 d28 a29 b29 d29',
       prop: 'coef speed cross enlarge convert harvest fill', frac: 'cross', coef: 'of up down back evolup evoldown'
     } },   // calculatrice : chiffres affichés, longueur d'un calcul, bornes de l'écriture avec une puissance de 10
   THAL_GAMES: { STREAK: 5, PAR_MIN: 8 },   // « Trio Thalès » : figures réussies de suite pour gagner ; « Parallèles ou piège ? » : cartes justes sur 10

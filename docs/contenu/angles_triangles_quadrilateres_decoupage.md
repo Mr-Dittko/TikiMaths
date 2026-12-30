@@ -1,6 +1,6 @@
 # Chapitre Angles, triangles et quadrilatères : découpage (6e à 3e)
 
-> **Statut** : **validé le 30/12/2026 (« OK pour tout »), aucune leçon vue en classe. Lot 1 en ligne (build 167), lot 2 en ligne (build 168), lot 3 en ligne (build 170), lot 4 en ligne (build 171), lot 5 en ligne (build 172).** Écrit par Claude, sans Gemini. Point de départ : build 166.
+> **Statut** : **validé le 30/12/2026 (« OK pour tout »), aucune leçon vue en classe. Lot 1 en ligne (build 167), lot 2 en ligne (build 168), lot 3 en ligne (build 170), lot 4 en ligne (build 171), lot 5 en ligne (build 172), lot 6 en ligne (build 173). Chapitre terminé.** Écrit par Claude, sans Gemini. Point de départ : build 166.
 > **Fil conducteur** : une figure ne se croit pas sur parole. On lit le codage, on cite une propriété, on conclut. En 6e on mesure et on calcule ; en 5e on prouve avec les angles et les parallélogrammes ; en 4e et en 3e on compare deux triangles.
 > **Prérequis** : soustraire de 180, équerre et compas. En 3e : Thalès, Pythagore et sa réciproque, cosinus (chapitres en ligne).
 

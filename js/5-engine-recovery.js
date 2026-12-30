@@ -91,7 +91,7 @@ const Recovery = {
       lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
     ang: { since: 16,   // une leçon ou un jeu de plus s'ajoute à la fin de sa liste
-      course: ['an1', 'an2', 'an3', 'an4', 'an5', 'an6', 'an7', 'an8', 'an9', 'an10', 'an11', 'an12', 'an13', 'an14', 'an15', 'an16', 'an17', 'an18', 'an19', 'an20', 'an21', 'an22', 'an23', 'an24'], cahier: ['an1', 'an2', 'an3', 'an4', 'an5', 'an6', 'an7', 'an8', 'an9', 'an10', 'an11', 'an12', 'an13', 'an14', 'an15', 'an16', 'an17', 'an18', 'an19', 'an20', 'an21', 'an22', 'an23', 'an24'], lessons: [], manip: ['m0', 'm1', 'm2', 'm3'] } },
+      course: ['an1', 'an2', 'an3', 'an4', 'an5', 'an6', 'an7', 'an8', 'an9', 'an10', 'an11', 'an12', 'an13', 'an14', 'an15', 'an16', 'an17', 'an18', 'an19', 'an20', 'an21', 'an22', 'an23', 'an24', 'an25', 'an26', 'an27', 'an28', 'an29', 'anm'], cahier: ['an1', 'an2', 'an3', 'an4', 'an5', 'an6', 'an7', 'an8', 'an9', 'an10', 'an11', 'an12', 'an13', 'an14', 'an15', 'an16', 'an17', 'an18', 'an19', 'an20', 'an21', 'an22', 'an23', 'an24', 'an25', 'an26', 'an27', 'an28', 'an29'], lessons: [], manip: ['m0', 'm1', 'm2', 'm3', 'm4'] } },
   // Anciens codes : champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.
   fields(ver = this.VERSION) {
     const f = [['grade', 2], ['asked', 1], ['hero', 3], ['heroAsked', 1], ['streak', 9], ['best', 9], ['pics', 8]];

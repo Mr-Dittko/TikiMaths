@@ -65,3 +65,23 @@ const TwinGames = {
   // Deux triangles différents qui ont pourtant ce codage
   counter(t) { return t.c === 'aaa' ? { fig: AngKit.small(), text: 'La preuve : ABC et AMN ont les mêmes angles, mais pas la même taille.' } : t.c === 'ssa' ? { fig: AngKit.swing(), text: 'La preuve : BC = BD et l’angle A est commun, mais ABC et ABD sont différents.' } : null; }
 };
+
+/* ===== 2 · DATA JEU « TROUVE LE SEMBLABLE » (3e) : cinq triangles, deux angles connus chacun ; toucher les deux qui sont semblables. Aucun DOM ; réglages : CONFIG.ANG_GAMES ===== */
+const TwinShape = {
+  all: t => [...t.know, 180 - t.know[0] - t.know[1]].sort((a, b) => a - b),
+  same(a, b) { return this.all(a).join() === this.all(b).join(); },
+  // Triangle dessiné avec ses vrais angles, tourné, dans un cadre de 100 × 70
+  path([p, q], rot, k) { const r = Math.PI / 180, b = Math.sin(q * r) / Math.sin((p + q) * r), P = [[0, 0], [1, 0], [b * Math.cos(p * r), b * Math.sin(p * r)]].map(([x, y]) => [x * Math.cos(rot * r) - y * Math.sin(rot * r), x * Math.sin(rot * r) + y * Math.cos(rot * r)]), lo = i => Math.min(...P.map(z => z[i])), hi = i => Math.max(...P.map(z => z[i])), s = k * Math.min(92 / (hi(0) - lo(0)), 62 / (hi(1) - lo(1))); return 'M' + P.map(([x, y]) => `${(50 + s * (x - (lo(0) + hi(0)) / 2)).toFixed(1)} ${(35 + s * (y - (lo(1) + hi(1)) / 2)).toFixed(1)}`).join('L') + 'z'; },
+  // Une manche : la paire ne montre jamais les deux mêmes mesures ; chaque piège partage un angle avec elle
+  round() {
+    for (;;) {
+      const l = AngKit._mix(AngKit._three(30)), mk = know => ({ know: AngKit._mix(know), d: this.path(know, AngKit._int(0, 23) * 15, AngKit._p([0.72, 0.85, 1])) }), T = [mk([l[0], l[1]]), mk([l[1], l[2]])];
+      for (let i = 0; i < 60 && T.length < 5; i++) { const b = mk(AngKit._bad25(l)); if (T.every(t => !this.same(t, b) && t.know.slice().sort().join() !== b.know.slice().sort().join())) T.push(b); }
+      if (T.length === 5) return AngKit._mix(T);
+    }
+  },
+  rounds() { return Array.from({ length: CONFIG.ANG_GAMES.ALIKE }, () => this.round()); },
+  calc(t) { const [a, b] = t.know; return `180 − ${a} − ${b} = ${180 - a - b}`; },
+  check(T, i, j) { const ok = this.same(T[i], T[j]), n = k => `Triangle ${k + 1} : ${this.calc(T[k])}.`; return { ok, why: `${n(i)} ${n(j)} ${ok ? `Les angles sont ${AngKit._list(this.all(T[i]))} dans les deux : ils sont semblables.` : 'Leurs trois angles ne sont pas les mêmes.'}` }; },
+  help: 'Calcule le troisième angle de chaque triangle. Puis cherche deux triangles qui ont les trois mêmes angles.'
+};

@@ -84,3 +84,23 @@ UI.screens.manipAngTwins = function (id, idx) {
   };
   draw();
 };
+
+/* ===== 8 · UI JEU « TROUVE LE SEMBLABLE » (3e) : toucher les deux triangles semblables. Règles : 2-ang-games.js ===== */
+UI.screens.manipAngAlike = function (id, idx) {
+  const h = UI.h, G = TwinShape, C = CONFIG.ANG_GAMES, game = UI.fracGame(id, idx), T = s => AngKit.tie(s), R = G.rounds();
+  let won = 0, on = [], end = null, bad = 0, help = false;
+  const next = () => { if (won + 1 >= R.length) return game.win('Tu sais reconnaître des triangles semblables\u00a0!'); won++; on = []; end = null; bad = 0; help = false; draw(); };
+  const tap = i => { if (end && end.ok) return; if (end) { end = null; on = []; } on = on.includes(i) ? on.filter(x => x !== i) : [...on, i]; if (on.length === 2) { end = G.check(R[won], ...[...on].sort()); if (!end.ok) bad++; } draw(); };
+  const draw = () => {
+    const t = R[won], done = end && end.ok;
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manche ${won + 1} / ${R.length}` }),
+      h('p', { class: 'prompt', text: 'Touche les deux triangles semblables. Leur taille ne compte pas.' }),
+      h('div', { class: 'alike' }, t.map((x, i) => h('button', { class: 'choice' + (on.includes(i) ? (end ? (done ? ' correct' : ' wrong') : ' sel') : ''), disabled: !!done, 'aria-pressed': String(on.includes(i)), 'aria-label': `Triangle ${i + 1} : ${x.know[0]} degrés et ${x.know[1]} degrés`, onclick: () => tap(i) }, h('span', { 'aria-hidden': 'true', html: `<svg viewBox="0 0 100 70"><path d="${x.d}"/></svg><b>${i + 1}</b>` }), h('span', { text: `${x.know[0]}° et ${x.know[1]}°` })))),
+      end ? h('p', { class: 'msg ' + (done ? 'ok' : 'ko'), role: 'status', text: T((done ? '✅ ' : '❌ ') + end.why) }) : null,
+      help && !done ? h('p', { text: T(G.help) }) : null,
+      done ? h('button', { class: 'btn big', text: won + 1 >= R.length ? 'Terminer' : 'Manche suivante', onclick: next }) : null,
+      !done && bad >= C.TRIES && !help ? h('button', { class: 'btn alt', text: 'Aide', onclick: () => { help = true; draw(); } }) : null));
+  };
+  draw();
+};

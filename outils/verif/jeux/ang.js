@@ -25,3 +25,9 @@ module.exports.push(async({p,look,click,bad})=>{
   for(let s=0;s<N;s++){await look('egaux-'+s);const g=await p.evaluate(s=>TwinGames.CASES.indexOf(TwinGames.answer(__t[s])),s);for(let k=0;k<4;k++)if(k!==g){await p.locator('#app .choice').nth(k).click();await look('egaux-faux'+s+k)}await p.locator('#app .choice').nth(g).click();await look('egaux-ok'+s);if(!(await click('Manche suivante')||await click('Terminer'))){bad.push('egaux bloqué');break}}
   await look('egaux-fin');if(!await p.evaluate(()=>state.chapters.ang.manip.m3))bad.push('egaux non gagné')}
 });
+module.exports.push(async({p,look,click,bad})=>{
+  // « Trouve le semblable » (3e) : deux mauvaises paires, l'aide, puis la bonne, à chaque manche
+  for(let r=0;r<10;r++){await p.evaluate(()=>{state.chapters.ang.manip={};if(!window.__e){window.__e=TwinShape.rounds;TwinShape.rounds=()=>window.__a=window.__e.call(TwinShape)}UI.go('manipAngAlike','ang',4)});const N=await p.evaluate(()=>__a.length);
+  for(let s=0;s<N;s++){await look('semblable-'+s);const [g,w]=await p.evaluate(s=>{const g=[],w=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)(TwinShape.same(__a[s][i],__a[s][j])?g:w).push([i,j]);return [g[0],w.sort(()=>Math.random()-.5)]},s);for(let k=0;k<2;k++){for(const n of w[k])await p.locator('#app .choice').nth(n).click();await look('semblable-faux'+s+k)}if(!await click('Aide'))bad.push('semblable : pas d’aide');await look('semblable-aide'+s);for(const n of g)await p.locator('#app .choice').nth(n).click();await look('semblable-ok'+s);if(!(await click('Manche suivante')||await click('Terminer'))){bad.push('semblable bloqué');break}}
+  await look('semblable-fin');if(!await p.evaluate(()=>state.chapters.ang.manip.m4))bad.push('semblable non gagné')}
+});
