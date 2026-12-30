@@ -19,3 +19,32 @@ UI.screens.manipStatLevel = function (id, idx) {
   };
   draw();
 };
+
+// « Trouve le milieu » : ranger les cartes, toucher celle du milieu (ou les deux), puis choisir la médiane quand le nombre de cartes est pair
+UI.screens.manipStatMid = function (id, idx) {
+  const h = UI.h, G = StatGames, C = CONFIG.STAT_GAMES, game = UI.fracGame(id, idx), T = s => StatKit.tie(s);
+  let won = 0, t = G.mid(0), out = [], pick = [], msg = '', end = null;   // out : cartes déjà rangées (leur place de départ) ; pick : cartes du milieu touchées
+  const start = r => { t = r; out = []; pick = []; msg = ''; end = null; draw(); };
+  const finish = ok => { if (ok) won++; end = { ok }; msg = ''; draw(); };
+  const sortTap = i => { const left = t.cards.filter((_, k) => !out.includes(k)); if (t.cards[i] === Math.min(...left)) { out.push(i); msg = ''; } else msg = 'Il reste une carte plus petite.'; draw(); };
+  const midTap = i => {
+    if (pick.includes(i)) pick = pick.filter(x => x !== i); else pick.push(i);
+    const c = G.center(t); if (pick.length < c.length) return draw();
+    if (!c.every(x => pick.includes(x))) return finish(false);
+    if (t.odd) return finish(true); draw();
+  };
+  const draw = () => {
+    const sorting = out.length < t.n, both = !t.odd && pick.length === 2 && !end, c = G.center(t);
+    const ask = end ? 'La série est rangée.' : sorting ? 'Range les cartes : touche la plus petite, puis la suivante.' : both ? 'Quelle est la médiane ?' : t.odd ? 'Touche la carte du milieu.' : 'Le nombre de cartes est pair : touche les deux cartes du milieu.';
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manches réussies : ${won} / ${C.ROUNDS}` }), h('p', { class: 'prompt', text: ask }),
+      sorting ? h('div', { class: 'mcards', role: 'group', 'aria-label': 'Cartes à ranger' }, t.cards.map((v, i) => (out.includes(i) ? h('span', { class: 'gone', 'aria-hidden': 'true' }) : h('button', { text: String(v), onclick: () => sortTap(i) })))) : null,
+      h('div', { class: 'mcards', role: 'group', 'aria-label': 'Cartes rangées' }, t.a.map((v, i) => { const on = end ? c.includes(i) : pick.includes(i);
+        return i >= out.length ? h('span', { class: 'gone', 'aria-hidden': 'true' }) : sorting || both || end ? h('span', { class: on ? 'on' : '', text: String(v) }) : h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), text: String(v), onclick: () => midTap(i) }); })),
+      both ? h('div', { class: 'choices short', role: 'group' }, t.opts.map(v => h('button', { class: 'choice', text: StatKit._v(v), onclick: () => finish(v === t.m) }))) : null,
+      msg ? h('p', { class: 'msg ko', role: 'status', text: msg }) : null,
+      end ? h('p', { class: 'msg ' + (end.ok ? 'ok' : 'ko'), role: 'status', text: (end.ok ? '✅ ' : '❌ Pas encore. ') + T(G.whyMid(t)) }) : null,
+      end ? h('button', { class: 'btn big', text: !end.ok ? 'Nouvel essai' : won >= C.ROUNDS ? 'Terminer' : 'Manche suivante', onclick: () => (won >= C.ROUNDS ? game.win('Tu sais trouver une médiane : on range, puis on cherche le milieu !') : start(G.mid(won, t))) }) : null));
+  };
+  draw();
+};

@@ -1,6 +1,6 @@
 # Chapitre Statistiques : découpage (6e à 3e)
 
-> **Statut** : **validé par le propriétaire le 30/12/2026** (« OK pour le découpage »), choix 1 à 5 compris. **Lot 1 en ligne** (build 144, `statistiques_lot1.md`). Prochain : lot 2 (st6 à st10), après accord. Leçons vues en classe : question posée, réponse encore attendue. Écrit par Claude, sans Gemini.
+> **Statut** : **validé par le propriétaire le 30/12/2026** (« OK pour le découpage »), choix 1 à 5 compris. **Lot 1 en ligne** (build 144, `statistiques_lot1.md`). **Lot 2 en ligne** (build 145, `statistiques_lot2.md`). Prochain : lot 3 (st11 à st15), après accord. Leçons vues en classe : question posée, réponse encore attendue. Écrit par Claude, sans Gemini.
 > **Pourquoi ce chapitre** : avec les probabilités, c'est le grand thème du brevet encore absent de l'app. L'ordre du 28/12/2026 est terminé. Suite conseillée : Probabilités (le lien avec les fréquences sera déjà vu).
 > **Fil conducteur** : une série de données se résume. On la range, on la représente, puis on dit en une phrase ce que chaque nombre veut dire.
 
@@ -79,12 +79,12 @@ En 6e, 5e et 4e : 5 leçons au plus par classe, une liste suffit.
 - **À créer** : diagramme circulaire, diagramme en barres avec graduation, histogramme, boîte à moustaches, tableau d'effectifs, liste de nombres à ranger au doigt.
 - **À corriger au lot 1** : des questions d'entraînement déjà en ligne arrivent trop tôt (moyenne, médiane et étendue dès la 6e). Validé : moyenne à partir de la 5e, médiane de la 4e, étendue de la 3e. Fichiers : `2-exercises-auto.js`, `2-exercises-plus.js`, `2-exercises-hard.js` (champ `grade` : 1 = 6e, 4 = 3e) ; vérifier aussi `2-methods-stats.js`.
 
-## Choix validés (30/12/2026), sauf le n° 6, en attente
+## Choix validés (30/12/2026), avec la réponse au n° 6
 1. st15 (quartiles) facultative jusqu'en 2028, comme la fonction carré : ses questions restent dans sa leçon.
 2. Moyenne avec un tableau en 4e (BO 2026), alors que les attendus de 2019 la plaçaient en 5e.
 3. Corriger la classe des questions déjà en ligne.
 4. Thème nouveau : **Données**, où iront aussi les probabilités.
 5. Pas d'évaluation propre à la 6e : deux leçons seulement.
-6. Leçons déjà vues en classe : à dire (pour `CONFIG.DAILY.SEEN`).
+6. Leçons déjà vues en classe : aucune (réponse du propriétaire, 30/12/2026). `CONFIG.DAILY.SEEN` reste sans Statistiques.
 
 Code : préfixe `st`, fiche mémo `stm`.

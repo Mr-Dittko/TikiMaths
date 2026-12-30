@@ -1,10 +1,12 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 144 (30/12/2026). Tests : `node tests/run.js` → OK (4156 vérifications). **Dernier chapitre terminé : Fonctions**. **Chapitre en cours : Statistiques**, découpage validé le 30/12/2026 (`docs/contenu/statistiques_decoupage.md`) : 17 leçons, 4 lots. **Lot 1 en ligne (st1 à st5). À faire après accord : lot 2 (st6 à st10)**. Message de reprise : `docs/PROMPT_REPRISE.md`.
+Dernière mise à jour : build 145 (30/12/2026). Tests : `node tests/run.js` → OK (4195 vérifications). **Dernier chapitre terminé : Fonctions**. **Chapitre en cours : Statistiques**, découpage validé le 30/12/2026 (`docs/contenu/statistiques_decoupage.md`) : 17 leçons, 4 lots. **Lots 1 et 2 en ligne (st1 à st10). À faire après accord : lot 3 (st11 à st15)**. Message de reprise : `docs/PROMPT_REPRISE.md`.
 
 **À savoir avant d'écrire un lot** (leçons tirées des Fonctions) : réponses courtes, sans « A(x) = » devant (sinon coupées à 360 px) ; pas de données inutiles à côté d'un graphique, l'écran déborde ; un tarif ou une série par ligne ; dans un exercice en étapes, `long` = énoncé sans la question finale ; une leçon facultative garde ses modèles hors de `KINDS` et de l'évaluation ; tableau de tableur : `FoncKit.sheet(lignes, 'B2')` ; vérification des écrans : partir de `outils/verif/fonctions.js` ; lancer tests et vérifications en parallèle.
 
-**Statistiques, lot 1 (build 144)** : st1, st2 (6e), st3 à st5 (5e), jeu « Égalise les barres », évaluation de 5e, 3 fiches de lexique, thème « Données », code de reprise version 12, questions en ligne reclassées. Notes : `docs/contenu/statistiques_lot1.md`. Leçons vues en classe : réponse attendue (rien dans `CONFIG.DAILY.SEEN`).
+**Statistiques, lot 2 (build 145)** : st6 à st10 (4e), jeu « Trouve le milieu », évaluation de 4e, 2 fiches de lexique. En attendant l'évaluation de 3e (lot 4), un élève de 3e passe celle de 4e (`evalTop: 3`). Fichiers : `2-stat4.js`, `2-course-stat4.js`. Notes : `docs/contenu/statistiques_lot2.md`.
+
+**Statistiques, lot 1 (build 144)** : st1, st2 (6e), st3 à st5 (5e), jeu « Égalise les barres », évaluation de 5e, 3 fiches de lexique, thème « Données », code de reprise version 12, questions en ligne reclassées. Notes : `docs/contenu/statistiques_lot1.md`. **Vu en classe : rien** (réponse du propriétaire, 30/12/2026) : `CONFIG.DAILY.SEEN` reste sans Statistiques.
 
 **Fonctions complet (build 143)** : 18 leçons (fn1 à fn4 en 4e, fn5 à fn18 en 3e, dont fn16 facultative et deux brevets, fn17 et fn18), fiche mémo, 3 jeux, évaluations de 4e et de 3e, 9 fiches de lexique. Lot 4 : `2-fonc4.js`, `2-course-fonc4.js` ; notes : `docs/contenu/fonctions_lot4.md`. **Vu en classe : rien** (réponse du propriétaire, 29/12/2026) : `CONFIG.DAILY.SEEN` reste sans Fonctions.
 

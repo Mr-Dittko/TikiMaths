@@ -15,5 +15,18 @@ const StatGames = {
   },
   move(b, from, to) { if (from === to || !b[from]) return b; return b.map((v, i) => (i === from ? v - 1 : i === to ? v + 1 : v)); },
   level(b) { return b.every(v => v === b[0]); },
-  why(t) { const s = t.bars.reduce((x, y) => x + y, 0), n = t.bars.length; return `Somme : ${t.bars.join(' + ')} = ${s}. On partage en ${n} barres : ${s} ÷ ${n} = ${t.m}. La moyenne est ${t.m}.`; }
+  why(t) { const s = t.bars.reduce((x, y) => x + y, 0), n = t.bars.length; return `Somme : ${t.bars.join(' + ')} = ${s}. On partage en ${n} barres : ${s} ÷ ${n} = ${t.m}. La moyenne est ${t.m}.`; },
+  // « Trouve le milieu » (4e) : cards = cartes en désordre, a = rangées, m = médiane ; effectif pair : opts = 4 choix. Une manche contient deux cartes égales.
+  mid(i, prev) {
+    const C = CONFIG.STAT_GAMES, n = C.MID[i] || 6, h = n / 2;
+    for (;;) {
+      const l = LitKit._mix(Array.from({ length: C.MID_HIGH - 1 }, (_, k) => k + 2)).slice(0, n); if (i === 2) l[0] = l[1];
+      const cards = LitKit._mix(l), a = [...l].sort((x, y) => x - y), m = StatKit._med(l), odd = n % 2 === 1;
+      if ((odd ? cards[(n - 1) / 2] === m : a[h] - a[h - 1] < 3) || cards.join() === a.join() || (prev && prev.cards.join() === cards.join())) continue;
+      return { cards, a, n, m, odd, opts: odd ? null : LitKit._mix([m, a[h - 1], a[h], a[h] - a[h - 1]].filter((x, k, t) => t.indexOf(x) === k).concat([m + 1, m + 2]).slice(0, 4)) };
+    }
+  },
+  // Rangs (à partir de 0) des cartes du milieu
+  center(t) { return t.odd ? [(t.n - 1) / 2] : [t.n / 2 - 1, t.n / 2]; },
+  whyMid(t) { const h = Math.floor(t.n / 2), v = StatKit._v(t.m); return t.odd ? `${t.n} cartes : ${h} avant, ${h} après. La médiane est ${v}.` : `Les deux cartes du milieu sont ${t.a[h - 1]} et ${t.a[h]} : (${t.a[h - 1]} + ${t.a[h]}) ÷ 2 = ${v}. La médiane est ${v}.`; }
 };

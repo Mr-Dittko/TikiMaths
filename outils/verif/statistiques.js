@@ -1,4 +1,4 @@
-// Chapitre Statistiques : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/statistiques.js [dossier de captures] [largeur] [hauteur] [l1 à l5 = une leçon, x = écrans et jeu, y = séries et tests, e = évaluations ; à lancer en parallèle] [classe : 2 = 5e]
+// Chapitre Statistiques : parcourt chaque page à 360 × 740 en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/statistiques.js [dossier de captures] [largeur] [hauteur] [l1 à l10 = une leçon, x = écrans et jeu, y = séries et tests, e = évaluations ; à lancer en parallèle] [classe : 2 = 5e, 3 = 4e (séries et évaluations de st6 à st10)]
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..'),out=process.argv[2],W=+process.argv[3]||360,Hh=+process.argv[4]||740,lot=process.argv[5],GR=+process.argv[6]||2;
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
@@ -12,7 +12,7 @@ const look=async name=>{n++;await p.waitForTimeout(40);const m=await p.evaluate(
  if(out&&(ko||!seen.has(name))){seen.add(name);await p.screenshot({path:path.join(out,name.replace(/[^\w-]/g,'_')+(ko?'_KO':'')+'.png')})}};
 const click=async t=>p.evaluate(t=>{const x=[...document.querySelectorAll('#app button')].find(b=>!b.disabled&&!b.hidden&&b.offsetHeight&&b.textContent.trim().startsWith(t));if(x)x.click();return !!x},t);
 const choose=async ok=>p.evaluate(ok=>{const l=[...document.querySelectorAll('#app .choices .choice, #app .answer-row .choice')].filter(b=>!b.disabled&&b.offsetHeight);if(!l.length)return false;l[ok%l.length].click();return true},ok);
-const L=[['st1'],['st2'],['st3'],['st4'],['st5']].filter((_,i)=>!lot||lot==='l'+(i+1));
+const L=Array.from({length:10},(_,i)=>['st'+(i+1)]).filter((_,i)=>!lot||lot==='l'+(i+1));
 for(const [l] of (lot&&!/^l\d+/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPTERS.stat.course.find(x=>x.id===l).pages.length,l);
  for(let i=0;i<N;i++){const t=await p.evaluate(([l,i])=>CHAPTERS.stat.course.find(x=>x.id===l).pages[i].t,[l,i]);
   for(let rep=0;rep<(t==='try'?12:1);rep++){
@@ -38,15 +38,24 @@ if(!lot||/^[xye]$/.test(lot)){
     for(let k=0;k<12;k++){const go=await p.evaluate(()=>{const l=()=>[...document.querySelectorAll('#app button.lvbar')],v=l().map(x=>+x.querySelector('b').textContent);if(!v.length)return false;l()[v.findIndex(x=>x>window.__t.m)].click();l()[v.findIndex(x=>x<window.__t.m)].click();return true});if(!go)break;await look('jeu-coup')}await look('jeu-'+(s+1)+'ok')}
    if(await click('Terminer')){await look('jeu-fin');break}if(!await click('Nouvel essai')&&!await click('Manche suivante')){bad.push('jeu bloqué');break}}}
  if(!await p.evaluate(()=>state.chapters.stat.manip.m0))bad.push('jeu non gagné');
+ // Trouve le milieu : une erreur de rangement et une erreur de milieu, puis toutes les manches
+ for(let r=0;r<4;r++){await p.evaluate(()=>{if(!window.__p){window.__p=StatGames.mid;StatGames.mid=(...a)=>window.__m=window.__p.apply(StatGames,a)}UI.go('manipStatMid','stat',1)});
+  const tap=v=>p.evaluate(v=>{const b=[...document.querySelectorAll('#app .mcards button')].find(x=>+x.textContent===v);if(b)b.click();return !!b},v),at=i=>p.evaluate(i=>{const b=[...document.querySelectorAll('#app .mcards button')][i];if(b)b.click()},i);
+  for(let s=0;s<8;s++){const t=await p.evaluate(()=>window.__m),h=Math.floor(t.n/2);await look('mid-'+t.n);await tap(t.a[t.n-1]);await look('mid-erreur-'+t.n);
+   for(const v of t.a){await tap(v);await look('mid-range-'+t.n)}
+   if(s===1){for(const i of t.odd?[0]:[0,1])await at(i);await look('mid-ko')}
+   else{for(const i of t.odd?[h]:[h-1,h]){await at(i);await look('mid-touche-'+t.n)}if(!t.odd){await p.evaluate(()=>{[...document.querySelectorAll('#app .choices .choice')][window.__m.opts.indexOf(window.__m.m)].click()});await look('mid-ok-'+t.n)}}
+   if(await click('Terminer')){await look('mid-fin');break}if(!await click('Nouvel essai')&&!await click('Manche suivante')){bad.push('mid bloqué');break}}}
+ if(!await p.evaluate(()=>state.chapters.stat.manip.m1))bad.push('mid non gagné');
  for(const g of [1,2,4])for(let r=0;r<3;r++){await p.evaluate(g=>{state.settings.grade=g;UI._methodTab={stats:'train'};UI.go('method','stats')},g);await look('methode'+g)}
- for(const w of ['effectif','fréquence','moyenne']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
+ for(const w of ['effectif','fréquence','moyenne','diagramme circulaire','médiane']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
  }
  if(!lot||lot==='y'){
- for(let r=0;r<(14);r++){await p.evaluate(g=>{state.settings.grade=g;UI.launch({serie:{id:'stat',lids:g>1?['st1','st2','st3','st4','st5']:['st1','st2']},back:()=>UI.go('home')})},GR);for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
- for(const l of ['st1','st2','st3','st4','st5'])for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','stat',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
+ for(let r=0;r<(14);r++){await p.evaluate(g=>{state.settings.grade=g;UI.launch({serie:{id:'stat',lids:g>2?['st6','st7','st8','st9','st10']:g>1?['st1','st2','st3','st4','st5']:['st1','st2']},back:()=>UI.go('home')})},GR);for(let s=0;s<10;s++){await look(`serie-q${s+1}`);if(!await choose(r)){const f=await p.evaluate(()=>{const f=[...document.querySelectorAll('#app input')];f.forEach(x=>{x.value='1';x.dispatchEvent(new Event('input'))});return f.length});if(!f||!await click('Valider'))break}await look(`serie-r${s+1}`);if(!(await click('Continuer')||await click('Suivant')||await click('Question suivante')||await click('Voir')))break}}
+ for(const l of GR>2?['st6','st7','st8','st9','st10']:['st1','st2','st3','st4','st5'])for(let r=0;r<6;r++){await p.evaluate(l=>UI.go('placement','stat',l),l);await look('test-'+l);await choose(r);await look('test-'+l+'-r')}
  }
  if(!lot||lot==='e'){
- for(let r=0;r<8;r++){const g=r%2?1:2;await p.evaluate(g=>{state.settings.grade=g;UI.go('evalIntro','stat')},g);await look('eval-intro'+g);await p.evaluate(()=>{Evaluation.start('stat');UI.go('eval')});for(let s=0;s<10;s++){await look(`eval${g}-q${s+1}`);if(!await choose(r+s)){bad.push('évaluation bloquée');break}await look(`eval${g}-r${s+1}`);if(!(await click('Question suivante')||await click('Suivant')||await click('Continuer')||await click('Voir')||await click('Terminer')||await click('Valider')))bad.push('évaluation : pas de suite')}
+ for(let r=0;r<8;r++){const g=GR>2?3+r%2:r%2?1:2;await p.evaluate(g=>{state.settings.grade=g;UI.go('evalIntro','stat')},g);await look('eval-intro'+g);await p.evaluate(()=>{Evaluation.start('stat');UI.go('eval')});for(let s=0;s<10;s++){await look(`eval${g}-q${s+1}`);if(!await choose(r+s)){bad.push('évaluation bloquée');break}await look(`eval${g}-r${s+1}`);if(!(await click('Question suivante')||await click('Suivant')||await click('Continuer')||await click('Voir')||await click('Terminer')||await click('Valider')))bad.push('évaluation : pas de suite')}
   await look('eval-fin'+g);await p.evaluate(()=>{const n=Chapters.rec('stat').evals.length;UI.go('evalReview','stat',n-1,0)});for(let s=0;s<10;s++){await look(`eval${g}-corr${s+1}`);if(!await click('Suivante'))break}}
  }
 }

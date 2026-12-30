@@ -296,11 +296,11 @@ Object.assign(UI, {
     const W = 300, H = 180, cx = W / 2, cy = H / 2, r = 66, f = v => Math.round(v * 10) / 10; let a = p.start * 90;
     const P = (d, k) => [f(cx + k * Math.sin(d * Math.PI / 180)), f(cy - k * Math.cos(d * Math.PI / 180))];
     const out = p.parts.map(([name, v], i) => {
-      const d = v * 3.6, m = a + d / 2, [x1, y1] = P(a, r), [x2, y2] = P(a + d, r), [tx, ty] = P(m, r + 9), side = Math.sin(m * Math.PI / 180), an = Math.abs(side) < 0.25 ? 'middle' : side > 0 ? 'start' : 'end', dy = an === 'middle' ? (ty < cy ? -1 : 11) : 5; a += d;
-      const [qx, qy] = P(m, r * 0.64), val = p.hide === i ? '?' : p.show ? `${StatKit._v(v)} %` : '';
+      if (p.upto !== undefined && i >= p.upto) return ''; const d = p.deg ? v : v * 3.6, m = a + d / 2, [x1, y1] = P(a, r), [x2, y2] = P(a + d, r), [tx, ty] = P(m, r + 9), side = Math.sin(m * Math.PI / 180), an = Math.abs(side) < 0.25 ? 'middle' : side > 0 ? 'start' : 'end', dy = an === 'middle' ? (ty < cy ? -1 : 11) : 5; a += d;
+      const [qx, qy] = P(m, r * 0.64), val = p.hide === i ? '?' : p.show ? `${StatKit._v(v)}${p.deg ? '°' : ' %'}` : '';
       return `<path class="pz pz${i}" d="M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 ${d > 180 ? 1 : 0} 1 ${x2} ${y2}z"/><text class="nm" x="${tx}" y="${f(ty + dy)}" text-anchor="${an}">${name}</text>${val ? `<text class="pv" x="${qx}" y="${f(qy + 5)}" text-anchor="middle">${val}</text>` : ''}`;
     }).join('');
-    return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${out}</svg></div>`;
+    return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${p.upto === undefined ? '' : `<circle class="pc" cx="${cx}" cy="${cy}" r="${r}"/>`}${out}</svg></div>`;
   },
   methodGraphHtml(bar) {
     const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = two ? 26 : 36, B = two ? 20 : 38, T = two ? 6 : 22, R = 8;

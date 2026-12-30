@@ -17,14 +17,14 @@ const StatKit = {
   // ---------- dessins ----------
   // Diagramme en barres : items [[nom, valeur]] ; ys : nombres écrits sur l'axe ; my : écart entre deux graduations ; guide : barre reliée à l'axe
   bars(o) { return { m: 'draw', stbars: { my: o.ys / 2, ...o } }; },
-  // Diagramme circulaire : parts [[nom, pourcentage]] (total 100) ; start : nombre de quarts de tour avant la première part ; show : pourcentages écrits ; hide : part à trouver
+  // Diagramme circulaire : parts [[nom, pourcentage]] (total 100) ; start : nombre de quarts de tour avant la première part ; show : pourcentages écrits ; hide : part à trouver ; deg : les parts sont données en degrés (total 360) ; upto : nombre de parts déjà tracées
   pie(parts, o) { return { m: 'draw', pie: { parts, start: 0, show: false, ...o } }; },
   // Tableau : première ligne d'en-têtes, puis une ligne par série
   grid(head, rows) { const c = v => (typeof v === 'number' ? this._v(v) : v); return `<table class="thtab valtab"><tr><th scope="col">${head[0]}</th>${head.slice(1).map(x => `<th scope="col">${c(x)}</th>`).join('')}</tr>${rows.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map(x => `<td>${c(x)}</td>`).join('')}</tr>`).join('')}</table>`; },
   // Description d'un dessin (lecteur d'écran, mode relecture)
   figText(bar) {
     if (bar.stbars) { const b = bar.stbars; return `Diagramme en barres. Axe horizontal : ${b.xl}. Axe vertical : ${b.yl}. ${b.items.map(([n, v]) => `${n} : ${this._v(v)}`).join(', ')}.`; }
-    const p = bar.pie, part = (v, i) => (p.hide === i ? 'pourcentage à trouver' : p.show ? `${this._v(v)} %` : v === 50 ? 'la moitié du disque' : v === 25 ? 'un quart du disque' : v > 25 ? 'plus d’un quart du disque' : 'moins d’un quart du disque');
+    const p = bar.pie, part = (v, i) => (p.upto !== undefined && i >= p.upto ? 'pas encore tracé' : p.deg ? (p.hide === i ? 'angle à trouver' : `${this._v(v)}°`) : p.hide === i ? 'pourcentage à trouver' : p.show ? `${this._v(v)} %` : v === 50 ? 'la moitié du disque' : v === 25 ? 'un quart du disque' : v > 25 ? 'plus d’un quart du disque' : 'moins d’un quart du disque');
     return `Diagramme circulaire. ${p.parts.map(([n, v], i) => `${n} : ${part(v, i)}`).join(', ')}.`;
   },
 
@@ -259,7 +259,7 @@ const StatKit = {
   },
 
   // ---------- mise au propre ----------
-  tie(s) { return FoncKit.tie(s).replace(/(\d) (?=(?:points|ans|matchs|colis|élèves|notes|valeurs|fois|intervalles|poissons|gâteaux|nageurs|arbres|inscrits|verres|visiteurs|passagers|mm|cm)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/(\d) ([;+−]) (?=\d)/g, '$1\u00a0$2 '); },
+  tie(s) { return FoncKit.tie(s).replace(/(\d) (?=(?:points|ans|matchs|colis|élèves|notes|valeurs|fois|intervalles|poissons|gâteaux|nageurs|arbres|inscrits|verres|visiteurs|passagers|livres|œufs|fleurs|places|enfants|votes|mm|cm|kg|g|s)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/(\d) ([;+−]) (?=\d)/g, '$1\u00a0$2 '); },
   question(kind, o) {
     const q = this[kind](o || {}), T = s => this.tie(s), ch = t => FoncKit.tight(T(t));
     if (!q.write) delete q.write;

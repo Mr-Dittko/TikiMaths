@@ -132,12 +132,15 @@ const CHAPTERS = {
     // 3e : fn5 à fn15, et le brevet (fn16, facultative, n'y est pas)
     evalByGrade: { 4: [['a5', 'c5'], ['a6', 'c6'], ['a7', 'c7'], ['a8', 'c8'], ['a9', 'e9'], ['a10', 'a11'], 'd12', ['a13', 'a18'], ['a14', 'd14', 'a17'], 'a15'].map(k => ({ fonc: k })) } },
 
-  // Statistiques : 6e (st1, st2) et 5e (st3 à st5). `eval` = évaluation de 5e ; la 6e n'a pas la sienne (deux leçons seulement)
-  stat: { id: 'stat', icon: '📊', title: 'Statistiques', tagline: 'Diagrammes, fréquence, moyenne', grade: 1, skill: 'stats', lessons: [],
-    manip: [{ type: 'statLevel', title: 'Égalise les barres', text: '5e : déplace des cubes pour trouver la moyenne.' }],
+  // Statistiques : 6e (st1, st2), 5e (st3 à st5) et 4e (st6 à st10). `eval` = évaluation de 5e ; la 6e n'a pas la sienne (deux leçons seulement).
+  // `evalTop` : plus haute classe qui a son évaluation ; en attendant celle de 3e (lot 4), un élève de 3e passe celle de 4e
+  stat: { id: 'stat', icon: '📊', title: 'Statistiques', tagline: 'Diagrammes, moyenne, médiane', grade: 1, skill: 'stats', lessons: [],
+    manip: [{ type: 'statLevel', title: 'Égalise les barres', text: '5e : déplace des cubes pour trouver la moyenne.' }, { type: 'statMid', title: 'Trouve le milieu', text: '4e : range des cartes, puis touche la médiane.' }],
     evalGrade: 2,
-    eval: [['a1', 'c1'], 'b1', ['a2', 'd2'], ['c2', 'e2'], ['a3', 'e3'], ['c3', 'd3'], ['a4', 'e4'], ['c4', 'd4'], ['a5', 'c5'], ['d5', 'e5']].map(k => ({ stat: k })) }
+    eval: [['a1', 'c1'], 'b1', ['a2', 'd2'], ['c2', 'e2'], ['a3', 'e3'], ['c3', 'd3'], ['a4', 'e4'], ['c4', 'd4'], ['a5', 'c5'], ['d5', 'e5']].map(k => ({ stat: k })),
+    evalTop: 3, evalByGrade: {} }
 };
+CHAPTERS.stat.evalByGrade[3] = CHAPTERS.stat.evalByGrade[4] = [['a4', 'b4'], ['a5', 'c5'], ['a6', 'c6'], ['d6', 'e6'], ['a7', 'e7'], 'd7', ['a8', 'c8'], ['d8', 'e8'], ['a9', 'd9'], ['a10', 'd10']].map(k => ({ stat: k }));
 CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', 'b16', 'a18', 'b18'].map(k => ({ eq: k }));   // 3e (e17, facultative, n'y est pas)
 { const P = list => list.map(k => ({ prop: k.includes(' ') ? k.split(' ') : k }));
   const E = CHAPTERS.prop.evalByGrade;
@@ -189,7 +192,7 @@ const COURSE_STEPS = {
   fonc: { '3e': [['Comprendre et calculer une image', ['fn5', 'fn6']], ['Lire et calculer un antécédent', ['fn7', 'fn8', 'fn9']], ['Fonctions affines : tracer et lire la droite', ['fn10', 'fn11', 'fn12']], ['Résoudre un problème', ['fn13', 'fn14', 'fn15']], ['La fonction carré (facultatif)', ['fn16']]] }
 };
 // Titre court en haut des pages d'une leçon, quand le titre complet passerait sur deux lignes
-const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b', fn13: 'Trouver la fonction', fn14: 'Comparer', fn16: 'La fonction carré', fn17: 'Brevet : 2 fonctions', fn18: 'Brevet : trois tarifs' }, stat: { st1: 'Tableau et barres', st2: 'Diagramme circulaire', st3: 'Les effectifs', st4: 'La fréquence', st5: 'La moyenne' } };
+const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b', fn13: 'Trouver la fonction', fn14: 'Comparer', fn16: 'La fonction carré', fn17: 'Brevet : 2 fonctions', fn18: 'Brevet : trois tarifs' }, stat: { st1: 'Tableau et barres', st2: 'Diagramme circulaire', st3: 'Les effectifs', st4: 'La fréquence', st5: 'La moyenne', st6: 'Construire un disque', st7: 'Moyenne et tableau', st8: 'La médiane', st9: 'Médiane et tableau', st10: 'Moyenne ou médiane' } };
 // Leçons de brevet : toujours à part, en évidence
 const BREVET = { frac: ['f17', 'f18'], prop: ['p20'], rel: ['r18'], lit: ['c23'], eq: ['e18'], pyth: ['py11'], thales: ['th12'], puis: ['pu13'], trig: ['co12'], fonc: ['fn17', 'fn18'] };
 const CHAPTERS_SOON = [];
