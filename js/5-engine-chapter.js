@@ -59,7 +59,7 @@ const Chapters = {
     const c = CHAPTERS[id], r = this.rec(id);
     return [
       { key: 'cours', label: 'Cours', sub: `${c.course.filter(l => r.course[l.id]).length} / ${c.course.length} leçons`, done: c.course.every(l => l.optional || r.course[l.id]) },
-      { key: 'train', label: 'S’entraîner', sub: 'séries et jeux', done: state.sessions.some(s => s.cat === c.skill) },
+      { key: 'train', label: 'S’entraîner', sub: c.manip.length ? 'séries et jeux' : 'séries d’exercices', done: state.sessions.some(s => s.cat === c.skill) },
       { key: 'eval', label: 'Évaluation', sub: r.passDays.length ? `réussie ${r.passDays.length} jour${r.passDays.length > 1 ? 's' : ''} sur ${CONFIG.EVAL_PASS_DAYS}` : 'à passer', done: r.passDays.length >= CONFIG.EVAL_PASS_DAYS }
     ].filter(s => s.key !== 'eval' || c.eval.length);   // chapitre en cours d’écriture : pas encore d’évaluation
   },
@@ -98,6 +98,7 @@ const Chapters = {
     else if (spec.stat) { const k = Array.isArray(spec.stat) ? G._pick(spec.stat) : spec.stat; q = StatKit.question(k, spec.o); q.ref = { stat: k }; }
     else if (spec.proba) { const k = Array.isArray(spec.proba) ? G._pick(spec.proba) : spec.proba; q = ProbaKit.question(k, spec.o); q.ref = { proba: k }; }
     else if (spec.fonc) { const k = Array.isArray(spec.fonc) ? G._pick(spec.fonc) : spec.fonc; q = FoncKit.question(k, spec.o); q.ref = { fonc: k }; }
+    else if (spec.aire) { const k = Array.isArray(spec.aire) ? G._pick(spec.aire) : spec.aire; q = AireKit.question(k, spec.o); q.ref = { aire: k }; }
     else if (spec.frac) { q = FracKit.question(spec.frac, spec.o); q.ref = spec.o ? { frac: spec.frac, o: spec.o } : { frac: spec.frac }; }
     else if (spec.coef) { q = CoefKit.question(spec.coef); q.ref = { coef: spec.coef }; }
     else if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }
@@ -128,7 +129,7 @@ const Chapters = {
   lessonSpecs(L) { const seen = new Set(), out = []; for (const p of L.pages) if (p.t === 'try' && p.spec) { const s = p.serie || p.spec, k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } } return out; },
   // Leçon à revoir pour une question (d'après sa description `ref`) : { id: chapitre, L: leçon } ou null
   lessonOf(ref) {
-    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', pyth: 'pyth', thal: 'thales', puis: 'puis', trig: 'trig', fonc: 'fonc', stat: 'stat', proba: 'proba', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
+    const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', pyth: 'pyth', thal: 'thales', puis: 'puis', trig: 'trig', fonc: 'fonc', stat: 'stat', proba: 'proba', aire: 'aire', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
     const key = keys(ref)[0];
     if (!key) return null;
     const id = KIT[key.split(':')[0]], c = CHAPTERS[id], fixed = c.revise && c.revise[key];

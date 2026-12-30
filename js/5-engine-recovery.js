@@ -6,7 +6,7 @@
    Version 1 = Pourcentages. Version 2 = version 1 suivie d'un bloc Fractions ; version 3 = version 2 suivie d'un bloc Proportionnalité ; version 4 ajoute les Nombres relatifs, version 5 le Calcul littéral, version 6 les Équations, version 7 Pythagore, version 8 Thalès, version 9 Puissances, version 10 Trigonométrie. La plus petite version suffisante est utilisée (le code reste court).
    ÉVOLUTION : les listes ci-dessous ne font que GROSSIR (ajouter À LA FIN, sans dépasser la largeur réservée) ; un test le vérifie. Changer un champ = nouvelle VERSION. */
 const Recovery = {
-  VERSION: 13,
+  VERSION: 14,
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
@@ -74,6 +74,11 @@ const Recovery = {
       course: ['pb1', 'pb2', 'pb3', 'pb4', 'pb5', 'pb6', 'pb7', 'pb8', 'pb9', 'pb10', 'pb11', 'pb12', 'pb13', 'pb14', 'pb15', 'pb16', 'pb17', 'pb18', 'pb19', 'pbm', '', '', '', ''],
       cahier: ['pb1', 'pb2', 'pb3', 'pb4', 'pb5', 'pb6', 'pb7', 'pb8', 'pb9', 'pb10', 'pb11', 'pb12', 'pb13', 'pb14', 'pb15', 'pb16', 'pb17', 'pb18', 'pb19', 'pbm', '', '', '', ''],
       lessons: [],
+      manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
+    aire: { since: 14,   // bloc ajouté par la version 14 (32 cases : 25 leçons prévues, la fiche mémo et un peu de marge)
+      course: ['av1', 'av2', 'av3', 'av4', 'av5', 'av6', 'av7', 'av8', 'av9', 'av10', 'av11', 'av12', 'av13', 'av14', 'av15', 'av16', 'av17', 'av18', 'av19', 'av20', 'av21', 'av22', 'av23', 'av24', 'av25', 'avm', '', '', '', '', '', ''],
+      cahier: ['av1', 'av2', 'av3', 'av4', 'av5', 'av6', 'av7', 'av8', 'av9', 'av10', 'av11', 'av12', 'av13', 'av14', 'av15', 'av16', 'av17', 'av18', 'av19', 'av20', 'av21', 'av22', 'av23', 'av24', 'av25', 'avm', '', '', '', '', '', ''],
+      lessons: [],
       manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
   // Champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.
   fields(ver = this.VERSION) {
@@ -89,11 +94,12 @@ const Recovery = {
   _versionFor(d) {
     return Object.keys(this.CH).reduce((v, id) => (this.CH[id].since && ['course', 'cahier', 'manip', 'pass', 'eval'].some(k => d[id + '.' + k]) ? Math.max(v, this.CH[id].since) : v), 1);
   },
-  _flags(list, has) { return list.reduce((a, k, i) => a | (k && has(k) ? 1 << (list.length - 1 - i) : 0), 0); },
+  // Jusqu'à 32 cases : toujours en entier positif (>>> 0)
+  _flags(list, has) { return list.reduce((a, k, i) => a | (k && has(k) ? 1 << (list.length - 1 - i) : 0), 0) >>> 0; },
   _unflags(list, v) { const o = {}; list.forEach((k, i) => { if (k && (v >> (list.length - 1 - i)) & 1) o[k] = true; }); return o; },
   _put(bits, v, n) { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); },
-  _get(bits, pos, n) { let v = 0; for (let i = 0; i < n; i++) v = (v << 1) | (bits[pos.i++] || 0); return v; },
-  _cap(v, n) { return Math.max(0, Math.min((1 << n) - 1, Math.floor(Number.isFinite(v) ? v : 0))); },
+  _get(bits, pos, n) { let v = 0; for (let i = 0; i < n; i++) v = ((v << 1) | (bits[pos.i++] || 0)) >>> 0; return v; },
+  _cap(v, n) { return Math.max(0, Math.min(2 ** n - 1, Math.floor(Number.isFinite(v) ? v : 0))); },
   _crc(bits) { let h = 0x2A5B; for (const b of bits) { const top = (h >> 14) & 1; h = (h << 1) & 0x7FFF; if (top ^ b) h ^= 0x4599; } return h; },
 
   // État → valeurs des champs

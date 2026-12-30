@@ -9,6 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
+    if (bar.geo) return AireKit.figText(bar);
     if (bar.pscale || bar.bag || bar.wheel || bar.pcards || bar.target || bar.venn || bar.pfreq) return ProbaKit.figText(bar);
     if (bar.stbars || bar.pie || bar.hist || bar.boxp) return StatKit.figText(bar);
     if (bar.cut || (bar.graph && (bar.graph.curves || bar.graph.names))) return FoncKit.figText(bar);
@@ -187,6 +188,7 @@ Object.assign(UI, {
     if (bar.arrows) return this.methodArrowsHtml(bar);
     if (bar.scale) return this.methodScaleHtml(bar);
     if (bar.graph || bar.graphs) return this.methodGraphHtml(bar);
+    if (bar.geo) return this.geoHtml(bar.geo);
     if (bar.pscale) return this.probaScaleHtml(bar.pscale);
     if (bar.bag) return this.probaBagHtml(bar.bag);
     if (bar.wheel) return this.probaWheelHtml(bar.wheel);
@@ -325,6 +327,10 @@ Object.assign(UI, {
       return `<path class="pz pz${i}" d="M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 ${d > 180 ? 1 : 0} 1 ${x2} ${y2}z"/><text class="nm" x="${tx}" y="${f(ty + dy)}" text-anchor="${an}">${name}</text>${val ? `<text class="pv" x="${qx}" y="${f(qy + 5)}" text-anchor="middle">${val}</text>` : ''}`;
     }).join('');
     return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${p.upto === undefined ? '' : `<circle class="pc" cx="${cx}" cy="${cy}" r="${r}"/>`}${out}</svg></div>`;
+  },
+  // Figure cotée (périmètres, aires) : tracés et textes déjà placés par AireKit
+  geoHtml(g) {
+    return `<div class="mbar mgraph geo" aria-hidden="true"><svg viewBox="0 0 ${g.W} ${g.H}">${g.els.map(e => (e.d ? `<path class="${e.c}" d="${e.d}"/>` : `<text class="${e.c || 'gt'}" x="${e.x}" y="${e.y}" text-anchor="${e.a}">${e.t}</text>`)).join('')}</svg></div>`;
   },
   // Segment gradué de 0 à 1 : points nommés ; words : « impossible » et « certain » sous 0 et 1 ; cur, miss : position choisie et erreur (jeu) ; big : version du jeu
   PSCALE: { W: 320, M: 26 },

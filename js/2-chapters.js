@@ -144,6 +144,12 @@ const CHAPTERS = {
     manip: [{ type: 'probaPlace', title: 'Place l’évènement', text: '6e : place chaque évènement sur un segment gradué de 0 à 1.' }, { type: 'probaBag', title: 'Compose le sac', text: '5e : colorie les boules pour obtenir la probabilité demandée.' }, { type: 'probaRace', title: 'La course des sommes', text: '3e : choisis une somme de deux dés, puis lance la course.' }],
     evalGrade: 2,
     eval: [['c1', 'd1'], ['a2', 'c2'], ['a3', 'e3'], ['a4', 'c4'], ['d4', 'e4'], ['a5', 'd5'], ['c5', 'e5'], ['a6', 'd6'], ['c6', 'e6'], ['a7', 'c7', 'd7', 'e7']].map(k => ({ proba: k })),
+    evalByGrade: {} },
+
+  // Longueurs, aires et volumes : 6e (av1 à av4) ; la suite vient avec les lots suivants (jeu et évaluation de 6e au lot 2 ; `eval` vide : l'étape est masquée)
+  aire: { id: 'aire', icon: '📦', title: 'Longueurs, aires et volumes', tagline: 'Mesurer un contour, une surface, un solide', grade: 1, skill: 'aire', lessons: [],
+    manip: [],
+    eval: [],
     evalByGrade: {} }
 };
 CHAPTERS.stat.evalByGrade[3] = [['a4', 'b4'], ['a5', 'c5'], ['a6', 'c6'], ['d6', 'e6'], ['a7', 'e7'], 'd7', ['a8', 'c8'], ['d8', 'e8'], ['a9', 'd9'], ['a10', 'd10']].map(k => ({ stat: k }));
@@ -155,7 +161,7 @@ CHAPTERS.eq.evalByGrade[4] = ['a13', 'b13', 'a14', 'b14', 'a15', 'b15', 'a16', '
   const E = CHAPTERS.prop.evalByGrade;
   E[1] = P(['identify', 'mult', 'add', 'unit', 'table', 'scale', 'mult unit', 'add table', 'identify scale', 'table mult']);
   E[2] = P(['coef', 'quotient', 'numscale', 'speed', 'graph', 'identify mult', 'add unit', 'table scale', 'coef numscale', 'speed quotient']);
-  E[3] = P(['cross', 'ratio', 'share', 'formula', 'enlarge', 'coef quotient', 'numscale speed', 'graph', 'identify mult add', 'unit table scale']);
+  E[3] = P(['cross', 'ratio', 'share', 'formula', 'enlarge', 'convert trip', 'coef quotient numscale', 'speed graph', 'identify mult add', 'unit table scale']);
   CHAPTERS.prop.eval = P(['linear', 'coefa', 'convert trip fill', 'cross ratio mix', 'share formula harvest', 'enlarge', 'coef quotient numscale', 'speed graph', 'identify mult add', 'unit table scale']);   // 3e
 }
 CHAPTERS.lit.evalByGrade[1] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ lit: 'e6', o: { k } }));
@@ -168,13 +174,13 @@ CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }
 CHAPTERS.rel.evalByGrade[4] = [{ rel: ['coords', 'point'] }, { rel: 'chain' }, { rel: ['mult', 'product'], o: { e3: true } }, { rel: 'quotient' }, { rel: 'priority' },
   { rel: ['program', 'translate4'] }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
-const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis', 'trig', 'fonc', 'stat', 'proba'];
+const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis', 'trig', 'fonc', 'stat', 'proba', 'aire'];
 // Onglets de la liste des chapitres (validés le 29/12/2026) : chaque chapitre est dans un seul thème
 const CHAPTER_THEMES = [
   { id: 'nombres', label: 'Nombres', ids: ['frac', 'rel', 'puis'] },
   { id: 'algebre', label: 'Algèbre', ids: ['lit', 'eq', 'fonc'] },
   { id: 'proportions', label: 'Proportions', ids: ['pct', 'prop'] },
-  { id: 'geometrie', label: 'Géométrie', ids: ['pyth', 'thales', 'trig'] },
+  { id: 'geometrie', label: 'Géométrie', ids: ['pyth', 'thales', 'trig', 'aire'] },
   { id: 'donnees', label: 'Données', ids: ['stat', 'proba'] }
 ];
 // Étapes du cours (validées le 29/12/2026) : { chapitre: { classe: [[nom, leçons]] } }, leçons dans l'ordre du cours.
@@ -184,7 +190,7 @@ const COURSE_STEPS = {
     '6e': [['Découvrir les fractions', ['f1', 'f1b']], ['Fractions égales et encadrement', ['f2', 'f3']], ['Calculer et comparer', ['f4', 'f5', 'f6']]],
     '4e': [['Reconnaître des fractions égales', ['f10', 'f11']], ['Multiplier et diviser', ['f12', 'f13', 'f14', 'f15']]]
   },
-  prop: { '6e': [['Reconnaître et calculer', ['p1', 'p2', 'p3']], ['Unité, tableau, échelle', ['p4', 'p5', 'p6']]] },
+  prop: { '6e': [['Reconnaître et calculer', ['p1', 'p2', 'p3']], ['Unité, tableau, échelle', ['p4', 'p5', 'p6']]], '4e': [['Produit en croix et ratios', ['p12', 'p13', 'p14']], ['Formules et conversions', ['p15', 'p16', 'p19']]] },
   rel: { '5e': [['Découvrir et repérer', ['r1', 'r2', 'r3']], ['Comparer et se repérer', ['r4', 'r5']], ['Additionner et soustraire', ['r6', 'r7']], ['Enchaîner les calculs', ['r8', 'r9', 'r10']]] },
   lit: {
     '5e': [['Écrire une expression', ['c2', 'c3', 'c4']], ['Comprendre une expression', ['c5', 'c6']], ['Transformer une expression', ['c7', 'c8', 'c9']], ['Justifier', ['c10', 'c11']]],
@@ -203,7 +209,7 @@ const COURSE_STEPS = {
   stat: { '3e': [['Étendue et comparaison', ['st11', 'st12']], ['Histogramme et tableur', ['st13', 'st14']], ['Les quartiles (facultatif)', ['st15']]] }
 };
 // Titre court en haut des pages d'une leçon, quand le titre complet passerait sur deux lignes
-const SHORT_TITLES = { proba: { pb1: 'De 0 à 1', pb2: 'Calculer', pb3: 'Répéter', pb4: 'Issue, évènement', pb5: 'Équiprobabilité', pb6: 'Un évènement', pb7: 'Les fréquences', pb8: 'Le contraire', pb9: 'Issues inégales', pb10: 'Avec des aires', pb11: 'Et, ou', pb12: 'Lister les issues', pb13: 'Deux épreuves', pb14: 'Au moins un', pb15: 'Stabilisation', pb16: 'Simuler', pb17: 'Calculer avec « ou »', pb19: 'Brevet : deux boîtes' }, pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b', fn13: 'Trouver la fonction', fn14: 'Comparer', fn16: 'La fonction carré', fn17: 'Brevet : 2 fonctions', fn18: 'Brevet : trois tarifs' }, stat: { st1: 'Tableau et barres', st2: 'Diagramme circulaire', st3: 'Les effectifs', st4: 'La fréquence', st5: 'La moyenne', st6: 'Construire un disque', st7: 'Moyenne et tableau', st8: 'La médiane', st9: 'Médiane et tableau', st10: 'Moyenne ou médiane', st11: 'L’étendue', st12: 'Comparer', st13: 'L’histogramme', st14: 'Au tableur', st15: 'Les quartiles', st16: 'Brevet : les réseaux', st17: 'Brevet : météo' } };
+const SHORT_TITLES = { aire: { av1: 'Les longueurs', av3: 'Périmètre d’un disque', av4: 'Figure composée' }, proba: { pb1: 'De 0 à 1', pb2: 'Calculer', pb3: 'Répéter', pb4: 'Issue, évènement', pb5: 'Équiprobabilité', pb6: 'Un évènement', pb7: 'Les fréquences', pb8: 'Le contraire', pb9: 'Issues inégales', pb10: 'Avec des aires', pb11: 'Et, ou', pb12: 'Lister les issues', pb13: 'Deux épreuves', pb14: 'Au moins un', pb15: 'Stabilisation', pb16: 'Simuler', pb17: 'Calculer avec « ou »', pb19: 'Brevet : deux boîtes' }, pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b', fn13: 'Trouver la fonction', fn14: 'Comparer', fn16: 'La fonction carré', fn17: 'Brevet : 2 fonctions', fn18: 'Brevet : trois tarifs' }, stat: { st1: 'Tableau et barres', st2: 'Diagramme circulaire', st3: 'Les effectifs', st4: 'La fréquence', st5: 'La moyenne', st6: 'Construire un disque', st7: 'Moyenne et tableau', st8: 'La médiane', st9: 'Médiane et tableau', st10: 'Moyenne ou médiane', st11: 'L’étendue', st12: 'Comparer', st13: 'L’histogramme', st14: 'Au tableur', st15: 'Les quartiles', st16: 'Brevet : les réseaux', st17: 'Brevet : météo' } };
 // Leçons de brevet : toujours à part, en évidence
 const BREVET = { frac: ['f17', 'f18'], prop: ['p20'], rel: ['r18'], lit: ['c23'], eq: ['e18'], pyth: ['py11'], thales: ['th12'], puis: ['pu13'], trig: ['co12'], fonc: ['fn17', 'fn18'], stat: ['st16', 'st17'], proba: ['pb18', 'pb19'] };
 const CHAPTERS_SOON = [];

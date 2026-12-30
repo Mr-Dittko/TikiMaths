@@ -40,7 +40,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, docu
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { CONFIG, ProbaKit, ProbaGames, StatKit, StatGames, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, CHAPTER_THEMES, COURSE_STEPS, BREVET, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, FoncKit, FoncGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { CONFIG, ProbaKit, ProbaGames, StatKit, StatGames, AireKit, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Homework, Qr, CHAPTER_THEMES, COURSE_STEPS, BREVET, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, FoncKit, FoncGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -275,7 +275,7 @@ for (const raw of [null, {}, { recentQ: 'x', questionHistory: 3, methods: 7 }, {
   T.Storage.reset();
   UI.go('home'); sane('accueil');
   check('accueil : bouton Réviser + carte progression', !!btn('Réviser') && !!btn('Ma progression'));
-  UI.go('train'); check('écran Réviser : série mélangée + 14 compétences', buttons().filter(b => b.className.includes('skrow')).length === 14);
+  UI.go('train'); check('écran Réviser : série mélangée + 15 compétences', buttons().filter(b => b.className.includes('skrow')).length === 15);
   check('Réviser : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled); UI.go('home');
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
   UI.go('train'); btn('Série mélangée').onclick(); sane('question');
@@ -768,7 +768,7 @@ const bk = (async () => {
           else if (kind === 'fill') exp = n[1] * 1000 / n[0];
           else { const R = p.match(/ratio ([\d\s:]+)\./)[1].split(':').map(Number), T1 = n[3], names = /noix/.test(p) ? ['noix', 'amandes', 'raisins'] : /passion/.test(p) ? ['ananas', 'passion', 'citron'] : ['ananas', 'orange', 'citron'], ask = p.split('. ').pop().replace(/pour.*/, ''); exp = T1 / (R[0] + R[1] + R[2]) * R[names.findIndex(w => ask.includes(w))]; }
           const got = kind === 'fill' ? min(right) : N(right), end = last.choices ? min(last.choices[last.right]) : last.v;
-          if (new Set(q.choices).size !== 4 || !(Math.abs(got - exp) < 1e-9) || !(Math.abs(end - exp) < 1e-9) || /NaN|undefined/.test(JSON.stringify(q)) || (!q.prompt.startsWith('Type brevet.')) !== /<em>\(Brevet/.test(q.prompt)) bad = q;
+          if (new Set(q.choices).size !== 4 || !(Math.abs(got - exp) < 1e-9) || !(Math.abs(end - exp) < 1e-9) || /NaN|undefined/.test(JSON.stringify(q)) || (kind !== 'trip' && !q.prompt.startsWith('Type brevet.')) !== /<em>\(Brevet/.test(q.prompt)) bad = q;
         }
         check('proportionnalité : problèmes à étapes et sujets de brevet recalculés', !bad, JSON.stringify(bad)); }
       { const X = k => PK.question(k, { exam: true }), M = X('mix'), H = X('harvest'), L = X('fill');
@@ -785,12 +785,12 @@ const bk = (async () => {
         check('p15 : la masse volumique est tirée', draw('formula', 400).some(q => /masse volumique\s\?/.test(q.prompt)));
         check('p19 : l’erreur de sens (× 3,6 ou ÷ 3,6) est proposée', draw('convert').filter(q => /en m\/s\s\?|en km\/h\s\?/.test(q.prompt)).every(q => { const v = nn(q)[0]; return q.choices.some(c => Math.abs(num(c) - (/en m\/s\s\?/.test(q.prompt) ? v * 3.6 : v / 3.6)) < 1e-3); }));
         check('p11, p16, p18 : chaque « À toi » pose la question annoncée', draw('graph', 200, { way: 'read' }).every(q => q.val) && draw('graph', 200, { way: 'know' }).every(q => !q.val) && draw('enlarge', 200, { way: 'k' }).every(q => /rapport k\s\?/.test(q.prompt)) && draw('coefa', 200, { way: 'calc' }).every(q => !q.figure) && draw('coefa', 200, { way: 'read' }).every(q => q.figure)); }
-      check('proportionnalité : 20 leçons (6e à 3e), chacune avec exercices', PR.length === 20 && PR.every((L, k) => L.level === (k < 6 ? '6e' : k < 11 ? '5e' : k < 16 ? '4e' : '3e')) && C.seriesLessons('prop').length === 20);
+      check('proportionnalité : 20 leçons (6e à 3e), chacune avec exercices', PR.length === 20 && PR.every((L, k) => L.level === (k < 6 ? '6e' : k < 11 ? '5e' : k < 17 ? '4e' : '3e')) && C.seriesLessons('prop').length === 20);
       check('brevet p20 : série « Type brevet »', C.series('prop', ['p20']).every(q => q.prompt.startsWith('Type brevet.')));
       check('proportionnalité : séries de 10 questions distinctes', PR.every(L => C.series('prop', [L.id]).length === 10));
       check('proportionnalité : quiz à 4 choix distincts', PR.every(L => L.pages.filter(p => p.t === 'quiz').every(p => p.qs.every(q => new Set(q.c).size === 4 && q.e))));
       { const multi = Object.values(T.CHAPTERS).flatMap(c => c.course).flatMap(L => L.pages.filter(p => p.t === 'quiz').map(p => ({ L, p, qs: p.qs.filter(q => Array.isArray(q.a)) }))).filter(x => x.qs.length);
-        check('plusieurs réponses : 79 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 79 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
+        check('plusieurs réponses : 83 questions, une au plus par leçon, seulement dans « Je vérifie »', multi.length === 83 && multi.every(x => x.qs.length === 1 && x.p.title === 'Je vérifie'));
         check('plusieurs réponses : 1 à 3 bonnes réponses, sans doublon', multi.every(x => x.qs.every(q => q.a.length >= 1 && q.a.length <= 3 && new Set(q.a).size === q.a.length && q.a.every(i => i >= 0 && i < 4))));
         check('plusieurs réponses : le nombre de bonnes réponses varie', new Set(multi.map(x => x.qs[0].a.length)).size > 1);
         const i = PR[0].pages.length - 1, btn = t => fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === t)[0], boxes = () => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice multi')), good = PR[0].pages[i].qs[0].a.map(k => PR[0].pages[i].qs[0].c[k]);
@@ -804,7 +804,7 @@ const bk = (async () => {
       for (const lid of ['p5', 'p6']) { st.chapters.prop.pos = {}; UI.go('courseLesson', 'prop', lid, 4); check(`${lid} : question avec dessin, bouton « Valider » présent`, fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === 'Valider').length === 1); }
       st.chapters.prop.pos = {};
       check('proportionnalité : fiche mémo, une ligne par leçon dans l’ordre', FM.id === 'pm' && !FM.level && FM.pages.flatMap(p => p.parts.map(x => x.lid)).join() === PR.map(l => l.id).join());
-      { const lvl = {}; PR.forEach((L, k) => L.pages.filter(p => p.t === 'try').forEach(p => { lvl[p.spec.prop] = k < 6 ? 1 : k < 11 ? 2 : k < 16 ? 3 : 4; }));
+      { const lvl = {}; PR.forEach((L, k) => L.pages.filter(p => p.t === 'try').forEach(p => { lvl[p.spec.prop] = k < 6 ? 1 : k < 11 ? 2 : k < 17 ? 3 : 4; }));
         const keep = st.settings.grade; let ok = true, detail = '';
         for (let g = 1; g <= 4; g++) { st.settings.grade = g; const seen = new Set();
           for (let n = 0; n < 200; n++) { const e = T.Evaluation.start('prop'); if (e.qs.length !== 10 || new Set(e.qs.map(q => q.key)).size !== 10 || e.qs.some(q => !(lvl[q.ref.prop] <= g) || new Set(q.choices).size !== 4)) { ok = false; detail = g + ' ' + e.qs.map(q => q.ref.prop); } e.qs.forEach(q => seen.add(q.ref.prop)); }
@@ -1278,7 +1278,7 @@ const relDone = bk.then(() => {
   for (const id of T.CHAPTER_ORDER) base.chapters[id].course = { [T.CHAPTERS[id].course[0].id]: true }; base.chapters.pyth.cahier = { py2: true }; base.chapters.pyth.manip = { m0: true };
   const code = R.encode(base), back = R.parse(code), c = back.ok && back.state.chapters;
   check('code court : Pythagore gardé (version 7), même avec tous les chapitres (version 9)', back.ok && c.pyth.course.py1 && !c.pyth.course.py2 && c.pyth.cahier.py2 && c.pyth.manip.m0 && c.eq.course.e1 && R.isShort(code), code + ' ' + code.length);
-  base.chapters.proba = T.Storage.migrate(null).chapters.proba; base.chapters.stat = T.Storage.migrate(null).chapters.stat; base.chapters.fonc = T.Storage.migrate(null).chapters.fonc; base.chapters.trig = T.Storage.migrate(null).chapters.trig; base.chapters.puis = T.Storage.migrate(null).chapters.puis; base.chapters.thales = T.Storage.migrate(null).chapters.thales; check('code court : sans Thalès, le code reste en version 7', R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 7); base.chapters.pyth = T.Storage.migrate(null).chapters.pyth; check('code court : sans Pythagore, le code reste en version 6', R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 6);
+  base.chapters.aire = T.Storage.migrate(null).chapters.aire; base.chapters.proba = T.Storage.migrate(null).chapters.proba; base.chapters.stat = T.Storage.migrate(null).chapters.stat; base.chapters.fonc = T.Storage.migrate(null).chapters.fonc; base.chapters.trig = T.Storage.migrate(null).chapters.trig; base.chapters.puis = T.Storage.migrate(null).chapters.puis; base.chapters.thales = T.Storage.migrate(null).chapters.thales; check('code court : sans Thalès, le code reste en version 7', R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 7); base.chapters.pyth = T.Storage.migrate(null).chapters.pyth; check('code court : sans Pythagore, le code reste en version 6', R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 6);
   check('lexique : hypoténuse et racine carrée reliées à leurs leçons', T.Lexicon.lesson(T.Lexicon.card('hypoténuse')).L.id === 'py1' && T.Lexicon.lesson(T.Lexicon.card('racine carrée')).L.id === 'py2'); }
 // --- Chapitre Thalès (4e : th1 à th4) ---
 { const K = T.ThalKit, C = T.Chapters, CH = T.CHAPTERS.thales, L = CH.course, G = T.ThalGames, st = T.getState(), all = f => fakeRoot.find(f), flat = s => String(s).replace(/\u00a0/g, ' ').replace(/<[^>]+>/g, ' ').replace(/ +/g, ' ');
@@ -2094,15 +2094,71 @@ const relDone = bk.then(() => {
   { const R = T.Recovery, base = T.Storage.migrate({ version: 13 }); check('migration : chapitre Probabilités ajouté aux anciennes sauvegardes', base.chapters.proba && base.chapters.proba.evals.length === 0);
     base.chapters.proba.course = { pb1: true, pb3: true }; base.chapters.proba.manip = { m0: true }; const c = R.parse(R.encode(base)).state.chapters.proba; check('code court : Probabilités gardées (version 13)', c.course.pb1 && c.course.pb3 && !c.course.pb2 && c.manip.m0 && R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 13); }
   st.settings.grade = keep; T.ExerciseGenerators.grade = 4; }
+// --- Longueurs, aires et volumes (av1 à av4) : chaque réponse est recalculée depuis l'énoncé et les mesures écrites sur la figure ---
+{ const K = T.AireKit, C = T.Chapters, CH = T.CHAPTERS.aire, L = CH.course, st = T.getState(), keep = st.settings.grade, near = (a, b) => Math.abs(a - b) < 1e-6, sum = l => l.reduce((a, b) => a + b, 0);
+  const plain = s => String(s).replace(/<[^>]+>/g, '|').replace(/(\d)\u00a0(?=\d{3})/g, '$1').replace(/[\u00a0\s]+/g, ' ').trim(), num = s => parseFloat(plain(s).replace(',', '.')), N = s => (plain(s).replace(/3,14 pour π/g, '').match(/\d+(?:,\d+)?/g) || []).map(num);
+  const U = { km: 1e3, hm: 100, dam: 10, m: 1, dm: 0.1, cm: 0.01, mm: 0.001 }, UN = { kilomètres: 'km', hectomètres: 'hm', décamètres: 'dam', mètres: 'm', décimètres: 'dm', centimètres: 'cm', millimètres: 'mm' }, len = s => { const m = /(\d+(?:,\d+)?) (km|hm|dam|m|dm|cm|mm)(?![a-z²])/.exec(plain(s)); return num(m[1]) * U[m[2]]; };
+  const conv = q => { const p = plain(q.prompt); return len(p) / U[UN[/en ([a-zé]+mètres|mètres)/.exec(p)[1]]]; }, P = q => plain(q.prompt), geo = q => q.figure.geo, texts = q => geo(q).els.filter(e => e.t).map(e => plain(e.t));
+  const per = cells => sum(cells.map(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => !cells.some(c => c[0] === x + a && c[1] === y + b)).length)), ev = s => Function('return ' + plain(s).replace(/π/g, Math.PI).replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.'))();
+  const calc = {
+    a1: conv, c1: conv,
+    a2: q => { const n = N(q.prompt); return /carré/.test(P(q)) ? 4 * n[0] : 2 * (n[0] + n[1]); },
+    c2: q => per(geo(q).cells),
+    d2: q => { const n = N(q.prompt); return /carré/.test(P(q)) ? n[0] / 4 : n[0] / 2 - n[1]; },
+    e2: q => { const n = N(q.prompt), p = P(q); if (/rectangulaire/.test(p)) return 2 * (n[0] * 100 + n[1]); const t = texts(q).map(num); return /triangle \?/.test(p) ? t[0] * 2 + t[1] : /cerf/.test(p) ? 2 * (t[0] + t[1]) : t[0] * { équilatéral: 3, pentagone: 5, hexagone: 6, octogone: 8 }[/équilatéral|pentagone|hexagone|octogone/.exec(p)[0]]; },
+    a3: q => 3.14 * N(q.prompt)[0], c3: q => 3.14 * num(texts(q)[1]) * (/Rayon/.test(geo(q).alt) ? 2 : 1),
+    e3: q => (/Un petit/.test(P(q)) ? null : N(q.prompt)[0] / 3.14),
+    a4: q => { const n = N(q.prompt), p = P(q); return /côte à côte/.test(p) ? (2 * { Deux: 2, Trois: 3, Quatre: 4, Cinq: 5 }[p.split(' ')[0]] + 2) * n[0] : /Un carré/.test(p) ? 5 * n[0] : 2 * n[0] + (/Deux tri/.test(p) ? 4 : 3) * n[1]; },
+    c4: q => N(q.prompt)[0] * (3.14 / 2 + 1), e4: q => { const n = N(q.prompt); return 2 * (n[0] + n[1]) + (/coin/.test(P(q)) ? 0 : 2 * n[2]); }
+  };
+  const subs = {
+    b1: q => { const n = N(q.long); return [n[0] * 100, n[1] * n[2], n[0] * 100 - n[1] * n[2]]; },
+    b2: q => { const g = k => num(new RegExp(k + ' = (\\d+)').exec(P(q))[1]), W = g('EF'), H = g('FA'); return [W - g('AB'), H - g('BC'), 2 * (W + H)]; },
+    b3: q => { const n = N(q.long); return [2 * n[0], 6.28 * n[0], 6.28 * n[0] * n[1]]; },
+    b4: q => { const n = N(q.long), tr = /deux lignes/.test(q.long), s = tr ? 2 * n[0] : n[0] + 2 * n[1], a = tr ? 3.14 * n[1] : 1.57 * n[0]; return [s, a, s + a]; }
+  };
+  const other = {
+    d1: q => { const v = q.choices.map(len), r = v[q.answerIndex]; return near(r, /plus grande/.test(q.prompt) ? Math.max(...v) : Math.min(...v)) && new Set(v.map(x => x.toFixed(6))).size === 4; },
+    e1: q => { const [t, v, u] = K.SIZES.find(s => P(q).startsWith(plain(s[0]))); return UN[q.choices[q.answerIndex]] === u && N(q.prompt).includes(v); },
+    d3: q => { const n = N(q.prompt)[0] * (/rayon/.test(q.prompt) ? 2 : 1); return q.choices.every((c, i) => near(ev(c), Math.PI * n) === (i === q.answerIndex)); },
+    d4: q => { const t = texts(q).map(num), tr = /Deux lignes/.test(geo(q).alt), v = tr ? 2 * t[0] + Math.PI * t[1] : t[1] + 2 * t[0] + Math.PI * t[1] / 2; return q.choices.every((c, i) => near(ev(c), v) === (i === q.answerIndex)); }
+  };
+  const kinds = [1, 2, 3, 4].flatMap(n => ['a', 'b', 'c', 'd', 'e'].map(k => k + n)), bad = /undefined|NaN|\[object|\d\.\d|--|\b1 (?:côtés|carreaux|fois)/, four = c => c.length === 4 && new Set(c.map(x => (/^[\d]/.test(x) ? x.replace(/\u00a0/g, ' ') : x))).size === 4;
+  check('longueurs : 20 modèles, tous vérifiés', kinds.every(k => calc[k] || subs[k] || other[k]) && T.ExerciseGenerators.KINDS.medium.filter(m => m.cat === 'aire' && m.grade === 1).length === 20);
+  for (const k of kinds) { let ko = null; const seen = new Set(); for (let i = 0; i < 500 && !ko; i++) { const q = K.question(k), S = q.subs || [], r = q.choices[q.answerIndex]; seen.add(q.key); let ok;
+      if (subs[k]) { const a = subs[k](q); ok = S.length === 3 && S.every((s, j) => near(num(s.choices[s.right]), a[j]) && four(s.choices) && near(num(s.write.target), a[j])) && near(num(r), a[2]); }
+      else if (calc[k]) { const a = calc[k](q); ok = a === null ? (() => { const n = N(q.prompt), f = n[1] / n[0]; return plain(r) === `${/du grand est/.test(P(q)) ? 'multiplié' : 'divisé'} par ${f}`; })() : near(num(r), a); } else ok = other[k](q);
+      if (q.write && !near(num(q.write.target), num(r))) ok = false; if (/^\d/.test(r) && !/[×π]/.test(r) && new Set(q.choices.map(c => (k === 'd1' ? len(c) : num(c)).toFixed(6))).size !== 4) ok = false;
+      if (!ok || !four(q.choices) || bad.test([plain(q.prompt), ...q.choices, q.explain, ...S.flatMap(s => [s.t, ...s.choices, s.e]), q.figure ? JSON.stringify(geo(q).els) .replace(/\d\.\d/g, '') : ''].join(' # '))) ko = [P(q), q.choices, r, q.figure && geo(q).alt]; }
+    check('longueurs : modèle ' + k + ' recalculé, varié', !ko && seen.size > 20, JSON.stringify(ko) + seen.size); }
+  // Égalités écrites dans les explications et dans le cours (≈ : à 0,005 près)
+  const js = s => s.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/,(?=\d)/g, '.').replace(/π/g, '3.14159265'), eqs = t => plain(t).match(/[\d(][\d,()+−×÷ ]*(?:[=≈] [\d(][\d,()+−×÷ ]*)+/g) || [];
+  const wrong = t => { const v = t.trim().replace(/[ ,(]+$/, '').split(/[=≈]/).map(x => { try { return Function('return ' + js(x.trim()))(); } catch (_) { return NaN; } }); return v.some(x => !(Math.abs(x - v[0]) < (/≈/.test(t) ? 5e-3 : 1e-6))); };
+  { let ko = null, n = 0; for (const k of kinds) for (let i = 0; i < 80; i++) { const q = K.question(k); for (const t of [q.explain, ...(q.subs || []).map(s => s.e)].flatMap(eqs)) { n++; if (wrong(t)) ko = [k, t]; } } check('longueurs : égalités des explications vraies', !ko && n > 1000, JSON.stringify(ko) + n); }
+  { let ko = null, n = 0; for (const l of L) for (const t of eqs(JSON.stringify(l.pages.map(p => ({ ...p, fig: 0, qs: (p.qs || []).map(q => ({ ...q, fig: 0, a: 0 })) }))).replace(/\[\[|\]\]/g, '').replace(/<[^>]+>|\\"|"/g, '|'))) { n++; if (wrong(t)) ko = [l.id, t]; } check('longueurs : égalités du cours vraies', !ko && n > 35, JSON.stringify(ko) + n);
+    const pairs = JSON.stringify(L).replace(/\[\[|\]\]/g, '').replace(/(\d)\u00a0(?=\d{3})/g, '$1').replace(/\u00a0/g, ' ').match(/\d+(?:,\d+)? (?:km|hm|dam|dm|cm|mm|m)(?: = \d+(?:,\d+)? (?:km|hm|dam|dm|cm|mm|m))+/g) || []; check('longueurs : conversions du cours vraies', pairs.length > 12 && pairs.every(t => t.split(' = ').every((x, i, l) => near(len(x), len(l[0])))), pairs.length + ''); }
+  // Figures : le tracé suit les mesures écrites, les textes restent dans le cadre et ne se touchent pas
+  { let ko = null; const boxes = g => g.els.filter(e => e.t).map(e => { const w = e.t.length * 9; return [e.a === 'start' ? e.x : e.a === 'end' ? e.x - w : e.x - w / 2, e.y - 13, w, 15]; }), hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+    const see = (g, k) => { const b = boxes(g); if (b.some(x => x[0] < 0 || x[0] + x[2] > g.W || x[1] < -1 || x[1] + x[3] > g.H + 2) || b.some((x, i) => b.some((y, j) => j > i && hit(x, y)))) ko = [k, g.alt]; };
+    for (const k of kinds) for (let i = 0; i < 300 && !ko; i++) { const q = K.question(k); if (q.figure) see(geo(q), k); }
+    for (const l of L) for (const p of l.pages) for (const f of [p.fig, ...(p.qs || []).map(q => q.fig)].filter(Boolean)) if (f.geo) see(f.geo, l.id); check('longueurs : textes des figures lisibles', !ko, JSON.stringify(ko)); }
+  check('longueurs : 4 leçons de 6e, thème Géométrie, étape Évaluation masquée', L.map(l => l.id + l.level).join() === 'av16e,av26e,av36e,av46e' && T.CHAPTER_THEMES.find(t => t.id === 'geometrie').ids.includes('aire') && !C.steps('aire').some(s => s.key === 'eval'));
+  { let ko = null; for (const l of L) for (let i = 0; i < l.pages.length; i++) { T.UI.go('courseLesson', 'aire', l.id, i); if (/NaN|undefined|\[\[/.test(fakeRoot.text)) ko = [l.id, i]; } check('longueurs : chaque page s’affiche', !ko, JSON.stringify(ko)); }
+  check('longueurs : série de 10 questions distinctes par leçon, test « je connais déjà »', L.every(l => C.series('aire', [l.id]).length === 10 && C.placement('aire', l.id).length === 3));
+  check('longueurs : une erreur renvoie à la bonne leçon', kinds.every(k => { const x = C.lessonOf({ aire: k }); return x && x.id === 'aire' && x.L.id === 'av' + k.slice(1); }));
+  { const R = T.Recovery, base = JSON.parse(JSON.stringify(st)); base.chapters.aire.course = { av1: true, av4: true }; base.chapters.aire.cahier = { av2: true }; const c = R.parse(R.encode(base)).state.chapters.aire; check('code court : Longueurs gardées (version 14)', c.course.av1 && c.course.av4 && !c.course.av2 && R.ALPHA.indexOf(R.encode(base)[0]) >> 1 === 14);
+    const F = R.fields(), d = Object.fromEntries(F.map(([k, n]) => [k, 2 ** n - 1])), b = []; for (const [k, n] of F) R._put(b, R._cap(d[k], n), n); const p = { i: 0 }; check('code court : un bloc de 32 cases pleines revient intact, code assez court', F.every(([k, n]) => R._get(b, p, n) === d[k]) && (b.length + 19) / 5 <= 240, (b.length + 19) / 5 + ''); }
+  check('p19 en 4e : dans l’évaluation et les étapes de 4e', T.CHAPTERS.prop.course.find(l => l.id === 'p19').level === '4e' && C.evalSpecs('prop', 3).some(s => [].concat(s.prop).includes('convert')) && T.COURSE_STEPS.prop['4e'].flatMap(s => s[1]).join() === T.CHAPTERS.prop.course.filter(l => l.level === '4e').map(l => l.id).join());
+  st.settings.grade = keep; T.ExerciseGenerators.grade = 4; }
 // --- Lexique « Demande à Tiki » ---
 { const X = T.Lexicon, D = T.LEXICON, soon = T.LEXICON_SOON, hit = q => { const r = X.find(q); return r.kind === 'card' ? r.card.w : r.kind === 'soon' ? 'soon' : r.kind + ':' + (r.cards || []).map(c => c.w).join(); };
-  check('lexique : 131 fiches complètes, textes courts, sans tournure interdite', D.length === 131 && new Set(D.map(c => c.w)).size === 131 && D.every(c => c.def && c.ph && c.g >= 1 && c.g <= 4 && [c.def, c.ph, c.att || '', c.plus ? c.plus[1] : ''].every(t => t.length <= 150) && !/ça marche|tombe juste|change de (côté|signe)|\$|'/.test(JSON.stringify([c.def, c.ex, c.ph, c.att, c.plus]))), D.filter(c => [c.def, c.ph, c.att || ''].some(t => t.length > 150)).map(c => c.w).join());
+  check('lexique : 137 fiches complètes, textes courts, sans tournure interdite', D.length === 137 && new Set(D.map(c => c.w)).size === 137 && D.every(c => c.def && c.ph && c.g >= 1 && c.g <= 4 && [c.def, c.ph, c.att || '', c.plus ? c.plus[1] : ''].every(t => t.length <= 150) && !/ça marche|tombe juste|change de (côté|signe)|\$|'/.test(JSON.stringify([c.def, c.ex, c.ph, c.att, c.plus]))), D.filter(c => [c.def, c.ph, c.att || ''].some(t => t.length > 150)).map(c => c.w).join());
   check('lexique : chaque leçon existe, avec la bonne classe', D.every(c => { const f = X.lesson(c); return f && f.L.level === T.CONFIG.GRADE_LABELS[c.g - 1]; }), D.filter(c => { const f = X.lesson(c); return !f || f.L.level !== T.CONFIG.GRADE_LABELS[c.g - 1]; }).map(c => c.w).join());
   check('lexique : mots voisins connus ou annoncés', D.every(c => c.see.length && !c.see.includes(c.w) && c.see.every(w => X.card(w) || soon.includes(w))) && !soon.some(w => X.card(w)));
   { const own = {}, dup = []; D.forEach(c => [c.w, ...c.al, ...c.er].forEach(t => { const k = X.norm(t).join(' '); if (own[k] && own[k] !== c.w) dup.push(k); own[k] = c.w; })); soon.forEach(t => { if (own[X.norm(t).join(' ')]) dup.push(t); }); check('lexique : aucun synonyme ni faute en double', !dup.length, dup.join()); }
   { const ko = []; for (const c of D) for (const t of [c.w, ...c.al, ...c.er]) for (const q of [t, t.toUpperCase(), `C'est quoi ${t} ?`]) if (hit(q) !== c.w) ko.push([q, hit(q)]); check('lexique : mot, synonymes et fautes mènent à la bonne fiche', !ko.length, JSON.stringify(ko.slice(0, 8))); }
   { const calc = t => Function('return ' + t.replace(/−/g, '-').replace(/,/g, '.').replace(/ %/g, '/100').replace(/ de /g, '*').replace(/(\d+)([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, a, n) => `(${a}**(${[...n].map(c => (c === '⁻' ? '-' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c))).join('')}))`).replace(/(\d) (?=\d{3})/g, '$1').replace(/√81/, '9').replace(/×/g, '*').replace(/÷/g, '/').replace(/f\(\d\) = /, ''))(), ko = [];
-    for (const c of D) for (const t of c.ex) { if (!/=/.test(t) || /[A-Z]\d/.test(t) || /[A-Z]{2}/.test(t) || /(^|[^a-z])[a-z]([^a-z]|$)/.test(t.replace(/f\(\d\) = /, '')) || /\d km = /.test(t)) continue; const m = (t[0] === '=' ? c.ex[0] + ' ' + t : t).replace(/f\(\d\) = /, '').split(' = '); if (m.some(e => Math.abs(calc(e) - calc(m[0])) > 1e-9)) ko.push(t); } check('lexique : chaque calcul est juste', !ko.length, ko.join()); }
+    for (const c of D) for (const t of c.ex) { if (!/=/.test(t) || t === 'π = 3,141 592…' || /[A-Z]\d/.test(t) || /[A-Z]{2}/.test(t) || /(^|[^a-z])[a-z]([^a-z]|$)/.test(t.replace(/f\(\d\) = /, '')) || /\d km = /.test(t)) continue; const m = (t[0] === '=' ? c.ex[0] + ' ' + t : t).replace(/f\(\d\) = /, '').split(' = '); if (m.some(e => Math.abs(calc(e) - calc(m[0])) > 1e-9)) ko.push(t); } check('lexique : chaque calcul est juste', !ko.length, ko.join()); }
   { const val = (t, v) => { const e = t.replace(/−/g, '-').replace(/²/g, '**2').replace(/([a-z\d)])(?=[a-z(])/g, '$1*'); return Function(...Object.keys(v), 'return ' + e)(...Object.values(v)); }, ko = [];   // égalités vraies pour tous les nombres
     for (const w of ['réduire', 'développer', 'factoriser', 'facteur commun', 'distributivité', 'identité remarquable', 'démontrer']) { const c = X.card(w), ls = [...(/^=/.test(c.ex[1] || '') ? [c.ex.join(' ')] : c.ex), ...(w === 'distributivité' ? [c.plus[1].split(' : ')[1].slice(0, -1)] : [])];
       for (const t of ls) for (const v of [{ x: 3, y: 5, a: 7, b: 2, c: 4, d: 9, k: 6, n: 8 }, { x: -2.5, y: 1, a: 0.5, b: -3, c: 2, d: -1, k: -4, n: 11 }]) { const m = t.split(' = ').map(e => val(e, v)); if (m.length < 2 || m.some(z => Math.abs(z - m[0]) > 1e-9)) ko.push(t); } }

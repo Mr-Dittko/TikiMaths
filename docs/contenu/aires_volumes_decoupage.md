@@ -1,6 +1,6 @@
 # Chapitre Longueurs, aires et volumes : découpage (6e à 3e)
 
-> **Statut** : **proposé le 30/12/2026, en attente de validation.** Aucune leçon ni aucun code écrits. Écrit par Claude, sans Gemini.
+> **Statut** : **validé le 30/12/2026 (« OK pour tout »)** : 25 leçons, 6 lots, évaluation en 6e, deux brevets, p19 passée en 4e. Leçons vues en classe : **aucune**. Écrit par Claude, sans Gemini. **Lot 1 en ligne (build 154)** : `aires_volumes_lot1.md`. Suite : lot 2.
 > **Fil conducteur** : mesurer, c'est compter des unités (des centimètres, des carrés, des cubes). Une formule sert à compter plus vite. Ensuite, presque tout s'écrit « aire de la base × hauteur ».
 > **Prérequis** : multiplier des décimaux, remplacer une lettre par un nombre. En 4e et en 3e : rapport k (p16), Pythagore.
 
@@ -136,10 +136,10 @@ Et une fiche mémo (`avm`), quatre pages (une par classe). Soit **25 leçons** :
 - **Espace** : patrons, perspective, sections de solides, sphère terrestre. Assez pour un chapitre à part.
 - **Durées et horaires** (6e, 5e) : absents de l'app.
 - **Grandeurs produits**, comme l'énergie en kWh (4e) : une leçon à ajouter plus tard en Proportionnalité.
-- **p19** (km/h en m/s, débits) est classée en 3e ; les attendus de 2019 placent ces conversions en **4e**.
+- **p19** (km/h en m/s, débits) était classée en 3e ; les attendus de 2019 placent ces conversions en **4e** : elle y est passée au build 154.
 - Homothétie, symétries, translations : chapitre de géométrie.
 
-## Choix à valider
+## Choix (tous validés le 30/12/2026)
 1. **Découpage** : 25 leçons en 6 lots, de la 6e à la 3e.
 2. **Évaluation de 6e** : oui, car il y a 7 leçons de 6e (il n'y en a pas en Statistiques ni en Probabilités).
 3. **Brevets** : piscine octogonale et bonbons en gélule.

@@ -1,8 +1,38 @@
-/* ===== 2 · DATA COURS « La proportionnalité » : 3e (p17 à p20) et fiche mémo. Aucune logique, aucun DOM.
+/* ===== 2 · DATA COURS « La proportionnalité » : 4e (p19, déplacée de la 3e le 30/12/2026), 3e (p17, p18, p20) et fiche mémo. Aucune logique, aucun DOM.
    Contenu rédigé par Gemini (docs/contenu/proportionnalite_lot4.md), corrigé à l'intégration ; à relire avec Réglages > Relecture. ===== */
-CHAPTERS.prop.programme += ' Niveau 3e : fonction linéaire, coefficient et graphique, grandeurs quotients et conversions, problèmes de brevet. Source : BO cycle 4 (2020).';
+CHAPTERS.prop.programme += ' Aussi en 4e : conversions de vitesses et de débits (attendus Éduscol, 2019). Niveau 3e : fonction linéaire, coefficient et graphique, problèmes de brevet. Source : BO cycle 4 (2020).';
 CHAPTERS.prop.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
 CHAPTERS.prop.course.push(
+  { id: 'p19', level: '4e', title: 'Conversions et grandeurs quotients', goal: '72 km/h = 20 m/s', pages: [
+    { t: 'text', k: 'goal', html: 'Tu sauras convertir une vitesse ou un débit et résoudre un problème à étapes.' },
+    { t: 'quiz', title: 'Rappel', qs: [
+      { p: 'Combien de secondes dans 1 heure ?', c: ['3 600 s', '60 s', '600 s', '360 s'], a: 0, e: '60 × 60 = 3 600 s.' },
+      { p: 'Combien de litres dans 1 m³ ?', c: ['1 000 L', '100 L', '10 L', '10 000 L'], a: 0, e: '1 m³ = 1 000 dm³ = 1 000 L.' }] },
+    { t: 'text', k: 'discover', title: 'Un guépard', html: 'Il court à 72 km/h. Et en m/s ?<br>① 72 km = 72 000 m.<br>② 1 h = 3 600 s.<br>③ 72 000 ÷ 3 600 = <strong>20 m/s</strong>.<br>Astuce : de km/h à m/s, on divise par 3,6.', bar: { m: 'draw', arrows: [['72 km/h', '20 m/s'], '× 3,6 ← · → ÷ 3,6'] } },
+    { t: 'text', k: 'discover', title: 'Un débit', html: 'Une rivière débite 0,005 m³/s. Et en L/min ?<br>① 0,005 m³ = 5 L, donc 5 L/s.<br>② En 1 min (60 s) : 5 × 60 = <strong>300 L/min</strong>.' },
+    { t: 'steps', title: 'Un bassin', intro: 'Une pompe débite 15 L/min. Combien de temps pour remplir 0,9 m³ ?', steps: [
+      'Je convertis : 0,9 m³ = 900 L.',
+      'Les unités correspondent : 900 ÷ 15 = 60.',
+      'Il faut <strong>60 min</strong>, soit 1 h.'] },
+    { t: 'try', spec: { prop: 'convert' }, label: 'À toi : convertis' },
+    { t: 'try', spec: { prop: 'trip' }, stepQ: true, label: 'À toi : un problème à étapes' },
+    { t: 'text', k: 'proof', title: 'Le nombre 3,6', html: '<em>Propriété démontrée.</em><br>1 m/s : 1 m en 1 s. En 1 h (3 600 s), on parcourt 3 600 m = 3,6 km.<br>Donc 1 m/s = 3,6 km/h : on multiplie par 3,6 dans un sens, on divise dans l’autre.' },
+    { t: 'text', k: 'trap', html: 'Ne mélange pas les unités !<br>90 km/h pendant 20 min : 90 × 20 = 1 800 km est FAUX.<br>20 min = 1/3 h, donc 90 × 1/3 = 30 km.' },
+    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
+      { text: 'De m/s en km/h, on {{a}} par {{b}}.', blanks: { a: 'multiplie', b: '3,6' }, distract: ['divise', '60', '1 000'], ex: 'Ex. : 20 m/s = 72 km/h.' },
+      { text: 'De litres en m³, on {{a}} par {{b}}.', blanks: { a: 'divise', b: '1 000' }, distract: ['multiplie', '100', '3,6'], ex: 'Ex. : 2 500 L = 2,5 m³.' }] },
+    { t: 'cahier', title: 'Bilan : conversions', lines: [
+      '<strong>Titre :</strong> Grandeurs quotients et conversions.',
+      'Avant de calculer, on vérifie les [[unités]].',
+      '1 h = [[3 600 s]] et 1 m³ = [[1 000 L]].',
+      'm/s → km/h : on [[multiplie]] par 3,6 ; km/h → m/s : on [[divise]].',
+      'Ex. : 72 km/h = [[20 m/s]].'] },
+    { t: 'quiz', title: 'Je vérifie', qs: [
+      { p: 'Quelles vitesses sont égales à 72 km/h ?', c: ['20 m/s', '1,2 km/min', '200 m/s', '72 m/s'], a: [0, 1], e: '72 ÷ 3,6 = 20 m/s et 72 ÷ 60 = 1,2 km/min.' },
+      { p: 'Un coureur atteint 10 m/s. Sa vitesse en km/h ?', c: ['36 km/h', '600 km/h', '3,6 km/h', '100 km/h'], a: 0, e: '10 × 3,6 = 36 km/h.' },
+      { p: 'Une fuite perd 5 L/h. Volume perdu en 200 h ?', c: ['1 m³', '1 000 m³', '10 m³', '0,1 m³'], a: 0, e: '5 × 200 = 1 000 L = 1 m³.' }] }
+  ] },
+
   { id: 'p17', level: '3e', title: 'La fonction linéaire', goal: 'f(x) = ax', pages: [
     { t: 'text', k: 'goal', html: 'Tu sauras traduire une proportionnalité par une <strong>fonction linéaire</strong> f(x) = ax, puis calculer une image ou un antécédent.' },
     { t: 'quiz', title: 'Rappel', qs: [
@@ -62,36 +92,6 @@ CHAPTERS.prop.course.push(
       { p: 'Quels points sont sur la droite de f(x) = −2x ?', c: ['(0 ; 0)', '(3 ; −6)', '(−2 ; 4)', '(4 ; −2)'], a: [0, 1, 2], e: 'On vérifie y = −2x. Pour 4, on attend −8.' }] }
   ] },
 
-  { id: 'p19', level: '3e', title: 'Conversions et grandeurs quotients', goal: '72 km/h = 20 m/s', pages: [
-    { t: 'text', k: 'goal', html: 'Tu sauras convertir une vitesse ou un débit et résoudre un problème à étapes de type <strong>Brevet</strong>.' },
-    { t: 'quiz', title: 'Rappel', qs: [
-      { p: 'Combien de secondes dans 1 heure ?', c: ['3 600 s', '60 s', '600 s', '360 s'], a: 0, e: '60 × 60 = 3 600 s.' },
-      { p: 'Combien de litres dans 1 m³ ?', c: ['1 000 L', '100 L', '10 L', '10 000 L'], a: 0, e: '1 m³ = 1 000 dm³ = 1 000 L.' }] },
-    { t: 'text', k: 'discover', title: 'Un guépard', html: 'Il court à 72 km/h. Et en m/s ?<br>① 72 km = 72 000 m.<br>② 1 h = 3 600 s.<br>③ 72 000 ÷ 3 600 = <strong>20 m/s</strong>.<br>Astuce : de km/h à m/s, on divise par 3,6.', bar: { m: 'draw', arrows: [['72 km/h', '20 m/s'], '× 3,6 ← · → ÷ 3,6'] } },
-    { t: 'text', k: 'discover', title: 'Un débit', html: 'Une rivière débite 0,005 m³/s. Et en L/min ?<br>① 0,005 m³ = 5 L, donc 5 L/s.<br>② En 1 min (60 s) : 5 × 60 = <strong>300 L/min</strong>.' },
-    { t: 'steps', title: 'Un bassin', intro: 'Une pompe débite 15 L/min. Combien de temps pour remplir 0,9 m³ ?', steps: [
-      'Je convertis : 0,9 m³ = 900 L.',
-      'Les unités correspondent : 900 ÷ 15 = 60.',
-      'Il faut <strong>60 min</strong>, soit 1 h.'] },
-    { t: 'try', spec: { prop: 'convert' }, label: 'À toi : convertis' },
-    { t: 'try', spec: { prop: 'trip' }, stepQ: true, label: 'À toi : un problème à étapes' },
-    { t: 'text', k: 'proof', title: 'Le nombre 3,6', html: '<em>Propriété démontrée.</em><br>1 m/s : 1 m en 1 s. En 1 h (3 600 s), on parcourt 3 600 m = 3,6 km.<br>Donc 1 m/s = 3,6 km/h : on multiplie par 3,6 dans un sens, on divise dans l’autre.' },
-    { t: 'text', k: 'trap', html: 'Ne mélange pas les unités !<br>90 km/h pendant 20 min : 90 × 20 = 1 800 km est FAUX.<br>20 min = 1/3 h, donc 90 × 1/3 = 30 km.' },
-    { t: 'cloze', title: 'Je prépare mon bilan', parts: [
-      { text: 'De m/s en km/h, on {{a}} par {{b}}.', blanks: { a: 'multiplie', b: '3,6' }, distract: ['divise', '60', '1 000'], ex: 'Ex. : 20 m/s = 72 km/h.' },
-      { text: 'De litres en m³, on {{a}} par {{b}}.', blanks: { a: 'divise', b: '1 000' }, distract: ['multiplie', '100', '3,6'], ex: 'Ex. : 2 500 L = 2,5 m³.' }] },
-    { t: 'cahier', title: 'Bilan : conversions', lines: [
-      '<strong>Titre :</strong> Grandeurs quotients et conversions.',
-      'Avant de calculer, on vérifie les [[unités]].',
-      '1 h = [[3 600 s]] et 1 m³ = [[1 000 L]].',
-      'm/s → km/h : on [[multiplie]] par 3,6 ; km/h → m/s : on [[divise]].',
-      'Ex. : 72 km/h = [[20 m/s]].'] },
-    { t: 'quiz', title: 'Je vérifie', qs: [
-      { p: 'Quelles vitesses sont égales à 72 km/h ?', c: ['20 m/s', '1,2 km/min', '200 m/s', '72 m/s'], a: [0, 1], e: '72 ÷ 3,6 = 20 m/s et 72 ÷ 60 = 1,2 km/min.' },
-      { p: 'Un coureur atteint 10 m/s. Sa vitesse en km/h ?', c: ['36 km/h', '600 km/h', '3,6 km/h', '100 km/h'], a: 0, e: '10 × 3,6 = 36 km/h.' },
-      { p: 'Une fuite perd 5 L/h. Volume perdu en 200 h ?', c: ['1 m³', '1 000 m³', '10 m³', '0,1 m³'], a: 0, e: '5 × 200 = 1 000 L = 1 m³.' }] }
-  ] },
-
   { id: 'p20', level: '3e', title: 'Problèmes de brevet', goal: 'De vrais sujets', dense: true, pages: [
     { t: 'text', k: 'goal', html: 'Voici des problèmes de <strong>vrais sujets de brevet</strong>. Tu connais déjà tous les outils !<br>Tu sauras choisir la bonne méthode : passer par 1, trouver une part d’un ratio ou convertir les unités.' },
     { t: 'quiz', title: 'Rappel', qs: [
@@ -144,11 +144,11 @@ CHAPTERS.prop.course.push(
       { lid: 'p13', html: '• Ratio 2 : 3 : a/2 = b/3, dans l’ordre.' },
       { lid: 'p14', html: '• Partage : additionner les nombres du ratio, trouver 1 part, multiplier.' },
       { lid: 'p15', html: '• y = k × x : proportionnalité (d = vt, U = RI, L = 2πr).' },
-      { lid: 'p16', html: '• On multiplie les longueurs par k : agrandissement si k > 1, réduction si 0 < k < 1.' }] },
+      { lid: 'p16', html: '• On multiplie les longueurs par k : agrandissement si k > 1, réduction si 0 < k < 1.' },
+      { lid: 'p19', html: '• De m/s en km/h, on multiplie par 3,6. Volume : 1 m³ = 1 000 L.' }] },
     { t: 'text', k: 'retain', title: 'Fiche mémo — 3e', parts: [
       { lid: 'p17', html: '• f(x) = ax : image ax, antécédent y ÷ a (a non nul).' },
       { lid: 'p18', html: '• a = f(x) ÷ x, soit ordonnée ÷ abscisse (x non nul).' },
-      { lid: 'p19', html: '• De m/s en km/h, on multiplie par 3,6. Volume : 1 m³ = 1 000 L.' },
       { lid: 'p20', html: '• Problème de brevet : mêmes unités, valeur pour 1 (ou pour une part), puis conversion finale.' }] }
   ] }
 );

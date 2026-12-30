@@ -11,6 +11,7 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 | `gr.js` | liste du cours pour les 4 classes (3 onglets) | 740 partout |
 | `fonctions.js` | chapitre Fonctions, comme `trigo.js` : `l1` à `l19` (l19 = fiche mémo), `x`, `y`, `e`, à lancer en parallèle ; dernier argument 4 = élève de 3e | `0 défaut(s) [] []` |
 | `probabilites.js` | chapitre Probabilités, même principe : `l1` à `l19`, `l20` (fiche mémo), `x`, `j`, `b` et `c` (jeux), `e` (évaluation), `y` | `0 défaut(s) [] []` |
+| `aires.js` | chapitre Longueurs, aires et volumes, même principe : `l1` à `l4`, `x`, `y` | `0 défaut(s) [] []` |
 | `enonces.js` | tous les chapitres : l’énoncé de chaque exercice « À toi » reste lisible à chaque étape (arguments : largeur, hauteur, tirages par page, taille de texte, dossier de captures) | `0 défaut(s) {} []` |
 | `statistiques.js` | chapitre Statistiques, même principe : `l1` à `l5`, `x`, `y`, `e` | `0 défaut(s) [] []` |
 | `cahier.js` | étagère, sommaires et tous les bilans du Cahier | `0 défaut(s) [] []` |

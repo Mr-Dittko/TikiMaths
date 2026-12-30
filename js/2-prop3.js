@@ -91,7 +91,7 @@ Object.assign(PropKit._build, {
   trip() {
     const [who, vs] = this._p([['Un cycliste roule', [5, 8, 10]], ['Une coureuse avance', [3, 4, 5]], ['Un bateau avance', [4, 5, 8, 10]]]), v = this._p(vs), t = this._p([10, 15, 20, 25, 30, 40]), m = v * t * 60, km = m / 1000, n = x => this._n(this._round(x));
     return {
-      prompt: `Type brevet. ${who} à la vitesse constante de ${v} m/s. En combien de minutes parcourt-${who.startsWith('Une') ? 'elle' : 'il'} ${n(km)} km ?`,
+      prompt: `${who} à la vitesse constante de ${v} m/s. En combien de minutes parcourt-${who.startsWith('Une') ? 'elle' : 'il'} ${n(km)} km ?`,
       ...this._num(t, [t * 60, this._round(km / v), this._round(km * v)], 'min'),
       explain: `${n(km)} km = ${n(m)} m. Durée : ${n(m)} ÷ ${v} = ${n(t * 60)} s, puis ${n(t * 60)} ÷ 60 = ${t} min.`,
       subs: [{ t: 'Convertis la distance en mètres.', v: m, unit: 'm', e: `${n(km)} × 1 000 = ${n(m)}.` },
@@ -147,5 +147,5 @@ Object.assign(PropKit._build, {
   }
 });
 
-for (const [diff, kind] of [['medium', 'linear'], ['hard', 'coefa'], ['hard', 'convert']])
-  ExerciseGenerators.KINDS[diff].push({ grade: 4, cat: 'propor', make() { return PropKit.question(kind); } });
+for (const [diff, kind, grade] of [['medium', 'linear', 4], ['hard', 'coefa', 4], ['hard', 'convert', 3]])   // p19 est une leçon de 4e
+  ExerciseGenerators.KINDS[diff].push({ grade, cat: 'propor', make() { return PropKit.question(kind); } });

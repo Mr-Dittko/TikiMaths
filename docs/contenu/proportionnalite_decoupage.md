@@ -4,7 +4,7 @@
 |---|---|
 | 5e | p7 coefficient · p8 reconnaître dans un tableau · p9 échelle numérique · p10 vitesse moyenne · p11 graphique |
 | 4e | p12 quatrième proportionnelle · p13 ratio · p14 partage selon un ratio · p15 formules et grandeurs quotients · p16 agrandissement-réduction |
-| 3e | p17 fonction linéaire · p18 déterminer la fonction (calcul, graphique) · p19 grandeurs quotients et conversions |
+| 3e | p17 fonction linéaire · p18 déterminer la fonction (calcul, graphique) · p19 grandeurs quotients et conversions (**passée en 4e** au build 154) |
 
 ## Vérification (citations des BO 2026 en 5e et 2020 en 4e/3e : conformes sur les points contrôlés)
 À corriger, en attente de l'accord du propriétaire :

@@ -39,6 +39,7 @@ UI.screens.home = function () {
   const chip = document.querySelector('#app .mcard .chip-status'), hb = document.querySelector('#app .herobanner');   // petit écran : on serre
   if (!UI.fits() && chip) chip.hidden = true;
   if (!UI.fits() && hb) hb.className += ' tight';
+  const nm = document.querySelector('#app .mcard:not(.hwcard) .mc-name strong'); if (!UI.fits() && nm) nm.textContent = nm.textContent.replace(/^Mon chapitre : /, '');   // titre de chapitre long
   const root = document.getElementById('app');   // travail de la classe affiché : on serre encore, un cran à la fois
   if (state.homework.list.length) for (const c of ['hw1', 'hw2', 'hw3']) if (!UI.fits()) root.firstChild.className += ' ' + c;
 };
@@ -66,4 +67,5 @@ UI.screens.train = function () {
   if (!UI.fits()) head.hidden = true;   // beaucoup de compétences : le sous-titre laisse la place
   if (!UI.fits()) list.className += ' duo';   // puis deux colonnes
   if (!UI.fits()) list.className += ' serre';   // puis des lignes plus basses
+  if (!UI.fits()) list.className += ' mini';   // 15 compétences : icônes plus petites
 };

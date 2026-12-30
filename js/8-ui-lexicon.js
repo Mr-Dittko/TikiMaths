@@ -32,7 +32,7 @@ UI.lexTie = t => t.replace(/« /g, '«\u00a0').replace(/ (?=[»:;?!])/g, '\u00a0
 UI.lexCard = function (c, chips, again) {
   const T = UI.lexTie, h = UI.h, f = Lexicon.lesson(c), see = Lexicon.see(c), more = c.plus && state.settings.grade >= c.plus[0];
   return [h('section', { class: 'blk discover lexcard' },
-    h('h2', { class: 'blk-h', text: c.w[0].toUpperCase() + c.w.slice(1) }), h('p', { text: T(c.def) }), more ? h('p', { text: T(c.plus[1]) }) : null,
+    h('h2', { class: 'blk-h', text: c.w === 'π' ? 'Le nombre π' : c.w[0].toUpperCase() + c.w.slice(1) }), h('p', { text: T(c.def) }), more ? h('p', { text: T(c.plus[1]) }) : null,
     c.ex.length ? h('p', { class: 'lexex' }, c.ex.map(t => h('span', { text: t }))) : null, c.fig ? UI.figure(c.fig) : null, h('p', { text: T(c.ph) }),
     c.att ? h('p', { class: 'lexatt' }, h('span', { 'aria-hidden': 'true', text: '⚠️ ' }), h('span', { text: T(c.att) })) : null),
     see.length ? h('p', { class: 'muted small lexsee', text: 'Voir aussi' }) : null, see.length ? chips(see.map(w => Lexicon.card(w)), 'Voir aussi') : null,

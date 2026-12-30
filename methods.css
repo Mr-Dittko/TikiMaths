@@ -494,7 +494,7 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .homerow { display:flex; gap:8px; } .homerow .btn { flex:1; margin:8px 0 0; padding:8px 6px; min-height:56px; }
 .askbtn { margin-left:auto; }
 .lexgo { flex:none; width:auto; padding:8px 14px; } .lp.lex .answer-row { display:flex; gap:8px; } .lp.lex .lexgo { margin:0; } .lexin { font-size:1.056rem; }
-.lexchips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; } .lp.lex .bubble p { margin:0 0 4px; }
+.lexchips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; } .lexchips .rv-tag { min-width:44px; justify-content:center; text-align:center; } .lp.lex .bubble p { margin:0 0 4px; }
 .lexex { text-align:center; font-weight:700; font-size:1.1rem; } .lexex > span { display:block; }
 .lexatt { padding-top:6px; border-top:1px solid var(--line); } .lp .lexsee { margin:4px 0 0; }
 .lp .lexchips [hidden], .lp .lexchips[hidden], .lp .lexsee[hidden], .lp .qfig[hidden] { display:none; } .lp.lex .blk p { line-height:1.4; } .lp.lex .mbox { margin:2px 0; }
@@ -600,3 +600,9 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .race { margin:6px 0 10px; } .rl { display:grid; grid-template-columns:28px 1fr 46px; gap:6px; align-items:center; height:28px; } .rl b { text-align:right; } .rl small { font-size:1rem; } .rt { height:18px; border:1.5px solid var(--line); border-radius:9px; background:var(--card); overflow:hidden; } .rt i { display:block; height:100%; background:var(--muted); } .rl.me b { color:var(--accent); text-decoration:underline; } .rl.me .rt { border-color:var(--accent); } .rl.me .rt i { background:var(--accent); } .rl.first small::after { content:' 🏁'; } .rl.first small { white-space:nowrap; }
 .rpick { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; } .rpick .choice { margin:0; min-height:52px; text-align:center; font-size:1.2rem; font-weight:700; }
 .pllist { list-style:none; margin:6px 0; padding:0; line-height:1.35; }
+/* Longueurs, aires et volumes : contour en gras, traits intérieurs en pointillés, codage, carreaux */
+.geo .gs { fill:var(--okbg); stroke:var(--accent); stroke-width:3; stroke-linejoin:round; } .geo .gs.gn { fill:none; } .geo .gc { fill:var(--okbg); stroke:var(--muted); stroke-width:1; }
+.mgraph.geo .gd { stroke:var(--muted); stroke-width:2; } .geo .gk { fill:none; stroke:var(--ink, currentColor); stroke-width:2; } .geo .gk.thin { stroke-width:1.2; } .geo .go { fill:var(--ink, currentColor); }
+.mgraph.geo text { font-size:16px; font-weight:600; fill:var(--ink, currentColor); } .mgraph.geo .gv { font-weight:700; fill:var(--accent); }
+.lp .hasfig .mgraph.geo svg { max-width:300px; }
+.lp .list.sk.duo.serre.mini { gap:4px 8px; } .lp .list.sk.duo.serre.mini .card.skrow { min-height:46px; line-height:1.25; gap:0 8px; padding:0 10px; } .lp .list.sk.duo.serre.mini .card-icon { font-size:1.05rem; line-height:1.1; }
