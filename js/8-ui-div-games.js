@@ -66,3 +66,32 @@ UI.screens.manipDivTree = function (id, idx) {
   };
   draw();
 };
+/* ===== JEU « LES DEUX PHARES » (3e) : écrire la seconde du prochain éclair commun ; les éclairs défilent ensuite jusqu'à la rencontre ===== */
+UI.screens.manipDivBeacon = function (id, idx) {
+  const h = UI.h, G = BeaconGames, C = CONFIG.DIV_GAMES, game = UI.fracGame(id, idx), T = s => DivKit.tie(s), R = G.rounds();
+  let won = 0, text = '', end = null, bad = 0, help = false, timer = null, box = null, tell = null;
+  const tower = (x, c, on) => `<g class="beacon ${c}${on ? ' on' : ''}"><path class="ray" d="M${x - 8} 30L${x - 62} 12L${x - 62} 48zM${x + 8} 30L${x + 62} 12L${x + 62} 48z"/><path class="top" d="M${x - 13} 20L${x} 6L${x + 13} 20z"/><rect class="lamp" x="${x - 9}" y="20" width="18" height="20"/><path class="wall" d="M${x - 12} 40L${x + 12} 40L${x + 18} 98L${x - 18} 98z"/><path class="band" d="M${x - 14} 58L${x + 14} 58L${x + 16} 76L${x - 16} 76z"/></g>`;
+  const show = (r, g) => { box.innerHTML = `<svg viewBox="0 0 290 104" aria-hidden="true">${tower(72, 'red', r)}${tower(218, 'green', g)}<path class="sea" d="M0 98L290 98"/></svg>`; };
+  const name = f => (f[1] && f[2] ? 'les deux phares !' : f[1] ? 'phare rouge' : 'phare vert');
+  // Chaque éclair s'allume puis s'éteint ; le dernier reste allumé
+  const play = t => {
+    const l = G.flashes(t), stop = () => { const f = l[l.length - 1]; show(f[1], f[2]); tell.textContent = `Au bout de ${f[0]} s : ${name(f)}`; }; let i = 0, on = false; clearInterval(timer);
+    if (typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return stop();
+    timer = setInterval(() => { if (!box.isConnected) return clearInterval(timer); if (on) { on = false; i++; return show(false, false); } if (i >= l.length - 1) { clearInterval(timer); return stop(); } on = true; show(l[i][1], l[i][2]); tell.textContent = `Au bout de ${l[i][0]} s : ${name(l[i])}`; }, C.FLASH_MS / 2);
+  };
+  const next = () => { clearInterval(timer); if (won + 1 >= R.length) return game.win('Tu sais prévoir quand deux évènements se retrouvent\u00a0!'); won++; text = ''; end = null; bad = 0; help = false; draw(); };
+  const send = () => { end = G.check(R[won], +text); if (!end.ok) { bad++; text = ''; } draw(); if (end.ok) play(R[won]); };
+  const draw = () => {
+    const t = R[won], done = end && end.ok, press = k => { text = k === '⌫' ? text.slice(0, -1) : (text + k).replace(/^0+(?=\d)/, '').slice(0, 4); end = null; draw(); };
+    box = h('div', { class: 'beacons' }); tell = h('p', { class: 'treeline', text: done ? 'Au bout de 0 s' : `${text || '…'} s` }); show(!done, !done);
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manche ${won + 1} / ${R.length}` }),
+      h('p', { class: 'prompt', text: T(done ? 'Regarde les éclairs.' : 'Les deux phares s’allument ensemble. Dans combien de secondes sera-ce de nouveau le cas ?') }),
+      box, h('div', { class: 'beaconkey' }, h('p', { text: T(`Rouge : toutes les ${t.a}\u00a0s`) }), h('p', { text: T(`Vert : toutes les ${t.b}\u00a0s`) })), tell,
+      done ? null : h('div', { class: 'treepad' }, [...'01234⌫56789'].map(k => h('button', { class: 'choice', text: k, 'aria-label': k === '⌫' ? 'Effacer' : k, onclick: () => press(k) })), h('button', { class: 'choice go', text: 'OK', disabled: !text, onclick: send })),
+      end ? h('p', { class: 'msg ' + (done ? 'ok' : 'ko'), role: 'status', text: T((done ? '✅ ' : '❌ ') + end.why) }) : null,
+      help && !done ? h('p', { text: T(G.help(t)) }) : null,
+      done ? h('button', { class: 'btn big', text: won + 1 >= R.length ? 'Terminer' : 'Manche suivante', onclick: next }) : bad >= C.BEACON_TRIES && !help ? h('button', { class: 'btn alt', text: 'Aide', onclick: () => { help = true; end = null; draw(); } }) : null));
+  };
+  draw();
+};

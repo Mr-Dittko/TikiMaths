@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 164,
+  BUILD: 165,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -38,7 +38,8 @@ const CONFIG = {
   PROBA_GAMES: { GOAL: 9, EVENTS: 3, BAGS: [[8], [12], [20], [8, 12], [12, 20]], ONE: 3, RACE: [[6, 6], [4, 4], [4, 6]], FINISH: 12 },   // « Place l'évènement » (probabilités) : évènements à bien placer pour gagner, évènements par situation ; « Compose le sac » : tailles de sac possibles à chaque manche, premières manches avec une seule couleur demandée ; « La course des sommes » : faces des deux dés à chaque manche, longueur de la piste
   DIV_GAMES: { MAX: 30, GOALS: [5, 8, 11], STARTS: [6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 28, 30], TRIES: 3, TRAIL: 6,
     HIDDEN: [{ by: [3], size: 3 }, { by: [9], size: 3 }, { by: [2, 3], size: 3 }, { by: [9], size: 4 }], HIDDEN_TRIES: 2,
-    TREE: [{ size: 3, max: 80 }, { size: 4, max: 150 }, { size: 5, max: 200 }], TREE_PRIME: 13, TREE_TRIES: 2 },   // « La chaîne des nombres » : plus grand nombre, longueur à atteindre par manche, nombres de départ, erreurs avant l'aide, derniers nombres affichés ; « Le chiffre caché » : diviseurs et nombre de chiffres de chaque manche, erreurs avant l'aide ; « L'arbre à facteurs » : nombre de facteurs premiers et plus grand nombre de chaque manche, plus grand facteur, erreurs avant l'aide
+    TREE: [{ size: 3, max: 80 }, { size: 4, max: 150 }, { size: 5, max: 200 }], TREE_PRIME: 13, TREE_TRIES: 2,
+    BEACONS: [[18, 40], [60, 120], [150, 400]], FLASHES: 14, FLASH_MS: 700, BEACON_TRIES: 2 },   // « La chaîne des nombres » : plus grand nombre, longueur à atteindre par manche, nombres de départ, erreurs avant l'aide, derniers nombres affichés ; « Le chiffre caché » : diviseurs et nombre de chiffres de chaque manche, erreurs avant l'aide ; « L'arbre à facteurs » : nombre de facteurs premiers et plus grand nombre de chaque manche, plus grand facteur (aussi pour les phares), erreurs avant l'aide ; « Les deux phares » : éclair commun le plus petit et le plus grand de chaque manche, éclairs au plus, durée d'un éclair, erreurs avant l'aide
   AIRE_GAMES: { COLS: 6, ROWS: 5, TRIES: 3, LEAN: 0.35, GAP: 30, NEAR: 32, FILL_MS: 2600 },   // « Le jardin de Tiki » : carreaux par rangée, rangées, erreurs avant de proposer une solution ; « Touche la hauteur » : écart minimal entre les pieds (part de la hauteur), entre deux numéros, distance du doigt (unités du dessin) ; « Combien de fois ? » : durée du remplissage
   STAT_GAMES: { ROUNDS: 5, MOVE: 3, MOVES: 7, HIGH: 7, HIGH_GUESS: 11, BOX: 210, CUBE: 24, MID: [5, 5, 7, 4, 6], MID_HIGH: 60, WHICH: [4, 4, 4, 5, 5] },   // « Égalise les barres » (statistiques) : manches, manches jouées en déplaçant, déplacements au plus, hauteurs maximales, hauteur du dessin et d'un cube (px). « Trouve le milieu » : nombre de cartes par manche, plus grand nombre. « Quelle série ? » : nombre de valeurs par manche
   FONC_GAMES: { ROUNDS: 5, TRIES: 3, IA_MIN: 9, LINE_FIGS: 5, LINE_MIN: 9 },   // machine à nombres (fonctions) : formules à trouver, nombres à envoyer par machine ; « Image ou antécédent ? » : cartes justes sur 10 pour gagner ; « À chaque droite sa fonction » : dessins (deux cartes chacun), cartes justes pour gagner
@@ -48,7 +49,7 @@ const CONFIG = {
   CALC: { DIGITS: 10, MAX: 40, BIG: 1e10, SMALL: 1e-6,
     // Modèles de questions avec un calcul long : la calculatrice y est proposée (2-calc-models.js). Trigonométrie : dans ses modèles
     MODELS: {
-      div: 'a5 b5 a9 b9 c9 e9 a17 b17 c17 e17',   // dv5 : on travaille le sens du quotient et du reste ; dv9 : tester un diviseur ; dv17 : grands nombres
+      div: 'a5 b5 a9 b9 c9 e9 a17 b17 c17 e17 a18 b18 c18 d18 e18 a19 b19 c19 d19 e19 a20 b20 c20 d20 e20 a21 b21 c21 d21 e21 a22 b22 c22 d22 e22',   // dv5 : on travaille le sens du quotient et du reste ; dv9 : tester un diviseur ; dv17 à dv22 : grands nombres
       aire: 'a3 b3 c3 e3 b4 c4 a5 b5 d5 b6 a8 b8 d8 e8 a9 b9 d9 d11 a12 b12 e12 a13 b13 d13 e13 b14 e14 a15 b15 d15 e15 c16 a17 b17 d17 e17 c18 a19 b19 c19 d19 e19 c20 d20 e20 c21 d22 b23 d23 e23 a24 b24 c24 d24 d25',
       pyth: 'b4 a5 b5 a6 b6 b7 b8 a9 b9 c9 b11', thal: 'a3 b3 b4 a5 b5 b6 a7 a8 b8 a10 b10 a11 b11 b12',
       stat: 'a4 b4 c4 e4 a6 b6 c6 d6 a7 b7 d7 e7 d13 e16 a17', proba: 'b2 c2 c6 e6 b7 d7 e7 c10 e10 b18 d19', fonc: 'c13 b14 e14 a18',

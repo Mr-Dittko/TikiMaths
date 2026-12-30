@@ -56,3 +56,18 @@ const TreeGames = {
   // L'élève pense avoir fini
   done(t) { const bad = this.leaves(t).map(l => l[1]).find(n => !DivKit._prime(n)); return bad ? { ok: false, why: `Pas encore : ${bad} n’est pas premier.` } : { ok: true, why: `${t[0]} = ${DivKit._dec(t[0])}` }; }
 };
+/* ===== JEU « LES DEUX PHARES » (3e) : deux phares clignotent à des rythmes différents ; prévoir leur prochain éclair commun, puis le voir arriver. ===== */
+const BeaconGames = {
+  // Une manche par ligne de CONFIG.DIV_GAMES.BEACONS ; peu d'éclairs avant la rencontre, pour que l'animation reste courte
+  rounds() {
+    const C = CONFIG.DIV_GAMES; return C.BEACONS.map(([lo, hi]) => { const l = []; for (let a = 4; a <= hi; a++) for (let b = 4; b <= hi; b++) { const m = DivKit._lcm(a, b); if (a % b && b % a && m >= lo && m <= hi && m / a + m / b <= C.FLASHES && Math.max(...DivKit._fac(m)) <= C.TREE_PRIME) l.push({ a, b, m }); } return LitKit._p(l); });
+  },
+  check({ a, b, m }, v) {
+    if (v === 0) return { ok: false, why: '0, c’est maintenant. Cherche le prochain éclair commun.' };
+    for (const [k, n] of [[a, 'rouge'], [b, 'vert']]) if (v % k) return { ok: false, why: `${v} n’est pas un multiple de ${k} : le phare ${n} ne s’allume pas.` };
+    return v === m ? { ok: true, why: `${m} = ${a} × ${m / a} et ${m} = ${b} × ${m / b}` } : { ok: false, why: `À ${v} s, les deux s’allument, mais il y a un éclair commun avant.` };
+  },
+  help({ a, b }) { return `${a} = ${DivKit._exp(a)} et ${b} = ${DivKit._exp(b)}. Prends chaque facteur premier, avec son plus grand exposant.`; },
+  // Éclairs dans l'ordre : [seconde, rouge allumé, vert allumé], jusqu'à la rencontre
+  flashes({ a, b, m }) { const l = []; for (let t = 1; t <= m; t++) if (t % a === 0 || t % b === 0) l.push([t, t % a === 0, t % b === 0]); return l; }
+};
