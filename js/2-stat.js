@@ -260,7 +260,7 @@ const StatKit = {
   },
 
   // ---------- mise au propre ----------
-  tie(s) { return FoncKit.tie(s).replace(/(\d) (?=(?:points|ans|matchs|colis|élèves|notes|valeurs|fois|intervalles|poissons|gâteaux|nageurs|arbres|inscrits|verres|visiteurs|passagers|livres|œufs|fleurs|places|enfants|votes|nuits|ventes|appels|plants|mm|cm|kg|g|s)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/(\d) ([;+−]) (?=\d)/g, '$1\u00a0$2 '); },
+  tie(s) { return FoncKit.tie(s).replace(/(\d) (?=(?:points|ans|matchs|colis|élèves|notes|valeurs|fois|intervalles|poissons|gâteaux|nageurs|arbres|inscrits|verres|visiteurs|passagers|livres|œufs|fleurs|places|enfants|votes|nuits|ventes|appels|plants|mm|cm|kg|g|s)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/(\d)[ \u00a0]h (?=\d)/g, '$1\u00a0h\u00a0').replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/(\d) ([;+−]) (?=\d)/g, '$1\u00a0$2 '); },
   question(kind, o) {
     const q = this[kind](o || {}), T = s => this.tie(s), ch = t => FoncKit.tight(T(t));
     if (!q.write) delete q.write;

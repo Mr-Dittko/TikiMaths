@@ -47,7 +47,7 @@ const Review = {
     CHAPTERS.trig.manip.forEach((m, i) => add('trig', `chap.manip.trig.${i + 1}`, `Trigonométrie · Manipulation : ${m.title}`, { text: m.text }));
     [...CHAPTERS.fonc.eval, ...CHAPTERS.fonc.evalByGrade[4]].forEach((sp, i) => add('fonc', `chap.eval.fonc.${i}`, `Fonctions · Évaluation : modèle E${4 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.fonc.manip.forEach((m, i) => add('fonc', `chap.manip.fonc.${i + 1}`, `Fonctions · Manipulation : ${m.title}`, { text: m.text }));
-    [...CHAPTERS.stat.eval, ...CHAPTERS.stat.evalByGrade[3]].forEach((sp, i) => add('stat', `chap.eval.stat.${i}`, `Statistiques · Évaluation : modèle E${5 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
+    [...CHAPTERS.stat.eval, ...CHAPTERS.stat.evalByGrade[3], ...CHAPTERS.stat.evalByGrade[4]].forEach((sp, i) => add('stat', `chap.eval.stat.${i}`, `Statistiques · Évaluation : modèle E${5 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.stat.manip.forEach((m, i) => add('stat', `chap.manip.stat.${i + 1}`, `Statistiques · Manipulation : ${m.title}`, { text: m.text }));
     CHAPTERS.thales.manip.forEach((m, i) => add('thales', `chap.manip.thales.${i + 1}`, `Thalès · Manipulation : ${m.title}`, { text: m.text }));
     const seen = new Set();

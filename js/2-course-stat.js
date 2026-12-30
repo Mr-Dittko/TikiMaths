@@ -2,7 +2,7 @@
 // Même gabarit que les autres chapitres (voir 2-course-fonc.js) : `see`, `walk`, `proof`, `trap` = listes d'écrans ; `more` : modèles ajoutés à la série ; `write` : réponse à écrire ; `wide` : choix longs, une colonne ; `col` : une colonne dans « À toi » (formules)
 const StatLesson = (id, level, title, goal, d) => { const L = FoncLesson(id, level, title, goal, d); for (const p of L.pages) if (p.t === 'try') for (const k of ['spec', 'serie']) if (p[k]) p[k] = { stat: p[k].fonc }; if (d.col) L.pages.forEach(p => { if (p.t === 'try') p.grid = false; }); return L; };
 const statTidy = list => { foncTidy(list); const T = s => StatKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
-  for (const l of list) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => { on(q, ['p', 'e']); q.c = q.c.map(t => FoncKit.tight(T(t))); }); (p.parts || []).forEach(x => on(x, ['text', 'ex'])); } };
+  for (const l of list) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => { on(q, ['p', 'e']); q.c = q.c.map(t => FoncKit.tight(T(t))); }); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } };
 { const K = StatKit, G = (h, r) => K.grid(h, r), B = (xl, yl, ys, my, ymax, items, o) => K.bars({ xl, yl, ys, my, ymax, items, ...o });
   const DAYS = ['lun.', 'mar.', 'jeu.', 'ven.', 'sam.'], books = o => B('Jour', 'Livres empruntés', 20, 5, 80, DAYS.map((d, i) => [d, [35, 20, 55, 40, 70][i]]), o);
   const shoes = [37, 38, 36, 38, 39, 38, 37, 40, 38, 36, 39, 38], mc = l => B('Boîte', 'Billes', 2, 1, 8, l.map((v, i) => ['ABCD'[i], v]));

@@ -76,9 +76,9 @@ Object.assign(StatKit, {
   },
   // Deux groupes : une phrase juste sur la moyenne, ou sur l'étendue
   PAIR: [
-    { t: 'Deux classes ont fait le même contrôle.', n: ['3e A', '3e B'], hi: n => `En moyenne, la ${n} a mieux réussi.`, sm: n => `Les notes sont plus régulières en ${n}.`, all: (a, b) => `Chaque élève de ${a} a une meilleure note que chaque élève de ${b}.`, lo: 9, up: 14, e: [6, 16] },
-    { t: 'Un agriculteur compare les masses des ananas de deux champs, en grammes.', n: ['Champ A', 'Champ B'], hi: n => `En moyenne, les ananas du ${n.replace('C', 'c')} sont plus lourds.`, sm: n => `Les masses sont plus régulières dans le ${n.replace('C', 'c')}.`, all: (a, b) => `Chaque ananas du ${a.replace('C', 'c')} est plus lourd que chaque ananas du ${b.replace('C', 'c')}.`, lo: 11, up: 16, e: [2, 9], k: 100 },
-    { t: 'On compare les durées des trajets de deux bus, en minutes.', n: ['Ligne 1', 'Ligne 2'], hi: n => `En moyenne, les trajets de la ${n.replace('L', 'l')} sont plus longs.`, sm: n => `Les durées sont plus régulières sur la ${n.replace('L', 'l')}.`, all: (a, b) => `Chaque trajet de la ${a.replace('L', 'l')} est plus long que chaque trajet de la ${b.replace('L', 'l')}.`, lo: 21, up: 34, e: [8, 19] }
+    { t: 'Deux classes ont fait le même contrôle.', n: ['3e A', '3e B'], hi: n => `En moyenne, la ${n} a mieux réussi.`, sm: n => `Les notes sont plus régulières en ${n}.`, all: (a, b) => `Chaque élève de ${a} a une meilleure note que tous ceux de ${b}.`, lo: 9, up: 14, e: [6, 16] },
+    { t: 'Voici les masses des ananas de deux champs, en grammes.', n: ['Champ A', 'Champ B'], hi: n => `En moyenne, les ananas du ${n.replace('C', 'c')} sont plus lourds.`, sm: n => `Les masses sont plus régulières dans le ${n.replace('C', 'c')}.`, all: (a, b) => `Chaque ananas du ${a.replace('C', 'c')} est plus lourd que tous ceux du ${b.replace('C', 'c')}.`, lo: 11, up: 16, e: [2, 9], k: 100 },
+    { t: 'On compare les durées des trajets de deux bus, en minutes.', n: ['Ligne 1', 'Ligne 2'], hi: n => `En moyenne, les trajets de la ${n.replace('L', 'l')} sont plus longs.`, sm: n => `Les durées sont plus régulières sur la ${n.replace('L', 'l')}.`, all: (a, b) => `Chaque trajet de la ${a.replace('L', 'l')} est plus long que tous ceux de la ${b.replace('L', 'l')}.`, lo: 21, up: 34, e: [8, 19] }
   ],
   d12() {
     const P = this._p(this.PAIR), k = P.k || 1, d = this._int(1, 3); let m = [this._int(P.lo, P.up - d)], e; m.push(m[0] + d); do e = [this._int(...P.e), this._int(...P.e)]; while (Math.abs(e[0] - e[1]) < 2); if (Math.random() < 0.5) m.reverse();
@@ -89,7 +89,7 @@ Object.assign(StatKit, {
   _which(n, hi = 5) {
     const m = this._int(8, 14), e = this._int(3, 3 + hi), e2 = e + this._p([2, 3, 4]), m2 = m + this._p([-2, -1, 1, 2]), L = [[m, e], [m, e2], [m2, e], [m2, e2]].map(([a, b]) => this._serie(n, a, b, 1)); return { m, e, L, right: L[0] };
   },
-  e12() { const o = this._which(4), s = l => l.join(' ; '); return LitKit._q(`Une série a pour moyenne ${o.m} et pour étendue ${o.e}. Laquelle est-ce ?`, s(o.right), o.L.slice(1).map(s), `Somme : ${this._sum(o.right)}, et ${this._sum(o.right)} ÷ 4 = ${o.m}. Étendue : ${Math.max(...o.right)} − ${Math.min(...o.right)} = ${o.e}.`); },
+  e12() { const o = this._which(4), s = l => l.join(' ; '); return LitKit._q(`Une série a pour moyenne ${o.m} et pour étendue ${o.e}. Quelle est cette série ?`, s(o.right), o.L.slice(1).map(s), `Somme : ${this._sum(o.right)}, et ${this._sum(o.right)} ÷ 4 = ${o.m}. Étendue : ${Math.max(...o.right)} − ${Math.min(...o.right)} = ${o.e}.`); },
 
   // ---------- st13 : histogramme ----------
   HISTS: [

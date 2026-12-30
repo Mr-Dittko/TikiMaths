@@ -1,6 +1,6 @@
 # Chapitre Statistiques : découpage (6e à 3e)
 
-> **Statut** : **validé par le propriétaire le 30/12/2026** (« OK pour le découpage »), choix 1 à 5 compris. **Lot 1 en ligne** (build 144, `statistiques_lot1.md`). **Lot 2 en ligne** (build 145, `statistiques_lot2.md`). **Lot 3 en ligne** (build 146, `statistiques_lot3.md`). Prochain : lot 4 (st16, st17, fiche mémo, évaluation de 3e), après accord. Leçons vues en classe : aucune (30/12/2026). Écrit par Claude, sans Gemini.
+> **Statut** : **validé par le propriétaire le 30/12/2026** (« OK pour le découpage »), choix 1 à 5 compris. **Lot 1 en ligne** (build 144, `statistiques_lot1.md`). **Lot 2 en ligne** (build 145, `statistiques_lot2.md`). **Lot 3 en ligne** (build 146, `statistiques_lot3.md`). **Lot 4 en ligne** (build 147, `statistiques_lot4.md`). **Chapitre complet.** Leçons vues en classe : aucune (30/12/2026). Écrit par Claude, sans Gemini.
 > **Pourquoi ce chapitre** : avec les probabilités, c'est le grand thème du brevet encore absent de l'app. L'ordre du 28/12/2026 est terminé. Suite conseillée : Probabilités (le lien avec les fréquences sera déjà vu).
 > **Fil conducteur** : une série de données se résume. On la range, on la représente, puis on dit en une phrase ce que chaque nombre veut dire.
 

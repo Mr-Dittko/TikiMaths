@@ -1,27 +1,20 @@
 # Message pour reprendre dans une nouvelle discussion
 
-À jour le 30/12/2026 (build 146). Copier le texte sous la ligne.
+À jour le 30/12/2026 (build 147). Copier le texte sous la ligne.
 
 ---
 
-On continue TikiMaths avec le chapitre Statistiques (6e à 3e). Le découpage est validé : ne le refais pas.
+On continue TikiMaths. Le chapitre Statistiques (6e à 3e) est terminé et en ligne.
 
-Lis d'abord CLAUDE.md, puis docs/ETAT_DU_PROJET.md (début, § 0 bis, 4 et 5), docs/contenu/statistiques_decoupage.md, docs/REGLES_CONTENU.md et docs/REFERENCES_OFFICIELLES.md. Point de départ : build 146, sur main.
+Lis d'abord CLAUDE.md, puis docs/ETAT_DU_PROJET.md (début, § 0 bis, 4 et 5), docs/REGLES_CONTENU.md et docs/REFERENCES_OFFICIELLES.md. Point de départ : build 147, sur main.
 
-Les lots 1 à 3 (st1 à st15) sont en ligne. À faire maintenant : le lot 4, le dernier.
-- Leçons st16 et st17 : deux problèmes de brevet (temps sur les réseaux ; températures). Voir le découpage.
-- Fiche mémo du chapitre (`stm`).
-- Évaluation de 3e : elle remplace celle de 4e que passent les élèves de 3e (`evalTop`, `evalByGrade[4]`).
-- Étape « Brevet » de 3e dans `COURSE_STEPS.stat`.
-- Dernière relecture du chapitre entier.
-- Modèle à suivre : docs/contenu/statistiques_lot3.md.
+À faire maintenant : le découpage du chapitre Probabilités (5e à 3e), à partir des textes officiels.
+- Modèle à suivre : docs/contenu/statistiques_decoupage.md.
+- Montre-moi le découpage et attends mon accord avant d'écrire les leçons.
 
 Organisation : tu écris tout toi-même, sans Gemini, un lot à la fois.
-- Varie les exemples, les nombres et les graphiques d'une leçon à l'autre.
 - Vérifie les calculs par programme et chaque écran à 360 × 740.
 - Fais une vraie 2e relecture (docs/PROMPT_RELECTURE.md) avant de publier.
 - Publie sur main, envoie-moi une notification, puis attends mon accord pour le lot suivant.
-
-Leçons de statistiques déjà vues en classe : aucune.
 
 Réponses courtes, en français, avec un « test 20 s sur téléphone » à la fin de chaque lot.
