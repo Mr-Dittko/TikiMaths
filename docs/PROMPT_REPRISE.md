@@ -1,15 +1,15 @@
 # Message pour reprendre dans une nouvelle discussion
 
-À jour le 30/12/2026 (build 148). Copier le texte sous la ligne.
+À jour le 30/12/2026 (build 149). Copier le texte sous la ligne.
 
 ---
 
-On continue TikiMaths. Chapitre Probabilités : le découpage est validé, le lot 1 (pb1 à pb3, 6e) est en ligne.
+On continue TikiMaths. Chapitre Probabilités : le découpage est validé, les lots 1 et 2 (pb1 à pb7, 6e et 5e) sont en ligne.
 
-Lis d'abord CLAUDE.md, puis docs/ETAT_DU_PROJET.md (début, § 0 bis, 4 et 5), docs/REGLES_CONTENU.md et docs/REFERENCES_OFFICIELLES.md. Point de départ : build 148, sur main.
+Lis d'abord CLAUDE.md, puis docs/ETAT_DU_PROJET.md (début, § 0 bis, 4 et 5), docs/REGLES_CONTENU.md et docs/REFERENCES_OFFICIELLES.md. Point de départ : build 149, sur main.
 
-À faire maintenant : le lot 2 (5e), selon docs/contenu/probabilites_decoupage.md.
-- Modèle à suivre : docs/contenu/probabilites_lot1.md.
+À faire maintenant : le lot 3 (4e), selon docs/contenu/probabilites_decoupage.md.
+- Modèle à suivre : docs/contenu/probabilites_lot2.md.
 
 Organisation : tu écris tout toi-même, sans Gemini, un lot à la fois.
 - Vérifie les calculs par programme et chaque écran à 360 × 740.

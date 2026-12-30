@@ -31,5 +31,20 @@ const ProbaGames = {
     if (e.k === s.n) return `${all} ${w}s conviennent : c’est certain, la probabilité est 1.`;
     const nb = e.k === 1 ? `Un${f ? 'e' : ''} ${w} sur ${s.n} convient` : `${e.k} ${w}s sur ${s.n} conviennent`;
     return `${nb} : ${fr(e.k, s.n)}${s.div === s.n ? '' : ` = ${fr(e.at, s.div)}`}. Depuis 0, on avance de ${e.at} intervalle${e.at > 1 ? 's' : ''} sur ${s.div}.`;
-  }
+  },
+  // « Compose le sac » (5e) : n boules bleues à colorier ; want : [{ c: couleur, k: nombre de boules, d: probabilité écrite, n: numérateur et dénominateur }]
+  FORMS: [[1, 8], [3, 8], [5, 8], [1, 4], [3, 4], [1, 3], [2, 3], [1, 6], [5, 6], [1, 5], [2, 5], [3, 5], [4, 5], [3, 10], [7, 10], [3, 20], [7, 20], [9, 20], [11, 20]],
+  bagRound(i, prev) {
+    const C = CONFIG.PROBA_GAMES, two = i >= C.ONE;
+    for (;;) {
+      const n = LitKit._p(C.BAGS[i] || C.BAGS[C.BAGS.length - 1]), L = LitKit._mix(this.FORMS.filter(([a, b]) => n % b === 0 && a * n / b < n && (i === 0 || b !== n))), W = ['chance', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six'];
+      const say = ([a, b]) => { const p = 100 * a / b, f = [`⟦${a}|${b}⟧`]; if (p % 1 === 0) f.push(`${p} %`, StatKit._v(a / b)); if (a === 1 && b < 7) f.push(`une chance sur ${W[b]}`); return LitKit._p(i === 0 ? f.slice(0, 1) : i === 1 || i === 2 ? f.slice(1).length ? f.slice(1) : f : f); };
+      const want = (two ? [['rouge', L[0]], ['jaune', L[1]]] : [['rouge', L[0]]]).map(([c, x]) => ({ c, k: x[0] * n / x[1], d: say(x), n: x })), s = want.reduce((a, x) => a + x.k, 0);
+      if (s >= n || (two && want[0].k === want[1].k) || (prev && prev.n === n && prev.want[0].k === want[0].k)) continue;
+      return { n, want };
+    }
+  },
+  bagOk(t, b) { return t.want.every(w => b.filter(c => c === w.c[0]).length === w.k); },
+  // Combien de boules de chaque couleur, et pourquoi
+  bagWhy(t) { return t.want.map(w => `${w.c.charAt(0).toUpperCase() + w.c.slice(1)} : ⟦${w.n[0]}|${w.n[1]}⟧${w.n[1] === t.n ? '' : ` = ⟦${w.k}|${t.n}⟧`}, donc ${w.k} boule${w.k > 1 ? 's' : ''}.`); }
 };

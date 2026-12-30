@@ -1,6 +1,6 @@
 # Chapitre Probabilités : découpage (6e à 3e)
 
-> **Statut** : **validé par le propriétaire le 30/12/2026** (choix 1 à 5). Lot 1 en ligne (build 148), notes : `probabilites_lot1.md`. Écrit par Claude, sans Gemini.
+> **Statut** : **validé par le propriétaire le 30/12/2026** (choix 1 à 5). Lot 1 en ligne (build 148), notes : `probabilites_lot1.md`. Lot 2 en ligne (build 149), notes : `probabilites_lot2.md`. Écrit par Claude, sans Gemini.
 > **Fil conducteur** : on liste ce qui peut arriver, on compte, on écrit un nombre entre 0 et 1. Puis on répète l'expérience et on compare avec les fréquences.
 > **Prérequis** : fréquences (st3, st4), fractions égales, pourcentages. Nombres premiers et multiples pour les brevets.
 
@@ -120,7 +120,7 @@ En 6e, 5e et 4e : 4 leçons au plus par classe, une liste suffit.
 3. **Tableau à double entrée seulement**, pas d'arbre : c'est la consigne des repères de 2019, encore valables en 3e. Le CM2 et le programme 2026 l'acceptent ; on pourra l'ajouter en 2028.
 4. **Questions en ligne** : reclasser les premières, retirer les 5 modèles hors programme.
 5. **Étoile « Expérience »** : la rendre possible avec pb15.
-6. **Leçons déjà vues en classe** : à préciser par le propriétaire (le message de départ n'était pas rempli). Sans réponse, `CONFIG.DAILY.SEEN` reste sans Probabilités.
+6. **Leçons déjà vues en classe** : **aucune** (réponse du propriétaire du 30/12/2026) : `CONFIG.DAILY.SEEN` reste sans Probabilités.
 
 Orthographe : « évènement », comme dans les programmes de 2025 et 2026 ; le lexique acceptera aussi « événement ».
 

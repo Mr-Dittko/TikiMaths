@@ -1,4 +1,4 @@
-/* ===== 8 · UI JEU « PLACE L'ÉVÈNEMENT » (probabilités) : toucher le segment gradué pour placer l'évènement (ou les flèches), puis valider. Situations dans 2-proba-games.js. ===== */
+/* ===== 8 · UI JEUX « PLACE L'ÉVÈNEMENT » et « COMPOSE LE SAC » (probabilités) : toucher le segment gradué pour placer l'évènement (ou les flèches), puis valider. Situations dans 2-proba-games.js. ===== */
 UI.screens.manipProbaPlace = function (id, idx) {
   const h = UI.h, G = ProbaGames, C = CONFIG.PROBA_GAMES, game = UI.fracGame(id, idx), T = s => ProbaKit.tie(s);
   let won = 0, level = 0, s = G.situation(0), i = 0, pos = null, end = null;
@@ -19,4 +19,24 @@ UI.screens.manipProbaPlace = function (id, idx) {
       end ? h('button', { class: 'btn big', text: won >= C.GOAL ? 'Terminer' : i + 1 < s.ev.length ? 'Évènement suivant' : 'Nouvelle situation', onclick: next }) : null));
   };
   draw();
+};
+
+// « Compose le sac » : toucher une boule change sa couleur ; valider quand le sac donne la probabilité demandée. Manches dans 2-proba-games.js
+UI.screens.manipProbaBag = function (id, idx) {
+  const h = UI.h, G = ProbaGames, C = CONFIG.PROBA_GAMES, R = C.BAGS.length, game = UI.fracGame(id, idx), T = s => ProbaKit.tie(s), NAME = { b: 'bleue', r: 'rouge', j: 'jaune' };
+  let won = 0, t, b, end;
+  const start = r => { t = r; b = Array(r.n).fill('b'); end = null; draw(); };
+  const touch = i => { const o = ['b', ...t.want.map(w => w.c[0])]; b = b.map((c, k) => (k === i ? o[(o.indexOf(c) + 1) % o.length] : c)); draw(); };
+  const draw = () => {
+    const two = t.want.length > 1, ok = end && end.ok, ask = t.want.map(w => `tirer une ${w.c} : <strong>${w.d}</strong>`);
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Sacs réussis : ${won} / ${R}` }),
+      h('p', { class: 'prompt', html: T(`Colorie les boules pour obtenir ${two ? 'ces probabilités' : 'cette probabilité'} :<br>${ask.join('<br>')}`) }),
+      end ? null : h('p', { text: two ? 'Touche une boule : rouge, jaune, puis bleue.' : 'Touche une boule : rouge, puis bleue.' }),
+      h('div', { class: 'pbag', role: 'group', 'aria-label': `Sac de ${t.n} boules`, style: { gridTemplateColumns: `repeat(${t.n === 8 ? 4 : t.n === 12 ? 4 : 5}, 46px)` } }, b.map((c, i) => (end ? h('span', { class: 'c' + c, text: c.toUpperCase() }) : h('button', { class: 'c' + c, 'aria-label': `Boule ${i + 1} : ${NAME[c]}`, text: c.toUpperCase(), onclick: () => touch(i) })))),
+      end ? h('p', { class: 'msg ' + (ok ? 'ok' : 'ko'), role: 'status', html: (ok ? '✅ ' : `❌ Ton sac : ${t.want.map(w => { const k = b.filter(c => c === w.c[0]).length; return `${k} ${w.c}${k > 1 ? 's' : ''}`; }).join(' et ')} sur ${t.n}.<br>`) + G.bagWhy(t).map(T).join('<br>') }) : null,
+      end ? h('button', { class: 'btn big', text: !ok ? 'Nouvel essai' : won >= R ? 'Terminer' : 'Sac suivant', onclick: () => (won >= R ? game.win('Tu sais composer un sac pour une probabilité donnée !') : start(G.bagRound(won, t))) })
+        : h('button', { class: 'btn big', text: 'Valider', disabled: b.every(c => c === 'b'), onclick: () => { end = { ok: G.bagOk(t, b) }; if (end.ok) won++; draw(); } })));
+  };
+  start(G.bagRound(0));
 };

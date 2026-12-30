@@ -9,7 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
-    if (bar.pscale || bar.bag || bar.wheel) return ProbaKit.figText(bar);
+    if (bar.pscale || bar.bag || bar.wheel || bar.pcards) return ProbaKit.figText(bar);
     if (bar.stbars || bar.pie || bar.hist || bar.boxp) return StatKit.figText(bar);
     if (bar.cut || (bar.graph && (bar.graph.curves || bar.graph.names))) return FoncKit.figText(bar);
     if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => g.marks ? `Droite passant par l’origine et par un point : abscisse ${g.guide[0]}, ordonnée ${g.guide[1]}.` : `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
@@ -190,6 +190,7 @@ Object.assign(UI, {
     if (bar.pscale) return this.probaScaleHtml(bar.pscale);
     if (bar.bag) return this.probaBagHtml(bar.bag);
     if (bar.wheel) return this.probaWheelHtml(bar.wheel);
+    if (bar.pcards) return this.probaCardsHtml(bar.pcards);
     if (bar.stbars) return this.statBarsHtml(bar.stbars);
     if (bar.hist) return this.statHistHtml(bar.hist);
     if (bar.boxp) return this.statBoxHtml(bar.boxp);
@@ -339,9 +340,15 @@ Object.assign(UI, {
   },
   // Roue à secteurs égaux, une lettre par secteur
   probaWheelHtml(o) {
-    const n = o.l.length, W = 300, r = 70, cx = W / 2, cy = 84, P = (a, k) => [Math.round((cx + k * Math.sin(a)) * 10) / 10, Math.round((cy - k * Math.cos(a)) * 10) / 10], t = 2 * Math.PI / n;
-    const s = o.l.map((l, i) => { const [x1, y1] = P(i * t, r), [x2, y2] = P((i + 1) * t, r), [x, y] = P((i + 0.5) * t, r * 0.68); return `<path class="ws${l === o.win ? ' on' : ''}" d="M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}z"/><text class="nm" x="${x}" y="${y + 5}" text-anchor="middle">${l}</text>`; }).join('');
+    const n = o.l.length, W = 300, r = 70, cx = W / 2, cy = 84, P = (a, k) => [Math.round((cx + k * Math.sin(a)) * 10) / 10, Math.round((cy - k * Math.cos(a)) * 10) / 10], p = o.p || o.l.map(() => 1), t = 2 * Math.PI / p.reduce((a, b) => a + b, 0), at = i => p.slice(0, i).reduce((a, b) => a + b, 0) * t;   // p : parts (secteurs inégaux)
+    const s = o.l.map((l, i) => { const [x1, y1] = P(at(i), r), [x2, y2] = P(at(i + 1), r), [x, y] = P((at(i) + at(i + 1)) / 2, r * 0.68); return `<path class="ws${l === o.win ? ' on' : ''}" d="M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 ${p[i] * t > Math.PI + 1e-9 ? 1 : 0} 1 ${x2} ${y2}z"/><text class="nm" x="${x}" y="${y + 5}" text-anchor="middle">${l}</text>`; }).join('');
     return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${o.key ? 178 : 158}">${s}<path class="pt" d="M${cx} 16l-7 -13h14z"/>${o.key ? `<text x="${cx}" y="174" text-anchor="middle">${o.key}</text>` : ''}</svg></div>`;
+  },
+  // Cartes en ligne (une lettre ou un nombre) ; on : rangs des cartes entourées
+  probaCardsHtml(o) {
+    const n = o.l.length, W = 300, c = n > 7 ? Math.ceil(n / 2) : n, rows = Math.ceil(n / c), s = 42;
+    const t = o.l.map((l, i) => { const r = Math.floor(i / c), len = Math.min(c, n - r * c), x = W / 2 + (i % c - (len - 1) / 2) * s, y = 4 + r * 50; return `<rect class="pcd${o.on.includes(i) ? ' on' : ''}" x="${x - 18}" y="${y}" width="36" height="44" rx="6"/><text class="pcl" x="${x}" y="${y + 29}" text-anchor="middle">${l}</text>`; }).join('');
+    return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${rows * 50 + 2}">${t}</svg></div>`;
   },
   methodGraphHtml(bar) {
     const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = two ? 26 : 36, B = two ? 20 : 38, T = two ? 6 : 22, R = 8;
