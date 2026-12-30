@@ -1,6 +1,6 @@
 # Chapitre Angles, triangles et quadrilatères : découpage (6e à 3e)
 
-> **Statut** : **proposé le 30/12/2026, en attente de l'accord du propriétaire. Aucun code avant.** Écrit par Claude, sans Gemini. Point de départ : build 166.
+> **Statut** : **validé le 30/12/2026 (« OK pour tout »), aucune leçon vue en classe. Lot 1 en ligne (build 167).** Écrit par Claude, sans Gemini. Point de départ : build 166.
 > **Fil conducteur** : une figure ne se croit pas sur parole. On lit le codage, on cite une propriété, on conclut. En 6e on mesure et on calcule ; en 5e on prouve avec les angles et les parallélogrammes ; en 4e et en 3e on compare deux triangles.
 > **Prérequis** : soustraire de 180, équerre et compas. En 3e : Thalès, Pythagore et sa réciproque, cosinus (chapitres en ligne).
 
@@ -153,7 +153,7 @@ Et une fiche mémo (`anm`), une page par classe (deux en 6e et en 5e). Soit **29
 - **Droite des milieux** (4e, programme 2026) : en vigueur en 2027 seulement ; Thalès couvre déjà le calcul.
 - **Triangle rectangle et cercle, démontré** (4e, programme 2026) : en vigueur en 2027 ; an16 le constate, comme demandé en 5e.
 
-## Choix qui te reviennent
+## Choix (validés le 30/12/2026)
 1. **Découpage** : 29 leçons en 6 lots, avec une évaluation par classe, 6e comprise. *Conseillé.*
 2. **Le mot « sécante »** : tu l'as exclu en Thalès. Ici il fait partie du vocabulaire officiel (« deux parallèles et une sécante »). *Conseillé* : l'accepter seulement dans ce chapitre, expliqué une fois : « une droite qui coupe les deux autres ».
 3. **Transformations** : un chapitre séparé, plus tard. *Conseillé.*

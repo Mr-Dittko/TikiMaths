@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 166,
+  BUILD: 167,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -37,6 +37,8 @@ const CONFIG = {
   REL_GAMES: { ROUNDS: 5 },                    // missions à réussir par manipulation (nombres relatifs)
   EQ_GAMES: { ROUNDS: 5 },                     // énigmes à réussir (équations)
   PROBA_GAMES: { GOAL: 9, EVENTS: 3, BAGS: [[8], [12], [20], [8, 12], [12, 20]], ONE: 3, RACE: [[6, 6], [4, 4], [4, 6]], FINISH: 12 },   // « Place l'évènement » (probabilités) : évènements à bien placer pour gagner, évènements par situation ; « Compose le sac » : tailles de sac possibles à chaque manche, premières manches avec une seule couleur demandée ; « La course des sommes » : faces des deux dés à chaque manche, longueur de la piste
+  // « Ouvre l'angle » : mesures demandées à chaque manche, départs, ouverture en degrés (petit et grand pas), bornes, écart accepté, essais avant l'aide
+  ANG_GAMES: { OPEN: [[40, 50, 60], [110, 120, 130], [20, 30, 70], [140, 150, 160]], FROM: [15, 85, 95, 172], SMALL: 3, BIG: 14, MIN: 5, MAX: 178, NEAR: 10, TRIES: 2 },
   DIV_GAMES: { MAX: 30, GOALS: [5, 8, 11], STARTS: [6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 28, 30], TRIES: 3, TRAIL: 6,
     HIDDEN: [{ by: [3], size: 3 }, { by: [9], size: 3 }, { by: [2, 3], size: 3 }, { by: [9], size: 4 }], HIDDEN_TRIES: 2,
     TREE: [{ size: 3, max: 80 }, { size: 4, max: 150 }, { size: 5, max: 200 }], TREE_PRIME: 13, TREE_TRIES: 2,
@@ -93,7 +95,7 @@ const CONFIG = {
     SITE: 'https://mr-dittko.github.io/TikiMaths/', QR_MARGIN: 4, QR_PIXELS: 24 },
 
   // Chapitres, évaluations, manipulations
-  CAHIER_COLORS: ['#9d174d', '#1d4ed8', '#0f766e', '#7c2d12', '#6d28d9', '#a16207', '#be123c', '#15803d'],   // couvertures des cahiers, dans l'ordre des chapitres (texte blanc : garder des couleurs foncées)
+  CAHIER_COLORS: ['#9d174d', '#1d4ed8', '#0f766e', '#7c2d12', '#6d28d9', '#a16207', '#be123c', '#15803d', '#9d174d', '#1d4ed8', '#0f766e', '#7c2d12', '#6d28d9', '#a16207', '#be123c', '#334155'],   // couvertures des cahiers, dans l'ordre des chapitres, toutes différentes dans un thème (texte blanc : garder des couleurs foncées)
   COLLECTION: false,   // « Ma collection » mise de côté le 29/12/2026 (true pour la remettre ; les images gagnées restent dans la sauvegarde)
   TEACHER_CODE: 'secret',   // mot de passe du mode enseignant : écarte les curieux, ne protège rien de confidentiel (il est lisible dans le code)
   COLLECTION_PAGE: 4,   // images par page dans « Ma collection »

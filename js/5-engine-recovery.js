@@ -89,7 +89,9 @@ const Recovery = {
       course: ['dv1', 'dv2', 'dv3', 'dv4', 'dv5', 'dv6', 'dv7', 'dv8', 'dv9', 'dv10', 'dv11', 'dv12', 'dv13', 'dv14', 'dv15', 'dv16', 'dv17', 'dv18', 'dv19', 'dv20', 'dv21', 'dv22', 'dvm', '', '', '', '', '', '', '', '', ''],
       cahier: ['dv1', 'dv2', 'dv3', 'dv4', 'dv5', 'dv6', 'dv7', 'dv8', 'dv9', 'dv10', 'dv11', 'dv12', 'dv13', 'dv14', 'dv15', 'dv16', 'dv17', 'dv18', 'dv19', 'dv20', 'dv21', 'dv22', 'dvm', '', '', '', '', '', '', '', '', ''],
       lessons: [],
-      manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] } },
+      manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },
+    ang: { since: 16,   // une leçon ou un jeu de plus s'ajoute à la fin de sa liste
+      course: ['an1', 'an2', 'an3', 'an4', 'an5'], cahier: ['an1', 'an2', 'an3', 'an4', 'an5'], lessons: [], manip: ['m0'] } },
   // Anciens codes : champs fixes, dans l'ordre : [nom, nombre de bits]. Les blocs ajoutés après la version 1 viennent à la fin.
   fields(ver = this.VERSION) {
     const f = [['grade', 2], ['asked', 1], ['hero', 3], ['heroAsked', 1], ['streak', 9], ['best', 9], ['pics', 8]];

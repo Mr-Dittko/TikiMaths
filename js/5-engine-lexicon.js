@@ -40,7 +40,7 @@ const Lexicon = {
     const used = q.map(() => false), ids = []; let soon = null;
     for (const { k, id, w } of this._index()) for (let i = 0; i + k.length <= q.length; i++) if (k.every((x, j) => x === q[i + j] && !used[i + j])) { k.forEach((_, j) => { used[i + j] = true; }); if (id >= 0) { if (!ids.includes(id)) ids.push(id); } else soon = soon || w; }
     // « qutrième proportionnelle » : une seule partie est reconnue, mais un mot connu ressemble à toute la question
-    if (ids.length === 1 && used.includes(false)) { const s = q.join(' '), c = LEXICON.find((x, i) => i !== ids[0] && this.norm(x.w).length > 1 && this.dist(s, this.norm(x.w).join(' ')) <= this._max(s.length)); if (c) return { kind: 'none', cards: [c, LEXICON[ids[0]]] }; }
+    if (ids.length === 1 && used.includes(false)) { const s = q.join(' '), [, c] = LEXICON.map((x, i) => [i !== ids[0] && this.norm(x.w).length > 1 ? this.dist(s, this.norm(x.w).join(' ')) : 99, x]).filter(([d]) => d <= this._max(s.length)).sort((a, b) => a[0] - b[0])[0] || []; if (c) return { kind: 'none', cards: [c, LEXICON[ids[0]]] }; }
     if (ids.length === 1) return { kind: 'card', card: LEXICON[ids[0]] };
     if (ids.length) return { kind: 'many', cards: ids.slice(0, CONFIG.LEXICON.MANY).map(i => LEXICON[i]) };
     const cards = soon ? [] : this.near(text), s = q.join(' ');
