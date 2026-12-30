@@ -579,3 +579,11 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .mcards { display:flex; justify-content:center; gap:3px; margin:4px 0 12px; } .mcards > * { flex:1 1 44px; min-width:44px; max-width:56px; height:56px; padding:0; display:flex; align-items:center; justify-content:center; border:2px solid var(--line); border-radius:10px; background:var(--card); color:inherit; font:inherit; font-size:1.2rem; font-weight:700; }
 .mcards .gone { border-style:dashed; background:none; } .mcards button { border-color:var(--accent); } .mcards .on { background:var(--okbg); border-color:var(--accent); border-width:3px; }
 .stfig .hs { stroke:var(--card); stroke-width:1.5; } .stfig .bw { fill:none; stroke:var(--accent); stroke-width:2.5; } .stfig .bx { fill:var(--okbg); stroke:var(--accent); stroke-width:2.5; } .stfig .bm { stroke:var(--accent); stroke-width:4; }
+/* Probabilités : segment gradué de 0 à 1, contenu d'un sac (lettre + couleur), roue, jeu « Place l'évènement » */
+.plseg .te { stroke:var(--ink, currentColor); stroke-width:2.5; } .plseg .ax { stroke:var(--ink, currentColor); stroke-width:2.5; } .stfig .pt { fill:var(--accent); } .mgraph.plseg circle { fill:var(--accent); stroke:var(--card); stroke-width:2; } .mgraph.plseg svg { max-width:340px; } .lp .hasfig .mgraph.plseg svg { max-width:320px; }
+.stfig .bagb { fill:none; stroke:var(--muted); stroke-width:2; stroke-dasharray:6 4; } .mgraph.stfig .bl { font-size:14px; font-weight:700; fill:#fff; }
+.mgraph.stfig circle.br { fill:#c62828; } .mgraph.stfig circle.bb { fill:#1d5fbf; } .mgraph.stfig circle.bv { fill:#1b7a3d; } .mgraph.stfig circle.bj { fill:#f4c430; } .mgraph.stfig .tj { fill:#2b2000; } .mgraph.stfig circle.bn { fill:#2b2f36; stroke:var(--muted); stroke-width:1.5; }
+.stfig .ws { fill:var(--card); stroke:var(--muted); stroke-width:1.5; } .stfig .ws.on { fill:var(--okbg); stroke:var(--accent); stroke-width:2; }
+.pltap { display:block; min-height:96px; padding:4px 0; border:2px dashed var(--accent); border-radius:14px; touch-action:manipulation; } .pltap .mbar { margin:0; }
+.plbtns { display:grid; grid-template-columns:56px 1fr 56px; gap:8px; margin:10px 0; } .plbtns .btn { margin:0; min-height:48px; padding:6px; }
+.pllist { list-style:none; margin:6px 0; padding:0; line-height:1.35; }

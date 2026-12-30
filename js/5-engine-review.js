@@ -15,7 +15,7 @@ const Review = {
       const id = `chap.cours.${L.id}.p${pi + 1}`, tt = `${pre}Leçon ${li + 1} · p.${pi + 1}`;
       if (pg.t === 'text') add(group, id, `${tt} · ${BL[pg.k]}${pg.title ? ' : ' + pg.title : ''}`, { text: pg.html });
       else if (pg.t === 'steps') add(group, id, `${tt} · Exemple : ${pg.title}`, { text: (pg.intro ? pg.intro + '<br>' : '') + pg.steps.map((x, n) => `${n + 1}. ${x}`).join('<br>') });
-      else if (pg.t === 'quiz') pg.qs.forEach((q, n) => { if (q.p) add(group, `${id}.q${n + 1}`, `${tt} · ${pg.title} ${n + 1}`, { text: `${q.fig ? `[${(q.fig.thal || q.fig.ombre ? ThalKit : q.fig.graph ? FoncKit : q.fig.stbars || q.fig.pie || q.fig.hist || q.fig.boxp ? StatKit : PythKit).figText(q.fig)}]<br>` : ''}${q.p}<br>${q.c.map((x, m) => ([].concat(q.a).includes(m) ? '✓ ' : '• ') + x).join('<br>')}<br><em>${q.e}</em>` }); });
+      else if (pg.t === 'quiz') pg.qs.forEach((q, n) => { if (q.p) add(group, `${id}.q${n + 1}`, `${tt} · ${pg.title} ${n + 1}`, { text: `${q.fig ? `[${(q.fig.thal || q.fig.ombre ? ThalKit : q.fig.graph ? FoncKit : q.fig.stbars || q.fig.pie || q.fig.hist || q.fig.boxp ? StatKit : q.fig.pscale || q.fig.bag || q.fig.wheel ? ProbaKit : PythKit).figText(q.fig)}]<br>` : ''}${q.p}<br>${q.c.map((x, m) => ([].concat(q.a).includes(m) ? '✓ ' : '• ') + x).join('<br>')}<br><em>${q.e}</em>` }); });
       else if (pg.t === 'lesson') add(group, id, `${tt} · Manipulation`, { text: pg.html });
     }));
   },
@@ -48,6 +48,7 @@ const Review = {
     [...CHAPTERS.fonc.eval, ...CHAPTERS.fonc.evalByGrade[4]].forEach((sp, i) => add('fonc', `chap.eval.fonc.${i}`, `Fonctions · Évaluation : modèle E${4 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.fonc.manip.forEach((m, i) => add('fonc', `chap.manip.fonc.${i + 1}`, `Fonctions · Manipulation : ${m.title}`, { text: m.text }));
     [...CHAPTERS.stat.eval, ...CHAPTERS.stat.evalByGrade[3], ...CHAPTERS.stat.evalByGrade[4]].forEach((sp, i) => add('stat', `chap.eval.stat.${i}`, `Statistiques · Évaluation : modèle E${5 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
+    CHAPTERS.proba.manip.forEach((m, i) => add('proba', `chap.manip.proba.${i + 1}`, `Probabilités · Manipulation : ${m.title}`, { text: m.text }));
     CHAPTERS.stat.manip.forEach((m, i) => add('stat', `chap.manip.stat.${i + 1}`, `Statistiques · Manipulation : ${m.title}`, { text: m.text }));
     CHAPTERS.thales.manip.forEach((m, i) => add('thales', `chap.manip.thales.${i + 1}`, `Thalès · Manipulation : ${m.title}`, { text: m.text }));
     const seen = new Set();

@@ -9,6 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
+    if (bar.pscale || bar.bag || bar.wheel) return ProbaKit.figText(bar);
     if (bar.stbars || bar.pie || bar.hist || bar.boxp) return StatKit.figText(bar);
     if (bar.cut || (bar.graph && (bar.graph.curves || bar.graph.names))) return FoncKit.figText(bar);
     if (bar.graph || bar.graphs) return [].concat(bar.graph || bar.graphs).map(g => g.marks ? `Droite passant par l’origine et par un point : abscisse ${g.guide[0]}, ordonnée ${g.guide[1]}.` : `Graphique${g.xl ? ` : ${g.yl} selon ${g.xl}` : ''}. ${g.lines.map(l => `Tracé passant par ${l.filter(p => Number.isInteger(p[0])).map(p => `(${p[0]} ; ${p[1]})`).join(', ')}`).join('. ')}${g.pts.length ? ` Points ${g.pts.map(p => `(${p[0]} ; ${p[1]})`).join(', ')}` : ''}${g.cross ? '. Barré : pas proportionnel' : ''}.`).join(' ');
@@ -186,6 +187,9 @@ Object.assign(UI, {
     if (bar.arrows) return this.methodArrowsHtml(bar);
     if (bar.scale) return this.methodScaleHtml(bar);
     if (bar.graph || bar.graphs) return this.methodGraphHtml(bar);
+    if (bar.pscale) return this.probaScaleHtml(bar.pscale);
+    if (bar.bag) return this.probaBagHtml(bar.bag);
+    if (bar.wheel) return this.probaWheelHtml(bar.wheel);
     if (bar.stbars) return this.statBarsHtml(bar.stbars);
     if (bar.hist) return this.statHistHtml(bar.hist);
     if (bar.boxp) return this.statBoxHtml(bar.boxp);
@@ -317,6 +321,27 @@ Object.assign(UI, {
       return `<path class="pz pz${i}" d="M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 ${d > 180 ? 1 : 0} 1 ${x2} ${y2}z"/><text class="nm" x="${tx}" y="${f(ty + dy)}" text-anchor="${an}">${name}</text>${val ? `<text class="pv" x="${qx}" y="${f(qy + 5)}" text-anchor="middle">${val}</text>` : ''}`;
     }).join('');
     return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}">${p.upto === undefined ? '' : `<circle class="pc" cx="${cx}" cy="${cy}" r="${r}"/>`}${out}</svg></div>`;
+  },
+  // Segment gradué de 0 à 1 : points nommés ; words : « impossible » et « certain » sous 0 et 1 ; cur, miss : position choisie et erreur (jeu) ; big : version du jeu
+  PSCALE: { W: 320, M: 26 },
+  probaAt(part) { const { W, M } = this.PSCALE; return (part * W - M) / (W - 2 * M); },   // abscisse sur le segment d'un endroit touché (part de la largeur du dessin)
+  probaScaleHtml(s) {
+    const { W, M } = this.PSCALE, y = s.big ? 52 : 40, H = y + (s.words ? 46 : 30), x = v => Math.round((M + v * (W - 2 * M)) * 10) / 10, f = (v, c, l) => `<path class="${c}" d="M${x(v)} ${y - 7}l-6 -10h12z"/>${l ? `<text class="nm" x="${x(v)}" y="${y - 22}" text-anchor="middle">${l}</text>` : ''}`;
+    const tk = Array.from({ length: s.div + 1 }, (_, i) => { const e = i === 0 || i === s.div, h = e ? 9 : 6; return `<line class="${e ? 'te' : 'tk'}" x1="${x(i / s.div)}" y1="${y - h}" x2="${x(i / s.div)}" y2="${y + h}"/>`; }).join('');
+    const w = s.words ? `<text x="2" y="${y + 42}">impossible</text><text x="${W - 2}" y="${y + 42}" text-anchor="end">certain</text>` : '';
+    return `<div class="mbar mgraph stfig plseg${s.big ? ' big' : ''}" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}"><line class="ax" x1="${x(0)}" y1="${y}" x2="${x(1)}" y2="${y}"/>${tk}<text class="nm" x="${x(0)}" y="${y + 25}" text-anchor="middle">0</text><text class="nm" x="${x(1)}" y="${y + 25}" text-anchor="middle">1</text>${w}${s.pts.map(([v, l]) => f(v, 'pt', l)).join('')}${s.miss === null || s.miss === undefined ? '' : `<path class="no" d="M${x(s.miss) - 6} ${y - 6}l12 12m0 -12l-12 12"/>`}${s.cur === null || s.cur === undefined ? '' : `<circle cx="${x(s.cur)}" cy="${y}" r="9"/>`}</svg></div>`;
+  },
+  // Contenu d'un sac : la lettre rappelle la couleur
+  probaBagHtml(b) {
+    const n = b.balls.length, c = n <= 10 ? 5 : n <= 14 ? 7 : 8, rows = Math.ceil(n / c), s = 32, W = 300, H = rows * s + 16, w = c * s + 20, x0 = (W - w) / 2;
+    const balls = b.balls.map(([l, k], i) => { const r = Math.floor(i / c), len = Math.min(c, n - r * c), x = W / 2 + (i % c - (len - 1) / 2) * s, y = 8 + s / 2 + r * s; return `<circle class="b${k}" cx="${x}" cy="${y}" r="13"/><text class="bl t${k}" x="${x}" y="${y + 5}" text-anchor="middle">${l}</text>`; }).join('');
+    return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}"><rect class="bagb" x="${x0}" y="2" width="${w}" height="${H - 4}" rx="16"/>${balls}</svg></div>`;
+  },
+  // Roue à secteurs égaux, une lettre par secteur
+  probaWheelHtml(o) {
+    const n = o.l.length, W = 300, r = 70, cx = W / 2, cy = 84, P = (a, k) => [Math.round((cx + k * Math.sin(a)) * 10) / 10, Math.round((cy - k * Math.cos(a)) * 10) / 10], t = 2 * Math.PI / n;
+    const s = o.l.map((l, i) => { const [x1, y1] = P(i * t, r), [x2, y2] = P((i + 1) * t, r), [x, y] = P((i + 0.5) * t, r * 0.68); return `<path class="ws${l === o.win ? ' on' : ''}" d="M${cx} ${cy}L${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}z"/><text class="nm" x="${x}" y="${y + 5}" text-anchor="middle">${l}</text>`; }).join('');
+    return `<div class="mbar mgraph stfig" aria-hidden="true"><svg viewBox="0 0 ${W} ${o.key ? 178 : 158}">${s}<path class="pt" d="M${cx} 16l-7 -13h14z"/>${o.key ? `<text x="${cx}" y="174" text-anchor="middle">${o.key}</text>` : ''}</svg></div>`;
   },
   methodGraphHtml(bar) {
     const two = !!bar.graphs, W = two ? 150 : 300, H = two ? 120 : 188, L = two ? 26 : 36, B = two ? 20 : 38, T = two ? 6 : 22, R = 8;

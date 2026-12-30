@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 147,
+  BUILD: 148,
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
@@ -35,6 +35,7 @@ const CONFIG = {
   WRITE_TRIES: 2,                              // réponses fausses avant d'afficher la correction (réponse écrite)
   REL_GAMES: { ROUNDS: 5 },                    // missions à réussir par manipulation (nombres relatifs)
   EQ_GAMES: { ROUNDS: 5 },                     // énigmes à réussir (équations)
+  PROBA_GAMES: { GOAL: 9, EVENTS: 3 },   // « Place l'évènement » (probabilités) : évènements à bien placer pour gagner, évènements par situation
   STAT_GAMES: { ROUNDS: 5, MOVE: 3, MOVES: 7, HIGH: 7, HIGH_GUESS: 11, BOX: 210, CUBE: 24, MID: [5, 5, 7, 4, 6], MID_HIGH: 60, WHICH: [4, 4, 4, 5, 5] },   // « Égalise les barres » (statistiques) : manches, manches jouées en déplaçant, déplacements au plus, hauteurs maximales, hauteur du dessin et d'un cube (px). « Trouve le milieu » : nombre de cartes par manche, plus grand nombre. « Quelle série ? » : nombre de valeurs par manche
   FONC_GAMES: { ROUNDS: 5, TRIES: 3, IA_MIN: 9, LINE_FIGS: 5, LINE_MIN: 9 },   // machine à nombres (fonctions) : formules à trouver, nombres à envoyer par machine ; « Image ou antécédent ? » : cartes justes sur 10 pour gagner ; « À chaque droite sa fonction » : dessins (deux cartes chacun), cartes justes pour gagner
   EQ_BALANCE: { ROUNDS: 4, TRIES: 3, LINES: 3, MAX: 90, BOXES: 6 },   // balance de Tiki : missions par niveau, erreurs avant la solution, lignes affichées, plus grand nombre, boîtes

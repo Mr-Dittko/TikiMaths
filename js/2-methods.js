@@ -249,7 +249,7 @@ const MethodKit = {
   // Atelier : 4 questions, aide qui s'estompe (schéma complet → à moitié → rien → autre contexte). [type, variante, aide]
   WORKSHOP: {
     pct: [['part', 'of', 'full'], ['part', undefined, 'half'], ['whole', undefined, 'none'], ['chain', undefined, 'transfer']],
-    proba: [['frac', undefined, 'full'], ['compl', undefined, 'half'], [['or', 'tree'], undefined, 'none'], [['and', 'esp'], undefined, 'transfer']],
+    proba: [['frac', undefined, 'full'], ['compl', undefined, 'half'], [['or', 'tree'], undefined, 'none'], [['conv', 'compl'], undefined, 'transfer']],
     stats: [['mean', undefined, 'full'], [['range', 'median'], undefined, 'half'], [['missing', 'add'], undefined, 'none'], [['median', 'add', 'missing'], undefined, 'transfer']],
     interet: [['simple', 'bal:2', 'full'], ['comp', 'bal:2', 'half'], ['comp', undefined, 'none'], ['comp', 'diff:3', 'transfer']],
     propor: [['coef', undefined, 'full'], ['pass', undefined, 'half'], [['coef', 'pass', 'check'], undefined, 'none'], [['pass', 'check'], undefined, 'transfer']]
@@ -263,7 +263,7 @@ const MethodKit = {
   // Rappel espacé (flash-quiz) : une question facile de la méthode (jamais les enchaînements, trop longs pour un flash)
   REVIEW: { pct: ['part', 'part', 'whole'], proba: ['frac', 'frac', 'compl'], propor: ['coef', 'coef', 'pass'], stats: ['mean', 'range', 'median'], interet: ['day', 'simple', 'simple'] },
   // Classe de chaque type de question (seulement les fiches où elle varie) : on tire un type déjà vu, sinon le plus simple
-  KIND_GRADES: { stats: { mean: 2, missing: 3, median: 3, add: 4, range: 4 } },
+  KIND_GRADES: { proba: { frac: 1, conv: 1, compl: 3, or: 3, tree: 4 }, stats: { mean: 2, missing: 3, median: 3, add: 4, range: 4 } },
   _forGrade(id, kinds) {
     const list = [].concat(kinds), K = this.KIND_GRADES[id]; if (!K) return ExerciseGenerators._pick(list);
     const ok = list.filter(k => K[k] <= ExerciseGenerators.grade); return ok.length ? ExerciseGenerators._pick(ok) : Object.keys(K)[0];

@@ -131,7 +131,7 @@ const ExerciseGenerators = {
         const a = g._randInt(11, 19), b = g._randInt(4, 8);
         return { prompt: `Une machine produit ${a} pièces par seconde pendant ${b} s. Total ?`, val: a * b, explain: `${a} × ${b} = ${a * b} pièces.`, deltas: [-a, -4, 4, a, -10, 10] };
       } },
-      { grade: 2, cat: 'proba', make(g) {
+      { grade: 1, cat: 'proba', make(g) {
         const total = g._pick([10, 20, 25]), fav = g._randInt(2, total - 3);
         const val = Math.round((fav / total) * 100);
         return { prompt: `Un sac contient ${fav} billes rouges sur ${total} au total. Probabilité de tirer une bille rouge ?`, val, unit: '%', explain: `${fav} ÷ ${total} = ${val}%.${Utils.mentalToPct(fav, total)}`, deltas: [-15, -10, -5, 5, 10, 15], schema: MethodKit.frac(fav, total) };
@@ -159,15 +159,15 @@ const ExerciseGenerators = {
         const epic = g._randInt(8, 24), leg = g._randInt(3, 14);
         return { prompt: `Une carte a ${epic}% de chances d'être rare et ${leg}% de chances d'être très rare. Probabilité d'avoir une carte rare OU très rare ?`, val: epic + leg, unit: '%', explain: `Événements incompatibles : ${epic}% + ${leg}% = ${epic + leg}%.`, deltas: [-8, -4, -2, 2, 4, 8], schema: MethodKit.or(epic, leg) };
       } },
-      { grade: 4, cat: 'proba', make(g) {
-        const [p1, p2, val] = g._pick([[50, 50, 25], [50, 20, 10], [40, 50, 20], [80, 50, 40], [60, 50, 30], [20, 50, 10], [40, 25, 10]]);
-        return { prompt: `Deux tirages indépendants ont ${p1}% et ${p2}% de réussite. Probabilité de réussir les DEUX ?`, val, unit: '%', explain: `On multiplie les probabilités : ${p1}% × ${p2}% = (${p1} × ${p2}) ÷ 100 = ${val}%.`, deltas: [-10, -5, 5, 10, 15, 25], schema: MethodKit.and(p1, p2) };
+      { grade: 4, cat: 'proba', make(g) {   // pièce puis roue : on compte les résultats possibles
+        const n = g._pick([3, 4, 5, 6, 8, 9, 10, 12]);
+        return { prompt: `On lance une pièce, puis on fait tourner une roue à ${n} secteurs numérotés de 1 à ${n}. Combien de résultats différents peut-on obtenir ?`, val: 2 * n, explain: `Avec « pile », il y a ${n} résultats. Avec « face », il y en a encore ${n} : 2 × ${n} = ${2 * n}.`, deltas: [2, -2, 1, 4, 6] };
       } },
       { grade: 3, cat: 'pourcentage', make(g) {
         const [pct, base, val] = g._pick([[15, 200, 30], [35, 120, 42], [12, 250, 30], [30, 140, 42], [45, 80, 36], [15, 160, 24]]);
         return { prompt: `Calcul avancé : combien font ${pct}% de ${base} ?`, val, explain: `${pct}% de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.${Utils.mentalPct(pct, base)}`, deltas: [-12, -6, -3, 3, 6, 12] };
       } },
-      { grade: 3, cat: 'proba', make(g) {
+      { grade: 2, cat: 'proba', make(g) {
         const [r, b, v] = g._pick([[3, 5, 2], [2, 6, 2], [4, 4, 2], [1, 7, 2], [5, 3, 2]]);
         const total = r + b + v, val = Math.round(((total - r) / total) * 100);
         return { prompt: `Un sac contient ${r} billes rouges, ${b} bleues et ${v} vertes. Probabilité de NE PAS tirer une rouge ?`, val, unit: '%', explain: `Billes non rouges : ${b} + ${v} = ${b + v} sur ${total}. ${b + v} ÷ ${total} = ${val}%.`, deltas: [-20, -10, -5, 5, 10, 15], schema: MethodKit.frac(total - r, total) };

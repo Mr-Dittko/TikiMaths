@@ -1,6 +1,6 @@
 # Chapitre Probabilités : découpage (6e à 3e)
 
-> **Statut** : proposé le 30/12/2026, **en attente de l'accord du propriétaire**. Aucune leçon écrite, aucun code. Écrit par Claude, sans Gemini.
+> **Statut** : **validé par le propriétaire le 30/12/2026** (choix 1 à 5). Lot 1 en ligne (build 148), notes : `probabilites_lot1.md`. Écrit par Claude, sans Gemini.
 > **Fil conducteur** : on liste ce qui peut arriver, on compte, on écrit un nombre entre 0 et 1. Puis on répète l'expérience et on compare avec les fréquences.
 > **Prérequis** : fréquences (st3, st4), fractions égales, pourcentages. Nombres premiers et multiples pour les brevets.
 

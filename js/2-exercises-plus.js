@@ -12,22 +12,22 @@
   const add = (diff, kind) => K[diff].push(kind);
 
   // ---------------- PROBABILITÉS (probabilités) ----------------
-  add('easy', { grade: 2, cat: 'proba', make(g) {
+  add('easy', { grade: 1, cat: 'proba', make(g) {
     const n = g._pick([4, 5, 10, 20]), k = g._randInt(1, n - 1), val = (k * 100) / n;
-    return { prompt: `Une roue est partagée en ${n} secteurs égaux dont ${k} sont gagnants. Probabilité de gagner ?`, val, unit: '%', explain: `${k} ÷ ${n} = ${val / 100}, soit ${val}%.${Utils.mentalToPct(k, n)}`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.frac(k, n) };
+    return { prompt: `Une roue est partagée en ${n} secteurs égaux dont ${k} sont gagnants. Probabilité de gagner ?`, val, unit: '%', explain: `${k} ÷ ${n} = ${String(val / 100).replace('.', ',')}, soit ${val}%.${Utils.mentalToPct(k, n)}`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.frac(k, n) };
   } });
-  add('medium', { grade: 3, cat: 'proba', make(g) {
+  add('medium', { grade: 2, cat: 'proba', make(g) {
     const [n, k] = g._pick([[20, 7], [20, 3], [25, 6], [25, 11], [50, 17], [40, 14], [40, 6], [50, 9]]);
     const val = (k * 100) / n;
-    return { prompt: `On a lancé ${n} fois une graine : elle a germé ${k} fois. Fréquence observée de germination ?`, val, unit: '%', explain: `Fréquence = ${k} ÷ ${n} = ${val}%.${Utils.mentalToPct(k, n)} Plus on répète, plus elle se rapproche de la probabilité.`, deltas: [-10, -5, -2, 2, 5, 10] };
+    return { prompt: `On a semé ${n} graines : ${k} ont germé. Quelle est la fréquence des graines germées ?`, val, unit: '%', explain: `Fréquence = ${k} ÷ ${n} = ${val}%.${Utils.mentalToPct(k, n)}`, deltas: [-10, -5, -2, 2, 5, 10] };
   } });
   add('hard', { grade: 4, cat: 'proba', make(g) {
-    const n = g._randInt(2, 4);
-    return { prompt: `On lance une pièce ${n} fois de suite. Combien de séries de résultats différentes existe-t-il ?`, val: 2 ** n, explain: `Chaque lancer a 2 issues : ${Array(n).fill(2).join(' × ')} = ${2 ** n}.`, deltas: [-4, -2, -1, 1, 2, 4], schema: MethodKit.tree(n) };
+    const n = g._pick([2, 3, 4, 5, 6, 8, 10]);   // deux épreuves au plus (programme de 3e)
+    return { prompt: n === 2 ? 'On lance une pièce 2 fois de suite. Combien de résultats différents existe-t-il, en tenant compte de l’ordre ?' : `On fait tourner 2 fois de suite une roue à ${n} secteurs numérotés de 1 à ${n}. Combien de résultats différents existe-t-il, en tenant compte de l’ordre ?`, val: n * n, explain: `Pour chaque résultat du premier essai, il y a ${n} résultats au deuxième : ${n} × ${n} = ${n * n}.`, deltas: [-n, n, -1, 1, 2, 4], schema: n === 2 ? MethodKit.tree(2) : undefined };
   } });
-  add('medium', { grade: 4, cat: 'proba', make(g) {
-    const gain = g._pick([100, 200, 300, 500]), p = g._pick([10, 20, 25, 40, 50]), val = (gain * p) / 100;
-    return { prompt: `Un jeu rapporte ${gain} € avec ${p}% de chance, sinon 0. Gain moyen par partie ?`, val, explain: `Gain moyen (espérance) = ${gain} × ${p}% = ${val} €.`, deltas: [-20, -10, -5, 5, 10, 25], schema: MethodKit.esp(gain, p) };
+  add('medium', { grade: 3, cat: 'proba', make(g) {   // deux couleurs qui conviennent
+    const [r, b, v] = g._pick([[2, 3, 5], [4, 5, 11], [3, 6, 11], [7, 4, 9], [6, 7, 12], [5, 3, 12], [8, 5, 12], [1, 6, 13], [9, 8, 8]]), n = r + b + v, val = (r + b) * 100 / n;
+    return { prompt: `Un sac contient ${r} billes rouges, ${b} bleues et ${v} vertes. On tire une bille au hasard. Quelle est la probabilité qu’elle soit <strong>rouge ou bleue</strong> ?`, val, unit: '%', explain: `Billes rouges ou bleues : ${r} + ${b} = ${r + b}, sur ${n} en tout. ${r + b} ÷ ${n} = ${val}%.`, deltas: [-15, -10, -5, 5, 10, 15] };
   } });
 
   // Probabilités supplémentaires (probabilités) : événement contraire, dé à 10 faces, sac de billes, événements indépendants
@@ -35,7 +35,7 @@
     const [r, b, v] = g._pick([[2, 3, 5], [4, 1, 5], [3, 3, 4], [1, 6, 3], [5, 2, 3], [6, 2, 2]]), n = r + b + v, nr = n - r;
     return { prompt: `Un sac contient ${r} billes rouges, ${b} bleues et ${v} vertes (${n} au total). On tire une bille au hasard. Probabilité qu’elle <strong>ne soit pas rouge</strong> ?`, val: (nr * 100) / n, unit: '%', explain: `Billes non rouges : ${b} + ${v} = ${nr}. Probabilité = ${nr} ÷ ${n} = ${(nr * 100) / n}%.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.frac(nr, n) };
   } });
-  add('medium', { grade: 2, cat: 'proba', make(g) {
+  add('medium', { grade: 3, cat: 'proba', make(g) {
     const p = g._pick([15, 20, 25, 30, 35, 40, 60, 65, 70, 75, 80]);
     return { prompt: `À la campagne, il pleut un jour donné avec ${p}% de chances. Quelle est la probabilité qu’il <strong>ne pleuve pas</strong> ?`, val: 100 - p, unit: '%', explain: `L’événement contraire : 100% − ${p}% = ${100 - p}%.`, deltas: [-10, -5, 5, 10, 20], schema: MethodKit.compl(p) };
   } });

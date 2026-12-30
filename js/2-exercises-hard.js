@@ -42,19 +42,17 @@
   } });
 
   // ---------------- PROBABILITÉS ----------------
-  add({ grade: 4, cat: 'proba', make(g) {   // deux tirages SANS remise
-    const [n, r, val] = g._pick([[5, 2, 10], [5, 3, 30], [6, 3, 20], [5, 4, 60], [6, 4, 40]]);
-    const wr = Math.round((r / n) * (r / n) * 100), first = Math.round((r / n) * 100);
-    return { prompt: `Un sac contient ${r} billes rouges et ${n - r} billes bleues. On tire deux billes l'une après l'autre, SANS remettre la première. Probabilité que les deux soient rouges ?`, val, unit: '%', explain: `Étape 1 : 1re bille rouge : ${r}/${n}. Étape 2 : il reste ${n - 1} billes dont ${r - 1} rouges : ${r - 1}/${n - 1}. On multiplie : ${r}/${n} × ${r - 1}/${n - 1} = ${val}%. (Avec remise ce serait ${wr}%.)`, deltas: D(val, [wr, first, 100 - val], '%', [5, 10]) };
+  add({ grade: 4, cat: 'proba', make(g) {   // deux roues à 5 secteurs : tableau à double entrée, 25 cas
+    const s = g._randInt(3, 9), k = s <= 6 ? s - 1 : 11 - s, val = 4 * k;
+    return { prompt: `Deux roues ont chacune 5 secteurs égaux, numérotés de 1 à 5. On les fait tourner et on additionne les deux nombres. Quelle est la probabilité d’obtenir une somme égale à ${s} ?`, val, unit: '%', explain: `Le tableau à double entrée a 5 × 5 = 25 cases. La somme ${s} apparaît dans ${k} cases : ${k} ÷ 25 = ${val}%.`, deltas: D(val, [val + 4, 20, k, val - 4], '%', [5, 10]) };
   } });
-  add({ grade: 3, cat: 'proba', make(g) {   // au moins un succès en 2 essais
-    const [p, val] = g._pick([[20, 36], [40, 64], [50, 75], [60, 84], [80, 96], [30, 51], [10, 19]]);
-    return { prompt: `Chaque essai de mutation réussit avec ${p}% de chances (essais indépendants). Probabilité de réussir AU MOINS UNE fois en 2 essais ?`, val, unit: '%', explain: `Étape 1 : « jamais » = rater deux fois : ${100 - p}% × ${100 - p}% = ${(100 - p) * (100 - p) / 100}%. Étape 2 : « au moins une fois » est le contraire : 100% − ${(100 - p) * (100 - p) / 100}% = ${val}%. (Piège : ${p}% + ${p}% = ${2 * p}% est faux.)`, deltas: D(val, [2 * p, Math.round(p * p / 100), (100 - p) * (100 - p) / 100], '%', [5, 10]) };
+  add({ grade: 4, cat: 'proba', make(g) {   // deux roues identiques : deux fois le même numéro
+    const n = g._pick([4, 5, 10, 20]), val = 100 / n;
+    return { prompt: `Deux roues ont chacune ${n} secteurs égaux, numérotés de 1 à ${n}. On les fait tourner. Quelle est la probabilité que les deux donnent le <strong>même</strong> numéro ?`, val, unit: '%', explain: `Le tableau à double entrée a ${n} × ${n} = ${n * n} cases. Les deux numéros sont égaux dans ${n} cases : ${n} ÷ ${n * n} = ${val}%.`, deltas: D(val, [2 * val, 100 - val, 50], '%', [5, 10]) };
   } });
-  add({ grade: 4, cat: 'proba', make(g) {   // bénéfice moyen avec une mise
-    let G, p, m, val;
-    do { G = g._pick([200, 300, 500, 1000]); p = g._pick([20, 25, 40, 50]); m = g._pick([20, 40, 50, 60, 80, 100]); val = G * p / 100 - m; } while (!Number.isInteger(val) || val <= 0);
-    return { prompt: `Pour jouer, on mise ${m} €. Le jeu rapporte ${G} € avec ${p}% de chances, sinon rien. Quel est le bénéfice moyen par partie (gain moyen − mise) ?`, val, explain: `Étape 1 : gain moyen = ${G} × ${p}% = ${G * p / 100} €. Étape 2 : on retire la mise : ${G * p / 100} − ${m} = ${val} € par partie.`, deltas: D(val, [G * p / 100, G - m, G * p / 100 + m], undefined, [10, 20]) };
+  add({ grade: 3, cat: 'proba', make(g) {   // nombre de résultats attendu
+    const p = g._pick([15, 20, 30, 35, 40, 60, 65, 70]), n = g._pick([200, 300, 400, 500, 600]), val = n * p / 100;
+    return { prompt: `Une pièce est déséquilibrée : la probabilité d’obtenir « pile » est ${p}%. On la lance ${n} fois. Environ combien de « pile » peut-on s’attendre à obtenir ?`, val, explain: `On calcule ${p}% de ${n} : ${n} × ${p} ÷ 100 = ${val}.`, deltas: D(val, [n / 2, n - val, p], undefined, [10, 20]) };
   } });
   add({ grade: 4, cat: 'proba', make(g) {   // « A OU B » avec cas communs (dé à 10 faces)
     const C = [['un nombre pair', n => n % 2 === 0], ['un nombre impair', n => n % 2 === 1], ['un multiple de 3', n => n % 3 === 0], ['un multiple de 5', n => n % 5 === 0], ['un multiple de 4', n => n % 4 === 0], ['un nombre supérieur à 6', n => n > 6]];
@@ -62,7 +60,7 @@
     let a, b, both, union, sum;
     do { [a, b] = [g._pick(C), g._pick(C)]; both = nums.filter(n => a[1](n) && b[1](n)); union = nums.filter(n => a[1](n) || b[1](n)); sum = nums.filter(a[1]).length + nums.filter(b[1]).length; } while (a === b || both.length === 0 || union.length === 10 || sum === union.length);
     const val = union.length * 10;
-    return { prompt: `On lance un dé à 10 faces (de 1 à 10). Probabilité d'obtenir ${a[0]} OU ${b[0]} ?`, val, unit: '%', explain: `Étape 1 : cas favorables : ${union.join(', ')} → ${union.length} issues (${both.join(', ')} sont comptées une seule fois). Étape 2 : ${union.length} ÷ 10 = ${val}%. (Piège : additionner les deux listes compterait deux fois ${both.join(', ')}.)`, deltas: D(val, [sum * 10, val - both.length * 10, val + both.length * 10], '%', [10, 20]) };
+    return { prompt: `On lance un dé à 10 faces (de 1 à 10). Probabilité d'obtenir ${a[0]} OU ${b[0]} ?`, val, unit: '%', explain: `Étape 1 : cas favorables : ${union.join(', ')} → ${union.length} issues (${both.join(', ')} : à compter une seule fois). Étape 2 : ${union.length} ÷ 10 = ${val}%. (Piège : additionner les deux listes compterait deux fois ${both.join(', ')}.)`, deltas: D(val, [sum * 10, val - both.length * 10, val + both.length * 10], '%', [10, 20]) };
   } });
 
   // ---------------- STATISTIQUES ----------------

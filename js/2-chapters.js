@@ -137,7 +137,12 @@ const CHAPTERS = {
     manip: [{ type: 'statLevel', title: 'Égalise les barres', text: '5e : déplace des cubes pour trouver la moyenne.' }, { type: 'statMid', title: 'Trouve le milieu', text: '4e : range des cartes, puis touche la médiane.' }, { type: 'statWhich', title: 'Quelle série ?', text: '3e : retrouve la série avec sa moyenne et son étendue.' }],
     evalGrade: 2,
     eval: [['a1', 'c1'], 'b1', ['a2', 'd2'], ['c2', 'e2'], ['a3', 'e3'], ['c3', 'd3'], ['a4', 'e4'], ['c4', 'd4'], ['a5', 'c5'], ['d5', 'e5']].map(k => ({ stat: k })),
-    evalByGrade: {} }
+    evalByGrade: {} },
+
+  // Probabilités : 6e (pb1 à pb3) ; la 5e, la 4e et la 3e viennent avec les lots suivants. Pas d'évaluation propre à la 6e (`eval` vide : l'étape est masquée)
+  proba: { id: 'proba', icon: '🎲', title: 'Probabilités', tagline: 'Mesurer les chances, de 0 à 1', grade: 1, skill: 'proba', lessons: [],
+    manip: [{ type: 'probaPlace', title: 'Place l’évènement', text: '6e : place chaque évènement sur un segment gradué de 0 à 1.' }],
+    eval: [] }
 };
 CHAPTERS.stat.evalByGrade[3] = [['a4', 'b4'], ['a5', 'c5'], ['a6', 'c6'], ['d6', 'e6'], ['a7', 'e7'], 'd7', ['a8', 'c8'], ['d8', 'e8'], ['a9', 'd9'], ['a10', 'd10']].map(k => ({ stat: k }));
 CHAPTERS.stat.evalByGrade[4] = [['a11', 'c11'], ['d11', 'e11'], ['a12', 'c12'], ['d12', 'e12'], ['a13', 'c13'], ['d13', 'e13'], ['a14', 'd14', 'e17'], ['c14', 'e14', 'c16'], ['a16', 'e16'], ['c17', 'd17', 'a17']].map(k => ({ stat: k }));
@@ -159,14 +164,14 @@ CHAPTERS.rel.evalByGrade[3] = [{ rel: 'sub', o: { e4: true } }, { rel: 'chain' }
 CHAPTERS.rel.evalByGrade[4] = [{ rel: ['coords', 'point'] }, { rel: 'chain' }, { rel: ['mult', 'product'], o: { e3: true } }, { rel: 'quotient' }, { rel: 'priority' },
   { rel: ['program', 'translate4'] }, { rel: 'subst', o: { s: [1, 2] } }, { rel: 'subst', o: { s: [3, 4] } }, { rel: 'combo', o: { v: 1 } }, { rel: 'combo', o: { v: 2 } }];
 
-const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis', 'trig', 'fonc', 'stat'];
+const CHAPTER_ORDER = ['pct', 'frac', 'prop', 'rel', 'lit', 'eq', 'pyth', 'thales', 'puis', 'trig', 'fonc', 'stat', 'proba'];
 // Onglets de la liste des chapitres (validés le 29/12/2026) : chaque chapitre est dans un seul thème
 const CHAPTER_THEMES = [
   { id: 'nombres', label: 'Nombres', ids: ['frac', 'rel', 'puis'] },
   { id: 'algebre', label: 'Algèbre', ids: ['lit', 'eq', 'fonc'] },
   { id: 'proportions', label: 'Proportions', ids: ['pct', 'prop'] },
   { id: 'geometrie', label: 'Géométrie', ids: ['pyth', 'thales', 'trig'] },
-  { id: 'donnees', label: 'Données', ids: ['stat'] }
+  { id: 'donnees', label: 'Données', ids: ['stat', 'proba'] }
 ];
 // Étapes du cours (validées le 29/12/2026) : { chapitre: { classe: [[nom, leçons]] } }, leçons dans l'ordre du cours.
 // Obligatoires dès CONFIG.COURSE_STEPS_FROM leçons dans une classe ; sinon la classe forme une seule étape. Un test le vérifie.
@@ -193,7 +198,7 @@ const COURSE_STEPS = {
   stat: { '3e': [['Étendue et comparaison', ['st11', 'st12']], ['Histogramme et tableur', ['st13', 'st14']], ['Les quartiles (facultatif)', ['st15']]] }
 };
 // Titre court en haut des pages d'une leçon, quand le titre complet passerait sur deux lignes
-const SHORT_TITLES = { pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b', fn13: 'Trouver la fonction', fn14: 'Comparer', fn16: 'La fonction carré', fn17: 'Brevet : 2 fonctions', fn18: 'Brevet : trois tarifs' }, stat: { st1: 'Tableau et barres', st2: 'Diagramme circulaire', st3: 'Les effectifs', st4: 'La fréquence', st5: 'La moyenne', st6: 'Construire un disque', st7: 'Moyenne et tableau', st8: 'La médiane', st9: 'Médiane et tableau', st10: 'Moyenne ou médiane', st11: 'L’étendue', st12: 'Comparer', st13: 'L’histogramme', st14: 'Au tableur', st15: 'Les quartiles', st16: 'Brevet : les réseaux', st17: 'Brevet : météo' } };
+const SHORT_TITLES = { proba: { pb1: 'De 0 à 1', pb2: 'Calculer', pb3: 'Répéter' }, pyth: { py2: 'Carrés et racine carrée', py4: 'Théorème de Pythagore', py7: 'Réciproque de Pythagore' }, thales: { th6: 'Réciproque de Thalès' }, fonc: { fn3: 'Tableau de valeurs', fn7: 'Lire un tableau', fn9: 'Calcul d’antécédent', fn10: 'Fonction affine', fn12: 'Lire a et b', fn13: 'Trouver la fonction', fn14: 'Comparer', fn16: 'La fonction carré', fn17: 'Brevet : 2 fonctions', fn18: 'Brevet : trois tarifs' }, stat: { st1: 'Tableau et barres', st2: 'Diagramme circulaire', st3: 'Les effectifs', st4: 'La fréquence', st5: 'La moyenne', st6: 'Construire un disque', st7: 'Moyenne et tableau', st8: 'La médiane', st9: 'Médiane et tableau', st10: 'Moyenne ou médiane', st11: 'L’étendue', st12: 'Comparer', st13: 'L’histogramme', st14: 'Au tableur', st15: 'Les quartiles', st16: 'Brevet : les réseaux', st17: 'Brevet : météo' } };
 // Leçons de brevet : toujours à part, en évidence
 const BREVET = { frac: ['f17', 'f18'], prop: ['p20'], rel: ['r18'], lit: ['c23'], eq: ['e18'], pyth: ['py11'], thales: ['th12'], puis: ['pu13'], trig: ['co12'], fonc: ['fn17', 'fn18'], stat: ['st16', 'st17'] };
 const CHAPTERS_SOON = [];
