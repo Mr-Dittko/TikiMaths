@@ -20,23 +20,24 @@ const AngKit = {
   _path(l, close) { return 'M' + l.map(p => p.map(v => Math.round(v * 10) / 10).join(' ')).join('L') + (close ? 'z' : ''); },
   /* Figure libre, repère mathématique (y vers le haut). Les textes sont placés tout seuls, là où il y a de la place.
      o = { pts: { A: [x, y] }, segs: [[P, Q, { c, k, t }]] (nom ou coordonnées ; k = nombre de traits de codage, t = longueur écrite),
-           arcs: [{ v, from, to, r, t, c, n }] (degrés ; t = mesure écrite, k = 1 : marque d'égalité), right: [{ v, from }],
+           arcs: [{ v, from, to, r, t, c, n }] (degrés ; t = mesure écrite, k = 1 ou 2 : marque d'égalité), back: [[P, Q]] (quadrillage, sans effet sur les textes), right: [{ v, from }],
            curves: [{ v, from, to, len, c }] (arc de compas, rayon dans l'unité de la figure), names, dots, bw, bh, rot, flip, alt } */
   fig(o) {
     const rot = o.rot || 0, f = o.flip ? -1 : 1, turn = p => { const [x, y] = this._at([0, 0], rot, 1); return [f * (p[0] * x - p[1] * y), p[0] * y + p[1] * x]; }, ang = a => (o.flip ? 180 - a - rot : a + rot);
     const P = {}; for (const k in o.pts) P[k] = turn(o.pts[k]); const at = p => (typeof p === 'string' ? P[p] : turn(p));
     const segs = o.segs.map(([a, b, s]) => ({ a: at(a), b: at(b), s: s || {} })), sweep = (v, from, to, len, n = 5) => { const c = Math.max(2, Math.ceil(Math.abs(to - from) / n)); return Array.from({ length: c + 1 }, (_, i) => this._at(v, ang(from + (to - from) * i / c), len)); };
     const curves = (o.curves || []).map(c => ({ c: c.c || 'gk thin', l: sweep(at(c.v), c.from, c.to, c.len, 3) }));
-    const ends = [...segs.flatMap(s => [s.a, s.b]), ...Object.values(P), ...curves.flatMap(c => c.l)], lo = i => Math.min(...ends.map(p => p[i])), hi = i => Math.max(...ends.map(p => p[i]));
+    const ends = [...segs.flatMap(s => [s.a, s.b]), ...(o.back || []).flatMap(([a, b]) => [at(a), at(b)]), ...Object.values(P), ...curves.flatMap(c => c.l)], lo = i => Math.min(...ends.map(p => p[i])), hi = i => Math.max(...ends.map(p => p[i]));
     const s = Math.min((o.bw || 210) / Math.max(1e-6, hi(0) - lo(0)), (o.bh || 120) / Math.max(1e-6, hi(1) - lo(1))), x0 = lo(0), y1 = hi(1), X = p => [(p[0] - x0) * s, (y1 - p[1]) * s];
     const shapes = [], hard = [], texts = []; let tight = false;
     const add = (c, l, close, keep = true) => { shapes.push({ c, l, close }); if (keep) for (let i = 1; i < l.length; i++) { const [p, q] = [l[i - 1], l[i]], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 4)); for (let k = 0; k <= n; k++) hard.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); } };
+    (o.back || []).forEach(([a, b]) => add('gpt', [X(at(a)), X(at(b))], false, false));
     segs.forEach(({ a, b, s: q }) => {
       const p = X(a), r = X(b); add(q.c || 'gk', [p, r]); const L = Math.hypot(r[0] - p[0], r[1] - p[1]), u = [(r[0] - p[0]) / L, (r[1] - p[1]) / L], m = [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2];
       for (let i = 0; i < (q.k || 0); i++) { const d = (i - (q.k - 1) / 2) * 5, c = [m[0] + u[0] * d, m[1] + u[1] * d]; add('gk', [[c[0] - 6 * u[1] - 2 * u[0], c[1] + 6 * u[0] - 2 * u[1]], [c[0] + 6 * u[1] + 2 * u[0], c[1] - 6 * u[0] + 2 * u[1]]]); }
     });
     curves.forEach(c => add(c.c, c.l.map(X)));
-    (o.arcs || []).forEach(a => { const v = X(at(a.v)), g = r => sweep([0, 0], a.from, a.to, r).map(p => [v[0] + p[0], v[1] - p[1]]); add(a.c || 'gaa', g(a.r || 24)); if (a.k) { const m = ang((a.from + a.to) / 2), z = d => { const p = this._at([0, 0], m, (a.r || 24) + d); return [v[0] + p[0], v[1] - p[1]]; }; add('gk', [z(-6), z(6)]); } });
+    (o.arcs || []).forEach(a => { const v = X(at(a.v)), g = r => sweep([0, 0], a.from, a.to, r).map(p => [v[0] + p[0], v[1] - p[1]]); add(a.c || 'gaa', g(a.r || 24)); for (let i = 0; i < (a.k || 0); i++) { const m = ang((a.from + a.to) / 2) + (i - (a.k - 1) / 2) * 220 / (a.r || 24), z = d => { const p = this._at([0, 0], m, (a.r || 24) + d); return [v[0] + p[0], v[1] - p[1]]; }; add('gk', [z(-6), z(6)]); } });
     (o.right || []).forEach(a => { const v = X(at(a.v)), g = (d, r) => { const p = this._at([0, 0], ang(d), r); return [v[0] + p[0], v[1] - p[1]]; }; add('gq', [g(a.from, 13), g(a.from + 45, 13 * Math.SQRT2), g(a.from + 90, 13)]); });
     (o.dots || []).forEach(k => { const [x, y] = X(P[k]); add('gk', [[x - 4, y - 4], [x + 4, y + 4]]); add('gk', [[x - 4, y + 4], [x + 4, y - 4]]); });
     // Place libre autour d'un texte centré en (x, y) : distance au trait ou au texte le plus proche
@@ -44,7 +45,9 @@ const AngKit = {
       let d = 99; const h = 6; for (const [a, b] of hard) { const e = Math.max(Math.abs(a - x) - w / 2, Math.abs(b - y) - h); if (e < d) d = Math.min(d, Math.hypot(Math.max(0, Math.abs(a - x) - w / 2), Math.max(0, Math.abs(b - y) - h))); if (!d) return 0; }
       for (const t of texts) { const dx = Math.abs(t.x - x) - (t.w + w) / 2, dy = Math.abs(t.y - y) - 2 * h; d = Math.min(d, Math.hypot(Math.max(0, dx), Math.max(0, dy))); } return d; };
     const put = (t, spots, c) => { const w = wide(t); let best = null; for (const [x, y] of spots) { const d = Math.min(5, room(x, y, w)); if (!best || d > best.d + 0.3) best = { t, x, y, w, c, d }; if (d >= 5) break; } if (best.d < 2) tight = true; texts.push(best); };
-    (o.arcs || []).filter(a => a.t).forEach(a => { const v = X(at(a.v)), m = ang((a.from + a.to) / 2), r = (a.r || 24) + (a.k ? 5 : 0), w = wide(a.t) / 2; put(a.t, [12, 16, 20, 25, 30, 36, 42, 50, 58].flatMap(k => [0, 7, -7].map(g => { const p = this._at([0, 0], m + g, r + k + w / 4); return [v[0] + p[0], v[1] - p[1]]; })), a.tc); });
+    // `inside` = [trois sommets] : une mesure reste dans le triangle, plus près de son sommet que des deux autres
+    const T3 = (o.inside || []).map(k => X(P[k])), own = (s, k) => { const c = T3.map((p, i) => { const q = T3[(i + 1) % 3]; return (q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0]) > 0; }), d = T3.map(p => Math.hypot(p[0] - s[0], p[1] - s[1])); return c[0] === c[1] && c[1] === c[2] && d.every((x, i) => o.inside[i] === k || x > d[o.inside.indexOf(k)] * 1.25); };
+    (o.arcs || []).filter(a => a.t).forEach(a => { const v = X(at(a.v)), m = ang((a.from + a.to) / 2), r = (a.r || 24) + (a.k ? 5 : 0), w = wide(a.t) / 2; const all = [12, 16, 20, 25, 30, 36, 42, 50, 58].flatMap(k => [0, 7, -7].map(g => { const p = this._at([0, 0], m + g, r + k + w / 4); return [v[0] + p[0], v[1] - p[1]]; })), ok = o.inside ? all.filter(s => own(s, a.v)) : all; if (!ok.length) tight = true; put(a.t, ok.length ? ok : all, a.tc); });
     const mid = [0, 1].map(i => Object.values(P).reduce((t, q) => t + X(q)[i], 0) / Math.max(1, Object.keys(P).length));
     segs.filter(q => q.s.t).forEach(({ a, b, s: q }) => { const p = X(a), r = X(b), L = Math.hypot(r[0] - p[0], r[1] - p[1]), n0 = [(r[1] - p[1]) / L, (p[0] - r[0]) / L], out = ((p[0] + r[0]) / 2 - mid[0]) * n0[0] + ((p[1] + r[1]) / 2 - mid[1]) * n0[1] < -0.01 ? -1 : 1, n = n0.map(x => x * out), w = wide(q.t) / 2; put(q.t, [0, 0.1, -0.1, 0.2, -0.2].flatMap(e => [1, -1].flatMap(z => [0, 5].map(k => { const d = z * (Math.abs(n[0]) * w + Math.abs(n[1]) * 7 + 7 + k); return [p[0] + (r[0] - p[0]) * (0.5 + e) + n[0] * d, p[1] + (r[1] - p[1]) * (0.5 + e) + n[1] * d]; })))); });
     (o.names || Object.keys(P)).forEach(k => { const [x, y] = X(P[k]); put(k, [14, 18, 22].flatMap(r => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos(i * Math.PI / 8 + 0.4), y - r * Math.sin(i * Math.PI / 8 + 0.4)])), 'gv'); });
@@ -63,10 +66,10 @@ const AngKit = {
   },
   // Deux droites (AB) et (CD) qui se coupent en O : `m` = mesure de l'angle AOC, `rot` = direction de [OA)
   cross(m, rot, o, n = ['A', 'B', 'C', 'D']) { const V = 'O', p = (d, l) => this._at([0, 0], d, l), pts = { [V]: [0, 0], [n[0]]: p(rot, 82), [n[1]]: p(rot + 180, 82), [n[2]]: p(rot + m, 82), [n[3]]: p(rot + m + 180, 82) }; return this.fig({ pts, segs: [[p(rot, 105), p(rot + 180, 105)], [p(rot + m, 105), p(rot + m + 180, 105)]], dots: n, bw: 220, bh: 132, ...o, arcs: (o.arcs || []).map(a => ({ v: V, ...a, from: rot + a.from, to: rot + a.to })) }); },
-  // Triangle : côtés c = AB, b = AC, a = BC (longueurs) ; t = { AB: '6 cm' } ; arcs = { A: texte } ; `n` = lettres
+  // Triangle : côtés c = AB, b = AC, a = BC (longueurs) ; t = { AB: '6 cm' } ; k = { AB: 1 } (traits de codage) ; arcs = { A: texte ou { t, k, c } } ; `n` = lettres
   tri(n, [a, b, c], o = {}) {
-    const x = (b * b + c * c - a * a) / (2 * c), P = { [n[0]]: [0, 0], [n[1]]: [c, 0], [n[2]]: [x, Math.sqrt(b * b - x * x)] }, dg = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI, t = o.t || {}, seg = (i, j) => [n[i], n[j], { c: 'gs gn', t: t[n[i] + n[j]] || t[n[j] + n[i]] }];
-    const all = { 0: [0, dg(P[n[0]], P[n[2]])], 1: [dg(P[n[1]], P[n[2]]), 180], 2: [dg(P[n[2]], P[n[0]]) + 360, dg(P[n[2]], P[n[1]]) + 360] }, arcs = [0, 1, 2].filter(i => o.arcs && o.arcs[n[i]] !== undefined).map(i => ({ v: n[i], from: Math.min(...all[i]), to: Math.max(...all[i]), t: o.arcs[n[i]] || undefined }));
+    const x = (b * b + c * c - a * a) / (2 * c), P = { [n[0]]: [0, 0], [n[1]]: [c, 0], [n[2]]: [x, Math.sqrt(b * b - x * x)] }, dg = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI, t = o.t || {}, tick = o.k || {}, seg = (i, j) => [n[i], n[j], { c: 'gs gn', t: t[n[i] + n[j]] || t[n[j] + n[i]], k: tick[n[i] + n[j]] || tick[n[j] + n[i]] }];
+    const all = { 0: [0, dg(P[n[0]], P[n[2]])], 1: [dg(P[n[1]], P[n[2]]), 180], 2: [dg(P[n[2]], P[n[0]]) + 360, dg(P[n[2]], P[n[1]]) + 360] }, arcs = [0, 1, 2].filter(i => o.arcs && o.arcs[n[i]] !== undefined).map(i => ({ v: n[i], from: Math.min(...all[i]), to: Math.max(...all[i]), ...(typeof o.arcs[n[i]] === 'object' ? o.arcs[n[i]] : { t: o.arcs[n[i]] || undefined }) }));
     return this.fig({ pts: P, segs: [seg(1, 0), seg(0, 2), seg(2, 1)], bw: 190, bh: 110, ...o, arcs });
   },
   /* Rapporteur posé sur un angle. side 'R' : le côté de départ va vers la droite, 'L' : vers la gauche. v = mesure de l'angle.
@@ -255,7 +258,7 @@ const AngKit = {
 
   // ---------- mise au propre ----------
   // « l'angle ABC », « [AB) et », « mesure 65° » restent ensemble
-  tie(s) { return AireKit.tie(s).replace(/([Aa]ngles?) (?=(?:[A-Z]{3}|\d+)(?![A-Za-zà-ÿ]))/g, '$1\u00a0').replace(/(^|[ (>])(point|sommet|triangle|en|sur|de|et|à|mesure|côté|par) (?=[A-Z[(](?:[A-Z\])]|[ .,;:?<]|$))/g, '$1$2\u00a0').replace(/(mesure|de|à|et|lit) (?=\d+\u00a0?(?:°|cm))/g, '$1\u00a0').replace(/(\d) ([−+÷]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/([A-Z]{2})[ \u00a0]=[ \u00a0](?=\d)/g, '$1\u00a0=\u00a0').replace(/(\d°) ;/g, '$1\u00a0;'); },
+  tie(s) { return AireKit.tie(s).replace(/([Aa]ngles?) (?=(?:[A-Z]{3}|\d+)(?![A-Za-zà-ÿ]))/g, '$1\u00a0').replace(/(^|[ (>])(point|sommet|triangle|en|sur|de|et|à|mesure|côté|par) (?=[A-Z[(](?:[A-Z\])]|[ .,;:?<]|$))/g, '$1$2\u00a0').replace(/(mesure|de|à|et|lit) (?=\d+\u00a0?(?:°|cm))/g, '$1\u00a0').replace(/(\d) ([−+÷]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/([A-Z]{2})[ \u00a0]=[ \u00a0](?=\d)/g, '$1\u00a0=\u00a0').replace(/(\d°) ;/g, '$1\u00a0;').replace(/([A-Z]{2})[ \u00a0]=[ \u00a0](?=[A-Z]{2}(?![A-Z]))/g, '$1\u00a0=\u00a0'); },
   question(kind, o) {
     const q = { ...this[kind](o || {}) }, T = s => this.tie(s), ch = t => FoncKit.tight(T(t));
     if (!q.write) delete q.write;

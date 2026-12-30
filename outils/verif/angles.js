@@ -1,4 +1,4 @@
-// Chapitre Angles, triangles et quadrilatères : parcourt chaque page en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/angles.js [dossier de captures] [largeur] [hauteur] [l1 à l5 = une leçon, x = écrans et lexique, j = jeu, y = séries et tests ; à lancer en parallèle] [classe]
+// Chapitre Angles, triangles et quadrilatères : parcourt chaque page en se trompant exprès, signale tout écran qui dépasse. Usage : node outils/verif/angles.js [dossier de captures] [largeur] [hauteur] [l1 à l10 = une leçon, x = écrans et lexique, j = jeu, e = évaluation, y = séries et tests ; à lancer en parallèle] [classe]
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../..'),out=process.argv[2],W=+process.argv[3]||360,Hh=+process.argv[4]||740,lot=process.argv[5],GR=+process.argv[6]||1;
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml'};
@@ -32,7 +32,7 @@ for(const l of (lot&&!/^l\d+/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPT
   }}}
 if(!lot||lot==='x'){
  for(const g of [1,2,3,4])for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','ang'],'chapitre'],[['cours','ang'],'cours'],[['manip','ang'],'manip'],[['serie','ang'],'serie'],[['train'],'reviser'],[['home'],'accueil'],[['lexique',{}],'lexique'],[['evals'],'evals']]){await p.evaluate(([a,g])=>{state.settings.grade=g;state.lastChapter='ang';state.chapters.ang.course={an1:true};UI.go(...a)},[a,g]);await look(nm+g)}
- for(const w of ['angle','sommet d’un angle','angle droit','angle obtus','angle plat','rapporteur','angles opposés par le sommet','angles adjacents','angles supplémentaires','bissectrice','angle aigu']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
+ for(const w of ['angle','sommet d’un angle','angle droit','angle obtus','angle plat','rapporteur','angles opposés par le sommet','angles adjacents','angles supplémentaires','bissectrice','angle aigu','somme des angles','triangle isocèle','triangle équilatéral','médiatrice','cercle circonscrit','rectangle','losange','carré (figure)']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
  await p.evaluate(()=>UI.go('lexique',{theme:LEXICON_THEMES.findIndex(t=>t.t==='Angles')}));await look('lexique-theme')}
 // Jeu « Ouvre l'angle » : trop fermé, trop ouvert, aide, puis réussite
 if(!lot||lot==='j'){for(let r=0;r<10;r++){await p.evaluate(()=>{state.chapters.ang.manip={};if(!window.__a){window.__a=OpenGames.rounds;OpenGames.rounds=()=>window.__o=window.__a.call(OpenGames)}UI.go('manipAngOpen','ang',0)});const tap=n=>p.locator('#app .angbtns button').nth(n).click(),N=await p.evaluate(()=>__o.length);
@@ -40,6 +40,8 @@ if(!lot||lot==='j'){for(let r=0;r<10;r++){await p.evaluate(()=>{state.chapters.a
    await click('Vérifier');await look('ouvre-faux');await go(t.goal>v?2:3);await click('Vérifier');await look('ouvre-faux2');if(!await click('Aide'))bad.push('ouvre : pas d’aide');await look('ouvre-aide'+s);
    for(let k=0;k<40&&Math.abs(v-t.goal)>1;k++)await go(Math.abs(v-t.goal)>=8?(v<t.goal?3:2):(v<t.goal?1:0));await look('ouvre-pret'+s);await click('Vérifier');await look('ouvre-ok'+s);if(!(await click('Manche suivante')||await click('Terminer'))){bad.push('ouvre bloqué');break}}
   await look('ouvre-fin');if(!await p.evaluate(()=>state.chapters.ang.manip.m0))bad.push('ouvre non gagné')}}
+// Évaluation de 6e
+if(!lot||lot==='e'){for(let r=0;r<12;r++){await p.evaluate(r=>{state.settings.grade=1;UI.go('evalIntro','ang')},r);await look('eval-intro'+1);await click('Commencer');for(let s=0;s<10;s++){await look('eval-q'+(s+1));if(!await choose(r+s)){bad.push('évaluation bloquée');break}await look('eval-r'+(s+1));if(!(await click('Question suivante')||await click('Suivant')||await click('Suivante')||await click('Terminer')||await click('Voir')))break}await look('eval-fin')}}
 // Écran Réviser : aucun nom de compétence ne dépasse de sa case
 if(!lot||lot==='x'){await p.evaluate(()=>UI.go('train'));const o=await p.evaluate(()=>[...document.querySelectorAll('#app .skrow')].filter(b=>{const e=b.getBoundingClientRect().right,r=document.createRange();r.selectNodeContents(b);return [...r.getClientRects()].some(c=>c.right>e-2)}).map(b=>b.textContent));if(o.length)bad.push('Réviser : nom trop long '+o.join())}
 if(!lot||lot==='y'){
