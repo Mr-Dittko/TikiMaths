@@ -55,7 +55,7 @@ const PuisKit = {
   // ---------- pu1 : exposant positif ----------
   a1() {
     const n = this._p([2, 3, 5, 6, 7]), v = this._p([0, 1, 2]), V = this._one(n), P = `${this._prod(n)}`;
-    if (v === 0) return this._exp(`On écrit ce produit avec une puissance de 10 :<br>${P}<br>Quel est l’exposant ?`, n, [n + 1, n - 1, 10 * n], `On compte les facteurs égaux à 10 : il y en a ${n}.<br>${P} = ${this.p10(n)}`);
+    if (v === 0) return this._exp(`On écrit ce produit avec une puissance de 10 :<br>${P}<br>Quel est l’exposant ?`, n, [n + 1, n - 1, 10 * n], `On compte les facteurs égaux à 10 : il y en a ${n}.<br>${n > 6 ? 'Ce produit est égal à' : `${P} =`} ${this.p10(n)}`);
     if (v === 1) return this._num(`Quelle est l’écriture décimale de ${this.p10(n)} ?`, V, [this.dec(10 * n), this._one(n - 1), this._one(n + 1)], `C’est le produit de ${n} facteurs égaux à 10. On écrit ${n} zéros après le chiffre 1.<br>${this.p10(n)} = ${V}`, 'Ce n’est pas ça : écris le produit en entier, puis compte les zéros.');
     return this._num(`Le nombre ${V} est un produit de facteurs tous égaux à 10. Combien y a-t-il de facteurs ?`, String(n), [n + 1, n - 1, 10 * n].map(String), `Il y a ${n} zéros après le chiffre 1, donc ${n} facteurs égaux à 10.<br>${V} = ${this.p10(n)}`);
   },

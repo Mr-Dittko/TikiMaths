@@ -98,7 +98,7 @@ const PythKit = {
   _seg(a, b) { return `[${[a, b].sort().join('')}]`; },
   _sides([R, P, Q]) { return { hyp: this._seg(P, Q), legs: [this._seg(R, P), this._seg(R, Q)] }; },
   _step(t, right, wrongs, e) { const q = LitKit._q('', right, wrongs, e); return { t, choices: q.choices, right: q.answerIndex, e }; },
-  _num(prompt, val, wrongs, explain, unit, note) { const q = EqKit._num(prompt, val, wrongs, explain, unit); q.write.note = note || 'Multiplie ta réponse par elle-même pour vérifier.'; q.write.pos = true; return q; },
+  _num(prompt, val, wrongs, explain, unit, note) { const q = EqKit._num(prompt, val, wrongs, explain, unit); q.write.note = note || 'Multiplie ta réponse par elle-même pour vérifier.'; return q; },
 
   // ---------- py1 : hypoténuse et côtés de l'angle droit ----------
   a1() {
@@ -376,7 +376,7 @@ const PythKit = {
     return this._num(t, z, [other, LitKit._r(side ? x - y : x + y), S(z)], `Un rectangle a des angles droits, et la diagonale est l’hypoténuse. ${v(S(x))} ${sg} ${v(S(y))} = ${v(S(z))} et √${v(S(z))} = ${v(z)}.`, 'm', side ? 'La diagonale est l’hypoténuse : soustrais les carrés.' : 'La diagonale est l’hypoténuse : additionne les carrés.');
   },
   // [ED, AE, AD, EB, BD] : A, E, B alignés, [ED] commun aux deux triangles rectangles en E
-  LINES: [[20, 21, 29, 48, 52], [60, 32, 68, 63, 87], [60, 32, 68, 91, 109], [60, 63, 87, 91, 109], [56, 33, 65, 90, 106], [80, 39, 89, 84, 116], [40, 42, 58, 75, 85], [48, 55, 73, 90, 102]],   // ni trop fins ni trop plats : les longueurs restent lisibles
+  LINES: [[20, 21, 29, 48, 52], [60, 32, 68, 63, 87], [60, 32, 68, 91, 109], [60, 63, 87, 91, 109], [56, 33, 65, 90, 106], [40, 42, 58, 75, 85], [48, 55, 73, 90, 102]],   // ni trop fins ni trop plats : les longueurs restent lisibles
   _line() {
     let [h, x, c1, y, c2] = this._p(this.LINES); if (this._p([0, 1])) [x, c1, y, c2] = [y, c2, x, c1];
     const [A, E, B, D] = this._p(this.QUADS), sd = (p, q) => [p, q].sort().join(''), u = v => `${v} cm`, AE = sd(A, E), ED = sd(E, D), AD = sd(A, D), EB = sd(E, B), BD = sd(B, D), N = c1 * c1;
@@ -419,7 +419,7 @@ const PythKit = {
     q.key = `Q:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${q.sig || ''}${/\d/.test(q.prompt) || q.figure ? '' : q.choices[q.answerIndex]}`;
     if (!/\d/.test(q.prompt) && !q.figure && !q.sig) q.sig = '|' + q.choices[q.answerIndex];
     for (const k of ['prompt', 'explain']) q[k] = tie(q[k]);
-    for (const w of [q.write, ...(q.subs || []).map(s => s.write)]) if (w && w.note) w.note = tie(w.note);
+    for (const w of [q.write, ...(q.subs || []).map(s => s.write)]) if (w) { if (w.note) w.note = tie(w.note); if (w.mode === 'num') w.pos = true; }   // une longueur : pas de touche « − »
     q.choices = q.choices.map(ch);
     for (const s of q.subs || []) { s.choices = s.choices.map(ch); s.t = tie(s.t); s.e = tie(s.e); }
     return q;

@@ -96,7 +96,7 @@ const ThalKit = {
   _calc(o) { return `${this._v(o.m)} × ${this._v(o.q)} ÷ ${this._v(o.d)}`; },
   _cells(n, o, letters) { const N = this._N(n), T = (row, vals, i, big) => (o.c === i && o.big === big ? `${row[i]}\u00a0?` : letters ? row[i] : `${row[i]}\u00a0=\u00a0${this._v(vals[i])}`); return [o.i, o.j].map(i => [T(N.p, o.p, i, false), T(N.g, o.g, i, true)]); },
   _len(o) { const L = {}; for (const i of [o.i, o.j]) { L['p' + (i + 1)] = !o.big && o.c === i ? '?' : `${this._v(o.p[i])} cm`; L['g' + (i + 1)] = o.big && o.c === i ? '?' : `${this._v(o.g[i])} cm`; } return L; },
-  _num(prompt, o, explain) { const q = EqKit._num(prompt, o.r, o.wrongs, explain, 'cm'); q.write.note = 'Multiplie en diagonale, puis divise par le troisième nombre.'; q.write.pos = true; return q; },
+  _num(prompt, o, explain) { const q = EqKit._num(prompt, o.r, o.wrongs, explain, 'cm'); q.write.note = 'Multiplie en diagonale, puis divise par le troisième nombre.'; return q; },
 
   // ---------- th1 : côtés correspondants ----------
   _plain(n, no) { const [p, g] = this._p(this.CONF), k = this._p([0.45, 0.55, 0.65]); return this.turn({ n, g, k, ...(no ? { k2: k + (k > 0.5 ? -0.3 : 0.35) } : {}) }); },
@@ -178,6 +178,7 @@ const ThalKit = {
     q.key = `Q:${q.prompt}${q.figure ? JSON.stringify(q.figure) : ''}${/\d/.test(q.prompt) || q.figure ? '' : q.choices[q.answerIndex]}`; if (!/\d/.test(q.prompt) && !q.figure) q.sig = '|' + q.choices[q.answerIndex]; if (q.figure) q.sig = '|' + (q.figure.thal ? q.figure.thal.n.join('') : JSON.stringify(q.figure.ombre)) + q.choices[q.answerIndex];
     for (const k of ['prompt', 'explain']) q[k] = tie(q[k]);
     q.choices = q.choices.map(ch);
+    for (const w of [q.write, ...(q.subs || []).map(s => s.write)]) if (w && w.mode === 'num') w.pos = true;   // une longueur : pas de touche « − »
     for (const s of q.subs || []) { s.choices = s.choices.map(ch); s.t = tie(s.t); s.e = tie(s.e); }
     return q;
   }

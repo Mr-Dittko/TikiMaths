@@ -31,7 +31,7 @@ ProbaLesson('pb18', '3e', 'Brevet : deux urnes', 'compter, justifier, comparer',
     ['Un nombre premier a exactement {{a}} diviseurs.', 'deux', ['trois', 'quatre', 'dix'], 'Ex. : 13 est divisible par 1 et par 13, c’est tout.']],
   note: ['brevet, deux urnes', ['<strong>Titre :</strong> Brevet : deux urnes.', 'A : 2 ; 3 ; 8 ; 14 ; 15<br>B : 4 ; 5 ; 9 ; 20', 'Un nombre premier, dans A :<br>2 ; 3, donc [[⟦2|5⟧]] = 0,4', 'Un nombre premier, dans B :<br>5, donc [[⟦1|4⟧]] = 0,25', 'L’urne [[A]] est plus avantageuse.', 'Je compare des [[probabilités]], pas des nombres de boules.']],
   check: [['Une urne contient les boules 1 ; 4 ; 9 ; 11 ; 23. Quelle est la probabilité d’obtenir un nombre premier ?', ['⟦2|5⟧', '⟦3|5⟧', '⟦4|5⟧', '⟦1|5⟧'], 'Seuls 11 et 23 sont premiers. 1 n’a qu’un diviseur et 9 = 3 × 3.'],
-    ['Urne A : 2 boules gagnantes sur 5. Urne B : 6 sur 15. On ajoute une boule gagnante dans chaque urne. Quelles phrases sont vraies ?', ['Avant, les urnes se valent', 'Après, il vaut mieux choisir A', 'Avant, il vaut mieux choisir B', 'Après, les urnes se valent'], 'Avant : ⟦2|5⟧ = ⟦6|15⟧. Après : 3 ÷ 6 = 0,5 et 7 ÷ 16 ≈ 0,44.', [0, 1]]]
+    ['Urne A : 2 boules gagnantes sur 5. Urne B : 6 sur 15. On ajoute une boule gagnante dans chaque urne. Quelles phrases sont vraies ?', ['Avant, les urnes se valent', 'Après, A est meilleure', 'Avant, B est meilleure', 'Après, les urnes se valent'], 'Avant : ⟦2|5⟧ = ⟦6|15⟧. Après : 3 ÷ 6 = 0,5 et 7 ÷ 16 ≈ 0,44.', [0, 1]]]
 }),
 ProbaLesson('pb19', '3e', 'Brevet : deux boîtes, un produit', 'tableau, vrai ou faux', {
   aim: 'Tu sauras résoudre un exercice de brevet avec un tableau à double entrée, et justifier une affirmation.',
