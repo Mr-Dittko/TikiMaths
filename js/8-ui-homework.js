@@ -66,6 +66,8 @@ UI.screens.hwAdd = function (w, from) {
 };
 
 // ---------- Professeur : classe, leçons, date, code ----------
+// Les écrans « leçons » et « date » servent aussi à « J'ai un contrôle » (UI._mk.exam, 8-ui-exam.js)
+UI.mkMax = M => (M.exam ? CONFIG.EXAM.LESSONS : CONFIG.HOMEWORK.LESSONS);
 UI.screens.hwGrade = function () {
   const h = UI.h, M = UI._mk; if (!M) return UI.go('teacher');
   UI.show(h('div', { class: 'lp' }, UI.hwTop('1. La classe', () => UI.go('teacher')), h('p', { text: 'Pour quelle classe ?' }),
@@ -75,10 +77,10 @@ UI.screens.hwGrade = function () {
 UI.hwLessons = (id, g) => Chapters.seriesLessons(id).filter(L => Chapters.minGrade(L) <= g && Homework.can(`${id}:${L.id}`));
 UI.screens.hwPick = function () {
   const h = UI.h, M = UI._mk; if (!M) return UI.go('teacher');
-  const n = M.ks.length, ids = CHAPTER_ORDER.filter(id => UI.hwLessons(id, M.g).length), help = h('p', { text: `Classe de ${CONFIG.GRADE_LABELS[M.g - 1]} : ouvre un chapitre, puis coche ses leçons (${CONFIG.HOMEWORK.LESSONS} au maximum).` });
-  UI.show(h('div', { class: 'lp' }, UI.hwTop('2. Les leçons', () => UI.go('hwGrade')), help,
+  const n = M.ks.length, ids = CHAPTER_ORDER.filter(id => UI.hwLessons(id, M.g).length), help = h('p', { text: M.exam ? `Ouvre un chapitre, puis coche les leçons de ton contrôle (${UI.mkMax(M)} au maximum).` : `Classe de ${CONFIG.GRADE_LABELS[M.g - 1]} : ouvre un chapitre, puis coche ses leçons (${CONFIG.HOMEWORK.LESSONS} au maximum).` });
+  UI.show(h('div', { class: 'lp' }, UI.hwTop(M.exam ? '1. Mes leçons' : '2. Les leçons', () => UI.go(!M.exam ? 'hwGrade' : Exam.cur() ? 'exam' : 'train')), help,
     h('div', { class: 'list tight two' }, ids.map(id => { const k = M.ks.filter(x => x.startsWith(id + ':')).length; return h('button', { class: 'choice serow' + (k ? ' selected' : ''), text: CHAPTERS[id].title + (k ? ` (${k})` : ''), onclick: () => UI.go('hwLessons', id) }); })),
-    n ? h('ul', { class: 'dres' }, M.ks.map(k => h('li', { class: 'ok' }, h('strong', { text: UI.hwLesson(k).title })))) : null,
+    n && !M.exam ? h('ul', { class: 'dres' }, M.ks.map(k => h('li', { class: 'ok' }, h('strong', { text: UI.hwLesson(k).title })))) : null,
     h('button', { class: 'btn big', disabled: !n, text: n ? `Suivant (${UI.hwPlural(n)})` : 'Choisis au moins une leçon', onclick: () => UI.go('hwDate') })));
   if (!UI.fits()) document.querySelector('.lp').className += ' dense';
   if (n) UI.squeeze([help]);   // la consigne s'efface quand des leçons sont déjà cochées et que la place manque
@@ -91,17 +93,17 @@ UI.screens.hwLessons = function (id) {
     levels.length ? h('div', { class: 'seg-row', role: 'group', 'aria-label': 'Classes' }, levels.map(x => h('button', { class: 'choice' + (x === tab ? ' selected' : ''), 'aria-pressed': String(x === tab), text: x, onclick: () => { M.tab[id] = x; again(); } }))) : null,
     h('div', { class: 'list tight' + (list.length > 7 ? ' two' : '') }, list.map(L => { const k = key(L), on = M.ks.includes(k);
       return h('button', { class: 'choice serow' + (on ? ' selected' : ''), 'aria-pressed': String(on), text: (on ? '☑ ' : '☐ ') + L.title, onclick: () => {
-        if (on) M.ks = M.ks.filter(x => x !== k); else if (M.ks.length >= CONFIG.HOMEWORK.LESSONS) return UI.toast(`${CONFIG.HOMEWORK.LESSONS} leçons au maximum`); else M.ks.push(k); again(); } }); })),
-    h('button', { class: 'btn big', text: `Valider (${M.ks.length} sur ${CONFIG.HOMEWORK.LESSONS})`, onclick: () => UI.go('hwPick') })));
+        if (on) M.ks = M.ks.filter(x => x !== k); else if (M.ks.length >= UI.mkMax(M)) return UI.toast(`${UI.mkMax(M)} leçons au maximum`); else M.ks.push(k); again(); } }); })),
+    h('button', { class: 'btn big', text: `Valider (${M.ks.length} sur ${UI.mkMax(M)})`, onclick: () => UI.go('hwPick') })));
 };
 UI.screens.hwDate = function () {
   const h = UI.h, M = UI._mk; if (!M || !M.ks.length) return UI.go('teacher');
-  const today = Progress.dayKey(Date.now()), max = Daily.addDays(today, CONFIG.HOMEWORK.AHEAD), days = Array.from({ length: 7 }, (_, i) => Daily.addDays(today, i + 1)).filter(d => new Date(d + 'T12:00').getDay() !== 0);
-  const pick = d => { M.due = d; UI.go('hwDone'); }, msg = h('p', { class: 'msg ko', role: 'status' }), inp = h('input', { class: 'hwin', type: 'date', min: today, max, 'aria-label': 'Autre date' });
-  UI.show(h('div', { class: 'lp hwt' }, UI.hwTop('3. La date', () => UI.go('hwPick')), h('p', { text: 'Le travail est à faire pour :' }),
-    h('div', { class: 'list tight two' }, days.map(d => { const t = Homework.date(d); return h('button', { class: 'choice serow', text: t[0].toUpperCase() + t.slice(1), onclick: () => pick(d) }); })),
+  const today = Progress.dayKey(Date.now()), min = M.exam ? Daily.addDays(today, 1) : today, max = Daily.addDays(today, M.exam ? CONFIG.EXAM.AHEAD : CONFIG.HOMEWORK.AHEAD), days = Array.from({ length: 7 }, (_, i) => Daily.addDays(today, i + 1)).filter(d => new Date(d + 'T12:00').getDay() !== 0);
+  const pick = d => { M.due = d; if (!M.exam) UI.go('hwDone'); else if (Exam.set(M.ks, d)) UI.go('exam'); }, msg = h('p', { class: 'msg ko', role: 'status' }), inp = h('input', { class: 'hwin', type: 'date', min, max, 'aria-label': 'Autre date' });
+  UI.show(h('div', { class: 'lp hwt' }, UI.hwTop(M.exam ? '2. La date' : '3. La date', () => UI.go('hwPick')), h('p', { text: M.exam ? 'Le contrôle est :' : 'Le travail est à faire pour :' }),
+    h('div', { class: 'list tight two' }, days.map(d => { const t = Homework.date(d); return h('button', { class: 'choice serow' + (M.exam && M.due === d ? ' selected' : ''), text: t[0].toUpperCase() + t.slice(1), onclick: () => pick(d) }); })),
     h('p', { text: 'Ou une autre date :' }), inp,
-    h('button', { class: 'btn', text: 'Choisir cette date', onclick: () => { const d = inp.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) msg.textContent = 'Choisis une date.'; else if (d < today || d > max) msg.textContent = `Choisis une date avant le ${Homework.date(max)}.`; else pick(d); } }), msg));
+    h('button', { class: 'btn', text: 'Choisir cette date', onclick: () => { const d = inp.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) msg.textContent = 'Choisis une date.'; else if (d < min || d > max) msg.textContent = M.exam ? `Choisis une date entre demain et le ${Homework.date(max)}.` : `Choisis une date avant le ${Homework.date(max)}.`; else pick(d); } }), msg));
 };
 UI.hwText = w => `Travail TikiMaths (${CONFIG.GRADE_LABELS[w.g - 1]}), pour le ${Homework.date(w.due)} :\n${w.ks.map(k => { const L = UI.hwLesson(k); return `• ${L.title} (${L.chap})`; }).join('\n')}\n\nLien : ${Homework.link(w)}\n\nApp déjà installée ? Réglages, puis « Travail de la classe ». Code : ${Homework.encode(w)}`;
 UI.screens.hwDone = function () {

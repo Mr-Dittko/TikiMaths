@@ -59,7 +59,7 @@ UI.screens.train = function () {
   const head = h('h2', { text: 'Une compétence' }), list = h('div', { class: 'list sk' }, cards);
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: 'Réviser' }), UI.gear(), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),
-    h('button', { class: 'btn big', text: '🎲 Série mélangée', onclick: () => UI.launch({}) }),
+    h('div', { class: 'row trainrow' }, h('button', { class: 'btn', text: '🎲 Série mélangée', onclick: () => UI.launch({}) }), h('button', { class: 'btn alt', text: Exam.cur() ? '📝 Mon contrôle' : '📝 J’ai un contrôle', onclick: () => (Exam.cur() ? UI.go('exam') : UI.examMake()) })),
     head,
     list,
     h('div', { class: 'row' },

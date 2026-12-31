@@ -11,8 +11,9 @@ function createDefaultState() {
     catStats: Object.fromEntries(Object.keys(SKILLS).map(k => [k, { ok: 0, total: 0, recent: [] }])),          // par compétence : { ok, total, recent: [0|1…] } (maîtrise = fenêtre glissante)
     sessions: [],          // séries terminées : { t, cat, grade, ok, total, sec }
     days: { streak: 0, best: 0, last: '', done: [] },      // série de jours consécutifs ; last = 'AAAA-MM-JJ' (heure locale) ; done = jours travaillés (v14)
-    daily: { day: '', step: 0, ks: [], next: null, from: 0, open: '', res: {} },   // « Mes 5 minutes » : séance du jour (v14, voir 5-engine-daily.js)
+    daily: { day: '', step: 0, ks: [], next: null, from: 0, open: '', res: {}, mode: '' },   // « Mes 5 minutes » : séance du jour (v14, voir 5-engine-daily.js)
     reviews: {},           // révision espacée : { 'chapitre:leçon': { b: palier, d: prochain jour } } (v14)
+    exam: null,            // « J'ai un contrôle » : { ks, due, log } (v21, voir 5-engine-exam.js)
     homework: { list: [], seen: [] },   // « Travail de la classe » (v15, voir 5-engine-homework.js)
     brevet: { skip: [], clock: true, evals: [], cur: null, miss: {}, themes: {}, pb: {}, blanc: { cur: null, evals: [] } },   // mode Brevet (v17 à v20, voir 5-engine-brevet.js)
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
@@ -92,7 +93,13 @@ const Storage = {
     const keys = v => (Array.isArray(v) ? v : []).filter(known), open = known(o.open) ? o.open : '', N = o.next && typeof o.next === 'object' ? o.next : null;
     const next = !N ? null : N.t === 'lesson' && known(N.k) ? { t: 'lesson', k: N.k } : N.t === 'serie' && keys(N.ks).length ? { t: 'serie', ks: keys(N.ks) } : null;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.day) || ![0, 1, 2].includes(o.step) || (o.step === 1 && !next)) return { ...blank, open };
-    return { day: o.day, step: o.step, ks: keys(o.ks), next, from: Number.isInteger(o.from) && o.from > 0 ? o.from : 0, open, res: Object.fromEntries(Object.entries(o.res && typeof o.res === 'object' ? o.res : {}).filter(([k]) => known(k)).map(([k, v]) => [k, !!v])) };
+    return { day: o.day, step: o.step, ks: keys(o.ks), next, from: Number.isInteger(o.from) && o.from > 0 ? o.from : 0, open, res: Object.fromEntries(Object.entries(o.res && typeof o.res === 'object' ? o.res : {}).filter(([k]) => known(k)).map(([k, v]) => [k, !!v])), mode: ['exam', 'eve'].includes(o.mode) ? o.mode : '' };
+  },
+  // v21 : contrôle préparé par l'élève
+  _migrateExam(raw) {
+    const o = raw && typeof raw === 'object' ? raw : {}, known = k => { const [id, lid] = String(k).split(':'); return !!(CHAPTERS[id] && CHAPTERS[id].course.some(l => l.id === lid)); }, day = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(new Date(d + 'T12:00').getTime());
+    const ks = [...new Set((Array.isArray(o.ks) ? o.ks : []).filter(known))].slice(0, CONFIG.EXAM.LESSONS), log = o.log && typeof o.log === 'object' ? o.log : {};
+    return !ks.length || !day(o.due) ? null : { ks, due: o.due, log: Object.fromEntries(ks.filter(k => log[k] && Number.isInteger(log[k].n) && log[k].n > 0 && day(log[k].d)).map(k => [k, { n: log[k].n, ok: !!log[k].ok, d: log[k].d }])) };
   },
 
   // v15 : travaux de la classe
@@ -182,7 +189,7 @@ const Storage = {
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
     const dayOf = t => { const x = new Date(t), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };   // v14 : jours travaillés (anciennes sauvegardes : retrouvés dans les séries)
     merged.days.done = [...new Set((Array.isArray(d.done) ? d.done : [...merged.sessions.map(x => dayOf(x.t)), merged.days.last]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(-CONFIG.DAILY.KEEP_DAYS);
-    merged.reviews = Storage._migrateReviews(merged.reviews); merged.daily = Storage._migrateDaily(merged.daily); merged.homework = Storage._migrateHomework(merged.homework); merged.brevet = Storage._migrateBrevet(merged.brevet);
+    merged.reviews = Storage._migrateReviews(merged.reviews); merged.daily = Storage._migrateDaily(merged.daily); merged.homework = Storage._migrateHomework(merged.homework); merged.exam = Storage._migrateExam(merged.exam); merged.brevet = Storage._migrateBrevet(merged.brevet);
     return merged;
   },
 

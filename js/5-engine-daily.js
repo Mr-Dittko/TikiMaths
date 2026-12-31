@@ -2,7 +2,7 @@
    Une séance = quelques questions sur d'anciennes leçons, puis un morceau de leçon ou une courte série.
    Matière : les leçons déjà vues en classe (CONFIG.DAILY.SEEN) et celles terminées dans l'app. Jamais une leçon nouvelle pour la classe.
    state.reviews : { 'eq:e7': { b: palier, d: 'AAAA-MM-JJ' } } (d = prochain jour de révision).
-   state.daily : { day, step (0 = réviser, 1 = 2e partie, 2 = fini), ks, next, from, open, res }. ===== */
+   state.daily : { day, step (0 = réviser, 1 = 2e partie, 2 = fini), ks, next, from, open, res, mode ('' = ordinaire, 'exam' = contrôle à préparer, 'eve' = veille du contrôle : 5-engine-exam.js) }. ===== */
 const Daily = {
   addDays(key, n) { const [y, m, d] = key.split('-').map(Number); return Progress.dayKey(new Date(y, m - 1, d + n, 12).getTime()); },
   lesson(k) { const [id, lid] = String(k).split(':'), c = CHAPTERS[id], L = c && c.course.find(l => l.id === lid); return L ? { k, id, lid, L } : null; },
@@ -27,19 +27,29 @@ const Daily = {
     }
     return out;
   },
-  questions(ks) { return ks.flatMap(k => { const x = this.lesson(k); return x ? Chapters.series(x.id, [x.lid], CONFIG.DAILY.PER_LESSON).map(q => ({ ...q, les: k })) : []; }); },
+  questions(ks, n = CONFIG.DAILY.PER_LESSON) { return ks.flatMap(k => { const x = this.lesson(k); return x ? Chapters.series(x.id, [x.lid], n).map(q => ({ ...q, les: k })) : []; }); },
 
   // Séance du jour (créée au premier appel de la journée) ; une leçon commencée la veille est gardée
   today(now = Date.now()) {
+    Exam.refresh(now);
     const day = Progress.dayKey(now), D = state.daily;
     if (D.day === day) return D;
     const open = D.open && this.lesson(D.open) && !this.done(D.open) ? D.open : '';
-    return (state.daily = { day, step: 0, ks: this.pick(CONFIG.DAILY.LESSONS, day, [], true), next: null, from: 0, open, res: {} });
+    return this._new(day, open, now);
   },
+  // Séance neuve : leçons du contrôle s'il y en a un (la veille : toutes), complétées s'il a très peu de leçons
+  _new(day, open, now) {
+    const E = Exam.live(now), eve = !!E && E.left === 1, ks = !E ? [] : eve ? [...E.ks] : Exam.pick(CONFIG.EXAM.PER_DAY, now), n = CONFIG.DAILY.LESSONS - ks.length;
+    if (!eve && n > 0) ks.push(...this.pick(n, day, E ? E.ks : [], true));
+    return (state.daily = { day, step: 0, ks, next: null, from: 0, open, res: {}, mode: eve ? 'eve' : E ? 'exam' : '' });
+  },
+  // « Encore une séance » : seulement pour préparer un contrôle
+  again(now = Date.now()) { if (!Exam.live(now)) return false; this._new(Progress.dayKey(now), this.today(now).open, now); Storage.save(); return true; },
   // Lance les questions de l'étape en cours ; false = pas de questions (rien à réviser)
   start(now) {
-    const D = this.today(now), ks = D.step === 0 ? D.ks : D.next && D.next.t === 'serie' ? D.next.ks : [], qs = this.questions(ks);
+    const D = this.today(now), ks = D.step === 0 ? D.ks : D.next && D.next.t === 'serie' ? D.next.ks : [], eve = D.step === 0 && D.mode === 'eve', qs = this.questions(ks, eve ? Math.ceil(CONFIG.EXAM.EVE_MIN / ks.length) : undefined);
     if (!qs.length) return false;
+    if (eve) for (let i = qs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [qs[i], qs[j]] = [qs[j], qs[i]]; }   // série mélangée
     Session.start({ questions: qs, mode: 'daily' }); Session.counted = false;
     return true;
   },
@@ -59,16 +69,17 @@ const Daily = {
     Session.counted = true;
     const D = this.today(now), res = {};
     for (const x of Session.q) res[x.question.les] = res[x.question.les] !== false && x.ok;
-    for (const [k, ok] of Object.entries(res)) { if (!(k in D.res)) { this.grade(k, ok, D.day); D.res[k] = ok; } }   // un second passage le même jour est un entraînement
+    for (const [k, ok] of Object.entries(res)) { if (!(k in D.res)) { this.grade(k, ok, D.day); Exam.mark(k, ok, D.day); D.res[k] = ok; } }   // un second passage le même jour est un entraînement
     if (D.step === 0) this.advance(now); else this.finish(now);
     Storage.save();
   },
   // 2e partie : leçon déjà commencée, sinon leçon ratée à relire (ou à refaire si elle est déjà faite), sinon deux autres leçons
   advance(now = Date.now()) {
-    const D = this.today(now), ko = Object.keys(D.res).filter(k => !D.res[k]), todo = (D.open && !this.done(D.open) ? D.open : '') || ko.find(k => !this.done(k)) || '';
-    const others = this.pick(CONFIG.DAILY.LESSONS, D.day, Object.keys(D.res));
+    const D = this.today(now), E = D.mode ? Exam.live(now) : null, ko = Object.keys(D.res).filter(k => !D.res[k]).slice(0, E ? CONFIG.EXAM.PER_DAY : undefined), todo = (D.open && !this.done(D.open) && (!E || E.ks.includes(D.open)) ? D.open : '') || ko.find(k => !this.done(k)) || '';
+    const did = Object.keys(D.res), others = E ? (D.mode === 'eve' ? [] : Exam.pick(CONFIG.DAILY.LESSONS, now, did)) : this.pick(CONFIG.DAILY.LESSONS, D.day, did);
+    if (E && D.mode !== 'eve' && others.length < CONFIG.DAILY.LESSONS) others.push(...this.pick(CONFIG.DAILY.LESSONS - others.length, D.day, [...did, ...E.ks]));
     D.step = 1;
-    D.next = todo ? { t: 'lesson', k: todo } : ko.length ? { t: 'serie', ks: ko } : others.length ? { t: 'serie', ks: others } : this._own();
+    D.next = todo ? { t: 'lesson', k: todo } : ko.length ? { t: 'serie', ks: ko } : others.length ? { t: 'serie', ks: others } : E ? null : this._own();
     if (D.next && D.next.t === 'lesson') { const x = this.lesson(D.next.k); D.open = D.next.k; D.from = Chapters.pos(x.id, x.lid).at; }
     if (!D.next) this.finish(now);
     Storage.save();

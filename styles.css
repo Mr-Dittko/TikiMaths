@@ -139,3 +139,4 @@ textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.
 .pbextra .scr { margin:0; } .pbextra .scr .sl { padding:3px 8px; }
 .bblines { padding:8px 12px; margin:8px 0; } .bbline { width:100%; box-sizing:border-box; display:flex; align-items:baseline; gap:4px; padding:3px 0; } .bbline > :first-child { flex:1; }
 .choice.bbcheck { text-align:left; }
+.dres li[hidden], .dsum[hidden] { display:none; } .trainrow .btn { padding-left:4px; padding-right:4px; }
