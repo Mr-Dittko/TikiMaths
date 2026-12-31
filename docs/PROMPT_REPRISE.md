@@ -1,14 +1,14 @@
 # Message pour reprendre dans une nouvelle discussion
 
-À jour le 31/12/2026 (build 176). Copier le texte sous la ligne. Pour un autre chapitre, changer le nom, les classes et la partie « Pour ce chapitre ».
+À jour le 31/12/2026 (build 177). Copier le texte sous la ligne. Pour un autre chapitre, changer le nom, les classes et la partie « Pour ce chapitre ».
 
 ---
 
-On continue TikiMaths : chapitre « Symétries et transformations » (6e à 3e, code sym). Point de départ : build 176, sur main. Le lot 1 (6e, sy1 à sy5) est en ligne.
+On continue TikiMaths : chapitre « Symétries et transformations » (6e à 3e, code sym). Point de départ : build 177, sur main. Les lots 1 et 2 (6e et 5e, sy1 à sy10) sont en ligne.
 
-Lis d'abord CLAUDE.md, puis docs/ETAT_DU_PROJET.md (début, § 0, 0 bis, 4 et 5), docs/REGLES_CONTENU.md, docs/contenu/symetries_transformations_decoupage.md (validé) et docs/contenu/symetries_transformations_lot1.md. Ne lis pas docs/HISTORIQUE.md en entier : cherche dedans si besoin.
+Lis d'abord CLAUDE.md, puis docs/ETAT_DU_PROJET.md (début, § 0, 0 bis, 4 et 5), docs/REGLES_CONTENU.md, docs/contenu/symetries_transformations_decoupage.md (validé) et docs/contenu/symetries_transformations_lot2.md. Ne lis pas docs/HISTORIQUE.md en entier : cherche dedans si besoin.
 
-À faire maintenant : le lot 2 (5e, sy6 à sy10, demi-tour, jeu « Trouve le centre », évaluation de 5e). Aucune leçon du chapitre n'a été vue en classe.
+À faire maintenant : le lot 3 (4e, sy11 à sy14, translation, jeu « Glisse le motif », évaluation de 4e). Aucune leçon du chapitre n'a été vue en classe.
 
 Tu écris tout toi-même, sans Gemini, un lot à la fois.
 - Varie les exemples, les nombres et les dessins d'une leçon à l'autre.

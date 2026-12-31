@@ -25,3 +25,27 @@ UI.screens.manipSymMirror = function (id, idx) {
   };
   draw();
 };
+
+/* « Trouve le centre » (5e) : toucher le centre du demi-tour. Une erreur montre la figure obtenue autour du point touché. Règles et figures : CenterGames, 2-sym-games.js */
+UI.screens.manipSymCenter = function (id, idx) {
+  const h = UI.h, G = CenterGames, C = CONFIG.SYM_CENTER, N = C.SIZE, game = UI.fracGame(id, idx), T = s => SymKit.tie(s), R = G.rounds(), all = G.spots(), eq = (p, q) => !!p && !!q && p[0] === q[0] && p[1] === q[1];
+  let won = 0, on = null, msg = '', bad = 0, help = false, done = false;
+  const next = () => { if (won + 1 >= R.length) return game.win('Tu sais trouver le centre d’un demi-tour\u00a0!'); won++; bad = 0; on = null; msg = ''; help = done = false; draw(); };
+  const tap = p => { if (done) return; const r = G.check(R[won], p); on = p; msg = r.why; if (r.ok) { done = true; help = false; } else bad++; draw(); };
+  const draw = () => {
+    const t = R[won], rd = v => Math.round(v * 100) / 100, at = ([x, y]) => [rd(x * 10 + 5), rd((N - 1 - y) * 10 + 5)], line = (l, z) => 'M' + l.map(p => at(p).join(' ')).join('L') + (z ? 'z' : ''), O = on || t.O, [cx, cy] = at(O);
+    const back = Array.from({ length: N }, (_, i) => `M${i * 10 + 5} 5V${N * 10 - 5}M5 ${i * 10 + 5}H${N * 10 - 5}`).join('');
+    const svg = h('div', { class: 'gridsvg mirror', 'aria-hidden': 'true', html: `<svg viewBox="0 0 ${N * 10} ${N * 10}"><path class="g0" d="${back}"/><path class="gfa" d="${line(t.A, true)}"/>${t.B ? `<path class="gfb" d="${line(t.B, true)}"/>` : ''}${on ? `<path class="gghost" style="transform-origin:${cx}px ${cy}px" d="${line(t.A.map(p => SymKit.half(O, p)), true)}"/>` : ''}${help || done ? `<path class="g2" d="${line(G.link(t))}"/>` : ''}</svg>` });
+    const cells = Array.from({ length: N }, (_, r) => N - 1 - r).flatMap(y => all.filter(p => p[1] === y)).map(p => h('button', { class: 'dot' + (eq(p, on) ? (done ? ' good' : ' bad') : ''), disabled: done, 'aria-label': `Point colonne ${p[0] + 1}, ligne ${p[1] + 1}`, onclick: () => tap(p) }));
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manche ${won + 1} / ${R.length}` }),
+      h('p', { class: 'prompt', html: T(t.B ? 'Un demi-tour amène une figure sur l’autre. Touche le <strong>centre</strong> de ce demi-tour.' : 'Touche le <strong>centre de symétrie</strong> de la figure.') }),
+      h('div', { class: 'gridgame', style: { gridTemplateColumns: `repeat(${N}, 1fr)` } }, svg, ...cells),
+      msg ? h('p', { class: 'msg ko', role: 'status', text: T('❌ ' + msg) }) : null,
+      help ? h('p', { class: 'msg', role: 'status', text: 'Le trait relie deux sommets qui s’échangent. Le centre est son milieu.' }) : null,
+      done ? h('p', { class: 'msg ok', role: 'status', text: '✅ C’est le centre. Il est au milieu de deux sommets qui s’échangent.' }) : null,
+      done ? h('button', { class: 'btn big', text: won + 1 >= R.length ? 'Terminer' : 'Manche suivante', onclick: next }) : null,
+      !done && bad >= C.TRIES && !help ? h('button', { class: 'btn alt', text: 'Aide', onclick: () => { help = true; on = null; msg = ''; draw(); } }) : null));
+  };
+  draw();
+};

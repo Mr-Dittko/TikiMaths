@@ -1,4 +1,4 @@
-/* ===== 2 · DATA JEU « LE MIROIR » (6e) : compléter une figure par symétrie, sommet par sommet. Aucun DOM ; réglages : CONFIG.SYM_GAMES =====
+/* ===== 2 · DATA JEUX DES SYMÉTRIES : « Le miroir » (6e), puis « Trouve le centre » (5e), plus bas. Le miroir : compléter une figure par symétrie, sommet par sommet. Aucun DOM ; réglages : CONFIG.SYM_GAMES =====
    Points du quadrillage : 0 à 6 dans les deux sens. `half` = moitié de la figure, d'un point de l'axe à l'autre ; `plus` = détails ajoutés quand la figure est finie.
    Axe vertical x = 3 (moitié à gauche), ou axe en diagonale y = x (moitié en dessous). Un tirage peut retourner le tout. */
 const MirrorGames = {
@@ -29,5 +29,38 @@ const MirrorGames = {
     if (side === 0) return { ok, why: 'Ce point est sur l’axe. Traverse l’axe.' }; if (side === SymKit.side(t.axis, p)) return { ok, why: 'Ce point est du même côté de l’axe. Traverse l’axe.' };
     if (obl) return { ok, why: `Compte ${n} carreau${s ? 'x' : ''} jusqu’à l’axe, tourne à angle droit, puis compte encore ${n}.` };
     return { ok, why: on[1] !== p[1] ? 'Reste sur la même ligne que le point orange.' : `Le point orange est à ${n} carreau${s ? 'x' : ''} de l’axe. Compte autant de l’autre côté.` };
+  }
+};
+
+/* « Trouve le centre » (5e) : un demi-tour amène une figure sur l'autre ; toucher le point autour duquel elle a tourné. Réglages : CONFIG.SYM_CENTER.
+   Le centre est toujours un point du quadrillage. `touche` : le centre est un sommet commun ; `seule` : une seule figure, on cherche son centre de symétrie. */
+const CenterGames = {
+  FIGS: {
+    tri: [[[0, 0], [2, 0], [0, 1]], [[0, 0], [1, 2], [2, 0]], [[0, 0], [0, 2], [1, 2]], [[0, 0], [2, 1], [1, 2]]],
+    quad: [[[0, 0], [2, 0], [2, 1], [1, 2]], [[0, 0], [0, 2], [1, 3], [2, 0]], [[0, 1], [1, 3], [2, 1], [1, 0]], [[0, 0], [0, 2], [2, 2], [1, 0]]],
+    dessin: [[[0, 0], [0, 3], [2, 3], [2, 2], [1, 2], [1, 0]], [[0, 0], [0, 2], [1, 3], [2, 2], [2, 0]], [[0, 0], [1, 1], [0, 2], [0, 3], [2, 3], [2, 0]], [[1, 0], [1, 1], [0, 1], [1, 3], [2, 1], [2, 0]], [[0, 0], [0, 2], [1, 1], [2, 2], [2, 0]]],
+    touche: [[[0, 0], [2, 1], [1, 2]], [[0, 0], [0, 3], [2, 2]], [[0, 0], [2, 0], [2, 1], [1, 2]], [[0, 0], [0, 2], [2, 2], [1, 0]], [[0, 0], [0, 3], [2, 3], [2, 2], [1, 2], [1, 0]]]
+  },
+  // Toutes les places possibles d'une figure et de son centre, puis un tirage : il y en a toujours une
+  _place(set, F) {
+    const K = SymKit, N = CONFIG.SYM_CENTER.SIZE - 1, b = K.box(F), L = [], ok = l => l.every(p => p.every(v => v >= 0 && v <= N));
+    for (let x = 0; x <= N - b[2]; x++) for (let y = 0; y <= N - b[3]; y++) for (const O of (set === 'touche' ? F.filter(p => (p[0] === b[0] || p[0] === b[2]) && (p[1] === b[1] || p[1] === b[3])).map(p => [p[0] + x, p[1] + y]) : this.spots())) {
+      const A = K.move(F, x, y), B = A.map(p => K.half(O, p)); if (ok(B) && (set === 'touche' || K.apart(A, B))) L.push({ A, B, O });
+    }
+    return LitKit._p(L);
+  },
+  rounds() {
+    const used = []; return CONFIG.SYM_CENTER.ROUNDS.map(set => {
+      if (set === 'seule') { let A = LitKit._p(SymKit.GRIDC); if (Math.random() < 0.5) A = A.map(([x, y]) => [6 - x, y]); const up = LitKit._int(0, 2); A = SymKit.move(A, 0, up); let O = [3, 2 + up]; if (Math.random() < 0.5) { A = A.map(([x, y]) => [y, x]); O = [O[1], O[0]]; } return { set, A, B: null, O }; }
+      const i = LitKit._p(this.FIGS[set].map((_, i) => i).filter(i => !used.includes(set + i))); used.push(set + i); let F = this.FIGS[set][i]; if (Math.random() < 0.5) F = F.map(([x, y]) => [-x, y]); if (Math.random() < 0.5) F = F.map(([x, y]) => [x, -y]); if (Math.random() < 0.5) F = F.map(([x, y]) => [y, x]); const b = SymKit.box(F);
+      return { set, ...this._place(set, SymKit.move(F, -b[0], -b[1])) };
+    });
+  },
+  spots() { const n = CONFIG.SYM_CENTER.SIZE; return Array.from({ length: n * n }, (_, i) => [i % n, Math.floor(i / n)]); },
+  // Deux sommets qui s'échangent, le plus loin possible du centre
+  link(t) { const d = p => Math.hypot(p[0] - t.O[0], p[1] - t.O[1]), p = t.A.reduce((a, b) => (d(b) > d(a) ? b : a)); return [p, SymKit.half(t.O, p)]; },
+  check(t, p) {
+    const ok = p[0] === t.O[0] && p[1] === t.O[1], out = t.A.some(q => SymKit.half(p, q).some(v => v < 0 || v >= CONFIG.SYM_CENTER.SIZE));
+    return { ok, why: ok ? '' : out ? 'Autour de ce point, le demi-tour fait sortir la figure du quadrillage.' : `Autour de ce point, le demi-tour donne la figure en pointillé. ${t.B ? 'Elle devrait être sur l’autre figure.' : 'Elle devrait être sur la figure de départ.'}` };
   }
 };

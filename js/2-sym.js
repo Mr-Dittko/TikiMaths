@@ -23,7 +23,7 @@ const SymKit = {
 
   // ---------- figures (format `geo` d'AireKit) ----------
   /* Un ou plusieurs dessins côte à côte sur quadrillage. o = { panels, s (côté d'un carreau), gap, alt, info }
-     dessin = { w, h, grid, axis, name (nom de l'axe), polys: [[points, classe]], segs: [[P, Q, classe]], dots: [[P, nom, [dx, dy]]], texts: [[P, texte, classe]], line: [P, angle, longueur], under } */
+     dessin = { w, h, grid, axis, name (nom de l'axe), polys: [[points, classe]], segs: [[P, Q, classe]], dots: [[P, nom, [dx, dy]]], centers: [[P, nom, [dx, dy]]], texts: [[P, texte, classe]], line: [P, angle, longueur], under } */
   sheet(o) {   // si un nom dépasse en haut, on descend tout ; en bas, on agrandit le cadre
     const wide = e => 5 * String(e.t).length + 1, raise = g => { const T = g.geo.els.filter(e => e.t), n = T.find(e => e.c === 'gaxn'); if (n && T.some(e => e !== n && Math.abs(e.x - n.x) < wide(e) + wide(n) && Math.abs(e.y - n.y) < 13)) n.y -= 14; return g; };   // nom de l'axe trop près d'un point : plus haut
     const f = raise(this._sheet(o, 0)), up = Math.ceil(Math.max(0, ...f.geo.els.filter(e => e.t).map(e => 14 - e.y))), g = up ? raise(this._sheet(o, up)) : f; g.geo.H = Math.ceil(Math.max(g.geo.H, ...g.geo.els.filter(e => e.t).map(e => e.y + 6))); return g;
@@ -41,7 +41,8 @@ const SymKit = {
         if (k === 'v') { a = [c, -e]; b = [c, p.h + e]; } else if (k === 'h') { a = [-e, c]; b = [p.w + e, c]; }
         else if (k === 'd') { const lo = Math.max(0, -c), hi = Math.min(p.w, p.h - c); a = [lo - e, lo - e + c]; b = [hi + e, hi + e + c]; } else { const lo = Math.max(0, c - p.h), hi = Math.min(p.w, c); a = [hi + e, c - hi - e]; b = [lo - e, c - lo + e]; }
         line('gax', a, b); if (p.name) { const [x, y] = X(b); txt('gaxn', k === 'h' ? [x + 17, y + 5.5] : k === 'v' ? [x, y - 5] : [x + (k === 'd' ? 13 : -13), y - 2], p.name); } }
-      (p.dots || []).forEach(([P, n, off]) => { const [x, y] = X(P), z = 4.5; els.push({ c: 'gk', d: path([[x - z, y - z], [x + z, y + z]]) + path([[x - z, y + z], [x + z, y - z]]) }); if (n) { const [dx, dy] = off || [-10, -6]; txt('gv', [x + dx, y + dy + 1], n); } });
+      (p.dots || []).forEach(([P, n, off]) => { const [x, y] = X(P), z = 4.5; els.push({ c: 'gk', d: path([[x - z, y - z], [x + z, y + z]]) + path([[x - z, y + z], [x + z, y - z]]) }); if (n) { const [dx, dy] = off || [-10, -6]; txt(p.halo ? 'gv ghl' : 'gv', [x + dx, y + dy + 1], n); } });
+      (p.centers || []).forEach(([P, n, off]) => { const [x, y] = X(P).map(rd), [dx, dy] = off || [0, -9]; els.push({ c: 'gct', d: `M${rd(x - 3.6)} ${y}a3.6 3.6 0 1 1 7.2 0a3.6 3.6 0 1 1 -7.2 0z` }); if (n) txt('gcn', [x + dx, y + dy], n); });   // centre d'un demi-tour
       (p.texts || []).forEach(([P, t, c]) => { const [x, y] = X(P); txt(c || 'gv', [x, y + 5.5], t); });
       if (p.under) txt('gv', [x0 + p.w * s / 2, head + p.h * s + 20], p.under);
       bottom = Math.max(bottom, head + p.h * s + (p.under ? 26 : p.grid ? 0.25 * s + 4 : 4)); x0 += p.w * s + gap;
@@ -105,7 +106,7 @@ const SymKit = {
   // Quatre petits dessins numérotés, un seul est juste
   _four(a, w, h, s) {
     const { M, V } = this._pose(a, w, h, a.k === 'v' ? 2 : 1), K = this._mix(['yes', 'slide', 'turn', 'far']), i = K.indexOf('yes');
-    const f = this.sheet({ s, gap: 18, panels: K.map((k, j) => ({ ...this.pair(M, V[k], a, w, h), name: '', under: String(j + 1) })), alt: `Quatre dessins. Sur chacun, une droite ${this.AXE[a.k]} et deux figures. ${K.map((k, j) => `Dessin ${j + 1} : figure sur ${this.list(V[k])}.`).join(' ')} L’autre figure est toujours sur ${this.list(M)}.`, info: { M, L: K.map(k => V[k]), a } });
+    const f = this.sheet({ s, gap: 14, panels: K.map((k, j) => ({ ...this.pair(M, V[k], a, w, h), name: '', under: String(j + 1) })), alt: `Quatre dessins. Sur chacun, une droite ${this.AXE[a.k]} et deux figures. ${K.map((k, j) => `Dessin ${j + 1} : figure sur ${this.list(V[k])}.`).join(' ')} L’autre figure est toujours sur ${this.list(M)}.`, info: { M, L: K.map(k => V[k]), a } });
     return { ...LitKit._q('Sur quel dessin les deux figures sont-elles symétriques par rapport à la droite ?', `Dessin ${i + 1}`, [0, 1, 2, 3].filter(j => j !== i).map(j => `Dessin ${j + 1}`), `Sur le dessin ${i + 1}, les deux figures se superposent en pliant le long de la droite.`), figure: f };
   },
   c1() { return this._four({ k: 'v', c: 5 }, 10, 5, 6.2); },
@@ -274,7 +275,7 @@ const SymKit = {
   FALSE5: ['Le symétrique d’un cercle a un rayon deux fois plus grand.', 'Le symétrique d’une droite est un segment.', 'Un angle aigu a pour symétrique un angle obtus.', 'Le symétrique d’un segment est plus court que lui.', 'Plus une figure est loin de l’axe, plus son symétrique est grand.', 'Le symétrique d’un carré est un losange sans angle droit.', 'Un rectangle et son symétrique n’ont pas la même aire.'],
   e5() { const q = this._true(this.TRUE5, this.FALSE5); q.explain = 'La symétrie axiale conserve les longueurs et les angles.'; return q; },
 
-  tie(s) { return AngKit.tie(s).replace(/(symétrique|rapport|distance|triangle|point|segment|sommet|dessin|figure|l’angle|droite) (?=(?:de |à )?[([]?[A-Z(\d])/g, '$1\u00a0').replace(/ à (?=\(d\))/g, ' à\u00a0').replace(/ de (?=\(d\))/g, ' de\u00a0'); },
+  tie(s) { return AngKit.tie(s).replace(/(symétrique|rapport|distance|triangle|point|segment|sommet|dessin|figure|l’angle|droite|centre|milieu|motif|motifs) (?=(?:de |à )?[([]?[A-Z(\d])/g, '$1\u00a0').replace(/ à (?=\(d\))/g, ' à\u00a0').replace(/ (de|à) (?=\(d\)|O\b)/g, ' $1\u00a0'); },
   // Point d'entrée : espaces insécables et clé (deux questions de même clé ne se suivent pas)
   question(kind, o) {
     const q = { ...this[kind](o || {}) }, T = s => this.tie(s), ch = t => FoncKit.tight(T(t));

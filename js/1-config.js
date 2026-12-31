@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 176,
+  BUILD: 177,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -42,6 +42,8 @@ const CONFIG = {
     STICKS: ['yes', 'no', 'yes', 'no'], STICK_MIN: 3, STICK_MAX: 15, STICK_OK: 3, CORNERS: ['par', 'rec', 'los', 'car'], GRID_W: 7, GRID_H: 6, TWINS: ['sss', 'sas', 'asa', 'aaa', 'ssa'], ALIKE: 4 },   // « Trois baguettes » : but de chaque manche, longueurs, nombre minimal de bons et de mauvais choix (sur 10) ; « Le quatrième sommet » : but de chaque manche, points du quadrillage ; « Égaux ou pas ? » : un codage par manche ; « Trouve le semblable » : nombre de manches
   // « Le miroir » : points par côté du quadrillage, genre de figure à chaque manche (formes simples, puis dessins ; axe vertical, puis en diagonale), erreurs avant l'aide
   SYM_GAMES: { SIZE: 7, ROUNDS: ['forme1', 'forme2', 'dessin1', 'dessin2', 'oblique1', 'oblique2'], TRIES: 2 },
+  // « Trouve le centre » : points par côté, genre de figure à chaque manche (de deux triangles à une figure seule), erreurs avant l'aide
+  SYM_CENTER: { SIZE: 7, ROUNDS: ['tri', 'quad', 'dessin', 'dessin', 'touche', 'seule'], TRIES: 2 },
   DIV_GAMES: { MAX: 30, GOALS: [5, 8, 11], STARTS: [6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 28, 30], TRIES: 3, TRAIL: 6,
     HIDDEN: [{ by: [3], size: 3 }, { by: [9], size: 3 }, { by: [2, 3], size: 3 }, { by: [9], size: 4 }], HIDDEN_TRIES: 2,
     TREE: [{ size: 3, max: 80 }, { size: 4, max: 150 }, { size: 5, max: 200 }], TREE_PRIME: 13, TREE_TRIES: 2,

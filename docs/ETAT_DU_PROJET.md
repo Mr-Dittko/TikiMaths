@@ -1,8 +1,8 @@
 # État du projet TikiMaths — à lire en premier pour reprendre
 
-Dernière mise à jour : build 176 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
+Dernière mise à jour : build 177 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
 
-**16 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`, le dernier). **En cours : symétries et transformations (`sym`), lot 1 en ligne (6e, sy1 à sy5) ; lots 2 à 5 à venir, un accord du propriétaire avant chacun.**
+**16 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`, le dernier). **En cours : symétries et transformations (`sym`), lots 1 et 2 en ligne (6e et 5e, sy1 à sy10) ; lots 3 à 5 à venir, un accord du propriétaire avant chacun.**
 
 **Où trouver quoi (ne lire que l'utile, pour économiser les jetons)**
 - Commencer un chapitre : ce fichier, `docs/REGLES_CONTENU.md`, et un seul modèle de découpage, `docs/contenu/angles_triangles_quadrilateres_decoupage.md`.
@@ -141,7 +141,7 @@ Cours en leçons courtes (une idée par page, bouton Suivant, position mémoris�
   - **Leçons par étapes** (validé le 29/12/2026, build 137) : `COURSE_STEPS` et `BREVET` (`js/2-chapters.js`), `Chapters.courseTabs`. À partir de 6 leçons dans un onglet du cours (`CONFIG.COURSE_STEPS_FROM`, fiche mémo non comptée) : une tuile par étape ; sinon la liste. **Leçons de brevet toujours à part, en évidence (🎓).** Les noms d'étapes disent tout de suite ce qu'on fait et emploient « Théorème » et « Réciproque » (Pythagore, Thalès). **Nouvelle leçon = la placer dans son étape** (des tests le vérifient). Vérification : `outils/verif/etapes.js`.
   - **Leçon « somme des angles »** : faite (co13, build 138).
   - **Étapes suivantes** : ② travail de la classe (lot A fait, lot B à faire) ; ③ mode Contrôle ; ④ rappel choisi par l'élève et mode Vacances.
-- **Chapitre en cours** : symétries et transformations (17e chapitre, code `sym`). Découpage validé le 31/12/2026, aucune leçon vue en classe : `docs/contenu/symetries_transformations_decoupage.md` (22 leçons, 5 lots). Lot 1 (6e) en ligne : `docs/contenu/symetries_transformations_lot1.md`. Suite : lot 2 (5e, sy6 à sy10, jeu « Trouve le centre », évaluation de 5e), après accord.
+- **Chapitre en cours** : symétries et transformations (17e chapitre, code `sym`). Découpage validé le 31/12/2026, aucune leçon vue en classe : `docs/contenu/symetries_transformations_decoupage.md` (22 leçons, 5 lots). En ligne : lot 1 (6e) `docs/contenu/symetries_transformations_lot1.md`, lot 2 (5e) `docs/contenu/symetries_transformations_lot2.md`. Suite : lot 3 (4e, sy11 à sy14, jeu « Glisse le motif », évaluation de 4e), après accord.
 - **Audits** : reste le chapitre Pourcentages (`docs/PROMPT_AUDIT.md`) ; fractions, proportionnalité, relatifs et littéral sont faits.
 - **Leçons vues en classe** : à demander à la fin de chaque chapitre, pour `CONFIG.DAILY.SEEN`. Aucune en fonctions, statistiques, probabilités, aires, multiples et angles.
 - **Mode Brevet** (3e) : automatismes sans calculatrice (l'épreuve 2026 commence par 20 minutes, 6 points), puis problèmes mêlant les chapitres.
