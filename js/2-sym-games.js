@@ -1,4 +1,4 @@
-/* ===== 2 · DATA JEUX DES SYMÉTRIES : « Le miroir » (6e), puis « Trouve le centre » (5e), plus bas. Le miroir : compléter une figure par symétrie, sommet par sommet. Aucun DOM ; réglages : CONFIG.SYM_GAMES =====
+/* ===== 2 · DATA JEUX DES SYMÉTRIES : « Le miroir » (6e), puis « Trouve le centre » (5e) et « Glisse le motif » (4e), plus bas. Le miroir : compléter une figure par symétrie, sommet par sommet. Aucun DOM ; réglages : CONFIG.SYM_GAMES =====
    Points du quadrillage : 0 à 6 dans les deux sens. `half` = moitié de la figure, d'un point de l'axe à l'autre ; `plus` = détails ajoutés quand la figure est finie.
    Axe vertical x = 3 (moitié à gauche), ou axe en diagonale y = x (moitié en dessous). Un tirage peut retourner le tout. */
 const MirrorGames = {
@@ -62,5 +62,34 @@ const CenterGames = {
   check(t, p) {
     const ok = p[0] === t.O[0] && p[1] === t.O[1], out = t.A.some(q => SymKit.half(p, q).some(v => v < 0 || v >= CONFIG.SYM_CENTER.SIZE));
     return { ok, why: ok ? '' : out ? 'Autour de ce point, le demi-tour fait sortir la figure du quadrillage.' : `Autour de ce point, le demi-tour donne la figure en pointillé. ${t.B ? 'Elle devrait être sur l’autre figure.' : 'Elle devrait être sur la figure de départ.'}` };
+  }
+};
+
+/* « Glisse le motif » (4e) : déplacer un motif avec quatre flèches, en suivant la translation qui transforme A en B (ou B en A). Réglages : CONFIG.SYM_SLIDE */
+const SlideGames = {
+  FIGS: {
+    tri: [['un triangle', [[0, 0], [2, 0], [0, 1]]], ['un triangle', [[0, 0], [1, 2], [2, 0]]], ['un triangle', [[0, 0], [0, 2], [1, 2]]]],
+    quad: [['un quadrilatère', [[0, 0], [2, 0], [2, 1], [1, 2]]], ['un quadrilatère', [[0, 1], [1, 2], [2, 1], [1, 0]]], ['un quadrilatère', [[0, 0], [0, 2], [2, 2], [1, 0]]]],
+    dessin: [['un bateau', [[0, 1], [1, 0], [2, 0], [3, 1], [2, 1], [2, 3], [1, 1]]], ['un poisson', [[0, 0], [0, 2], [1, 1], [2, 2], [3, 1], [2, 0], [1, 1]]], ['une maison', [[0, 0], [0, 2], [1, 3], [2, 2], [2, 0]]], ['une voiture', [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [3, 1], [3, 0]]], ['une flèche', [[0, 1], [0, 2], [1, 2], [1, 3], [3, 1.5], [1, 0], [1, 1]]], ['une couronne', [[0, 0], [0, 2], [1, 1], [1.5, 2], [2, 1], [3, 2], [3, 0]]]]
+  },
+  WAYS: { droit: [[3, 0], [-3, 0], [0, 3], [0, -3], [4, 0], [-4, 0], [0, 4], [0, -4]], oblique: [1, 2, 3, 4].flatMap(x => [1, 2, 3].filter(y => y !== x).flatMap(y => [[x, y], [-x, y], [x, -y], [-x, -y]])) },
+  // Toutes les places possibles du motif et des points A et B : ni sous le motif, ni sous son image
+  _places(F, v, back) {
+    const K = SymKit, N = CONFIG.SYM_SLIDE.SIZE - 1, b = K.box(F), L = [], ab = back ? [-v[0], -v[1]] : v;
+    for (let x = 0; x <= N - b[2]; x++) for (let y = 0; y <= N - b[3]; y++) { const S = K.move(F, x, y), E = K.move(S, ...v); if (!K.inside(E, N, N)) continue;
+      for (let i = 1; i < N; i++) for (let j = 0; j < N; j++) { const A = [i, j], B = [i + ab[0], j + ab[1]]; if (B[0] < 1 || B[0] >= N || B[1] < 0 || B[1] >= N) continue; if ([A, B].every(p => K.apart(S, [p]) && K.apart(E, [p]))) L.push({ S, A, B }); } }
+    return L;
+  },
+  rounds() {
+    const used = []; return CONFIG.SYM_SLIDE.ROUNDS.map(([set, way]) => {
+      const i = LitKit._p(this.FIGS[set].map((_, i) => i).filter(i => !used.includes(set + i))), [name, F] = this.FIGS[set][i], back = way === 'envers'; used.push(set + i);
+      for (;;) { const v = LitKit._p(this.WAYS[back ? 'oblique' : way]), L = this._places(F, v, back); if (L.length) return { set, name, v, back, ...LitKit._p(L) }; }
+    });
+  },
+  // d = déplacement choisi par l'élève
+  check(t, d) {
+    const [P, Q] = t.back ? ['B', 'A'] : ['A', 'B'], ok = d[0] === t.v[0] && d[1] === t.v[1]; if (ok) return { ok, why: '' };
+    if (d[0] === -t.v[0] && d[1] === -t.v[1]) return { ok, why: `C’est le trajet dans l’autre sens. Ici, on part de ${P} et on arrive en ${Q}.` };
+    return { ok, why: d[0] !== t.v[0] ? `De ${P} à ${Q}, compte d’abord les carreaux vers la droite ou vers la gauche.` : `De ${P} à ${Q}, compte les carreaux vers le haut ou vers le bas.` };
   }
 };

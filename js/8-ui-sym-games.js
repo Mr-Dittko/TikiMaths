@@ -49,3 +49,28 @@ UI.screens.manipSymCenter = function (id, idx) {
   };
   draw();
 };
+
+/* « Glisse le motif » (4e) : quatre flèches déplacent le motif d'un carreau, puis on valide. Règles et figures : SlideGames, 2-sym-games.js */
+UI.screens.manipSymSlide = function (id, idx) {
+  const h = UI.h, G = SlideGames, C = CONFIG.SYM_SLIDE, N = C.SIZE, game = UI.fracGame(id, idx), T = s => SymKit.tie(s), R = G.rounds();
+  let won = 0, d = [0, 0], msg = '', bad = 0, help = false, done = false;
+  const next = () => { if (won + 1 >= R.length) return game.win('Tu sais faire glisser un motif par une translation\u00a0!'); won++; d = [0, 0]; bad = 0; msg = ''; help = done = false; draw(); };
+  const go = (x, y) => { d = [d[0] + x, d[1] + y]; msg = ''; draw(); }, ok = () => { const r = G.check(R[won], d); msg = r.why; if (r.ok) done = true; else bad++; draw(); };
+  const draw = () => {
+    const t = R[won], [P, Q] = t.back ? ['B', 'A'] : ['A', 'B'], [p, q] = t.back ? [t.B, t.A] : [t.A, t.B], at = ([x, y]) => [x * 10 + 5, (N - 1 - y) * 10 + 5], line = (l, z) => 'M' + l.map(p => at(p).join(' ')).join('L') + (z ? 'z' : ''), E = SymKit.move(t.S, ...d), can = (x, y) => SymKit.inside(SymKit.move(E, x, y), N - 1, N - 1), still = !d[0] && !d[1];
+    const back = Array.from({ length: N }, (_, i) => `M${i * 10 + 5} 5V${N * 10 - 5}M5 ${i * 10 + 5}H${N * 10 - 5}`).join(''), pt = (z, n) => { const [x, y] = at(z); return `<circle class="gptr" cx="${x}" cy="${y}" r="1.5"/><text class="gpn" x="${x}" y="${y - 2.8}">${n}</text>`; };
+    const svg = h('div', { class: 'gridsvg mirror', role: 'img', 'aria-label': `Quadrillage. De ${P} à ${Q}\u00a0: ${SymKit._way([q[0] - p[0], q[1] - p[1]])}. Le motif est ${t.name}.`, html: `<svg viewBox="0 0 ${N * 10} ${N * 10}"><path class="g0" d="${back}"/><path class="${still ? 'gfa' : 'gfs'}" d="${line(t.S, true)}"/>${still ? '' : `<path class="gfb" d="${line(E, true)}"/>`}${help || done ? `<path class="g2" d="${line([p, [q[0], p[1]], q])}"/>` : ''}${pt(t.A, 'A')}${pt(t.B, 'B')}</svg>` });
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manche ${won + 1} / ${R.length}` }),
+      h('p', { class: 'prompt', html: T(`Fais glisser le motif par la translation qui transforme <strong>${P}\u00a0en\u00a0${Q}</strong>.`) }),
+      h('div', { class: 'gridgame', style: { gridTemplateColumns: '1fr', aspectRatio: '1', maxWidth: `${C.WIDTH}px` } }, svg),
+      h('p', { class: 'count', role: 'status', text: still ? 'Le motif n’a pas bougé.' : `Trajet du motif\u00a0: ${SymKit._way(d)}.` }),
+      done ? null : UI.relMoves([['←', 'gauche', -1, 0], ['→', 'droite', 1, 0], ['↓', 'bas', 0, -1], ['↑', 'haut', 0, 1]].map(([s, n, x, y]) => [s, `Un carreau vers ${x ? 'la' : 'le'} ${n}`, () => go(x, y), !can(x, y)])),
+      msg ? h('p', { class: 'msg ko', role: 'status', text: T('❌ ' + msg) }) : null,
+      help && !msg && !done ? h('p', { class: 'msg', role: 'status', text: T(`De ${P} à ${Q}\u00a0: ${SymKit._way(t.v)}.`) }) : null,
+      done ? h('p', { class: 'msg ok', role: 'status', text: T(`✅ Le motif a fait le même trajet que de ${P} à ${Q}.`) }) : null,
+      done ? h('button', { class: 'btn big', text: won + 1 >= R.length ? 'Terminer' : 'Manche suivante', onclick: next })
+        : bad >= C.TRIES && !help && msg ? h('button', { class: 'btn alt', text: 'Aide', onclick: () => { help = true; msg = ''; draw(); } }) : h('button', { class: 'btn big', text: 'Valider', disabled: still, onclick: ok })));
+  };
+  draw();
+};

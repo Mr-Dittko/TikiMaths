@@ -25,4 +25,17 @@ module.exports = [async ({ p, look, click, bad }) => {
     }
     await look('centre-fin'); if (!await p.evaluate(() => state.chapters.sym.manip.m1)) bad.push('centre non gagné');
   }
+}, async ({ p, look, click, bad }) => {
+  // « Glisse le motif » (4e) : à chaque manche, deux mauvais trajets, l'aide, puis le bon
+  for (let r = 0; r < 8; r++) {
+    await p.evaluate(() => { state.chapters.sym.manip = {}; if (!window.__g) { window.__g = SlideGames.rounds; SlideGames.rounds = () => window.__r = window.__g.call(SlideGames); } UI.go('manipSymSlide', 'sym', 2); });
+    const N = await p.evaluate(() => __r.length), move = async ([x, y]) => { for (const [n, k] of [[x < 0 ? 0 : 1, Math.abs(x)], [y > 0 ? 3 : 2, Math.abs(y)]]) for (let i = 0; i < k; i++) await p.locator('#app .g-row button').nth(n).click(); };
+    for (let s = 0; s < N; s++) {
+      const name = `glisse-${r}-${s}`, v = await p.evaluate(s => __r[s].v, s), one = await p.evaluate(s => { const t = __r[s], n = CONFIG.SYM_SLIDE.SIZE - 1; return [[1, 0], [-1, 0], [0, 1], [0, -1]].find(d => SymKit.inside(SymKit.move(t.S, ...d), n, n) && !(d[0] === t.v[0] && d[1] === t.v[1])); }, s); await look(name);
+      await move(one); if (!await click('Valider')) bad.push('glisse : pas de Valider'); await look(`${name}-faux0`); await click('Valider'); await look(`${name}-faux1`);
+      if (!await click('Aide')) bad.push('glisse : pas d’aide'); await look(`${name}-aide`); await click('Valider'); await look(`${name}-aide-faux`); await move([-one[0], -one[1]]); await move(v); await look(`${name}-place`); await click('Valider'); await look(`${name}-fini`);
+      if (!(await click('Manche suivante') || await click('Terminer'))) { bad.push('glisse bloqué'); break; }
+    }
+    await look('glisse-fin'); if (!await p.evaluate(() => state.chapters.sym.manip.m2)) bad.push('glisse non gagné');
+  }
 }];

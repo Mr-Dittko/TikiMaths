@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 177,
+  BUILD: 178,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -43,6 +43,8 @@ const CONFIG = {
   // « Le miroir » : points par côté du quadrillage, genre de figure à chaque manche (formes simples, puis dessins ; axe vertical, puis en diagonale), erreurs avant l'aide
   SYM_GAMES: { SIZE: 7, ROUNDS: ['forme1', 'forme2', 'dessin1', 'dessin2', 'oblique1', 'oblique2'], TRIES: 2 },
   // « Trouve le centre » : points par côté, genre de figure à chaque manche (de deux triangles à une figure seule), erreurs avant l'aide
+  // « Glisse le motif » : points par côté, largeur du quadrillage ; à chaque manche, genre de figure et de trajet (droit, oblique, ou de B vers A) ; erreurs avant l'aide
+  SYM_SLIDE: { SIZE: 9, WIDTH: 288, ROUNDS: [['tri', 'droit'], ['quad', 'oblique'], ['dessin', 'oblique'], ['dessin', 'oblique'], ['dessin', 'envers'], ['dessin', 'envers']], TRIES: 2 },
   SYM_CENTER: { SIZE: 7, ROUNDS: ['tri', 'quad', 'dessin', 'dessin', 'touche', 'seule'], TRIES: 2 },
   DIV_GAMES: { MAX: 30, GOALS: [5, 8, 11], STARTS: [6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 28, 30], TRIES: 3, TRAIL: 6,
     HIDDEN: [{ by: [3], size: 3 }, { by: [9], size: 3 }, { by: [2, 3], size: 3 }, { by: [9], size: 4 }], HIDDEN_TRIES: 2,

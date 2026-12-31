@@ -1,6 +1,6 @@
 # Chapitre Symétries et transformations : découpage (6e à 3e)
 
-> **Statut** : **validé le 31/12/2026, aucune leçon vue en classe. Lots 1 et 2 (sy1 à sy10) en ligne, builds 176 et 177. Lot 3 : attendre l'accord du propriétaire.** Écrit par Claude, sans Gemini. Point de départ : build 175.
+> **Statut** : **validé le 31/12/2026, aucune leçon vue en classe. Lots 1 à 3 (sy1 à sy14) en ligne, builds 176 à 178. Lot 4 : attendre l'accord du propriétaire.** Écrit par Claude, sans Gemini. Point de départ : build 175.
 > **Fil conducteur** : chaque transformation est un geste. On plie, on fait un demi-tour, on glisse, on tourne, on agrandit. Pour chacune : la reconnaître, construire l'image, puis dire ce qui ne change pas.
 > **Prérequis** : médiatrice (an8), parallélogramme (an17, an18). En 3e : rapport d'agrandissement (p16), aires × k² (av19), Thalès.
 
@@ -67,7 +67,7 @@ La définition « point par point » de la translation, de la rotation et de l'h
 
 - **Le miroir** (6e, en ligne) : compléter une figure sommet par sommet ; formes simples, puis dessins, avec un axe vertical, puis en diagonale (idée du propriétaire).
 - **Trouve le centre** (5e, en ligne) : deux figures sur un quadrillage ; toucher le point autour duquel on fait le demi-tour.
-- **Glisse le motif** (4e) : on donne « la translation qui transforme A en B » ; l'élève déplace le motif avec des flèches, puis valide.
+- **Glisse le motif** (4e, en ligne) : on donne « la translation qui transforme A en B » ; l'élève déplace le motif avec des flèches, puis valide.
 - **Place l'image** (3e) : toucher l'image d'un point par un quart de tour, puis par une homothétie de rapport 2, 0,5 ou −1.
 - **Évaluations** : 10 questions par classe, 6e comprise.
 - **Figures à créer** : quadrillage avec motif, axe et image ; animations des cinq gestes (arrêtées si l'élève réduit les animations) ; pavages de losanges et d'hexagones ; rosace. Cases d'au moins 44 px dans les jeux, donc 7 colonnes au plus.

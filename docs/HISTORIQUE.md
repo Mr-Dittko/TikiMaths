@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Symétries et transformations, lot 3 (build 178)** : sy11 à sy14 (4e, translation), 20 modèles, jeu « Glisse le motif », évaluation de 4e, 2 fiches de lexique. Détail : `docs/contenu/symetries_transformations_lot3.md`.
+
 **Symétries et transformations, lot 2 (build 177)** : sy6 à sy10 (5e, demi-tour, frises et pavages), 25 modèles, jeu « Trouve le centre », évaluation de 5e, 5 fiches de lexique. Détail : `docs/contenu/symetries_transformations_lot2.md`.
 
 **Symétries et transformations, lot 1 (build 176)** : nouveau chapitre `sym`, sy1 à sy5 (6e, symétrie axiale), 25 modèles (`SymKit`), jeu « Le miroir » (18 figures, axe vertical puis en diagonale), évaluation de 6e, 3 fiches de lexique et leur thème. Détail : `docs/contenu/symetries_transformations_lot1.md`.
