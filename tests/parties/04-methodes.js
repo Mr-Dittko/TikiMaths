@@ -1,4 +1,4 @@
-// --- Phase 4 : méthodes (schémas, leçons, atelier, offres) ---
+// --- Phase 4 : méthodes (schémas, leçons, offres) ---
 {
   const UI = T.UI, K = T.MethodKit, M = T.METHODS, bad = html => /NaN|undefined|\[object|Infinity/.test(html);
   for (const id of Object.keys(M)) {
@@ -30,11 +30,16 @@
   ME.methodOfferAnswer('pct', true); ME._methodSeen = {}; check('offre : ensuite en bulle', ME.methodOffer(q) === 'bubble');
   ME.methodOfferAnswer('pct', false); ME.methodOfferAnswer('pct', false); ME._methodSeen = {};
   check('offre : silence après 2 refus', ME.methodOffer(q) === null);
-  // Écrans : carnet et fiches s'affichent sans erreur
+  // Écrans
   const root = fakeRoot, sane = n => check('écran sans NaN/undefined : ' + n, !bad(root.text), root.text.slice(0, 100));
-  UI.go('methods'); sane('carnet'); check('carnet : 5 fiches', root.find(n => n.className.includes('mcard')).length === 5);
-  for (const id of Object.keys(M)) { UI.go('method', id); sane('fiche ' + id); }
-  UI.go('train'); check('Réviser : Méthodes actif avec les étoiles', !!root.find(n => n.tagName === 'button' && n.text.includes('Méthodes (★')).length);
+  UI.go('train'); check('Réviser : fiches mémo à la place du carnet', root.text.includes('Fiches mémo') && !root.text.includes('Méthodes (★') && !UI.screens.methods);
+  // Fiches mémo : tous les chapitres, vides puis complètes, sans changer la position ni valider de leçon
+  for (const t of T.CHAPTER_THEMES) { UI.go('memos', t.id); sane('fiches mémo ' + t.id); check('fiches mémo ' + t.id + ' : une case par chapitre', root.find(n => n.className.includes('chtile') && n.tagName === 'button').length === t.ids.length); }
+  for (const id of T.CHAPTER_ORDER) {
+    const r = st.chapters[id], keep = r.course; r.course = {}; UI.go('memo', id); check(`mémo ${id} : vide au départ`, root.text.includes('Termine une leçon') && !T.Chapters.memo(id).done);
+    r.course = Object.fromEntries(T.CHAPTERS[id].course.filter(L => L.level).map(L => [L.id, true])); const n = JSON.stringify(r), m = T.Chapters.memo(id); UI.go('memo', id); sane('mémo ' + id);
+    check(`mémo ${id} : complet, sans effet sur le cours`, m.total > 0 && m.done === m.total && m.pages.length > 0 && JSON.stringify(r) === n); r.course = keep;
+  }
   for (const mood of UI.TIKI_MOODS) { const f = `img/tiki/tiki_${mood}.webp`; check('Tiki ' + mood + ' : image présente et en cache', fs.existsSync(path.join(ROOT, f)) && files.includes(f)); }
   check('Tiki : image décorative (alt vide, masquée)', UI.tiki('think').attrs.alt === '' && UI.tiki('think').attrs['aria-hidden'] === 'true' && UI.tiki('inconnue').attrs.src.endsWith('tiki_happy.webp'));
 }

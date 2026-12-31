@@ -105,13 +105,22 @@ const bk = (async () => {
     st.reviewOn = false; st.teacher = false; }
   Rv.clearFlags(); check('relecture : traiter les drapeaux garde les ✅', Rv.stats().flag === 0 && Rv.stats().ok >= 1);
   // Personnage + accueil
-  const Hr = T.Hero; T.getState().hero = { id: '', asked: false }; T.getState().chapters.pct.passDays = [];
+  const Hr = T.Hero; T.getState().hero = { id: '', asked: false, floor: 0 }; T.getState().chapters.pct.passDays = [];
   check('personnage : aucun au départ, stade 1', !Hr.chosen() && Hr.stage() === 1 && Hr.stageName() === 'Apprenti');
   UI.go('hero'); check('écran personnage : 4 choix, sans NaN', root.text.includes('Choisis ton personnage') && root.text.includes('Plus tard') && root.text.includes('Voir son évolution') && !/NaN|undefined/.test(root.text));
   check('choisir un personnage inconnu refusé', !Hr.choose('z') && !Hr.chosen());
   check('choisir un personnage', Hr.choose('c') && T.getState().hero.id === 'c' && Hr.src().endsWith('perso-c-1.svg'));
+  // Rythme 0, 1, 4, 9 ; un stade acquis avant la version 22 est gardé, y compris par le code de reprise
+  { const val = (n, v) => { const s = T.Storage.migrate({ version: 22 }); s.version = v; T.CHAPTER_ORDER.slice(0, n).forEach(id => { s.chapters[id].passDays = ['2026-01-01', '2026-01-02']; }); return T.Storage.migrate(s); };
+    const old = { ...T.getState() }, set = s => Object.assign(T.getState(), s), at = s => { set(s); return Hr.stage(); }, R = T.Recovery, trip = s => R.parse(R.encode(s)).state;
+    check('évolution : stades à 1, 4 et 9 chapitres', [0, 1, 3, 4, 8, 9, 17].map(n => at(val(n, 22))).join() === '1,2,2,3,3,4,4');
+    check('évolution : chapitres restants', [0, 1, 3, 4, 9].map(n => { set(val(n, 22)); return Hr.toNext(); }).join() === '1,3,1,5,0');
+    check('évolution : stade acquis gardé (ancienne sauvegarde)', [0, 1, 2, 3, 5].map(n => at(val(n, 21))).join() === '1,2,3,4,4' && at(T.Storage.migrate(val(2, 21))) === 3);
+    check('évolution : code de reprise, nouveau et ancien stade', at(trip(val(3, 22))) === 2 && at(trip(val(3, 21))) === 4 && at(trip(val(0, 22))) === 1);
+    { const b = R._put; R._put = function (bits, v, n) { return b.call(this, bits, n === 3 && bits.length > 60 ? 0 : v, n); }; const c = R.encode(val(3, 22)); R._put = b; check('évolution : un ancien code garde l’ancien stade', at(R.parse(c).state) === 4); }
+    set(old); }
   { const ombres = () => root.find(n => n.className.split(' ').includes('locked')).length;
-    UI.go('heroStages', 'c'); check('évolution : les stades à venir sont des ombres', ombres() === 3 && root.text.includes('dans l’ombre'));
+    UI.go('heroStages', 'c'); check('évolution : les stades à venir sont des ombres', ombres() === 3 && root.text.includes('Valide encore 1 chapitre pour'));
     T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; UI.go('heroStages', 'c'); check('évolution : un stade débloqué se dévoile', ombres() === 2); T.getState().chapters.pct.passDays = []; }
   T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; check('stade 2 après un chapitre validé', Hr.stage() === 2 && Hr.src().endsWith('perso-c-2.svg')); T.getState().chapters.pct.passDays = [];
   check('migration personnage invalide', T.Storage.migrate({ hero: { id: 'zz', asked: 1 } }).hero.id === '' && T.Storage.migrate({ hero: { id: 'b' } }).hero.id === 'b');

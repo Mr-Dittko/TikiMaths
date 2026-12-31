@@ -18,7 +18,7 @@ function createDefaultState() {
     brevet: { skip: [], clock: true, evals: [], cur: null, miss: {}, themes: {}, pb: {}, blanc: { cur: null, evals: [] } },   // mode Brevet (v17 à v20, voir 5-engine-brevet.js)
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
     lastChapter: CHAPTER_ORDER[0],   // dernier chapitre ouvert : affiché sur l’accueil
-    hero: { id: '', asked: false },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé
+    hero: { id: '', asked: false, floor: 0 },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé ; floor = stade déjà acquis avec l'ancien rythme (0 : aucun)
     collection: { got: {} },   // images à collectionner : { got: { idImage: horodatage } }
     teacher: false,        // mode enseignant ouvert sur cet appareil (v16)
     reviewOn: false,       // mode relecture enseignant actif (barre ✅ / 🔧 en bas de chaque écran)
@@ -185,7 +185,10 @@ const Storage = {
     merged.teacher = merged.teacher === true;   // v16
     merged.collection = Storage._migrateCollection(merged.collection);   // v8
     const hr = merged.hero && typeof merged.hero === 'object' ? merged.hero : {};   // v6 : personnage
-    merged.hero = { id: CONFIG.HERO_IDS.includes(hr.id) ? hr.id : '', asked: !!hr.asked };
+    // v22 : nouveau rythme d'évolution. Avant, un stade par chapitre validé : l'élève garde le stade qu'il avait
+    const top = CONFIG.HERO_STAGES.length, had = Object.values(merged.chapters).filter(c => c.passDays.length >= CONFIG.EVAL_PASS_DAYS).length;
+    const floor = saved.version >= 22 ? num(hr.floor) : had ? 1 + had : 0;
+    merged.hero = { id: CONFIG.HERO_IDS.includes(hr.id) ? hr.id : '', asked: !!hr.asked, floor: Math.min(top, floor) };
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
     const dayOf = t => { const x = new Date(t), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };   // v14 : jours travaillés (anciennes sauvegardes : retrouvés dans les séries)
     merged.days.done = [...new Set((Array.isArray(d.done) ? d.done : [...merged.sessions.map(x => dayOf(x.t)), merged.days.last]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(-CONFIG.DAILY.KEEP_DAYS);

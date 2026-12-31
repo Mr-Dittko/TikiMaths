@@ -78,3 +78,27 @@ UI.screens.cahierPage = function (id, lid, end) {
   at = end ? pages.length - 1 : 0; draw(pages[at]);
   const t = document.querySelector('#app h1'); if (t && t.focus) { t.setAttribute('tabindex', '-1'); t.focus(); }
 };
+
+// ---------- Fiches mémo : tous les résumés au même endroit (Réviser). Seules les leçons terminées y figurent ----------
+UI.screens.memos = function (theme) {
+  const h = UI.h, T = CHAPTER_THEMES.find(t => t.id === theme) || CHAPTER_THEMES.find(t => t.ids.includes(state.lastChapter)) || CHAPTER_THEMES[0];
+  UI.show(h('div', { class: 'lp' },
+    h('header', { class: 'top' }, h('h1', { text: '📋 Fiches mémo' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour à Réviser', text: '✕', onclick: () => UI.go('train') })),
+    h('div', { class: 'seg-row themes', role: 'group', 'aria-label': 'Thèmes' }, CHAPTER_THEMES.map(t => h('button', { class: 'choice' + (t === T ? ' selected' : ''), 'aria-pressed': String(t === T), text: t.label, onclick: () => UI.screens.memos(t.id) }))),
+    h('div', { class: 'chtiles' }, T.ids.map(id => { const m = Chapters.memo(id), c = CHAPTERS[id];
+      return h('button', { class: 'card chtile', 'aria-label': `${c.title}, ${m.done} résumés sur ${m.total}`, onclick: () => UI.go('memo', id) }, h('span', { class: 'card-icon', 'aria-hidden': 'true', text: c.icon }), h('strong', { text: c.title }), h('small', { text: m.done ? `${m.done} sur ${m.total} résumés` : 'À débloquer' })); }))));
+  if (!UI.fits()) document.querySelectorAll('#app .chtiles').forEach(e => { e.className += ' tight'; });
+};
+
+UI.screens.memo = function (id) {
+  const h = UI.h, c = CHAPTERS[id], M = Chapters.memo(id), theme = CHAPTER_THEMES.find(t => t.ids.includes(id)).id;
+  const top = () => h('header', { class: 'top' }, h('h1', { text: `📋 ${c.title}` }), h('button', { class: 'icon-btn', 'aria-label': 'Retour aux fiches mémo', text: '✕', onclick: () => UI.go('memos', theme) }));
+  const course = () => h('button', { class: 'btn alt', text: '📖 Ouvrir le cours', onclick: () => { Chapters.open(id); UI.go('cours', id); } });
+  if (!M.pages.length) return UI.show(h('div', { class: 'lp' }, top(), h('div', { class: 'tiki-say' }, UI.tiki('point'), h('p', { text: 'Termine une leçon : son résumé s’ajoutera ici.' })), course()));
+  const p = h('p'), title = h('h2'), prev = h('button', { class: 'btn alt', text: '← Avant' }), next = h('button', { class: 'btn', text: 'Suite ➜' }), pager = h('div', { class: 'row' }, prev, next);
+  UI.show(h('div', { class: 'lp' }, top(), h('div', { class: 'recap memo' }, title, p), M.done < M.total ? h('p', { class: 'muted small', text: `${M.done} résumés sur ${M.total} : la suite s’ajoute avec les leçons.` }) : null, pager, course()));
+  const S = M.pages.flatMap(g => { title.textContent = g.title; return UI.splitLines({ lines: g.html.split(/(?<=<br\s*\/?>)|(?=<table)|(?<=<\/table>)/i), p, barEl: null }).map(ls => ({ title: g.title, ls })); });
+  let at = 0;
+  const draw = () => { title.textContent = S[at].title; p.innerHTML = UI.joinLines(S[at].ls); prev.disabled = !at; next.disabled = at === S.length - 1; prev.hidden = next.hidden = S.length < 2; };
+  prev.onclick = () => { at--; draw(); }; next.onclick = () => { at++; draw(); }; draw();
+};

@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Rythme d'évolution et fiches mémo (build 193)** : stades à 1, 4 et 9 chapitres validés (`CONFIG.HERO_AT`) ; un stade déjà acquis est gardé (`state.hero.floor`, v22, aussi dans le code de reprise : 3 bits à la fin, absents des anciens codes). Dans « Réviser », « 📋 Fiches mémo » (`memos`, `memo`, `Chapters.memo`) remplace le carnet de méthodes ; écrans du carnet, de l'atelier et étoiles retirés, le moteur reste (cours, « Pas à pas », « Voir la méthode »). Les étoiles gagnées restent dans la sauvegarde.
+
 **Évolution du personnage en ombres (build 192)** : dans « Voir son évolution », les stades pas encore atteints sont des silhouettes (CSS, `.hero-stage.locked`) ; prompts Gemini des 16 illustrations : `docs/PROMPT_PERSONNAGES.md`.
 
 **« J'ai un contrôle » (build 191)** : l'élève choisit 1 à 10 leçons et une date (30 jours au plus) dans « Réviser » ; « Mes 5 minutes » devient « Contrôle vendredi » : 3 leçons × 2 questions par jour, série mélangée la veille (au moins 6 questions, au moins une par leçon), rien d'imposé le jour même. Avec 1 leçon, la séance est complétée par une révision ordinaire. `js/5-engine-exam.js`, `js/8-ui-exam.js`, `state.exam` (v21), `CONFIG.EXAM`, `outils/verif/controle-eleve.js`. Sans contrôle, les séances sont identiques à avant.

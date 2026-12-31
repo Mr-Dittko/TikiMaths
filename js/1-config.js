@@ -1,11 +1,11 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 192,
+  BUILD: 193,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 21,
+  SAVE_VERSION: 22,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
@@ -130,6 +130,7 @@ const CONFIG = {
   REVIEW_TAGS: ['Énoncé flou', 'Explication trop longue', 'Mélange langage / symboles', 'Trop difficile', 'Trop facile', 'Faute / typo'],
   REVIEW_COMMENT_MAX: 400, REVIEW_SNAPSHOT_MAX: 500, REVIEW_KEEP: 600,   // relecture enseignant
   // Personnage de l'élève : 4 personnages × 4 stades (brouillons SVG). Le stade monte avec les chapitres validés.
+  HERO_AT: [0, 1, 4, 9],   // chapitres validés pour atteindre chaque stade (choix du propriétaire, 31/12/2026)
   HERO_DIR: 'assets/personnages/',
   HERO_IDS: ['a', 'b', 'c', 'd'],
   HERO_NAMES: { a: 'La voyageuse aux cheveux longs', b: 'Le voyageur au chignon', c: 'La voyageuse aux boucles', d: 'Le voyageur à la barbe' },

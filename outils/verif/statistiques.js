@@ -51,7 +51,6 @@ if(!lot||/^[xye]$/.test(lot)){
  for(let r=0;r<4;r++){await p.evaluate(()=>{if(!window.__q){window.__q=StatGames.which;StatGames.which=(...a)=>window.__w=window.__q.apply(StatGames,a)}UI.go('manipStatWhich','stat',2)});
   for(let s=0;s<8;s++){await look('serie3-'+s);await p.evaluate(w=>{[...document.querySelectorAll('#app .choices .choice')][(window.__w.right+(w?1:0))%4].click()},s===1);await look('serie3-'+s+(s===1?'ko':'ok'));if(await click('Terminer')){await look('serie3-fin');break}if(!await click('Nouvel essai')&&!await click('Manche suivante')){bad.push('serie3 bloqué');break}}}
  if(!await p.evaluate(()=>state.chapters.stat.manip.m2))bad.push('serie3 non gagné');
- for(const g of [1,2,4])for(let r=0;r<3;r++){await p.evaluate(g=>{state.settings.grade=g;UI._methodTab={stats:'train'};UI.go('method','stats')},g);await look('methode'+g)}
  for(const w of ['effectif','fréquence','moyenne','diagramme circulaire','médiane','étendue','histogramme']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
  }
  if(!lot||lot==='y'){

@@ -45,7 +45,7 @@ UI.screens.home = function () {
   if (state.homework.list.length) for (const c of ['hw1', 'hw2', 'hw3']) if (!UI.fits()) root.firstChild.className += ' ' + c;
 };
 
-// Réviser : série mélangée, une compétence au choix, mes erreurs, méthodes (remplace « Réviser » et « Compétences »)
+// Réviser : série mélangée, une compétence au choix, mes erreurs, fiches mémo (remplace « Réviser » et « Compétences »)
 UI.screens.train = function () {
   const h = UI.h, nErr = Progress.dueErrors().length;
   const cards = Progress.overall().map(sk => {
@@ -64,7 +64,7 @@ UI.screens.train = function () {
     list,
     h('div', { class: 'row' },
       h('button', { class: 'btn alt', disabled: !nErr, text: nErr ? `Mes erreurs (${nErr})` : 'Mes erreurs (aucune)', onclick: () => UI.launch({ errors: true }) }),
-      h('button', { class: 'btn alt', text: `Méthodes (★ ${MethodEngine.methodTotalStars()}/${MethodEngine.methodMaxStars()})`, onclick: () => UI.go('methods') }))));
+      h('button', { class: 'btn alt', text: '📋 Fiches mémo', onclick: () => UI.go('memos') }))));
   if (!UI.fits()) head.hidden = true;   // beaucoup de compétences : le sous-titre laisse la place
   if (!UI.fits()) list.className += ' duo';   // puis deux colonnes
   if (!UI.fits()) list.className += ' serre';   // puis des lignes plus basses

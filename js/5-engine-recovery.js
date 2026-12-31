@@ -117,7 +117,7 @@ const Recovery = {
 
   // État → valeurs des champs
   extract(st) {
-    const d = { grade: (st.settings.grade || 1) - 1, asked: st.settings.asked ? 1 : 0, hero: CONFIG.HERO_IDS.indexOf(st.hero.id) + 1, heroAsked: st.hero.asked ? 1 : 0, streak: st.days.streak, best: st.days.best,
+    const d = { grade: (st.settings.grade || 1) - 1, asked: st.settings.asked ? 1 : 0, hero: CONFIG.HERO_IDS.indexOf(st.hero.id) + 1, heroAsked: st.hero.asked ? 1 : 0, floor: st.hero.floor || 1, streak: st.days.streak, best: st.days.best,
       pics: this._flags(this.PICS, k => st.collection.got[k]), methods: 0 };
     for (const [id, L] of Object.entries(this.CH)) {
       const r = st.chapters[id] || blankChapter();
@@ -138,6 +138,7 @@ const Recovery = {
     this._putList(body, d.pics); put(d.methods, 15);
     const on = ids.map(id => (this.LISTS.some(k => d[id + '.' + k].includes(1)) || d[id + '.pass'] || d[id + '.eval'] ? 1 : 0)); this._putList(body, on);
     ids.forEach((id, i) => { if (!on[i]) return; for (const k of this.LISTS) this._putList(body, d[id + '.' + k]); put(d[id + '.pass'], 2); put(d[id + '.eval'] ? 1 : 0, 1); if (d[id + '.eval']) put(d[id + '.eval'], 7); });
+    put(d.floor || 1, 3);   // stade déjà acquis (1 : aucun). Les codes d'avant le build 193 n'ont ici que des zéros
     while ((19 + body.length) % 5 || 19 + body.length < 5 * this.MIN_CHARS) body.push(0);
     const bits = []; this._put(bits, 0, 4); this._put(bits, this._crc(body) ^ this.KEY, 15); bits.push(...body);
     let s = '';
@@ -155,7 +156,8 @@ const Recovery = {
     for (const [i, id] of ids.entries()) { if (!on[i]) continue;
       for (const k of this.LISTS) if (!(d[id + '.' + k] = this._getList(body, p, this.CH[id][k]))) return null;
       d[id + '.pass'] = get(2); d[id + '.eval'] = get(1) ? get(7) : 0; }
-    return p.i <= body.length ? d : null;
+    if (p.i > body.length) return null;
+    d.floor = get(3); return d;
   },
   // Saisie tolérante : majuscules, tirets et espaces ignorés, O→0, I/L→1, U→V. null si ce n'est pas un code court.
   normalize(text) {
@@ -181,6 +183,7 @@ const Recovery = {
     s.settings.grade = Math.min(CONFIG.GRADE_MAX, Math.max(CONFIG.GRADE_MIN, d.grade + 1)); s.settings.asked = !!d.asked;
     if (keep) { s.settings.theme = keep.theme; s.settings.textSize = keep.textSize; }
     s.hero.id = CONFIG.HERO_IDS[d.hero - 1] || ''; s.hero.asked = !!d.heroAsked;
+    if (d.floor) s.hero.floor = d.floor > 1 ? d.floor : 0; else s.version = 21;   // ancien code : la migration calcule le stade à garder
     s.days = { streak: d.streak, best: Math.max(d.best, d.streak), last: d.streak ? Progress.dayKey(now) : '' };
     Object.assign(s.collection.got, Object.fromEntries(Object.keys(this._unflags(this.PICS, d.pics)).map(k => [k, now])));
     for (const [id, L] of Object.entries(this.CH)) {

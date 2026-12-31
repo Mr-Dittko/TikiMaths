@@ -78,7 +78,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
   const nextBtn = h('button', { class: 'btn big', disabled: true, text: last ? (back ? '↩ Revenir' : '✅ Terminer la leçon') : 'Suivant ➜', onclick: () => {
     if (sub < nChunks - 1) UI.go('courseLesson', id, lid, i, sub + 1);
     else if (last && back) { Chapters.markCourse(id, lid); back(); }
-    else if (last) { const star = Chapters.markCourse(id, lid); Daily.learned(id, lid); Progress.touchDay(); Storage.save(); UI.toast(star ? 'Leçon terminée ✅ Étoile « Expérience » gagnée ★' : 'Leçon terminée ✅'); const w = Homework.waiting(`${id}:${lid}`); if (Daily.page(id, lid, i)) UI.go('daily'); else if (w) UI.go('homework', w.c); else UI.leaveLesson(id, lid); }
+    else if (last) { Chapters.markCourse(id, lid); Daily.learned(id, lid); Progress.touchDay(); Storage.save(); UI.toast('Leçon terminée ✅'); const w = Homework.waiting(`${id}:${lid}`); if (Daily.page(id, lid, i)) UI.go('daily'); else if (w) UI.go('homework', w.c); else UI.leaveLesson(id, lid); }
     else if (!back && Daily.page(id, lid, i)) { Chapters.visit(id, lid, i + 1); UI.go('daily'); } else UI.go('courseLesson', id, lid, i + 1); } });
   // Dernier « À toi » de la leçon réussi ou corrigé : bouton vers la série de cette leçon (tous les chapitres) ; on revient ensuite à la page suivante
   const tip = !back && pg.t === 'try' && !pages.slice(i + 1).some(p => p.t === 'try') ? h('button', { class: 'btn alt traintip', hidden: true, text: '💪 M’entraîner sur cette leçon', onclick: () => UI.launch({ serie: { id, lids: [lid] }, back: () => UI.go('courseLesson', id, lid, i + 1) }) }) : null;

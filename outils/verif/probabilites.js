@@ -31,7 +31,6 @@ for(const l of (lot&&!/^l\d+/.test(lot))?[]:L){const N=await p.evaluate(l=>CHAPT
   }}}
 if(!lot||lot==='x'){
  for(const g of [1,2,3,4])for(const [a,nm] of [[['chapters'],'chapitres'],[['chapter','proba'],'chapitre'],[['cours','proba'],'cours'],[['manip','proba'],'manip'],[['serie','proba'],'serie'],[['train'],'reviser'],[['home'],'accueil'],[['lexique',{}],'lexique']]){await p.evaluate(([a,g])=>{state.settings.grade=g;state.lastChapter='proba';state.chapters.proba.course={pb1:true};UI.go(...a)},[a,g]);await look(nm+g)}
- for(const g of [1,3,4])for(let r=0;r<4;r++){await p.evaluate(g=>{state.settings.grade=g;UI._methodTab={proba:'train'};UI.go('method','proba')},g);await look('methode'+g)}
  for(const w of ['probabilité','hasard','expérience aléatoire','issue','évènement','équiprobabilité','fréquence','évènement contraire','tableau à double entrée','simulation']){await p.evaluate(w=>UI.go('lexique',{word:w}),w);await look('lexique-'+w)}
  await p.evaluate(()=>UI.go('lexique',{theme:LEXICON_THEMES.length-1}));await look('lexique-theme')}
 // Jeu : segment touché à l'écran (vrai toucher), flèches, une erreur, puis jusqu'à la victoire

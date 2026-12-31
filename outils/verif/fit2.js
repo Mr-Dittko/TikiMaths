@@ -6,7 +6,7 @@ await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForTimeout(3
 await p.evaluate(()=>{state.hero.asked=true;UI.applySettings()});
 const H=await p.evaluate(()=>innerHeight), tab=await p.evaluate(()=>{const n=document.querySelector('.tabbar,nav');return n?n.offsetHeight:0});
 console.log('viewport',H,'tabbar',tab);
-const calls=[['home'],['chapters'],['chapter','pct'],['manip','pct'],['manipSlider','pct',0],['manipMatch','pct',1],['resume','pct'],['guide','pct',0],['cours','pct'],['evalIntro','pct'],['evals'],['methods'],...Object.keys(await p.evaluate(()=>METHODS)).flatMap(id=>[['method',id],['workshop',id]]),['train'],['workshop','pct'],['progress'],['review'],['reviewItem','chap',0],['reviewItem','q:pourcentage',2],['settings'],['hero']];
+const calls=[['home'],['chapters'],['chapter','pct'],['manip','pct'],['manipSlider','pct',0],['manipMatch','pct',1],['resume','pct'],['guide','pct',0],['cours','pct'],['evalIntro','pct'],['evals'],['memos'],...(await p.evaluate(()=>CHAPTER_ORDER)).map(id=>['memo',id]),['train'],['progress'],['review'],['reviewItem','chap',0],['reviewItem','q:pourcentage',2],['settings'],['hero']];
 for(let l=0;l<0;l++)for(let pg=0;pg<12;pg++)calls.push(['courseLesson','pct','l'+(l+1),pg]);
 const res=[];
 for(const c of calls){try{await p.evaluate(a=>UI.go(...a),c);await p.waitForTimeout(120);const r=await p.evaluate(()=>{const a=document.getElementById('app');const f=document.querySelector('.pagefoot');return {h:document.documentElement.scrollHeight,t:(a.querySelector('h1,h2')||{}).textContent,foot:f?f.offsetHeight:0}});res.push([c.join(','),r.h,r.t])}catch(e){res.push([c.join(','),'ERR '+e.message.slice(0,60)])}}
