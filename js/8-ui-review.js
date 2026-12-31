@@ -5,7 +5,7 @@ UI.rvReset = function (name, args) {
   Review.target = { id: 'ecran.' + key, title: 'Écran « ' + name + ' »' + (args.length && typeof args[0] === 'string' ? ' (' + args[0] + ')' : ''), snap: null };
 };
 UI.rv = function (id, title, snap) {
-  const fixed = Review.items().find(x => x.id === id);
+  const fixed = state.reviewOn && Review.items().find(x => x.id === id);
   Review.target = fixed ? { id: fixed.id, title: fixed.title, text: fixed.text } : { id, title, snap: snap || null };
   if (this.rvPaint) this.rvPaint();
 };

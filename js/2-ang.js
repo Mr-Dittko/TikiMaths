@@ -22,7 +22,9 @@ const AngKit = {
      o = { pts: { A: [x, y] }, segs: [[P, Q, { c, k, t }]] (nom ou coordonnées ; k = nombre de traits de codage, t = longueur écrite),
            arcs: [{ v, from, to, r, t, c, n }] (degrés ; t = mesure écrite, k = 1 ou 2 : marque d'égalité), back: [[P, Q]] (quadrillage, sans effet sur les textes), right: [{ v, from }],
            curves: [{ v, from, to, len, c }] (arc de compas, rayon dans l'unité de la figure), names, dots, bw, bh, rot, flip, alt } */
-  fig(o) {
+  // Le dessin (placement des textes) attend sa première lecture : démarrage rapide
+  fig(o) { let g; const make = () => g || (g = this._fig(o).geo); return { m: 'draw', get geo() { return make(); }, set geo(x) { g = x; } }; },
+  _fig(o) {
     const rot = o.rot || 0, f = o.flip ? -1 : 1, turn = p => { const [x, y] = this._at([0, 0], rot, 1); return [f * (p[0] * x - p[1] * y), p[0] * y + p[1] * x]; }, ang = a => (o.flip ? 180 - a - rot : a + rot);
     const P = {}; for (const k in o.pts) P[k] = turn(o.pts[k]); const at = p => (typeof p === 'string' ? P[p] : turn(p));
     const segs = o.segs.map(([a, b, s]) => ({ a: at(a), b: at(b), s: s || {} })), sweep = (v, from, to, len, n = 5) => { const c = Math.max(2, Math.ceil(Math.abs(to - from) / n)); return Array.from({ length: c + 1 }, (_, i) => this._at(v, ang(from + (to - from) * i / c), len)); };

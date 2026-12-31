@@ -47,6 +47,15 @@ code += '\nthis.__t = { CONFIG, Brevet, BrevetKit, BrevetPb, BREVET_PB, BrevetBl
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
+// --- Démarrage rapide : les pages de cours ne sont préparées qu'à leur première lecture ---
+{ const r = vm.runInContext(`(() => {
+    const pages = Object.values(CHAPTERS).flatMap(c => c.course.flatMap(l => l.pages)), waiting = p => Later.peek(p) !== p;
+    const before = pages.filter(waiting).length, p = pages.find(x => waiting(x) && x.html), a = p.html, b = p.html;
+    return { total: pages.length, before, same: a === b, done: !waiting(p), after: pages.filter(waiting).length };
+  })()`, ctx);
+  check('démarrage : les pages de cours attendent d’être ouvertes', r.before > r.total / 2, r.before + ' / ' + r.total);
+  check('démarrage : une page lue est préparée une seule fois', r.same && r.done && r.after === r.before - 1); }
+
 // --- Build et cache synchronisés ---
 check('CACHE_NAME = tikimaths-v' + T.CONFIG.BUILD, sw.includes(`'tikimaths-v${T.CONFIG.BUILD}'`));
 

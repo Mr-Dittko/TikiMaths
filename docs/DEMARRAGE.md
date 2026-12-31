@@ -51,6 +51,7 @@ D'abord : `export NODE_PATH=$(npm root -g)`. `sym`, `sy20` et `a20` sont des exe
 - Tests d'un nouveau lot : partir de `VERIF` (fin de `tests/parties/01-base.js`), modèle : dernier bloc de `17-symetries.js`.
 
 ## 5. Pièges déjà rencontrés
+- Les pages de cours sont préparées à leur première lecture (`2-later.js`) : ne rien lire d'une page au chargement. Un nouveau champ de page modifié par un `…Tidy` s'ajoute à `Later.KEYS`.
 - Fichier de l'app modifié : relancer `node outils/preparer.js` (sinon le test des empreintes échoue). Toujours augmenter le build avant de publier : sans cela les élèves ne reçoivent rien.
 - Tirage « jusqu'à ce que ça convienne » : vérifier qu'une solution existe toujours, sinon l'app se fige.
 - Ne jamais retirer un modèle de `KINDS`, une leçon du code de reprise ou un jeu de `manip` : on ajoute à la fin.

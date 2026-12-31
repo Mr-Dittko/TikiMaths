@@ -8,6 +8,7 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 | **`hauteur.js`** | **écrans trop hauts, sur des centaines de tirages** : `hauteur.js sym a20,d20` ou `hauteur.js sym tout 40`. Séries, « Je connais déjà » et « À toi », avant et après une mauvaise réponse. Un défaut ne compte que s'il reste après le réajustement de l'écran | `0 défaut(s), 0 erreur(s)` |
 | `scan.js` | la liste des défauts cherchés à l'écran, commune à `chapitre.js` et `hauteur.js` : ajouter une vérification ici | (pas lancé seul) |
 | `maj.js` | mise à jour hors ligne : seuls les fichiers modifiés sont téléchargés, un raté garde l'ancienne version. `maj.js [ancien commit]`, après `preparer.js build` | `Mise à jour : tout est bon.` |
+| `demarrage.js` | temps d'affichage de l'accueil sur téléphone lent simulé : `demarrage.js [dossier] [ralentissement]` | environ 2 s |
 | `../controle.js` | tous les contrôles avant de publier, en une commande | `TOUT EST BON` |
 | `fit2.js` | tous les écrans principaux tiennent sans défiler | `viewport 740 tabbar 0` puis `[]` (filtrer avec `grep -v "^ok"`) |
 | `bl.js` | remplit tous les textes à trous et feuillette tous les bilans de toutes les leçons | `[]` (l'ordre des mots est aléatoire : relancer 2-3 fois) |

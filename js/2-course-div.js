@@ -1,7 +1,7 @@
 /* ===== 2 · DATA COURS « MULTIPLES, DIVISEURS ET NOMBRES PREMIERS » : 6e (dv1 à dv4). Notes : docs/contenu/multiples_diviseurs_lot1.md ===== */
 // Même gabarit que les autres chapitres (voir 2-course-fonc.js). `nocalc` : le calcul est la compétence travaillée, aucune calculatrice dans les questions fixes
 const DivLesson = (id, level, title, goal, d) => { const L = FoncLesson(id, level, title, goal, d); for (const p of L.pages) { if (p.t === 'try') for (const k of ['spec', 'serie']) if (p[k]) p[k] = { div: p[k].fonc }; if (d.nocalc) (p.qs || []).forEach(q => { q.calc = false; }); } return L; };
-const divTidy = list => { statTidy(list); const T = s => DivKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
+const divTidy = list => Later.tidy(list, divRaw); const divRaw = list => { statTidy(list); const T = s => DivKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
   for (const l of list) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => { on(q, ['p', 'e']); q.c = q.c.map(t => DivKit.list(T(t))); }); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } };
 { const K = DivKit;
 CHAPTERS.div.programme = 'Niveau 6e : multiples et diviseurs, critères de divisibilité par 2, 5 et 10, division euclidienne. Source : programme de cycle 3, 2025.';

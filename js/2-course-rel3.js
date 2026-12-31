@@ -122,5 +122,6 @@ CHAPTERS.rel.course.push(
 // Réponse écrite au pavé (+ et −) sur les « À toi » dont la réponse est un nombre (r1, r4 : on choisit ; r5 : on lit un point sur un dessin, donc 4 choix)
 for (const l of CHAPTERS.rel.course) if (['r2', 'r3', 'r6', 'r8', 'r7', 'r9', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15', 'r16', 'r17', 'r18'].includes(l.id)) for (const p of l.pages) if (p.t === 'try') p.write = true;
 // Espaces insécables dans tous les textes du cours (RelKit.tie), sauf les réponses et les mots à placer
-{ const T = s => RelKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
-  for (const l of CHAPTERS.rel.course) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => on(q, ['p', 'e'])); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } }
+const relTidy = list => Later.tidy(list, relRaw); const relRaw = list => { const T = s => RelKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
+  for (const l of list) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => on(q, ['p', 'e'])); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } };
+relTidy(CHAPTERS.rel.course);

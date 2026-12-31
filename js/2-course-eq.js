@@ -107,7 +107,7 @@ EqLesson('e5', '5e', 'Mettre un problème en équation', 'inconnue, équation, c
 ];
 }
 // Espaces insécables dans tous les textes du cours (EqKit.tie), sauf les réponses et les mots à placer
-function eqTidy(lessons) { const T = s => EqKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
+function eqTidy(lessons) { Later.tidy(lessons, eqRaw); } function eqRaw(lessons) { const T = s => EqKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
   for (const l of lessons) l.title = l.title.replace(/[a-z]*x(?: [+−] [a-z])? = [a-z]/g, m => m.replace(/ /g, '\u00a0'));
   for (const l of lessons) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => on(q, ['p', 'e'])); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } }
 eqTidy(CHAPTERS.eq.course);

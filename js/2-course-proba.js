@@ -1,7 +1,7 @@
 /* ===== 2 · DATA COURS « PROBABILITÉS » : 6e (pb1 à pb3). Notes : docs/contenu/probabilites_lot1.md ===== */
 // Même gabarit que les autres chapitres (voir 2-course-fonc.js et 2-course-stat.js)
 const ProbaLesson = (id, level, title, goal, d) => { const L = FoncLesson(id, level, title, goal, d); for (const p of L.pages) if (p.t === 'try') for (const k of ['spec', 'serie']) if (p[k]) p[k] = { proba: p[k].fonc }; if (d.col) L.pages.forEach(p => { if (p.t === 'try') p.grid = false; }); return L; };
-const probaTidy = list => { statTidy(list); const T = s => ProbaKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
+const probaTidy = list => Later.tidy(list, probaRaw); const probaRaw = list => { statTidy(list); const T = s => ProbaKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
   for (const l of list) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => { on(q, ['p', 'e']); q.c = q.c.map(t => FoncKit.tight(T(t))); }); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } };
 { const K = ProbaKit, G = (h, r) => StatKit.grid(h, r), SC = (pts, o) => K.scale({ pts, ...o });
 CHAPTERS.proba.programme = 'Niveau 6e : placer une probabilité entre 0 et 1, calculer une probabilité simple, comparer une expérience répétée à une probabilité. Source : programme de cycle 3, 2025.';

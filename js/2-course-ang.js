@@ -1,7 +1,7 @@
 /* ===== 2 · DATA COURS « ANGLES, TRIANGLES ET QUADRILATÈRES » : 6e (an1 à an5). Notes : docs/contenu/angles_triangles_quadrilateres_lot1.md ===== */
 // Même gabarit que les autres chapitres (voir 2-course-fonc.js). Calculs courts : aucune calculatrice dans les questions fixes
 const AngLesson = (id, level, title, goal, d) => { const L = FoncLesson(id, level, title, goal, d); for (const p of L.pages) { if (p.t === 'try') for (const k of ['spec', 'serie']) if (p[k]) p[k] = { ang: p[k].fonc }; (p.qs || []).forEach(q => { q.calc = false; }); } return L; };
-const angTidy = list => { statTidy(list); const T = s => AngKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
+const angTidy = list => Later.tidy(list, angRaw); const angRaw = list => { statTidy(list); const T = s => AngKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
   for (const l of list) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => { on(q, ['p', 'e']); q.c = q.c.map(t => FoncKit.tight(T(t))); }); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } };
 { const K = AngKit, hat = t => `<span class="hat">${t}</span>`, at = (d, r) => K._at([0, 0], d, r);
   // Ciseaux : deux lames, deux anneaux ; l'angle étudié est entre les lames

@@ -1,7 +1,7 @@
 /* ===== 2 · DATA COURS « SYMÉTRIES ET TRANSFORMATIONS » : 6e (sy1 à sy5). Notes : docs/contenu/symetries_transformations_lot1.md ===== */
 // Même gabarit que les autres chapitres (voir 2-course-fonc.js). Calculs courts : aucune calculatrice dans les questions fixes
 const SymLesson = (id, level, title, goal, d) => { const L = FoncLesson(id, level, title, goal, d); for (const p of L.pages) { if (p.t === 'try') for (const k of ['spec', 'serie']) if (p[k]) p[k] = { sym: p[k].fonc }; (p.qs || []).forEach(q => { q.calc = false; }); } return L; };
-const symTidy = list => { statTidy(list); const T = s => SymKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
+const symTidy = list => Later.tidy(list, symRaw); const symRaw = list => { statTidy(list); const T = s => SymKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
   for (const l of list) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => { on(q, ['p', 'e']); q.c = q.c.map(t => FoncKit.tight(T(t))); }); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } };
 { const K = SymKit, V = c => ({ k: 'v', c }), H = c => ({ k: 'h', c }), D = { k: 'd', c: 0 }, M = K.MOTIFS, mir = (l, a) => l.map(p => K.flip(a, p));
   // Une paire de figures sur quadrillage : `n` = transformation montrée (yes, slide, turn, far)

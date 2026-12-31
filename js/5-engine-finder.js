@@ -21,7 +21,7 @@ const LessonFinder = {
   _text(x) {
     if (x.text) return x.text;
     const out = [], see = v => { if (typeof v === 'string') out.push(v); else if (Array.isArray(v)) v.forEach(see); else if (v && typeof v === 'object') Object.entries(v).forEach(([k, y]) => { if (typeof y === 'object' || CONFIG.FINDER.TEXT_KEYS.includes(k)) see(y); }); };
-    x.L.pages.forEach(see); x.text = {};
+    x.L.pages.forEach(p => see(Later.peek(p))); x.text = {};
     Lexicon.norm(out.join(' ').replace(/<[^>]+>/g, ' ')).forEach(w => { x.text[w] = (x.text[w] || 0) + 1; }); return x.text;
   },
   // 0 = le mot entier, un peu plus = début de mot, null = rien

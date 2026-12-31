@@ -1,6 +1,6 @@
 # État du projet TikiMaths : référence, à lire par parties
 
-Dernière mise à jour : build 189 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
+Dernière mise à jour : build 190 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
 
 **17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **Aucun chapitre en cours : le propriétaire choisit la suite.**
 
@@ -108,7 +108,7 @@ Cours en leçons courtes (une idée par page, bouton Suivant, position mémoris�
 Proposées, pas encore décidées : leçons en deux temps (« Comprendre » puis « Retenir ») ; côté professeur, lien ou QR code vers une leçon ; observer 3 à 5 élèves pendant 10 minutes sans les aider.
 
 Autres idées (non planifiées) :
-- **Démarrage plus rapide** : plan écrit, en attente d'accord : `docs/PLAN_DEMARRAGE.md` (préparer une page de cours à son ouverture ; 3,5 à 4,0 s → 1,9 s sur un téléphone lent simulé). Mises à jour plus légères : faites (build 189).
+- **Démarrage et mises à jour** : faits (builds 189 et 190). Accueil affiché en 2,1 s sur un téléphone lent simulé ; à vérifier sur de vrais téléphones.
 - **Prochains chapitres proposés** : nombres décimaux et opérations (6e-5e), Scratch et algorithmes, solides et repérage dans l'espace, durées. Le propriétaire n'a pas encore choisi.
 - `outils/verif/travail.js` signale des écrans un peu hauts (choix de leçons très longs, trois titres très longs : +24 px) : à regarder.
 - Chapitres en ligne : relecture sur téléphone par l'enseignant au fil de l'eau.

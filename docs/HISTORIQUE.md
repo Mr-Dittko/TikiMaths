@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Démarrage plus rapide (build 190)** : la mise en forme d'une page de cours (`…Tidy`) et le dessin d'une figure d'angles attendent la première lecture (`js/2-later.js`) ; le mode relecture éteint ne relit plus tous les cours ; la recherche lit les textes sans les préparer. Accueil : 3,9 → 2,1 s sur téléphone lent simulé. Contenu identique. Mesure : `outils/verif/demarrage.js`.
+
 **Mises à jour plus légères (build 189)** : `sw.js` garde une empreinte par fichier et ne télécharge que les fichiers modifiés (les autres sont copiés de l'ancien cache, tout est vérifié) ; il ne supprime plus que les caches `tikimaths-`. Essai : `outils/verif/maj.js`.
 
 **Mode Brevet, lot 5 (build 188)** : 2e sujet de brevet blanc (cerf-volant, températures, programme mystère, médaille d'argent), `js/2-brevet-blanc2.js`. « Commencer » propose le sujet jamais fait, puis alterne (`BrevetBlanc.next`). Même fiche et mêmes tests que le lot 4.

@@ -424,5 +424,6 @@ LitLesson('c22', '3e', 'Choisir la bonne forme', 'développée ou factorisée', 
   ] }
 ];
 // Espaces insécables dans tous les textes du cours (LitKit.tie), sauf les réponses et les mots à placer
-{ const T = s => LitKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
-  for (const l of CHAPTERS.lit.course) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => on(q, ['p', 'e'])); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } }
+const litTidy = list => Later.tidy(list, litRaw); const litRaw = list => { const T = s => LitKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
+  for (const l of list) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => on(q, ['p', 'e'])); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } };
+litTidy(CHAPTERS.lit.course);

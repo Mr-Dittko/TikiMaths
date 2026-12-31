@@ -15,7 +15,7 @@ const FoncLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig]
   { t: 'quiz', title: 'Je vérifie', grid: !d.wide, qs: d.check.map(Q) }
 ] }; };
 // Espaces insécables dans les textes (jamais dans les réponses ni les mots à placer)
-const foncTidy = list => { eqTidy(list); const T = s => FoncKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
+const foncTidy = list => Later.tidy(list, foncRaw); const foncRaw = list => { eqTidy(list); const T = s => FoncKit.tie(s), on = (o, ks) => ks.forEach(k => { if (typeof o[k] === 'string') o[k] = T(o[k]); else if (Array.isArray(o[k]) && typeof o[k][0] === 'string') o[k] = o[k].map(T); });
   for (const l of list) for (const p of l.pages) { on(p, ['html', 'intro', 'steps', 'lines']); (p.qs || []).forEach(q => { on(q, ['p', 'e']); q.c = q.c.map(t => FoncKit.tight(T(t))); }); (p.parts || []).forEach(x => on(x, ['html', 'text', 'ex'])); } };
 { const K = FoncKit, G = (xl, yl, xs, ys, xmax, ymax, o) => K.graph({ xl, yl, xs, ys, xmax, ymax, ...o }), T = (b, xs, ys, a = 'x') => K.table(a, xs, b, ys);
   const oven = o => G('Temps (min)', 'Température (°C)', 2, 40, 12, 240, { curves: [[[0, 20], [2, 100], [4, 140], [6, 160], [9, 180], [12, 200]]], ...o }), hike = o => G('Distance (km)', 'Altitude (m)', 2, 200, 12, 1200, { curves: [[[0, 400], [2, 600], [4, 800], [6, 1100], [8, 1000], [10, 800], [12, 500]]], ...o });

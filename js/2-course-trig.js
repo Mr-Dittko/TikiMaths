@@ -15,7 +15,7 @@ const TrigLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig,
   { t: 'quiz', title: 'Je vérifie', grid: !d.wide, qs: d.check.map(Q) }
 ] }; };
 // Mise au propre d'une liste de leçons, sur place : espaces insécables (« 5 cm », « l'angle B », « cos(B) = ») dans les textes et les figures
-const trigTidy = list => {
+const trigTidy = list => Later.tidy(list, trigRaw); const trigRaw = list => {
   eqTidy(list);
   const cm = v => v.replace(/(\d) (cm|m)\b/g, '$1\u00a0$2'), fix = (o, tie) => Object.keys(o).forEach(k => {
     if (typeof o[k] === 'string') { o[k] = cm(o[k]); if (tie || /^(html|intro|p|e|text|ex)$/.test(k)) o[k] = TrigKit.tie(o[k]); }
