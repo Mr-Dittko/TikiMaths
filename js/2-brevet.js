@@ -1,6 +1,6 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « BREVET » : partie 1 de l'épreuve de 3e (automatismes, sans calculatrice). Aucun DOM.
    Types de questions relevés dans les 10 sujets de 2026 et les 2 sujets zéro : docs/contenu/brevet_automatismes.md.
-   SLOTS : familles de questions. `always` = présente dans chaque sujet. items : { k: modèle (fonction ci-dessus, ou fn + arg), les: 'chapitre:leçon' (à revoir), w: poids (1 si absent), make() ou spec (modèle d'un chapitre) }.
+   SLOTS : familles de questions. `always` = présente dans chaque sujet. items : { k: modèle (fonction ci-dessus, ou fn + arg), les: 'chapitre:leçon' (à revoir), th: thème d'entraînement si ce n'est pas la famille, w: poids (1 si absent), make() ou spec (modèle d'un chapitre) }.
    Une question a toujours 4 choix (utiles pour « Mes erreurs »). Si l'élève doit écrire : typed = { v, unit } (nombre) ou answer = { t: 'frac', n, d } (fraction). ===== */
 const BrevetKit = {
   _p(a) { return ExerciseGenerators._pick(a); },
@@ -241,15 +241,15 @@ const BrevetKit = {
 };
 
 BrevetKit.SLOTS = [
-  { id: 'pct', always: true, items: [{ k: 'reduc', les: 'pct:l4', w: 3 }, { k: 'partof', les: 'pct:l3', w: 2 }, { k: 'pcalc', les: 'pct:l5' }, { k: 'pprop', les: 'pct:l7' }] },
-  { id: 'stat', always: true, items: [{ k: 'medimp', les: 'stat:st8', w: 3 }, { k: 'medpair', les: 'stat:st8' }, { k: 'mean', les: 'stat:st5' }] },
-  { id: 'proba', always: true, items: [{ k: 'bag', les: 'proba:pb2', w: 2 }, { k: 'notbag', les: 'proba:pb8' }, { k: 'contr', les: 'proba:pb8' }, { k: 'plist', les: 'proba:pb6' }, { k: 'freq', les: 'proba:pb7' }] },
-  { id: 'nombres', always: true, items: [{ k: 'sci', les: 'puis:pu4', w: 2 }, { k: 'fsum', les: 'frac:f7' }, { k: 'fdiv', les: 'frac:f14' }, { k: 'relsum', les: 'rel:r9' }, { k: 'decfr', les: 'frac:f2' }, { k: 'third', les: 'frac:f4' }] },
-  { id: 'lit', always: true, items: [{ k: 'red', les: 'lit:c7' }, { k: 'dev', les: 'lit:c14' }, { k: 'fact', les: 'lit:c9' }, { k: 'conj', les: 'lit:c19' }, { k: 'subst', les: 'lit:c4' }, { k: 'expr', les: 'lit:c2' }] },
-  { id: 'geo', always: true, items: [{ k: 'angsum', les: 'ang:an6' }, { k: 'iso', les: 'ang:an7', spec: { ang: 'a7' } }, { k: 'quad', les: 'ang:an10', spec: { ang: ['a10', 'b10'] } }, { k: 'cosq', les: 'trig:co2', spec: { trig: 'a2' } }, { k: 'cosadj', fn: 'cosf', arg: true, les: 'trig:co6' }, { k: 'coshyp', fn: 'cosf', arg: false, les: 'trig:co7' }, { k: 'thal', les: 'thales:th3' }] },
-  { id: 'eq', items: [{ k: 'equ', les: 'eq:e9', w: 2 }, { k: 'eqcalc', les: 'eq:e9' }, { k: 'image', les: 'fonc:fn6' }, { k: 'graph', les: 'fonc:fn1', spec: { fonc: 'b1' } }, { k: 'tabl', les: 'prop:p5' }] },
-  { id: 'mesure', items: [{ k: 'vit', les: 'prop:p10' }, { k: 'duree', les: 'prop:p10' }, { k: 'dist', les: 'prop:p10' }, { k: 'arrive', les: '' }, { k: 'heure', les: 'frac:f4' }, { k: 'conv', les: 'aire:av14' }] },
-  { id: 'aire', items: [{ k: 'pave', les: 'aire:av13' }, { k: 'triaire', les: 'aire:av8' }, { k: 'disq', les: 'aire:av10' }, { k: 'peri', les: 'aire:av2' }] },
-  { id: 'repere', items: [{ k: 'coords', les: 'rel:r5', spec: { rel: 'coords' } }, { k: 'axe', les: 'rel:r2', spec: { rel: 'read' } }, { k: 'symc', les: 'sym:sy7', spec: { sym: 'a7' } }, { k: 'transl', les: 'sym:sy14', spec: { sym: 'a14' } }, { k: 'transf', les: 'sym:sy20', spec: { sym: 'a20' } }, { k: 'divis', les: 'div:dv8', w: 2 }, { k: 'prog', les: 'rel:r15' }] }
+  { id: 'pct', name: 'Pourcentages', always: true, items: [{ k: 'reduc', les: 'pct:l4', w: 3 }, { k: 'partof', les: 'pct:l3', w: 2 }, { k: 'pcalc', les: 'pct:l5' }, { k: 'pprop', les: 'pct:l7' }] },
+  { id: 'stat', name: 'Statistiques', always: true, items: [{ k: 'medimp', les: 'stat:st8', w: 3 }, { k: 'medpair', les: 'stat:st8' }, { k: 'mean', les: 'stat:st5' }] },
+  { id: 'proba', name: 'Probabilités', always: true, items: [{ k: 'bag', les: 'proba:pb2', w: 2 }, { k: 'notbag', les: 'proba:pb8' }, { k: 'contr', les: 'proba:pb8' }, { k: 'plist', les: 'proba:pb6' }, { k: 'freq', les: 'proba:pb7' }] },
+  { id: 'nombres', name: 'Nombres et fractions', always: true, items: [{ k: 'sci', les: 'puis:pu4', w: 2 }, { k: 'fsum', les: 'frac:f7' }, { k: 'fdiv', les: 'frac:f14' }, { k: 'relsum', les: 'rel:r9' }, { k: 'decfr', les: 'frac:f2' }, { k: 'third', les: 'frac:f4' }] },
+  { id: 'lit', name: 'Calcul littéral', always: true, items: [{ k: 'red', les: 'lit:c7' }, { k: 'dev', les: 'lit:c14' }, { k: 'fact', les: 'lit:c9' }, { k: 'conj', les: 'lit:c19' }, { k: 'subst', les: 'lit:c4' }, { k: 'expr', les: 'lit:c2' }] },
+  { id: 'geo', name: 'Géométrie', always: true, items: [{ k: 'angsum', les: 'ang:an6' }, { k: 'iso', les: 'ang:an7', spec: { ang: 'a7' } }, { k: 'quad', les: 'ang:an10', spec: { ang: ['a10', 'b10'] } }, { k: 'cosq', les: 'trig:co2', spec: { trig: 'a2' } }, { k: 'cosadj', fn: 'cosf', arg: true, les: 'trig:co6' }, { k: 'coshyp', fn: 'cosf', arg: false, les: 'trig:co7' }, { k: 'thal', les: 'thales:th3' }] },
+  { id: 'eq', name: 'Équations et fonctions', items: [{ k: 'equ', les: 'eq:e9', w: 2 }, { k: 'eqcalc', les: 'eq:e9' }, { k: 'image', les: 'fonc:fn6' }, { k: 'graph', les: 'fonc:fn1', spec: { fonc: 'b1' } }, { k: 'tabl', th: 'mesure', les: 'prop:p5' }] },
+  { id: 'mesure', name: 'Vitesses et mesures', items: [{ k: 'vit', les: 'prop:p10' }, { k: 'duree', les: 'prop:p10' }, { k: 'dist', les: 'prop:p10' }, { k: 'arrive', les: '' }, { k: 'heure', les: 'frac:f4' }, { k: 'conv', les: 'aire:av14' }] },
+  { id: 'aire', name: 'Aires et volumes', items: [{ k: 'pave', les: 'aire:av13' }, { k: 'triaire', les: 'aire:av8' }, { k: 'disq', les: 'aire:av10' }, { k: 'peri', les: 'aire:av2' }] },
+  { id: 'repere', name: 'Repère et symétries', items: [{ k: 'coords', les: 'rel:r5', spec: { rel: 'coords' } }, { k: 'axe', les: 'rel:r2', spec: { rel: 'read' } }, { k: 'symc', les: 'sym:sy7', spec: { sym: 'a7' } }, { k: 'transl', les: 'sym:sy14', spec: { sym: 'a14' } }, { k: 'transf', les: 'sym:sy20', spec: { sym: 'a20' } }, { k: 'divis', th: 'nombres', les: 'div:dv8', w: 2 }, { k: 'prog', th: 'lit', les: 'rel:r15' }] }
 ];
 BrevetKit.NAMES = { arrive: 'Calculer une heure d’arrivée' };   // modèle sans leçon dans l'app

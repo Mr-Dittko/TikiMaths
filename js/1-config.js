@@ -1,11 +1,11 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 184,
+  BUILD: 185,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 17,
+  SAVE_VERSION: 18,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
@@ -106,7 +106,9 @@ const CONFIG = {
     SITE: 'https://mr-dittko.github.io/TikiMaths/', QR_MARGIN: 4, QR_PIXELS: 24 },
 
   // Brevet, partie 1 (automatismes) : questions, points et durée de l'épreuve ; sujets gardés, affichés, emportés dans le code de sauvegarde
-  BREVET: { QUESTIONS: 9, POINTS: 6, MINUTES: 20, GRADE: 4, KEEP: 10, SHOWN: 3, BACKUP_KEEP: 3 },
+  BREVET: { QUESTIONS: 9, POINTS: 6, MINUTES: 20, GRADE: 4, KEEP: 10, SHOWN: 3, BACKUP_KEEP: 3,
+    TICK_MAX: 5, SAVE_EVERY: 10,   // chronomètre : une absence de plus de 5 s ne compte pas ; temps enregistré toutes les 10 s
+    TRAIN: 5, MISS_UP: 2, MISS_MAX: 4, MISS_WEIGHT: 2 },
 
   // Chapitres, évaluations, manipulations
   CAHIER_COLORS: ['#9d174d', '#1d4ed8', '#0f766e', '#7c2d12', '#6d28d9', '#a16207', '#be123c', '#15803d', '#9d174d', '#1d4ed8', '#0f766e', '#7c2d12', '#6d28d9', '#a16207', '#be123c', '#334155'],   // couvertures des cahiers, dans l'ordre des chapitres, toutes différentes dans un thème (texte blanc : garder des couleurs foncées)

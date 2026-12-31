@@ -13,7 +13,7 @@ const Backup = {
     s.recentQ = [];
     s.questionHistory = s.questionHistory.filter(h => h.wrongCount > h.correctCount).slice(-CONFIG.BACKUP_HISTORY_KEEP);
     for (const id of Object.keys(s.chapters || {})) s.chapters[id].evals = s.chapters[id].evals.slice(-CONFIG.BACKUP_EVALS_KEEP);   // les anciennes évaluations restent sur le téléphone d'origine
-    s.brevet.evals = s.brevet.evals.slice(-CONFIG.BREVET.BACKUP_KEEP);
+    s.brevet.cur = null; s.brevet.evals = s.brevet.evals.slice(-CONFIG.BREVET.BACKUP_KEEP);
     return s;
   },
   async export() {
