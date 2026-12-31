@@ -4,8 +4,9 @@
    state.brevet : { skip: ['chapitre:leçon' ou modèle] (notions « pas encore vues »), clock (chronomètre affiché), evals: [{ t, ok, total, sec, items }] }.
    Un sujet : une question par famille `always`, puis d'autres familles au hasard. Correction seulement à la fin. ===== */
 const Brevet = {
-  get cur() { return state.brevet.cur; },
-  set cur(c) { state.brevet.cur = c; },
+  exam: false,   // vrai pendant la partie 1 d'un brevet blanc : cur désigne alors le sujet de l'épreuve (5-engine-brevet-blanc.js)
+  get cur() { const b = state.brevet.blanc.cur; return this.exam ? b && b.auto : state.brevet.cur; },
+  set cur(c) { if (this.exam) state.brevet.blanc.cur.auto = c; else state.brevet.cur = c; },
   items() { return BrevetKit.SLOTS.flatMap(s => s.items); },
   lesson(les) { const [id, lid] = String(les || '').split(':'), L = CHAPTERS[id] && CHAPTERS[id].course.find(l => l.id === lid); return L ? { id, L } : null; },
   keyOf: it => it.les || it.k,
@@ -50,8 +51,9 @@ const Brevet = {
   given(q, a) { return this.blank(q, a) ? 'pas de réponse' : a.i !== undefined ? q.choices[a.i] : a.text !== undefined ? String(a.text).trim() + (q.typed.unit && /\d$/.test(String(a.text).trim()) ? (q.typed.unit === '°' ? '' : ' ') + q.typed.unit : '') : `${String(a.n).trim()}/${String(a.d).trim()}`; },
   left() { return this.cur.qs.filter((q, i) => this.blank(q, this.cur.ans[i])).length; },
   // Battement du chronomètre, question affichée : une absence (app fermée, sujet en pause, écran éteint) ne compte pas
-  tick(now = Date.now()) {
-    const c = this.cur, B = CONFIG.BREVET, d = now - c.last, was = c.ms; c.last = now; if (d > 0) c.ms += Math.min(d, B.TICK_MAX * 1000);
+  tick(now = Date.now()) { this.beat(this.cur, now); },
+  beat(c, now) {
+    const B = CONFIG.BREVET, d = now - c.last, was = c.ms; c.last = now; if (d > 0) c.ms += Math.min(d, B.TICK_MAX * 1000);
     if (Math.floor(was / 1000 / B.SAVE_EVERY) !== Math.floor(c.ms / 1000 / B.SAVE_EVERY)) Storage.save();
   },
   // Temps restant en secondes (négatif : temps dépassé). L'élève n'est jamais arrêté.
@@ -74,7 +76,7 @@ const Brevet = {
   // Question suivante du thème : un type pas encore posé, sinon n'importe lequel mais pas deux fois de suite
   _next(avoid) {
     const t = this.tr, slot = { items: this.themeItems(t.th).filter(it => !avoid || this.keyOf(it) !== avoid) }, prev = t.qs.length ? t.qs[t.qs.length - 1].k : '', it = this.pick(slot, t.qs.map(q => q.k)) || this.pick(slot, [prev]) || this.pick(slot, []);
-    if (!it) return null; let q; for (let i = 0; i < 9; i++) { q = this.make(it); if (!t.qs.some(x => x.prompt === q.prompt)) break; } return q;
+    if (!it) return null; let q; for (let i = 0; i < 9; i++) { q = this.make(it); if (!t.qs.some(x => x.prompt === q.prompt && JSON.stringify(x.figure) === JSON.stringify(q.figure))) break; } return q;
   },
   train(th) { this.tr = { th, qs: [], i: 0, res: [], a: null }; const q = this._next(); if (!q) return (this.tr = null); this.tr.qs.push(q); return this.tr; },
   trainSwap() {   // « Pas encore vu » : autre question du même thème

@@ -1,25 +1,28 @@
 /* ===== 8 · UI BREVET : accueil du brevet, sujet d'automatismes, résultat, correction, notions pas encore vues ===== */
 UI.brevetMini = function () {   // accueil, élèves de 3e
-  const E = state.brevet.evals, last = E[E.length - 1], sub = Brevet.cur ? 'Sujet à finir' : last ? `Dernier : ${Brevet.note(last)} / ${CONFIG.BREVET.POINTS}` : 'Sujets';
+  const E = state.brevet.evals, last = E[E.length - 1], sub = state.brevet.blanc.cur ? 'Brevet blanc à finir' : state.brevet.cur ? 'Sujet à finir' : last ? `Dernier : ${Brevet.note(last)} / ${CONFIG.BREVET.POINTS}` : 'Sujets';
   return UI.h('button', { class: 'card mini', 'aria-label': `Brevet : ${sub}`, onclick: () => UI.go('brevet') }, UI.h('strong', { text: '🎓 Brevet' }), UI.h('small', { text: sub }));
 };
 UI._bvTop = (title, label, back, extra) => UI.h('header', { class: 'top' }, UI.h('h1', { text: title }), extra || null, UI.h('button', { class: 'icon-btn', 'aria-label': label, text: '✕', onclick: back }));
 
 UI.screens.brevet = function () {
+  Brevet.exam = false;
   const h = UI.h, B = CONFIG.BREVET, E = state.brevet.evals, skip = Brevet.skipped(), n = E.length;
   const rows = E.map((a, i) => h('button', { class: 'card mcard', 'aria-label': `Sujet du ${fmtDate(a.t)} : ${a.ok} sur ${a.total}`, onclick: () => UI.go('brevetResult', i) },
     h('span', { class: 'mc-name' }, h('strong', { text: `${a.ok} / ${a.total} bonnes réponses` }), h('small', { text: fmtDate(a.t) })), h('span', { class: 'mc-stars', text: `${Brevet.note(a)} / ${B.POINTS}` }))).reverse().slice(0, B.SHOWN), list = n ? h('div', { class: 'list' }, rows) : null;
-  const start = () => { Brevet.start(); UI.go('brevetQ'); };
+  const start = () => { Brevet.start(); UI.go('brevetQ'); }, about = h('p', { html: `<strong>${B.QUESTIONS} questions</strong>, ${B.MINUTES} minutes, <strong>sans calculatrice</strong>, sur ${B.POINTS} points. Aucune justification. La correction arrive à la fin.` });
   UI.show(h('div', { class: 'lp' }, UI._bvTop('🎓 Brevet', 'Retour à l’accueil', () => UI.go('home')),
     h('p', { class: 'prompt', text: 'Partie 1 : les automatismes' }),
-    h('p', { html: `<strong>${B.QUESTIONS} questions</strong>, ${B.MINUTES} minutes, <strong>sans calculatrice</strong>, sur ${B.POINTS} points. Aucune justification. La correction arrive à la fin.` }),
+    about,
     Brevet.cur ? h('button', { class: 'btn big', text: '▶ Reprendre mon sujet', onclick: () => UI.go('brevetQ') }) : null,
     h('button', { class: Brevet.cur ? 'btn alt' : 'btn big', text: 'Commencer un nouveau sujet', onclick: () => { if (!Brevet.cur || confirm('Abandonner le sujet commencé ?')) start(); } }),
     h('button', { class: 'btn alt', text: '🎯 S’entraîner par thème', onclick: () => UI.go('brevetThemes') }),
     h('button', { class: 'btn alt', text: '📝 Partie 2 : problèmes guidés', onclick: () => UI.go('brevetPb') }),
+    h('button', { class: 'btn alt', text: `🏁 Brevet blanc, sur ${B.BLANC_ON}`, onclick: () => UI.go('brevetBlanc') }),
     skip.length ? h('button', { class: 'btn alt', text: `Notions pas encore vues (${skip.length})`, onclick: () => UI.go('brevetSkip') }) : null,
     n ? h('h2', { text: 'Mes derniers sujets' }) : null, list));
-  UI.tighten(); while (rows.length > 1 && !UI.fits()) rows.pop().remove();   // les plus anciens cèdent la place
+  UI.tighten(); while (rows.length > 1 && !UI.fits()) rows.pop().remove();   // les plus anciens cèdent la place, puis la présentation
+  UI.squeeze([about]);
 };
 
 // Notions écartées : l'élève les remet quand il veut
@@ -31,12 +34,12 @@ UI.screens.brevetSkip = function () {
 };
 
 // Chronomètre : visible ou caché d'un toucher, jamais bloquant
-UI._bvClock = function () {
-  const txt = () => { const s = Brevet.time(), a = Math.abs(s); return `${s < 0 ? '+' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`; };
+UI._bvClock = function (src = Brevet) {
+  const txt = () => { const s = src.time(), a = Math.abs(s); return `${s < 0 ? '+' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`; };
   const el = UI.h('button', { class: 'bvclock', type: 'button', onclick: () => { state.brevet.clock = !state.brevet.clock; Storage.save(); paint(); } });
-  const paint = () => { const on = state.brevet.clock, late = on && Brevet.time() < 0; el.textContent = on ? `⏱ ${txt()}` : '⏱'; el.className = 'bvclock' + (late ? ' late' : ''); el.setAttribute('aria-label', on ? `${late ? 'Temps dépassé' : 'Temps restant'} : ${txt()}. Cacher le chronomètre` : 'Afficher le chronomètre'); };
-  Brevet.tick(); paint(); if (typeof clearInterval === 'undefined') return el;
-  clearInterval(UI._bvTick); UI._bvTick = setInterval(() => { if (!Brevet.cur || el.isConnected === false) return clearInterval(UI._bvTick); Brevet.tick(); paint(); }, 1000);
+  const paint = () => { const on = state.brevet.clock, late = on && src.time() < 0; el.textContent = on ? `⏱ ${txt()}` : '⏱'; el.className = 'bvclock' + (late ? ' late' : ''); el.setAttribute('aria-label', on ? `${late ? 'Temps dépassé' : 'Temps restant'} : ${txt()}. Cacher le chronomètre` : 'Afficher le chronomètre'); };
+  src.tick(); paint(); if (typeof clearInterval === 'undefined') return el;
+  clearInterval(UI._bvTick); UI._bvTick = setInterval(() => { if (!src.cur || el.isConnected === false) return clearInterval(UI._bvTick); src.tick(); paint(); }, 1000);
   return el;
 };
 
@@ -58,24 +61,25 @@ UI._bvField = function (q, a, set, submit) {
 // Correction d'une question ; back = où revenir après la leçon
 UI._bvCard = function (it, back) {
   const h = UI.h, L = Brevet.lesson(it.les);
-  return h('div', { class: 'ev-item ' + (it.ok ? 'ok' : 'ko') }, h('strong', { text: it.ok ? '✅ Réussie' : '❌ Ratée' }), h('div', { class: 'prompt', html: it.p }), it.fig ? UI.figure(it.fig) : null,
+  return h('div', { class: 'ev-item ' + (it.ok ? 'ok' : 'ko') }, h('strong', { text: it.ok ? '✅ Réussie' : '❌ Ratée' }), h('div', { class: 'prompt', html: it.p }), it.x ? h('div', { class: 'pbextra', html: it.x }) : null, it.fig ? UI.figure(it.fig) : null,
     h('p', { text: `Ta réponse : ${it.g}` }), it.ok ? null : h('p', { text: `Bonne réponse : ${it.c}` }), h('p', { class: 'explain', html: it.e }),
     it.ok || !L ? null : h('button', { class: 'link revise', text: '📖 Revoir la leçon', onclick: () => { UI.lessonBack = back; UI.go('courseLesson', L.id, L.L.id, 0); } }));
 };
 
 UI.screens.brevetQ = function () {
-  const h = UI.h, c = Brevet.cur; if (!c) return UI.go('brevet');
+  const h = UI.h, c = Brevet.cur, exam = Brevet.exam, home = exam ? 'brevetBlanc' : 'brevet'; if (!c) return UI.go(home);
   const q = Brevet.question(), a = c.ans[c.i], last = c.i === c.qs.length - 1, msg = h('p', { class: 'msg ko', role: 'status', hidden: true });
   const ok = () => { const p = Brevet.problem(q, c.ans[c.i]); msg.hidden = !p; msg.textContent = p; if (p) UI.tighten(); return !p; };
   const move = d => { Brevet.move(d); UI.screens.brevetQ(); };
   const next = () => {
     if (!ok()) return; if (!last) return move(1);
-    const n = Brevet.left(); if (n && !confirm(`Il reste ${n} question${n > 1 ? 's' : ''} sans réponse. Terminer quand même ?`)) return;
+    const n = Brevet.left(); if (exam) { if (!confirm(`${n ? `Il reste ${n} question${n > 1 ? 's' : ''} sans réponse. ` : ''}Terminer la partie 1 ? Tu ne pourras plus y revenir.`)) return; BrevetBlanc.endAuto(); return UI.go('brevetBlancBreak'); }
+    if (n && !confirm(`Il reste ${n} question${n > 1 ? 's' : ''} sans réponse. Terminer quand même ?`)) return;
     Brevet.finish(); UI.go('brevetResult', state.brevet.evals.length - 1, true);
   };
   const field = UI._bvField(q, a, v => { msg.hidden = true; Brevet.answer(v); }, next);
   UI.show(h('div', { class: 'lp' + (q.figure ? ' evfig' : '') },
-    UI._bvTop('Brevet', 'Mettre le sujet en pause', () => UI.go('brevet'), UI._bvClock()),
+    UI._bvTop(exam ? 'Partie 1' : 'Brevet', 'Mettre le sujet en pause', () => UI.go(home), UI._bvClock()),
     h('p', { class: 'count', text: `Question ${c.i + 1} / ${c.qs.length} · sans calculatrice` }),
     h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': c.qs.length, 'aria-valuenow': c.i }, h('div', { class: 'progress-fill', style: { width: Math.round(100 * c.i / c.qs.length) + '%' } })),
     h('div', { class: 'prompt', html: q.prompt }), q.figure ? UI.figure(q.figure) : null, field, msg,

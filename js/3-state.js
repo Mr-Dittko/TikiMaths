@@ -14,7 +14,7 @@ function createDefaultState() {
     daily: { day: '', step: 0, ks: [], next: null, from: 0, open: '', res: {} },   // « Mes 5 minutes » : séance du jour (v14, voir 5-engine-daily.js)
     reviews: {},           // révision espacée : { 'chapitre:leçon': { b: palier, d: prochain jour } } (v14)
     homework: { list: [], seen: [] },   // « Travail de la classe » (v15, voir 5-engine-homework.js)
-    brevet: { skip: [], clock: true, evals: [], cur: null, miss: {}, themes: {}, pb: {} },   // mode Brevet (v17 à v19, voir 5-engine-brevet.js)
+    brevet: { skip: [], clock: true, evals: [], cur: null, miss: {}, themes: {}, pb: {}, blanc: { cur: null, evals: [] } },   // mode Brevet (v17 à v20, voir 5-engine-brevet.js)
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
     lastChapter: CHAPTER_ORDER[0],   // dernier chapitre ouvert : affiché sur l’accueil
     hero: { id: '', asked: false },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé
@@ -125,13 +125,21 @@ const Storage = {
     }
     return out;
   },
+  _brevetItems(l) { const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : ''); return l.slice(0, 20).filter(it => it && typeof it === 'object').map(it => ({ k: str(it.k, 20), les: str(it.les, 20), p: str(it.p, 700), g: str(it.g, 120), c: str(it.c, 120), e: str(it.e, 600), ok: !!it.ok, fig: it.fig && typeof it.fig === 'object' ? it.fig : null })); },
+  // Brevet blanc (v20) : épreuve en cours et derniers résultats
+  _migrateBrevetBlanc(o, keys) {
+    const b = o && typeof o === 'object' ? o : {}, num = v => (Number.isFinite(v) && v > 0 ? v : 0), c = b.cur, S = c && BREVET_BLANC.find(x => x.id === c.id), auto = S ? Storage._migrateBrevetCur(c.auto, keys) : null, at = (l, e, i) => (Array.isArray(l) && Array.isArray(l[e]) ? l[e][i] : null), ordOk = r => Array.isArray(r) && [...r].sort().join() === '0,1,2,3';
+    const cur = auto ? { id: S.id, step: c.step === 2 ? 2 : 1, auto, ans: S.exos.map((x, e) => x.qs.map((q, i) => { const a = at(c.ans, e, i); if (!a || typeof a !== 'object') return null; if (!q.c) return typeof a.text === 'string' ? { text: a.text } : null; return ordOk(at(c.ord, e, i)) && Number.isInteger(a.i) && a.i >= 0 && a.i < 4 ? { i: a.i } : null; })), ord: S.exos.map((x, e) => x.qs.map((q, i) => { const r = at(c.ord, e, i); return ordOk(r) ? r : [0, 1, 2, 3]; })), ms: num(c.ms), last: num(c.last) } : null;
+    const okEv = v => { const s = v && BREVET_BLANC.find(x => x.id === v.id); return !!s && Number.isFinite(v.t) && v.auto && Array.isArray(v.auto.items) && v.auto.items.some(x => x && typeof x === 'object') && Array.isArray(v.ex) && v.ex.length === s.exos.length && s.exos.every((x, e) => Array.isArray(v.ex[e]) && v.ex[e].length === x.qs.length && v.ex[e].every(r => r && typeof r === 'object')); };
+    return { cur, evals: (Array.isArray(b.evals) ? b.evals : []).filter(okEv).slice(-CONFIG.BREVET.BLANC_KEEP).map(v => { const items = Storage._brevetItems(v.auto.items); return { t: v.t, id: v.id, sec: [0, 1].map(k => num(Array.isArray(v.sec) ? v.sec[k] : 0)), auto: { ok: items.filter(x => x.ok).length, total: items.length, items }, ex: v.ex.map(l => l.map(r => ({ g: typeof r.g === 'string' ? r.g.slice(0, 120) : '', ok: !!r.ok }))), self: Array.isArray(v.self) && v.self.length === CONFIG.BREVET.BLANC_SELF.length ? v.self.map(Boolean) : null }; }) };
+  },
   // v17 : mode Brevet ; v18 : sujet en cours, types ratés (miss), dernier résultat par thème (themes)
   _migrateBrevet(raw) {
     const o = raw && typeof raw === 'object' ? raw : {}, num = v => (Number.isFinite(v) && v > 0 ? v : 0), str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : ''), items = BrevetKit.SLOTS.flatMap(s => s.items), keys = items.map(it => it.les || it.k), obj = v => (v && typeof v === 'object' ? v : {}), int = v => Number.isInteger(v) && v >= 0;
     return { skip: [...new Set((Array.isArray(o.skip) ? o.skip : []).filter(k => keys.includes(k)))], clock: o.clock !== false, cur: Storage._migrateBrevetCur(o.cur, items.map(it => it.k)),
       miss: Object.fromEntries(Object.entries(obj(o.miss)).filter(([k, v]) => items.some(it => it.k === k) && int(v) && v > 0).map(([k, v]) => [k, Math.min(v, CONFIG.BREVET.MISS_MAX)])),
-      themes: Object.fromEntries(Object.entries(obj(o.themes)).filter(([k, v]) => BrevetKit.SLOTS.some(s => s.id === k) && Array.isArray(v) && int(v[0]) && int(v[1]) && v[1] > 0 && v[0] <= v[1]).map(([k, v]) => [k, [v[0], v[1]]])), pb: Storage._migrateBrevetPb(o.pb),
-      evals: (Array.isArray(o.evals) ? o.evals : []).filter(e => e && Number.isFinite(e.t) && Array.isArray(e.items) && e.items.length).slice(-CONFIG.BREVET.KEEP).map(e => { const items = e.items.slice(0, 20).filter(it => it && typeof it === 'object').map(it => ({ k: str(it.k, 20), les: str(it.les, 20), p: str(it.p, 700), g: str(it.g, 120), c: str(it.c, 120), e: str(it.e, 600), ok: !!it.ok, fig: it.fig && typeof it.fig === 'object' ? it.fig : null })); return { t: e.t, ok: items.filter(x => x.ok).length, total: Math.max(items.length, 1), sec: num(e.sec), items }; }) };
+      themes: Object.fromEntries(Object.entries(obj(o.themes)).filter(([k, v]) => BrevetKit.SLOTS.some(s => s.id === k) && Array.isArray(v) && int(v[0]) && int(v[1]) && v[1] > 0 && v[0] <= v[1]).map(([k, v]) => [k, [v[0], v[1]]])), pb: Storage._migrateBrevetPb(o.pb), blanc: Storage._migrateBrevetBlanc(o.blanc, items.map(it => it.k)),
+      evals: (Array.isArray(o.evals) ? o.evals : []).filter(e => e && Number.isFinite(e.t) && Array.isArray(e.items) && e.items.length).slice(-CONFIG.BREVET.KEEP).map(e => { const items = Storage._brevetItems(e.items); return { t: e.t, ok: items.filter(x => x.ok).length, total: Math.max(items.length, 1), sec: num(e.sec), items }; }) };
   },
 
   // Fusionne une sauvegarde (éventuellement ancienne ou abîmée) avec l'état par défaut : ne casse jamais

@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Mode Brevet, lot 4 (build 187)** : « 🏁 Brevet blanc, sur 20 » : automatismes (20 min, 6 points), 4 exercices de vrais sujets sans indice (1 h 40, 12 points), rédaction en auto-évaluation (2 points), pause, reprise, correction à la fin, leçons à revoir. `BREVET_BLANC`, `BrevetBlanc`, `8-ui-brevet-blanc.js`, `state.brevet.blanc` (v20). Détail : `docs/contenu/brevet_blanc.md`. Tests : `tests/parties/87-brevet-blanc.js`.
+
 **Mode Brevet, lot 3 (build 186)** : « 📝 Partie 2 : problèmes guidés », 5 exercices de vrais sujets de 2026 (terrain, rampe, centre de loisirs, médailles, deux programmes), 33 questions, indice, deuxième essai, correction rédigée, reprise. `BREVET_PB`, `BrevetPb`, `8-ui-brevet-pb.js`, `state.brevet.pb` (v19). Détail : `docs/contenu/brevet_problemes.md`. Tests : `tests/parties/86-brevet-pb.js`.
 
 **Mode Brevet, lot 2 (build 185)** : « 🎯 S'entraîner par thème » (10 thèmes, 5 questions corrigées une par une), types ratés tirés plus souvent, sujet en cours enregistré avec son temps (`state.brevet` v18). Même fiche et mêmes tests que le lot 1.

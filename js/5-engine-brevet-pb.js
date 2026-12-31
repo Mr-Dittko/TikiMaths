@@ -12,7 +12,8 @@ const BrevetPb = {
   over(id) { const r = this.rec(id); return !!r && !r.shown && r.res.length === this.P(id).qs.length; },
   started(id) { const r = this.rec(id); return !!r && r.res.length > 0 && !this.over(id); },
   // Question affichée, au format de Brevet : choices mélangés, ou typed
-  q(id) { const p = this.P(id), r = this.rec(id), q = p.qs[this.at(id)]; return q.c ? { choices: r.ord.map(i => q.c[i]), answerIndex: r.ord.indexOf(0) } : { typed: { v: q.v, unit: q.unit }, choices: [], answerIndex: -1 }; },
+  q(id) { const p = this.P(id), r = this.rec(id), q = p.qs[this.at(id)]; return this.view(q, r.ord); },
+  view(q, ord) { return q.c ? { choices: ord.map(i => q.c[i]), answerIndex: ord.indexOf(0) } : { typed: { v: q.v, unit: q.unit }, choices: [], answerIndex: -1 }; },
   set(id, a) { this.rec(id).a = a; Storage.save(); },
   hint(id) { this.rec(id).hint = true; Storage.save(); },
   // Valide : 'again' (deuxième essai, avec l'indice), 'ok' ou 'ko' (correction)
@@ -25,5 +26,6 @@ const BrevetPb = {
   },
   next(id) { const r = this.rec(id); Object.assign(r, this._fresh(r.best), { res: r.res }); Storage.save(); return !this.over(id); },
   given(id) { return Brevet.given(this.q(id), this.rec(id).a); },
-  good(id) { const q = this.P(id).qs[this.at(id)]; return q.c ? q.c[0] : BrevetKit.v(q.v) + (q.unit ? (q.unit === '°' ? '' : ' ') + q.unit : ''); }
+  good(id) { return this.goodOf(this.P(id).qs[this.at(id)]); },
+  goodOf(q) { return q.c ? q.c[0] : BrevetKit.v(q.v) + (q.unit ? (q.unit === '°' ? '' : ' ') + q.unit : ''); }
 };

@@ -50,7 +50,7 @@
   { st.brevet.skip = []; B.start(0); const t0 = B.time(); for (let s = 1; s <= 1300; s++) B.tick(s * 1000); check('brevet : le temps dépassé n’arrête rien', t0 === 1200 && B.time() === -100 && !!B.cur); B.tick(9e9); check('brevet : une absence ne compte pas dans le temps', B.time() === -105); B.cur = null; }
   // Sauvegarde
   { const m = T.Storage.migrate({ version: 16 }).brevet, x = T.Storage.migrate({ version: 17, brevet: { skip: ['stat:st8', 'faux', 3], clock: false, evals: [null, { t: 5, items: [{ k: 'bag', ok: 1, p: 'x' }, 7] }, { t: 'a' }] } }).brevet;
-    check('brevet : ancienne sauvegarde complétée, sauvegarde abîmée réparée', JSON.stringify(m) === '{"skip":[],"clock":true,"cur":null,"miss":{},"themes":{},"pb":{},"evals":[]}' && x.skip.join() === 'stat:st8' && x.clock === false && x.evals.length === 1 && x.evals[0].ok === 1 && x.evals[0].total === 1, JSON.stringify(x)); }
+    check('brevet : ancienne sauvegarde complétée, sauvegarde abîmée réparée', JSON.stringify(m) === '{"skip":[],"clock":true,"cur":null,"miss":{},"themes":{},"pb":{},"blanc":{"cur":null,"evals":[]},"evals":[]}' && x.skip.join() === 'stat:st8' && x.clock === false && x.evals.length === 1 && x.evals[0].ok === 1 && x.evals[0].total === 1, JSON.stringify(x)); }
   // Écrans
   const sane = n => check(`brevet : écran ${n}`, fakeRoot.text.length > 20 && !/undefined|NaN|null/.test(fakeRoot.text), fakeRoot.text.slice(0, 200)), click = t => fakeRoot.find(n => n.tagName === 'button' && n.text.includes(t))[0].onclick();
   st.settings.grade = 3; T.UI.go('home'); const no = !fakeRoot.text.includes('🎓 Brevet'); st.settings.grade = 4; T.UI.go('home'); check('brevet : carte sur l’accueil, en 3e seulement', no && fakeRoot.text.includes('🎓 Brevet'));

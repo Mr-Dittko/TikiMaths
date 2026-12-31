@@ -1,6 +1,6 @@
 # État du projet TikiMaths : référence, à lire par parties
 
-Dernière mise à jour : build 186 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
+Dernière mise à jour : build 187 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
 
 **17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **Aucun chapitre en cours : le propriétaire choisit la suite.**
 
@@ -102,7 +102,7 @@ Cours en leçons courtes (une idée par page, bouton Suivant, position mémoris�
 - **Dernier chapitre terminé** : symétries et transformations (17e chapitre, code `sym`). Découpage validé le 31/12/2026, aucune leçon vue en classe : `docs/contenu/symetries_transformations_decoupage.md` (22 leçons, 5 lots). En ligne : lot 1 (6e) `docs/contenu/symetries_transformations_lot1.md`, lot 2 (5e) `docs/contenu/symetries_transformations_lot2.md`, lot 3 (4e) `docs/contenu/symetries_transformations_lot3.md`, lot 4 (3e) `docs/contenu/symetries_transformations_lot4.md`, lot 5 (3e, brevet, fiche mémo) `docs/contenu/symetries_transformations_lot5.md`.
 - **Audits** : tous faits (fractions, proportionnalité, relatifs, littéral, puis pourcentages au build 183 : `docs/contenu/pourcentages_brevet.md`).
 - **Leçons vues en classe** : à demander à la fin de chaque chapitre, pour `CONFIG.DAILY.SEEN`. Aucune en fonctions, statistiques, probabilités, aires, multiples et angles.
-- **Mode Brevet** (3e) : lots 1 à 3 en ligne (build 186 : sujet d'automatismes, entraînement par thème, 5 problèmes guidés de vrais sujets : `docs/contenu/brevet_automatismes.md`, `docs/contenu/brevet_problemes.md`). Ensuite, **après accord** : brevet blanc complet.
+- **Mode Brevet** (3e) : lots 1 à 4 en ligne (build 187 : sujet d'automatismes, entraînement par thème, 5 problèmes guidés de vrais sujets : `docs/contenu/brevet_automatismes.md`, `docs/contenu/brevet_problemes.md`, brevet blanc sur 20 : `docs/contenu/brevet_blanc.md`). Ensuite, **après accord** : lot 5, un 2e sujet de brevet blanc.
 
 Proposées, pas encore décidées : leçons en deux temps (« Comprendre » puis « Retenir ») ; côté professeur, lien ou QR code vers une leçon ; observer 3 à 5 élèves pendant 10 minutes sans les aider.
 
