@@ -660,3 +660,8 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .geo .gar { stroke:#d3283c; stroke-width:2.4; stroke-linecap:round; fill:none; } .geo .garh { fill:#d3283c; stroke:none; } .geo .gslide { animation:gslide 2.2s ease-in-out .7s both; } @keyframes gslide { from { transform:translate(-108px, 18px); } to { transform:none; } } @media (prefers-reduced-motion: reduce) { .geo .gslide { animation:none; } }
 .geo .gturn { transform-box:view-box; transform-origin:150px 94px; animation:gturn 2.2s ease-in-out .7s both; } @keyframes gturn { from { transform:rotate(-90deg); } to { transform:none; } } @media (prefers-reduced-motion: reduce) { .geo .gturn { animation:none; } }
 .gridsvg .gfs { fill:none; stroke:var(--accent); stroke-width:1; stroke-dasharray:1.6 1.2; } .gridsvg .gpt { fill:currentColor; stroke:none; } .gridsvg text.gpn { font:700 5.4px sans-serif; fill:#d3283c; text-anchor:middle; paint-order:stroke; stroke:var(--bg); stroke-width:1.4px; } .gridsvg .gptr { fill:#d3283c; stroke:none; }
+
+/* Chercher une leçon */
+.top .findbtn { width:auto; margin:0 0 0 auto; min-height:44px; padding:4px 14px; font-size:1rem; white-space:nowrap; }
+.finder .find { min-height:52px; margin:0 0 5px; padding:4px 12px; } .finder .find strong { display:block; font-size:1rem; line-height:1.25; } .finder .find small { color:var(--muted); font-size:.889rem; } .finder .find b { color:var(--fg); }
+.finder .find .lnum { width:30px; height:30px; } .finder .answer-row { margin:6px 0; } .finder p.small { margin:4px 0; }

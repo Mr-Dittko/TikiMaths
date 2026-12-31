@@ -19,7 +19,7 @@ UI.screens.chapters = function (theme) {
       UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`), h('strong', { text: c.title }), h('small', { text: c.tagline }), UI.chip(id));
   });
   UI.show(h('div', { class: 'lp' },
-    h('header', { class: 'top' }, h('h1', { text: 'Chapitres' }), UI.gear()),
+    h('header', { class: 'top' }, h('h1', { text: 'Chapitres' }), h('button', { class: 'btn alt findbtn', text: '🔎 Chercher', 'aria-label': 'Chercher une leçon', onclick: () => UI.go('lessonSearch') }), UI.gear()),
     h('div', { class: 'seg-row themes', role: 'group', 'aria-label': 'Thèmes' }, CHAPTER_THEMES.map(t => h('button', { class: 'choice' + (t === T ? ' selected' : ''), 'aria-pressed': String(t === T), text: t.label, onclick: () => UI.screens.chapters(t.id) }))),
     h('div', { class: 'chtiles' }, tiles),
     CHAPTERS_SOON.length ? h('p', { class: 'muted small', text: 'Bientôt : ' + CHAPTERS_SOON.join(', ') + '.' }) : null));

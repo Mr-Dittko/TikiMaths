@@ -59,7 +59,8 @@ UI.screens.coursStep = function (id, key) {
   UI.denseList();
 };
 // Sortie d'une leçon : son étape s'il y reste quelque chose à faire, sinon le cours
-UI.leaveLesson = (id, lid) => { const s = Chapters.stepOf(id, lid, state.settings.grade); if (s && courseTodo(id, s.ls)) UI.go('coursStep', id, s.key); else UI.go('cours', id); };
+UI.leaveLesson = (id, lid) => { const f = UI.lessonFrom; if (f && f.key === `${id}:${lid}`) return f.back();   // leçon trouvée par « Chercher » : retour aux résultats
+  const s = Chapters.stepOf(id, lid, state.settings.grade); if (s && courseTodo(id, s.ls)) UI.go('coursStep', id, s.key); else UI.go('cours', id); };
 
 // Question de quiz : statique { p, c[4], a, e } (choix mélangés) ou description générée
 UI.quizItem = it => {

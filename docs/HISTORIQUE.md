@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Chercher une leçon (build 182)** : bouton « 🔎 Chercher » dans Chapitres, résultats pendant la frappe avec chapitre et classe, fautes de frappe, mots d'élève (« virgule », « soldes », « PGCD »…), 6 résultats puis « Voir plus ». Rien n'est enregistré. Une leçon ouverte ainsi compte comme une leçon normale (position gardée). Tests : `tests/parties/83-chercher-une-lecon.js`.
+
 **Ménage du dépôt (31/12/2026, accord du propriétaire)** : supprimés les 10 messages pour Gemini, 26 anciens textes de lots (la version finale est dans `js/`), la copie de ManaLab (elle a son propre dépôt), le brief et les documents du début, une capture et un export PDF. Les corrections sont gardées dans `docs/contenu/CORRECTIONS_ANCIENS_LOTS.md`, le découpage des fractions dans `docs/contenu/fractions_decoupage.md`. Les citations plus bas de fichiers disparus renvoient à l'historique Git (commit `3e9e9be`).
 
 **Économie de jetons (build 181)** : fiche unique `docs/DEMARRAGE.md` (remplace la lecture de 4 documents au début d'une discussion), `outils/verif/hauteur.js` (débordements sur des centaines de tirages), `outils/controle.js` (tout vérifier en une commande), `VERIF` dans `tests/parties/01-base.js` (réponses recalculées, utilisé par le lot 5 de Symétries). `hauteur.js` passé sur 16 chapitres (15 à 40 tirages par modèle) : deux défauts réels, corrigés : dans Fractions f11 et f17, le message « Écris seulement un nombre » faisait dépasser l'écran de 33 px (`8-ui-course.js`) ; dans Aires av20 (modèle e20), un très grand nombre était coupé en deux dans l'explication.

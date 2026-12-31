@@ -72,7 +72,7 @@ const UI = {
   },
   init() {
     if (typeof window !== 'undefined' && window.addEventListener) {
-      window.addEventListener('popstate', () => { this.lessonBack = null; if (this.closeCalc) this.closeCalc(); this.screens.home(); this.cur = 'home'; });
+      window.addEventListener('popstate', () => { this.lessonBack = this.lessonFrom = null; if (this.closeCalc) this.closeCalc(); this.screens.home(); this.cur = 'home'; });
     }
   },
 

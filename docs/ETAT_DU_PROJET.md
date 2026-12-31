@@ -1,6 +1,6 @@
 # État du projet TikiMaths : référence, à lire par parties
 
-Dernière mise à jour : build 181 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
+Dernière mise à jour : build 182 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
 
 **17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **Aucun chapitre en cours : le propriétaire choisit la suite.**
 
@@ -96,6 +96,7 @@ Cours en leçons courtes (une idée par page, bouton Suivant, position mémoris�
   - **Rangement par thème** (validé le 29/12/2026, build 136) : écran Chapitres = 4 onglets (`CHAPTER_THEMES`, `js/2-chapters.js` ; **un nouveau chapitre s'ajoute dans un thème**, un test le vérifie), tuiles sur 2 colonnes. Vérification : `outils/verif/chapitres.js`.
   - **Cahier** (validé le 29/12/2026, build 139) : étagère par thème (`cahier`), sommaire d'une page par classe (`cahierBook`), bilans sur pages lignées (`cahierPage`), couverture qui s'ouvre. `js/8-ui-cahier.js`, couleurs `CONFIG.CAHIER_COLORS`. Ouvrir un bilan ici ne change pas la position dans la leçon. Vérification : `outils/verif/cahier.js`.
   - **Leçons par étapes** (validé le 29/12/2026, build 137) : `COURSE_STEPS` et `BREVET` (`js/2-chapters.js`), `Chapters.courseTabs`. À partir de 6 leçons dans un onglet du cours (`CONFIG.COURSE_STEPS_FROM`, fiche mémo non comptée) : une tuile par étape ; sinon la liste. **Leçons de brevet toujours à part, en évidence (🎓).** Les noms d'étapes disent tout de suite ce qu'on fait et emploient « Théorème » et « Réciproque » (Pythagore, Thalès). **Nouvelle leçon = la placer dans son étape** (des tests le vérifient). Vérification : `outils/verif/etapes.js`.
+  - **Chercher une leçon** (demandé et validé le 31/12/2026, build 182) : bouton « 🔎 Chercher » en haut de Chapitres (`lessonSearch`). `js/5-engine-finder.js` (titre, puis lexique et mots d'élève, puis objectif, puis nom du chapitre ; à égalité, la classe de l'élève d'abord ; sinon le texte des pages), `js/2-lesson-words.js` (mots d'élève : **à compléter à chaque nouveau chapitre**), `js/8-ui-finder.js`, réglages `CONFIG.FINDER`. La leçon quittée ramène aux résultats (`UI.lessonFrom`). Vérification : `outils/verif/chercher.js`.
   - **Leçon « somme des angles »** : faite (co13, build 138).
   - **Étapes suivantes** : ② travail de la classe (lot A fait, lot B à faire) ; ③ mode Contrôle ; ④ rappel choisi par l'élève et mode Vacances.
 - **Dernier chapitre terminé** : symétries et transformations (17e chapitre, code `sym`). Découpage validé le 31/12/2026, aucune leçon vue en classe : `docs/contenu/symetries_transformations_decoupage.md` (22 leçons, 5 lots). En ligne : lot 1 (6e) `docs/contenu/symetries_transformations_lot1.md`, lot 2 (5e) `docs/contenu/symetries_transformations_lot2.md`, lot 3 (4e) `docs/contenu/symetries_transformations_lot3.md`, lot 4 (3e) `docs/contenu/symetries_transformations_lot4.md`, lot 5 (3e, brevet, fiche mémo) `docs/contenu/symetries_transformations_lot5.md`.
@@ -106,7 +107,6 @@ Cours en leçons courtes (une idée par page, bouton Suivant, position mémoris�
 Proposées, pas encore décidées : leçons en deux temps (« Comprendre » puis « Retenir ») ; côté professeur, lien ou QR code vers une leçon ; observer 3 à 5 élèves pendant 10 minutes sans les aider.
 
 Autres idées (non planifiées) :
-- **Rechercher une leçon** (demande du propriétaire, 31/12/2026) : l'élève tape un mot (« hypoténuse », « virgule ») et trouve la leçon, même s'il ne connaît ni son thème ni sa classe. Chaque résultat affiche le chapitre et la classe, et ouvre la leçon. Tolérer les fautes de frappe et les accents ; chercher aussi dans les mots du lexique (« Demande à Tiki » donne une fiche, ici on veut la leçon). Pistes : réutiliser `Lexicon.find` ; case en haut de l'écran Chapitres.
 - **Démarrage plus rapide** : 204 fichiers chargés au lancement (environ 2,5 s sur un téléphone lent simulé) ; charger un chapitre seulement à son ouverture. **Mises à jour plus légères** : ne retélécharger que les fichiers modifiés (tout est repris aujourd'hui, environ 1,2 Mo). Plan à valider avant de coder.
 - **Prochains chapitres proposés** : nombres décimaux et opérations (6e-5e), Scratch et algorithmes, solides et repérage dans l'espace, durées. Le propriétaire n'a pas encore choisi.
 - `outils/verif/travail.js` signale des écrans un peu hauts (choix de leçons très longs, trois titres très longs : +24 px) : à regarder.

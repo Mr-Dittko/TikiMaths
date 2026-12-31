@@ -20,6 +20,7 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 | `calculatrice.js` | tous les écrans où la calculatrice est proposée, avant et après la réponse (arguments : largeur, hauteur, tirages, chapitres) | `0 défaut(s) {} []` |
 | `enonces.js` | tous les chapitres : l’énoncé de chaque exercice « À toi » reste lisible à chaque étape (arguments : largeur, hauteur, tirages par page, taille de texte, dossier de captures) | `0 défaut(s) {} []` |
 | `statistiques.js` | chapitre Statistiques, même principe : `l1` à `l5`, `x`, `y`, `e` | `0 défaut(s) [] []` |
+| `chercher.js` | chercher une leçon : résultats, fautes, rien trouvé, retour depuis la leçon | `0 défaut(s) [] []` |
 | `cahier.js` | étagère, sommaires et tous les bilans du Cahier | `0 défaut(s) [] []` |
 | `daily.js` | « Mes 5 minutes » sur 12 jours, en 5e, 4e et 3e | `0 défaut(s) [] []` |
 | `sv2.js` | aller-retour du code de reprise dans un vrai navigateur | classe et leçons restaurées |

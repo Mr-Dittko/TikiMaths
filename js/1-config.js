@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 181,
+  BUILD: 182,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -70,6 +70,8 @@ const CONFIG = {
   THAL_GAMES: { STREAK: 5, PAR_MIN: 8 },   // « Trio Thalès » : figures réussies de suite pour gagner ; « Parallèles ou piège ? » : cartes justes sur 10
   PYTH_GAMES: { STREAK: 10, REACH: 40, GAP: 6, SORT_MIN: 9 },   // SORT_MIN = cartes justes sur 10 pour gagner « Théorème ou Réciproque ? » et « Addition ou soustraction ? » ; touche l'hypoténuse : réussites de suite, distance maximale au côté et écart entre deux côtés (unités du dessin)
   // Lexique « Demande à Tiki » : mots proposés, mots d'une même question, lettres minimum, longueur maximum, fautes tolérées [longueur du mot, fautes]
+  // Chercher une leçon : note d'un mot selon l'endroit où il est trouvé (petit = affiché d'abord), résultats montrés, champs lus par l'élève dans les pages
+  FINDER: { MAX: 6, WEIGHT: { title: 1, word: 2, goal: 3, chapter: 4 }, PREFIX: 0.5, RANK: 0.05, TEXT_KEYS: ['html', 'title', 'intro', 'text', 'p', 'e', 'ex'] },
   LEXICON: { NEAR: 3, MANY: 4, MIN_CHARS: 3, MAX_CHARS: 60, TYPOS: [[10, 3], [7, 2], [4, 1]] },
   FRAC_GAMES: { SIGHT_MAX: 3, SIGHT_ROUNDS: 5, SIGHT_TRIES: 2, CUT_ROUNDS: 4, CUT_BONUS_TAPS: 3, BLADE_STREAK: 5, MIRROR_STREAK: 10, MIRROR_SECONDS: 45 },
   SESSION_MIX: ['easy', 'easy', 'easy', 'medium', 'medium', 'medium', 'medium', 'hard', 'hard', 'medium'], // difficulté par position (série mélangée)
