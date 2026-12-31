@@ -707,7 +707,7 @@ textarea.code{font:700 1.25rem/1.3 ui-monospace,Menlo,Consolas,monospace;letter-
 .htile .ico svg { width:27px; height:27px; } .ht-train .ico { color:#b84a08; } .ht-lexique .ico { color:#7a3fb0; } .ht-progress .ico { color:#0b7a6b; } .ht-brevet .ico { color:#b8255f; }
 :root[data-theme="dark"] .ht-train .ico { color:#ffa05c; } :root[data-theme="dark"] .ht-lexique .ico { color:#c79bf0; } :root[data-theme="dark"] .ht-progress .ico { color:#6fe0d6; } :root[data-theme="dark"] .ht-brevet .ico { color:#ff93b8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ht-train .ico { color:#ffa05c; } :root:not([data-theme="light"]) .ht-lexique .ico { color:#c79bf0; } :root:not([data-theme="light"]) .ht-progress .ico { color:#6fe0d6; } :root:not([data-theme="light"]) .ht-brevet .ico { color:#ff93b8; } }
-.dot { position:absolute; top:6px; right:8px; width:12px; height:12px; border-radius:50%; background:var(--sun); border:2px solid var(--card); }
+.htile .started { position:absolute; top:6px; right:8px; width:12px; height:12px; border-radius:50%; background:var(--sun); border:2px solid var(--card); }
 .home .hwcard { min-height:52px; padding:4px 12px; }
 /* Accueil serré (petit téléphone, travail de la classe, grand texte) : décor réduit au titre et au personnage, puis moins de détails */
 .home.slim1 { gap:9px; } .home.slim1 .evo > small { display:none; } .home.slim1 .daily { min-height:56px; padding-top:4px; padding-bottom:4px; } .home.slim1 .hchap { min-height:52px; } .home.slim1 .htile { min-height:60px; }

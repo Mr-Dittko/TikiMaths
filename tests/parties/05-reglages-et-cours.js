@@ -114,6 +114,9 @@ const bk = (async () => {
     check('thèmes : une couleur chacun', T.CHAPTER_THEMES.every(t => new RegExp(`\\.th-${t.id} \\{ --th:#`).test(css) && new RegExp(`\\.th-${t.id} \\{ --thx:#`).test(css)));
     UI.go('chapter', 'stat'); const a = app(); UI.go('courseLesson', 'stat', 'st1', 0); const b = app(); UI.go('chapters', 'algebre'); const c = app(); UI.go('home');
     check('thèmes : écran du chapitre coloré, jamais la leçon ni l’accueil', a === 'th th-donnees' && b === '' && c === 'th th-algebre' && app() === '', [a, b, c, app()].join('|'));
+    { const pos = {}; for (const m of (css + read('styles.css')).matchAll(/(?<=^|\})[ \t]*\.([\w-]+) \{([^}]*)\}/gm)) { const v = /(?:^|;|\s)position:\s*(\w+)/.exec(m[2]); if (v) (pos[m[1]] = pos[m[1]] || new Set()).add(v[1]); }
+      const twice = Object.keys(pos).filter(k => pos[k].size > 1);
+      check('feuilles de style : un nom de classe ne sert pas à deux choses (position contradictoire)', !twice.length, twice.join()); }
     check('feuilles de style : images et polices citées présentes et en cache', [...css.matchAll(/url\(([^)]+)\)/g)].every(m => fs.existsSync(path.join(ROOT, m[1])) && files.includes(m[1]))); }
   const Hr = T.Hero; T.getState().hero = { id: '', asked: false, floor: 0 }; T.getState().chapters.pct.passDays = [];
   check('personnage : aucun au départ, stade 1', !Hr.chosen() && Hr.stage() === 1 && Hr.stageName() === 'Apprenti');
