@@ -4,13 +4,13 @@
    node outils/relecture.js captures dossier image.png "motif" [colonnes] = planche des captures faites par verif/chapitre.js
    node outils/relecture.js lexique                        = fautes de frappe : chaque mot reste trouvé
    node outils/relecture.js texte ang dossier              = écrans du chapitre avec les trois tailles de texte */
-const fs = require('fs'), path = require('path'), { load, browser, models } = require('./app.js'), [, , what, ...A] = process.argv;
+const fs = require('fs'), path = require('path'), { load, browser, models, keyOf } = require('./app.js'), [, , what, ...A] = process.argv;
 const pick = (C, id, l) => { const only = (l || '').split(',').filter(Boolean); return models(C, id).filter(([x]) => !only.length || only.includes(x)); }, dir = d => { fs.mkdirSync(d, { recursive: true }); return d; };
 const jobs = {
   tirages(id, lessons) {
-    const { CHAPTERS: C, Chapters } = load(['CHAPTERS', 'Chapters']); let bad = 0;
-    for (const [l, k] of pick(C, id, lessons)) { const t = Date.now(), seen = new Set(), twice = q => [q, ...(q.subs || [])].some(s => new Set(s.choices).size !== 4); let tight = 0, ko = null;
-      for (let i = 0; i < 300; i++) { const q = Chapters.make({ [id]: k }); seen.add(q.key || q.prompt); if (q.figure && q.figure.geo && q.figure.geo.tight) tight++; if (twice(q)) ko = q.prompt; }
+    const { CHAPTERS: C, Chapters } = load(['CHAPTERS', 'Chapters']), KEY = keyOf(id); let bad = 0;
+    for (const [l, k] of pick(C, id, lessons)) { const t = Date.now(), seen = new Set(), twice = q => new Set(q.choices).size !== 4 || (q.subs || []).some(s => s.choices && new Set(s.choices).size !== (s.choices.length === 2 || s.choices.length === 3 ? s.choices.length : 4)); let tight = 0, ko = null;
+      for (let i = 0; i < 300; i++) { const q = Chapters.make({ [KEY]: k }); seen.add(q.key || q.prompt); if (q.figure && q.figure.geo && q.figure.geo.tight) tight++; if (twice(q)) ko = q.prompt; }
       if (tight || ko) bad++; console.log(`${l} ${k} : ${seen.size} différents sur 300, ${tight} figures serrées, ${Date.now() - t} ms${ko ? ' ❌ choix en double : ' + ko : ''}`); }
     for (const l of C[id].course) for (const p of l.pages) for (const f of [p.fig, ...(p.qs || []).map(q => q.fig)]) if (f && f.geo && f.geo.tight) { bad++; console.log('❌ figure du cours serrée', l.id, p.title || p.k); }
     console.log(bad ? `${bad} à revoir` : 'OK');
@@ -19,7 +19,7 @@ const jobs = {
     dir(out); const B = await browser(1300, 1000), p = await B.page(), only = (lessons || '').split(',').filter(Boolean), list = pick(load(['CHAPTERS']).CHAPTERS, id, lessons);
     const show = async (name, l) => { if (!l.length) return; await p.evaluate(l => { document.body.innerHTML = '<div style="display:grid;grid-template-columns:repeat(4,310px);gap:8px;background:#fff;padding:6px;font:13px sans-serif">' + l.map(([t, f]) => `<div style="border:1px solid #ccc;padding:3px"><div>${t}</div>${f ? UI.methodBarHtml(f) : ''}</div>`).join('') + '</div>'; }, l); await p.screenshot({ path: path.join(out, name + '.png'), fullPage: true }); console.log(name + '.png'); };
     await show('cours', await p.evaluate(([id, only]) => CHAPTERS[id].course.filter(l => !only.length || only.includes(l.id)).flatMap(l => l.pages.flatMap((g, i) => [[`${l.id} p${i + 1}`, g.fig], ...(g.qs || []).map(q => [l.id + ' q', q.fig])].filter(x => x[1]))), [id, only]));
-    for (const l of [...new Set(list.map(x => x[0]))]) await show(l, await p.evaluate(([id, ks]) => ks.flatMap(k => { const one = () => { const q = Chapters.make({ [id]: k }), c = (l, r) => l.map((x, i) => (i === r ? `<u>${x}</u>` : x)).join(' | '); return [`<b>${k}</b> ${q.prompt}<br>${c(q.choices, q.answerIndex)}<br><i>${q.explain}</i>${(q.subs || []).map(s => `<br>• ${s.t} ${c(s.choices, s.right)} <i>${s.e}</i>`).join('')}`, q.figure, !!q.subs]; }, a = [one(), one(), one(), one()]; return a[0][2] ? a : [...a, one(), one(), one(), one()]; }), [id, list.filter(x => x[0] === l).map(x => x[1])]));
+    for (const l of [...new Set(list.map(x => x[0]))]) await show(l, await p.evaluate(([key, ks]) => ks.flatMap(k => { const one = () => { const q = Chapters.make({ [key]: k }), c = (l, r) => l.map((x, i) => (i === r ? `<u>${x}</u>` : x)).join(' | '); return [`<b>${k}</b> ${q.prompt}<br>${c(q.choices, q.answerIndex)}<br><i>${q.explain}</i>${(q.subs || []).map(s => `<br>• ${s.t} ${c(s.choices, s.right)} <i>${s.e}</i>`).join('')}`, q.figure, !!q.subs]; }, a = [one(), one(), one(), one()]; return a[0][2] ? a : [...a, one(), one(), one(), one()]; }), [keyOf(id), list.filter(x => x[0] === l).map(x => x[1])]));
     if (B.errs.length) console.log('ERREURS', B.errs.slice(0, 3)); await B.close();
   },
   async captures(from, out, motif = '.', cols = 6) {

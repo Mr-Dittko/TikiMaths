@@ -2,7 +2,8 @@
 
 Application de révision de mathématiques (niveau collège), PWA hors-ligne, qui réutilise le moteur mathématique de ManaLab.
 
-- **État du projet (à lire en premier pour reprendre) : `docs/ETAT_DU_PROJET.md`**
+- **Fiche de démarrage (à lire en premier) : `docs/DEMARRAGE.md`**
+- État du projet, référence : `docs/ETAT_DU_PROJET.md`
 - Règles de rédaction du contenu pédagogique : `docs/REGLES_CONTENU.md`
 - Message pour commencer un nouveau chapitre : `docs/PROMPT_NOUVEAU_CHAPITRE.md`
 - Brief produit : `docs/BRIEF_CLAUDE_CODE.md`

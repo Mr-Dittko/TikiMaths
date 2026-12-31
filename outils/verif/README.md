@@ -5,6 +5,9 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 | Script | Rôle | Résultat attendu |
 |---|---|---|
 | **`chapitre.js`** | **un seul outil pour tous les chapitres**, à utiliser pour les nouveaux : `chapitre.js ang` (tout, environ 1 min), `chapitre.js ang an11,an12,x dossier` (parties et captures). Jeux : `chapitre.js ang j` (tous) ; parcours dans `jeux/<chapitre>.js`, sinon le parcours commun `jeux/_commun.js` (`j1` = le premier jeu) | `0 défaut(s), 0 erreur(s)` |
+| **`hauteur.js`** | **écrans trop hauts, sur des centaines de tirages** : `hauteur.js sym a20,d20` ou `hauteur.js sym tout 40`. Séries, « Je connais déjà » et « À toi », avant et après une mauvaise réponse. Un défaut ne compte que s'il reste après le réajustement de l'écran | `0 défaut(s), 0 erreur(s)` |
+| `scan.js` | la liste des défauts cherchés à l'écran, commune à `chapitre.js` et `hauteur.js` : ajouter une vérification ici | (pas lancé seul) |
+| `../controle.js` | tous les contrôles avant de publier, en une commande | `TOUT EST BON` |
 | `fit2.js` | tous les écrans principaux tiennent sans défiler | `viewport 740 tabbar 0` puis `[]` (filtrer avec `grep -v "^ok"`) |
 | `bl.js` | remplit tous les textes à trous et feuillette tous les bilans de toutes les leçons | `[]` (l'ordre des mots est aléatoire : relancer 2-3 fois) |
 | `cq2.js` | pages « À toi » (étapes, mauvaises réponses) de l5/l10/l11/l12 | `[]` |

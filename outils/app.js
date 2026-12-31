@@ -12,6 +12,7 @@ async function browser(W = 360, H = 740) {
   const page = async ({ grade = 1, size = 'normal' } = {}) => { const p = await (await b.newContext({ viewport: { width: W, height: H }, serviceWorkers: 'block' })).newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForTimeout(200); await p.evaluate(([g, s]) => { state.hero.asked = true; state.settings.asked = true; state.settings.grade = g; state.settings.textSize = s; UI.applySettings(); }, [grade, size]); return p; };
   return { page, errs, close: async () => { await b.close(); srv.close(); } };
 }
-// Modèles d'un chapitre : tous les genres cités par ses leçons ([id de leçon, genre])
-const models = (C, id) => C[id].course.flatMap(l => { const out = new Set(), see = v => { if (!v || typeof v !== 'object') return; if (Array.isArray(v)) return v.forEach(see); for (const [k, x] of Object.entries(v)) { if (k === id) [].concat(x).forEach(y => typeof y === 'string' && out.add(y)); else if (k !== 'fig') see(x); } }; see(l.pages); return [...out].map(k => [l.id, k]); });
-module.exports = { ROOT, load, browser, models };
+// Modèles d'un chapitre : tous les genres cités par ses leçons ([id de leçon, genre]). key : nom du chapitre dans `spec`, s'il est différent (thales : thal)
+const keyOf = id => ({ thales: 'thal' }[id] || id);
+const models = (C, id, key = keyOf(id)) => C[id].course.flatMap(l => { const out = new Set(), see = v => { if (!v || typeof v !== 'object') return; if (Array.isArray(v)) return v.forEach(see); for (const [k, x] of Object.entries(v)) { if (k === key) [].concat(x).forEach(y => typeof y === 'string' && out.add(y)); else if (k !== 'fig') see(x); } }; see(l.pages); return [...out].map(k => [l.id, k]); });
+module.exports = { ROOT, load, browser, keyOf, models };

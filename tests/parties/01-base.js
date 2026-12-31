@@ -67,3 +67,29 @@ G.cats = ['proba'];
 let onlyProba = true; for (let i = 0; i < 100; i++) if (G.generate('medium').cat !== 'proba') onlyProba = false;
 check('cats = proba : uniquement des probabilités', onlyProba);
 G.cats = null;
+// --- Outils communs pour recalculer les réponses d'un chapitre, à partir de l'énoncé et de la figure seulement (modèle d'emploi : dernier bloc de 17-symetries.js) ---
+const VERIF = {
+  eq: (a, b) => Math.abs(a - b) < 1e-6,                                   // deux nombres
+  near: (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-6,            // deux points
+  plain: t => String(t).replace(/⟦([^|⟧]+)\|([^⟧]+)⟧/g, '$1/$2').replace(/<[^>]+>/g, ' ').replace(/[\u00a0\u202f]/g, ' ').replace(/ +/g, ' ').trim(),
+  nums: t => (VERIF.plain(t).replace(/(\d) (?=\d{3}(\D|$))/g, '$1').match(/−?\d+(,\d+)?/g) || []).map(x => +x.replace('−', '-').replace(',', '.')),   // nombres d'un texte, dans l'ordre
+  P: q => VERIF.plain(q.prompt), info: q => q.figure.geo.info,
+  right: q => (q.answerIndex === undefined ? q.right : q.answerIndex),    // question, ou étape d'un exercice
+  only: (q, f) => q.choices.every((c, i) => !!f(VERIF.plain(c)) === (i === VERIF.right(q))),   // f est vraie pour la bonne réponse, fausse pour les trois autres
+  val: (q, v) => VERIF.only(q, c => VERIF.eq(VERIF.nums(c)[0], v)) && (!q.write || VERIF.eq(+q.write.target.replace(',', '.'), v)),   // la bonne réponse est le nombre v
+  truth: (yes, no) => q => VERIF.only(q, c => yes.map(VERIF.plain).includes(c)) && q.choices.every(c => [...yes, ...no].map(VERIF.plain).includes(VERIF.plain(c))),   // « Quelle phrase est vraie ? »
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1]], add: (a, b) => [a[0] + b[0], a[1] + b[1]], mul: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
+  turn: (O, deg) => p => { const r = deg * Math.PI / 180; return VERIF.add(O, VERIF.mul(VERIF.sub(p, O), [Math.cos(r), Math.sin(r)])); },   // rotation, sens inverse des aiguilles
+  area: l => Math.abs(l.reduce((s, p, j) => { const z = l[(j + 1) % l.length]; return s + p[0] * z[1] - z[0] * p[1]; }, 0)) / 2,   // aire d'un polygone
+  // Tous les modèles d'un lot : { a20: q => vrai si la réponse est juste, … }. Contrôle aussi la forme : 4 choix différents, rien d'indéfini, variété, figure lisible. Renvoie la liste des défauts
+  models(id, TEST, { draws = 250, variety = 15 } = {}) { const bad = /undefined|NaN|\[object|\d\.\d/, four = c => c.length === 4 && new Set(c.map(VERIF.plain)).size === 4, out = [];
+    for (const [k, f] of Object.entries(TEST)) { let why = ''; const seen = new Set();
+      for (let i = 0; i < draws && !why; i++) { const q = T.Chapters.make({ [id]: k }), subs = q.subs || []; seen.add(q.key);
+        if (![q, ...subs].every(x => four(x.choices)) || bad.test(JSON.stringify([q.prompt, q.choices, q.explain, q.long, subs.map(s => [s.t, s.e, s.choices])]))) why = 'forme : ' + q.choices.join('/');
+        else if (q.figure && q.figure.geo && q.figure.geo.tight) why = 'figure serrée';
+        else { let ok = false, err = ''; try { ok = f(q); } catch (e) { err = e.message; } if (!ok) why = `${err} réponse : ${q.long || ''} ${q.prompt} → ${q.choices[q.answerIndex]}`; } }
+      if (!why && seen.size < variety) why = `${seen.size} tirages différents`; if (why) out.push(`${k} ${why}`.slice(0, 400)); }
+    return out; },
+  // Égalités écrites dans les pages du cours (=, et ≈ au centième) : renvoie celles qui sont fausses
+  sums(lessons) { const wrong = []; for (const l of lessons) for (const m of VERIF.plain(JSON.stringify(l.pages.map(p => [p.html, p.steps, p.lines, p.qs]))).matchAll(/((?:\d+(?:,\d+)?)(?: [×÷−+] (?:\d+(?:,\d+)?))+) ([=≈]) (\d+(?:,\d+)?)(?![\d,]| [×÷−+])/g)) { const v = eval(m[1].replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')), r = +m[3].replace(',', '.'); if (m[2] === '=' ? !VERIF.eq(v, r) : Math.abs(v - r) > 0.00501) wrong.push(m[0]); } return wrong; }
+};

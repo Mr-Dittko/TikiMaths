@@ -1,55 +1,15 @@
-# État du projet TikiMaths — à lire en premier pour reprendre
+# État du projet TikiMaths : référence, à lire par parties
 
-Dernière mise à jour : build 180 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
+Dernière mise à jour : build 181 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
 
 **17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **Aucun chapitre en cours : le propriétaire choisit la suite.**
 
-**Où trouver quoi (ne lire que l'utile, pour économiser les jetons)**
-- Commencer un chapitre : ce fichier, `docs/REGLES_CONTENU.md`, et un seul modèle de découpage, `docs/contenu/angles_triangles_quadrilateres_decoupage.md`.
-- Un chapitre déjà en ligne : chercher son nom dans `docs/HISTORIQUE.md` (`grep`), puis lire ses notes `docs/contenu/<chapitre>_lotN.md`. Ne pas lire `HISTORIQUE.md` en entier.
-- Programmes officiels : `pdftotext -layout docs/references/<fichier>.pdf <sortie>.txt`, puis `grep`. Ne pas ouvrir les PDF entiers.
-- Tests : `tests/parties/01-base.js` et le fichier du chapitre seulement.
-- Message pour une nouvelle discussion : `docs/PROMPT_REPRISE.md`.
+**Au début d'une discussion : lire seulement `docs/DEMARRAGE.md`** (commandes, pièges, déroulement, et quoi lire selon la tâche). Ce fichier-ci sert de référence, une partie à la fois.
 
-## 0. Outils pour aller vite (à utiliser à chaque lot)
-Avant les outils d'écran : `export NODE_PATH=$(npm root -g)`.
-
-| Étape | Commande | Durée |
-|---|---|---|
-| Tests pendant l'écriture | `node tests/parallele.js Angles` (les blocs dont le titre contient ce mot) | quelques secondes |
-| Nouveaux fichiers dans `index.html` et `sw.js`, leçons dans le code de reprise | `node outils/preparer.js` | immédiat |
-| La même chose, avec le numéro de build + 1 (**une seule fois par publication**) | `node outils/preparer.js build` | immédiat |
-| Tirages : variété, choix en double, figures serrées | `node outils/relecture.js tirages ang an6,an7` | quelques secondes |
-| Images des questions, pour la 2e relecture | `node outils/relecture.js planche ang an6,an7 dossier` | quelques secondes |
-| Tous les écrans d'un chapitre ou d'un lot | `node outils/verif/chapitre.js ang` ou `… ang an6,an7,x,e dossier` | environ 1 min |
-| Les jeux d'un chapitre | `node outils/verif/chapitre.js ang j` | moins d'1 min |
-| Rassembler des captures en une image | `node outils/relecture.js captures dossier image.png "motif" 6` | quelques secondes |
-| Lexique : fautes de frappe ; trois tailles de texte | `node outils/relecture.js lexique` ; `… texte ang dossier` | quelques secondes |
-| Avant de publier : tous les tests | `node tests/parallele.js` | environ 1 min |
-| Avant de publier : la suite d'origine | `node tests/run.js` (en arrière-plan ; lent, pas bloqué) | environ 4 min |
-| Avant de publier : énoncés cachés, calculatrice, cahier | `node outils/verif/enonces.js 360 740 2`, `calculatrice.js` et `cahier.js` | 1 à 6 min |
-
+## 0. Outils et rappels
 **`chapitre.js`, l'outil de vérification** : il marche pour tout chapitre et se trompe exprès. Il signale : écran ou dessin qui dépasse, bouton trop petit, énoncé caché, nombre, mot ou « est-il » coupé, texte hors de sa figure ou sur un autre. Il remplace les anciens scripts par chapitre. Dans le dossier de captures, un écran en défaut finit par `_KO.png`. Il ne juge ni les maths ni la beauté : toujours regarder une planche. Une figure très pâle peut n'être qu'une animation en cours.
 
 **Jeux** : parcours commun `outils/verif/jeux/_commun.js` (au hasard, puis en jouant juste jusqu'à la victoire). Nouveau jeu : écrire `outils/verif/jeux/<chapitre>.js` (modèle : `ang.js`), ou ajouter sa bonne réponse dans `SOLVE` du parcours commun.
-
-**Gagner du temps et des jetons**
-- Lancer ensemble, dans un seul appel, les vérifications indépendantes (3 navigateurs à la fois au plus).
-- Regarder des planches, jamais des captures une par une ; afficher seulement la fin des résultats (`tail`, `cut`).
-- Pendant l'écriture, ne vérifier que le lot ; tout le reste une seule fois, avant de publier.
-- Ne pas mesurer la durée d'un script lancé avec d'autres : il paraît bloqué alors qu'il est lent.
-
-**Pièges déjà rencontrés**
-- Tirage « jusqu'à ce que ça convienne » : vérifier qu'une solution existe toujours, sinon l'app se fige.
-- Ne jamais retirer un modèle de `KINDS`, une leçon du code de reprise ou un jeu de `manip` : on ajoute à la fin.
-- Deux calculs proposés ne doivent pas tomber sur la même valeur (cylindre de rayon 2 : 2 × π × r × h = π × r² × h).
-- Réponses courtes, sans « A(x) = » devant ; pas de données inutiles à côté d'un graphique ; un tarif ou une série par ligne.
-- Exercice en étapes : `long` = énoncé sans la question finale. Un `<br>` seul entre deux nombres les colle pour les tests et les lecteurs d'écran.
-- Leçon facultative : ses modèles restent hors de `KINDS` et de l'évaluation.
-- Clavier de l'app : `pos = true` retire la touche « − » quand la réponse est une longueur (trois rangées au lieu de quatre).
-- Calcul long : ajouter le modèle à `CONFIG.CALC.MODELS`, sauf si ce calcul est la compétence travaillée (un test le signale).
-
-**À réutiliser pour les figures** : `AireKit.lay` (figure libre, tournée, qui place seule ses textes ; `geo.tight` = un texte sans place ; `air` = marge en haut et en bas), `UI._letters` (lettres des points d'un graphique), `UI._planeGraph` (repère complet), `UI.nb` (« est-il » jamais coupé, automatique), `AngKit.dq` (quadrilatère et ses codages).
 
 **Code de reprise** : format sans limite de chapitres. Nouveau chapitre = une entrée à la fin de `Recovery.CH`, avec `since: 16`.
 
@@ -78,9 +38,6 @@ Déjà là : saisie d'une réponse négative (`answer.signed`, touche « − »)
 **Vérification des écrans** : `outils/verif/chapitre.js` (§ 0), puis regarder une planche de captures.
 
 **En attente côté propriétaire** : relecture sur téléphone des fractions et de la proportionnalité ; § 7 (exemple de leçon) absent du brief v2, à remettre ou non ; document n° 14 (modalités du brevet) à fournir en PDF.
-
-## 1. Ce que c'est
-PWA hors-ligne de révision de maths (6e → 3e), sans build ni dépendance. Propriétaire : enseignant de maths, travaille **sur smartphone**, en français, veut des **réponses courtes** + un **« test 20 s sur téléphone »** à la fin de chaque tâche + une **notification** (`PushNotification`) quand un travail est terminé. Règles de code : `CLAUDE.md`. Produit : `docs/BRIEF_CLAUDE_CODE.md`. Jeu : `docs/VISION_JEU.md`. Références officielles : `docs/REFERENCES_OFFICIELLES.md` + `docs/references/` (PDF).
 
 ## 2. Organisation du travail (depuis le 29/12/2026)
 - **Vérifier le contenu ou la demande avant de coder** ; en cas de problème, demander l'avis du propriétaire avant de modifier.
@@ -149,6 +106,10 @@ Cours en leçons courtes (une idée par page, bouton Suivant, position mémoris�
 Proposées, pas encore décidées : leçons en deux temps (« Comprendre » puis « Retenir ») ; côté professeur, lien ou QR code vers une leçon ; observer 3 à 5 élèves pendant 10 minutes sans les aider.
 
 Autres idées (non planifiées) :
+- **Rechercher une leçon** (demande du propriétaire, 31/12/2026) : l'élève tape un mot (« hypoténuse », « virgule ») et trouve la leçon, même s'il ne connaît ni son thème ni sa classe. Chaque résultat affiche le chapitre et la classe, et ouvre la leçon. Tolérer les fautes de frappe et les accents ; chercher aussi dans les mots du lexique (« Demande à Tiki » donne une fiche, ici on veut la leçon). Pistes : réutiliser `Lexicon.find` ; case en haut de l'écran Chapitres.
+- **Démarrage plus rapide** : 204 fichiers chargés au lancement (environ 2,5 s sur un téléphone lent simulé) ; charger un chapitre seulement à son ouverture. **Mises à jour plus légères** : ne retélécharger que les fichiers modifiés (tout est repris aujourd'hui, environ 1,2 Mo). Plan à valider avant de coder.
+- **Prochains chapitres proposés** : nombres décimaux et opérations (6e-5e), Scratch et algorithmes, solides et repérage dans l'espace, durées. Le propriétaire n'a pas encore choisi.
+- `outils/verif/travail.js` signale des écrans un peu hauts (choix de leçons très longs, trois titres très longs : +24 px) : à regarder.
 - Chapitres en ligne : relecture sur téléphone par l'enseignant au fil de l'eau.
 - Contenu des **autres chapitres** (équations, géométrie) : écrit et intégré par Claude (§ 0 bis).
 - Relire les nouveaux bilans de l5, l10, l11, l12 et les 4 lignes de mémo ajoutées.

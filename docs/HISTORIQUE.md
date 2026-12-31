@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Économie de jetons (build 181)** : fiche unique `docs/DEMARRAGE.md` (remplace la lecture de 4 documents au début d'une discussion), `outils/verif/hauteur.js` (débordements sur des centaines de tirages), `outils/controle.js` (tout vérifier en une commande), `VERIF` dans `tests/parties/01-base.js` (réponses recalculées, utilisé par le lot 5 de Symétries). `hauteur.js` passé sur 16 chapitres (15 à 40 tirages par modèle) : deux défauts réels, corrigés : dans Fractions f11 et f17, le message « Écris seulement un nombre » faisait dépasser l'écran de 33 px (`8-ui-course.js`) ; dans Aires av20 (modèle e20), un très grand nombre était coupé en deux dans l'explication.
+
 **Symétries et transformations, lot 5 (build 180)** : chapitre terminé. sy20 (choisir la transformation), sy21 et sy22 (brevets : losanges de l'Alhambra, pentagones emboîtés), 15 modèles, évaluation de 3e, étapes de 3e, fiche mémo `sym0`. Détail : `docs/contenu/symetries_transformations_lot5.md`.
 
 **Symétries et transformations, lot 4 (build 179)** : sy15 à sy19 (3e, rotation et homothétie), 25 modèles, jeu « Place l'image », 4 fiches de lexique. `chapitre.js` : jeux vérifiés en parallèle. Détail : `docs/contenu/symetries_transformations_lot4.md`.

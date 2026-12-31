@@ -1,6 +1,6 @@
 # CLAUDE.md — application de révision de mathématiques (collège)
 
-Lis d'abord `docs/ETAT_DU_PROJET.md` (état, architecture, règles pédagogiques, organisation du travail), puis `docs/BRIEF_CLAUDE_CODE.md` (produit) et `docs/docs_pack/REUTILISATION_MANALAB.md` (code repris de ManaLab) avant toute modification.
+Lis d'abord **`docs/DEMARRAGE.md`** (une page : commandes, pièges, déroulement, et quoi lire ensuite selon la tâche). N'ouvre les autres documents que si la tâche le demande.
 Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiques en français** (conventional commits : `feat(...)`, `fix(...)`, `docs(...)`).
 
 ## Le propriétaire
@@ -38,7 +38,7 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - **Personnage de l'élève** : brouillons SVG dans `assets/personnages/` (illustrations finales à venir). Vision, décisions et garde-fous du jeu : `docs/VISION_JEU.md` (à lire avant de toucher à la progression ou aux récompenses).
 
 ## Tests
-- **Outils pour aller vite et économiser les jetons** : tableau des commandes dans `docs/ETAT_DU_PROJET.md` § 0. Tous les écrans et jeux d'un chapitre : `node outils/verif/chapitre.js <chapitre>`. Vérifications indépendantes lancées ensemble ; planches plutôt que captures une par une.
+- **Outils** : tableau des commandes dans `docs/DEMARRAGE.md` § 3. Avant de publier : `node outils/controle.js <chapitre> <leçons du lot>` (tout en une fois). Planches plutôt que captures une par une.
 - `docs/HISTORIQUE.md` (détail des anciens lots) : à chercher avec `grep`, pas à lire en entier. Chaque lot publié y ajoute une entrée courte.
 - Vérifications dans `tests/parties/` (un fichier par chapitre). `node tests/parallele.js` = les mêmes, plus vite.
 - `node tests/run.js` (Node seul, sans dépendance) : contexte `vm` qui charge les scripts dans l'ordre d'`index.html`. Chaque nouveau générateur de questions a un test (4 choix distincts, bonne réponse présente, aucune valeur `NaN`).

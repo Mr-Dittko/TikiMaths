@@ -4,26 +4,9 @@
    Quatre parties avancent en même temps. Défauts cherchés : écran ou dessin qui dépasse, bouton trop petit, énoncé caché, nombre ou mot coupé en deux lignes, « est-il » coupé, texte hors de sa figure ou sur un autre texte. */
 const fs = require('fs'), path = require('path'), { load, browser } = require('../app.js'), [, , ID, PARTS = 'tout', OUT = '', W = 360, H = 740] = process.argv, AT_ONCE = 4;
 const { CHAPTERS } = load(['CHAPTERS']), CH = CHAPTERS[ID]; if (!CH) { console.log('Chapitres : ' + Object.keys(CHAPTERS).join(' ')); process.exit(1); }
-const COMMON = require('./jeux/_commun.js'), GAMES = path.join(__dirname, 'jeux', ID + '.js'), LESSONS = CH.course.map(l => l.id), LEVELS = ['6e', '5e', '4e', '3e'], used = LEVELS.filter(v => CH.course.some(l => l.level === v)), PLAY = (fs.existsSync(GAMES) ? require(GAMES) : CH.manip || []).map((m, i) => 'j' + (i + 1)), ALL = [...LESSONS, 'x', ...PLAY, 'e', 'y'], TODO = PARTS === 'tout' || !PARTS ? ALL : PARTS.split(',').flatMap(t => (t === 'j' ? PLAY : [t]));
+const scan = require('./scan.js'), COMMON = require('./jeux/_commun.js'), GAMES = path.join(__dirname, 'jeux', ID + '.js'), LESSONS = CH.course.map(l => l.id), LEVELS = ['6e', '5e', '4e', '3e'], used = LEVELS.filter(v => CH.course.some(l => l.level === v)), PLAY = (fs.existsSync(GAMES) ? require(GAMES) : CH.manip || []).map((m, i) => 'j' + (i + 1)), ALL = [...LESSONS, 'x', ...PLAY, 'e', 'y'], TODO = PARTS === 'tout' || !PARTS ? ALL : PARTS.split(',').flatMap(t => (t === 'j' ? PLAY : [t]));
 if (TODO.some(t => !ALL.includes(t))) { console.log('Parties : ' + ALL.join(' ')); process.exit(1); }
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
-
-// Exécuté dans la page : liste des défauts visibles
-function scan(isTry) {
-  const bad = [], vis = x => x && x.offsetHeight, R = x => x.getBoundingClientRect(), D = document.documentElement, app = document.querySelector('#app');
-  const h = D.scrollHeight - innerHeight, w = D.scrollWidth - innerWidth; if (h > 1 || w > 0) bad.push(`dépasse +${h}px/${w}`); { const x = [...document.querySelectorAll('#app button')].find(b => { const r = b.getBoundingClientRect(); return r.width && r.right > innerWidth + 1 && !b.closest('.seg-row'); }); if (x) bad.push(`bouton hors de l’écran « ${x.textContent.trim().slice(0, 20)} »`); }
-  if ([...app.querySelectorAll('table,svg')].some(x => { const c = x.closest('.block,.card,section') || x.parentElement, r = R(x), q = R(c); return r.width && (r.right > q.right + 1 || r.right > innerWidth - 8); })) bad.push('dessin trop large');
-  const small = [...app.querySelectorAll('button,.pltap')].find(x => { const r = R(x); return r.width && r.height && r.height < 43.5 && !x.closest('.cloze') && !x.closest('.sr'); }); if (small) bad.push('petit bouton ' + small.textContent.slice(0, 20));
-  // Nombre, mot, ou « est-il » coupé en deux lignes
-  const tw = document.createTreeWalker(app, 4); for (let t; (t = tw.nextNode());) { const e = t.parentElement; if (!vis(e) || e.closest('svg,.sr')) continue; for (const m of t.data.matchAll(/\d+(?:,\d+)?|\p{L}+(?:-(?:t-)?(?:il|ils|elle|elles|on|je|tu|ce)(?!\p{L}))?/gu)) { if (m[0].length < 2) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); if (new Set([...r.getClientRects()].filter(c => c.width).map(c => Math.round(c.top))).size > 1) { bad.push(`coupé « ${m[0]} »`); break; } } }
-  { const x = [...app.querySelectorAll('.nb')].find(e => vis(e) && /flex|grid/.test(getComputedStyle(e.parentElement).display)); if (x) bad.push(`phrase éclatée autour de « ${x.textContent} »`); }
-  // Textes d'une figure : dans le cadre, et jamais l'un sur l'autre
-  for (const s of app.querySelectorAll('svg')) { const b = R(s); if (!b.width) continue; const T = [...s.querySelectorAll('text')].filter(x => x.textContent.trim()).map(x => [x.textContent.trim(), R(x)]).filter(x => x[1].width);
-    const off = T.find(([, r]) => r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 4 || r.bottom > b.bottom + 4); if (off) bad.push(`texte hors du cadre « ${off[0]} »`);
-    T.forEach(([a, p], i) => T.slice(i + 1).forEach(([c, q]) => { const x = Math.min(p.right, q.right) - Math.max(p.left, q.left), y = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); if (x > 2 && y > Math.min(p.height, q.height) * 0.45) bad.push(`textes superposés « ${a} » et « ${c} »`); })); }
-  if (isTry) { const q = [...app.querySelectorAll('.prompt')].find(vis), b = q && q.querySelector('strong'), tx = x => x.textContent.trim(); if ([...app.querySelectorAll('.choice')].some(x => !x.disabled && vis(x)) && !document.querySelector('.feedback')?.innerText && b && tx(q) === tx(b) && ![...app.querySelectorAll('button')].some(x => vis(x) && /Revoir l.énoncé/.test(x.textContent))) bad.push('énoncé caché'); }
-  return bad;
-}
 
 async function part(B, lot, res) {
   const p = await B.page({ grade: 1 }), seen = new Set(), bad = res.bad, ev = (f, a) => p.evaluate(f, a);
