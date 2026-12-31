@@ -2,7 +2,8 @@
 UI.screens.lessonSearch = function (o = {}) {
   const h = UI.h, box = h('div', { class: 'finds' }), say = h('div', { 'aria-live': 'polite' });
   let all = !!o.all;
-  const input = h('input', { type: 'search', class: 'num lexin', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'search', maxlength: String(CONFIG.LEXICON.MAX_CHARS), placeholder: 'Ex. : hypoténuse', 'aria-label': 'Mot à chercher dans les leçons', value: o.q || '' });
+  const input = h('input', { type: 'search', class: 'num lexin', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'search', maxlength: String(CONFIG.LEXICON.MAX_CHARS), placeholder: 'Ex. : hypoténuse', 'aria-label': 'Mot à chercher dans les leçons' });
+  input.value = o.q || '';
   const open = (id, lid) => { const back = { q: input.value, all }; UI.lessonFrom = { key: `${id}:${lid}`, back: () => UI.go('lessonSearch', back) }; UI.go('courseLesson', id, lid, Chapters.pos(id, lid).at); };
   const row = ({ id, L }) => { const done = !!Chapters.rec(id).course[L.id];
     return h('button', { class: 'card skrow find', onclick: () => open(id, L.id) }, h('span', { class: 'sk-mid' }, h('strong', { text: L.title }), h('small', {}, CHAPTERS[id].title, L.level ? ' · ' : '', L.level ? h('b', { text: L.level }) : '')), done ? h('span', { class: 'lnum done', 'aria-hidden': 'true', text: '✓' }) : null, done ? h('span', { class: 'sr', text: 'terminée' }) : null); };

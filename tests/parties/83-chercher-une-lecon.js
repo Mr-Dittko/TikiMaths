@@ -13,7 +13,7 @@
   check('chercher : à égalité, la classe de l’élève d’abord', f('brevet', 4).hits[0].L.level === '3e' && f('aire', 1).hits[0].L.level === '6e' && f('aire', 2).hits[0].L.level === '5e');
   const st = T.getState(), g0 = st.settings.grade, btn = re => fakeRoot.find(n => re.test(n.textContent) && n.attrs && n.tagName !== 'DIV' && typeof n.onclick === 'function')[0] || fakeRoot.find(n => re.test(n.textContent))[0];
   T.UI.go('chapters'); check('chercher : bouton dans Chapitres', /Chercher/.test(fakeRoot.text));
-  T.UI.go('lessonSearch', { q: 'hypoténuse' }); check('chercher : résultat avec chapitre et classe', /Reconnaître l’hypoténuse/.test(fakeRoot.text) && /Pythagore · 4e/.test(fakeRoot.text) && !/undefined|null/.test(fakeRoot.text), fakeRoot.text.slice(0, 200));
+  T.UI.go('lessonSearch', { q: 'hypoténuse' }); check('chercher : résultat avec chapitre et classe', /Reconnaître l’hypoténuse/.test(fakeRoot.text) && /Pythagore\s+·\s+4e/.test(fakeRoot.text) && !/undefined|null/.test(fakeRoot.text), fakeRoot.text.slice(0, 200));
   T.UI.go('lessonSearch', { q: 'brevet' }); check('chercher : « Voir plus » au-delà de 6 leçons', /Voir plus \(\d+\)/.test(fakeRoot.text));
   T.UI.go('lessonSearch', { q: 'zzzz' }); check('chercher : rien trouvé, message et chapitres', /Je ne trouve pas/.test(fakeRoot.text) && /Voir les chapitres/.test(fakeRoot.text));
   let went = 0; T.UI.lessonFrom = { key: 'pyth:py1', back: () => { went++; } }; T.UI.go('courseLesson', 'pyth', 'py1', 0); T.UI.leaveLesson('pyth', 'py1'); check('chercher : la leçon quittée ramène aux résultats', went === 1);
