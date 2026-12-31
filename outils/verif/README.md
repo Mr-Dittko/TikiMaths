@@ -4,7 +4,7 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 
 | Script | Rôle | Résultat attendu |
 |---|---|---|
-| **`chapitre.js`** | **un seul outil pour tous les chapitres**, à utiliser pour les nouveaux : `chapitre.js ang` (tout, environ 1 min), `chapitre.js ang an11,an12,x dossier` (parties et captures). Les jeux d'un chapitre : `jeux/<chapitre>.js` | `0 défaut(s), 0 erreur(s)` |
+| **`chapitre.js`** | **un seul outil pour tous les chapitres**, à utiliser pour les nouveaux : `chapitre.js ang` (tout, environ 1 min), `chapitre.js ang an11,an12,x dossier` (parties et captures). Jeux : `chapitre.js ang j` (tous) ; parcours dans `jeux/<chapitre>.js`, sinon le parcours commun `jeux/_commun.js` (`j1` = le premier jeu) | `0 défaut(s), 0 erreur(s)` |
 | `fit2.js` | tous les écrans principaux tiennent sans défiler | `viewport 740 tabbar 0` puis `[]` (filtrer avec `grep -v "^ok"`) |
 | `bl.js` | remplit tous les textes à trous et feuillette tous les bilans de toutes les leçons | `[]` (l'ordre des mots est aléatoire : relancer 2-3 fois) |
 | `cq2.js` | pages « À toi » (étapes, mauvaises réponses) de l5/l10/l11/l12 | `[]` |
@@ -23,4 +23,4 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 
 Ces scripts modifient parfois `crs.png` : `git checkout crs.png` avant de commiter. Leurs chemins sont écrits pour `/home/user/TikiMaths`.
 
-Planches de relecture, tirages, fautes de frappe du lexique, tailles de texte : `node outils/relecture.js` (sans argument : mode d'emploi). Ajouts répétitifs d'un lot et numéro de build : `node outils/preparer.js build`. Les anciens parcours par chapitre (`aires.js`, `divisibilite.js`…) restent pour leurs jeux.
+Planches de relecture, tirages, fautes de frappe du lexique, tailles de texte : `node outils/relecture.js` (sans argument : mode d'emploi). Ajouts répétitifs d'un lot et numéro de build : `node outils/preparer.js build`. Les anciens parcours par chapitre ne servent plus que pour gagner certains jeux : `aires.js`, `divisibilite.js`, `probabilites.js` ; le dossier de captures est leur **premier** argument (`aires.js dossier 360 740 j`).

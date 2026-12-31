@@ -38,6 +38,8 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - **Personnage de l'élève** : brouillons SVG dans `assets/personnages/` (illustrations finales à venir). Vision, décisions et garde-fous du jeu : `docs/VISION_JEU.md` (à lire avant de toucher à la progression ou aux récompenses).
 
 ## Tests
+- **Outils pour aller vite et économiser les jetons** : tableau des commandes dans `docs/ETAT_DU_PROJET.md` § 0. Tous les écrans et jeux d'un chapitre : `node outils/verif/chapitre.js <chapitre>`. Vérifications indépendantes lancées ensemble ; planches plutôt que captures une par une.
+- `docs/HISTORIQUE.md` (détail des anciens lots) : à chercher avec `grep`, pas à lire en entier. Chaque lot publié y ajoute une entrée courte.
 - Vérifications dans `tests/parties/` (un fichier par chapitre). `node tests/parallele.js` = les mêmes, plus vite.
 - `node tests/run.js` (Node seul, sans dépendance) : contexte `vm` qui charge les scripts dans l'ordre d'`index.html`. Chaque nouveau générateur de questions a un test (4 choix distincts, bonne réponse présente, aucune valeur `NaN`).
 - Modèle de test : `source_manalab/tests/run_manalab_COMPLET_reference.js` (très gros, spécifique à ManaLab : ne t'en sers que comme exemple de style).
