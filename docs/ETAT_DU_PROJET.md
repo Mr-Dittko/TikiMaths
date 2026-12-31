@@ -1,6 +1,6 @@
 # État du projet TikiMaths : référence, à lire par parties
 
-Dernière mise à jour : build 182 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
+Dernière mise à jour : build 183 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
 
 **17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **Aucun chapitre en cours : le propriétaire choisit la suite.**
 
@@ -70,7 +70,7 @@ Une leçon : `{ id, level: '6e'|'5e'|'4e'|'3e', title, goal, optional?, pages: [
 5. Éviter les pourcentages « évidents » (50 %, 20 %…) dans les exercices « retrouver le tout » (`CONFIG.WHOLE_PCTS`).
 6. Exercices à étapes : **d'abord le coefficient, puis le calcul** ; dans le cours le pas à pas est permis, pas dans les séries.
 7. Questions : résultats entiers ou décimaux simples, 4 choix distincts, explication courte, vocabulaire de 14-15 ans, contextes variés (pas toujours des soldes).
-8. Contenu **facultatif** pour les niveaux supérieurs (`optional`), jamais caché.
+8. Contenu **facultatif** (`optional`) : jamais caché. Une leçon au programme de sa classe n'est jamais facultative (Pourcentages : plus aucune depuis le build 183).
 9. Une fraction s'écrit toujours numérateur au-dessus du dénominateur, même avec « … » ou une expression : `⟦numérateur|dénominateur⟧` (un test le vérifie).
 10. **Questions à plusieurs réponses à petites doses, seulement si pertinent** (décision du 23/12/2026) : quiz « Je vérifie » uniquement, une au plus par leçon, 1 à 3 bonnes réponses non annoncées, tout ou rien. Rien dans les séries ni l'évaluation. Présentes dans p1 à p19 (pas p16) et f2 (un test compte les 19 : l’ajuster à chaque ajout). Varier le nombre de bonnes réponses (2 le plus souvent, parfois 3).
 11. **Vocabulaire mathématique exact, mais accessible** (décision du 23/12/2026) : « au numérateur et au dénominateur » (pas « en haut et en bas »), « quand le quotient est entier » (pas « ça tombe juste »), « cette méthode est valable » (pas « ça marche »), « les points (ne) sont (pas) alignés avec l’origine », « situation de proportionnalité ».
@@ -100,7 +100,7 @@ Cours en leçons courtes (une idée par page, bouton Suivant, position mémoris�
   - **Leçon « somme des angles »** : faite (co13, build 138).
   - **Étapes suivantes** : ② travail de la classe (lot A fait, lot B à faire) ; ③ mode Contrôle ; ④ rappel choisi par l'élève et mode Vacances.
 - **Dernier chapitre terminé** : symétries et transformations (17e chapitre, code `sym`). Découpage validé le 31/12/2026, aucune leçon vue en classe : `docs/contenu/symetries_transformations_decoupage.md` (22 leçons, 5 lots). En ligne : lot 1 (6e) `docs/contenu/symetries_transformations_lot1.md`, lot 2 (5e) `docs/contenu/symetries_transformations_lot2.md`, lot 3 (4e) `docs/contenu/symetries_transformations_lot3.md`, lot 4 (3e) `docs/contenu/symetries_transformations_lot4.md`, lot 5 (3e, brevet, fiche mémo) `docs/contenu/symetries_transformations_lot5.md`.
-- **Audits** : reste le chapitre Pourcentages (`docs/PROMPT_AUDIT.md`) ; fractions, proportionnalité, relatifs et littéral sont faits.
+- **Audits** : tous faits (fractions, proportionnalité, relatifs, littéral, puis pourcentages au build 183 : `docs/contenu/pourcentages_brevet.md`).
 - **Leçons vues en classe** : à demander à la fin de chaque chapitre, pour `CONFIG.DAILY.SEEN`. Aucune en fonctions, statistiques, probabilités, aires, multiples et angles.
 - **Mode Brevet** (3e) : automatismes sans calculatrice (l'épreuve 2026 commence par 20 minutes, 6 points), puis problèmes mêlant les chapitres.
 

@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Audit des Pourcentages (build 183)** : évaluation propre à chaque classe (`evalByGrade`), plus aucune leçon facultative, l13 « Problèmes de brevet » (3e), `CoefKit` réécrit (15 modèles, contextes variés, `_spread` : place de la bonne réponse variée), nouvelles pages (pour 100 g, passer par 1 %, 60 % valent 24 €, baisse en l11, deux baisses en l12), un seul prénom dans le voyageur, « 25 % » et « 1 200 » jamais coupés en fin de ligne (`UI.nb`, toute l'app). Détail : `docs/contenu/pourcentages_brevet.md`. Tests : `tests/parties/84-pourcentages.js`.
+
 **Chercher une leçon (build 182)** : bouton « 🔎 Chercher » dans Chapitres, résultats pendant la frappe avec chapitre et classe, fautes de frappe, mots d'élève (« virgule », « soldes », « PGCD »…), 6 résultats puis « Voir plus ». Rien n'est enregistré. Une leçon ouverte ainsi compte comme une leçon normale (position gardée). Tests : `tests/parties/83-chercher-une-lecon.js`.
 
 **Ménage du dépôt (31/12/2026, accord du propriétaire)** : supprimés les 10 messages pour Gemini, 26 anciens textes de lots (la version finale est dans `js/`), la copie de ManaLab (elle a son propre dépôt), le brief et les documents du début, une capture et un export PDF. Les corrections sont gardées dans `docs/contenu/CORRECTIONS_ANCIENS_LOTS.md`, le découpage des fractions dans `docs/contenu/fractions_decoupage.md`. Les citations plus bas de fichiers disparus renvoient à l'historique Git (commit `3e9e9be`).
