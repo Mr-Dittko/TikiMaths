@@ -5,13 +5,13 @@ UI._bbBar = (k, n) => UI.h('div', { class: 'progress', role: 'progressbar', 'ari
 UI.screens.brevetBlanc = function () {
   const h = UI.h, B = CONFIG.BREVET, c = BrevetBlanc.cur, E = state.brevet.blanc.evals, half = B.BLANC_ON - B.POINTS;
   const go = () => { const x = BrevetBlanc.cur; Brevet.exam = x.step === 1; UI.go(x.step === 1 ? 'brevetQ' : 'brevetBlancPb'); }, start = () => { if (c && !confirm('Abandonner le brevet blanc commencé ?')) return; if (BrevetBlanc.start()) go(); };
-  const rows = E.map((a, i) => { const p = BrevetBlanc.pts(a), t = `${BrevetBlanc.n(p.total)} / ${BrevetBlanc.max(a)}`; return h('button', { class: 'card mcard', 'aria-label': `Brevet blanc du ${fmtDate(a.t)} : ${t}`, onclick: () => UI.go('brevetBlancResult', i) }, h('span', { class: 'mc-name' }, h('strong', { text: fmtDate(a.t) }), a.self ? null : h('small', { text: 'Copie à relire' })), h('span', { class: 'mc-stars', text: t })); }).reverse();
+  const rows = E.map((a, i) => { const p = BrevetBlanc.pts(a), t = `${BrevetBlanc.n(p.total)} / ${BrevetBlanc.max(a)}`; return h('button', { class: 'card mcard', 'aria-label': `Brevet blanc du ${fmtDate(a.t)} : ${t}`, onclick: () => UI.go('brevetBlancResult', i) }, h('span', { class: 'mc-name' }, h('strong', { text: fmtDate(a.t) }), h('small', { text: `Sujet ${BrevetBlanc.num(a.id)}${a.self ? '' : ', copie à relire'}` })), h('span', { class: 'mc-stars', text: t })); }).reverse();
   UI.show(h('div', { class: 'lp' }, UI._bvTop('🏁 Brevet blanc', 'Retour au brevet', () => UI.go('brevet')),
     h('p', { html: `<strong>Partie 1</strong> : ${B.QUESTIONS} automatismes, sans calculatrice. ${B.MINUTES} minutes, ${B.POINTS} points.` }),
     h('p', { html: `<strong>Partie 2</strong> : ${BREVET_BLANC[0].exos.length} exercices de vrais sujets, avec calculatrice. 1 h 40, ${half} points.` }),
     h('p', { text: 'Prends une feuille : rédige comme le jour du brevet. Pas d’indice, la correction arrive à la fin. Tu peux faire une pause quand tu veux.' }),
-    c ? h('button', { class: 'btn big', text: `▶ Reprendre la partie ${c.step}`, onclick: go }) : null,
-    h('button', { class: c ? 'btn alt' : 'btn big', text: 'Commencer', onclick: start }), E.length ? h('h2', { text: 'Mes résultats' }) : null, rows.length ? h('div', { class: 'list bvpbs' }, rows) : null));
+    c ? h('button', { class: 'btn big', text: `▶ Reprendre le sujet ${BrevetBlanc.num(c.id)}, partie ${c.step}`, onclick: go }) : null,
+    h('button', { class: c ? 'btn alt' : 'btn big', text: `Commencer le sujet ${BrevetBlanc.num(BrevetBlanc.next().id)}`, onclick: start }), E.length ? h('h2', { text: 'Mes résultats' }) : null, rows.length ? h('div', { class: 'list bvpbs' }, rows) : null));
   UI.tighten(); while (rows.length > 1 && !UI.fits()) rows.pop().remove();
 };
 
@@ -36,7 +36,7 @@ UI.screens.brevetBlancPb = function () {
 
 UI.screens.brevetBlancRead = function (e, i) {
   const h = UI.h, c = BrevetBlanc.cur; if (!c || c.step !== 2) return UI.go('brevetBlanc'); const x = BrevetBlanc.exos()[e];
-  UI.show(h('div', { class: 'lp' }, UI._bbTop(`${x.icon} Exercice ${e + 1}`, 'Retour aux exercices', () => UI.go('brevetBlancPb')), h('p', { class: 'muted', text: `${x.title}, d’après le brevet, ${x.src}` }), h('p', { html: x.text }), x.fig ? UI.figure(x.fig) : null,
+  UI.show(h('div', { class: 'lp' }, UI._bbTop(`${x.icon} Exercice ${e + 1}`, 'Retour aux exercices', () => UI.go('brevetBlancPb')), h('p', { class: 'muted', text: `${x.title}, d’après le brevet, ${x.src}` }), h('p', { html: x.text }), x.fig ? UI.figure(x.fig) : null, x.tab ? h('div', { html: x.tab }) : null,
     h('button', { class: 'btn big', text: i ? `Revenir à la question ${i + 1}` : 'Aux questions ➜', onclick: () => UI.go('brevetBlancQ', e, i) })));
   UI.tighten();
 };
@@ -47,7 +47,7 @@ UI.screens.brevetBlancQ = function (e, i) {
   const to = f => { const p = Brevet.problem(q, BrevetBlanc.ans(e, i)); msg.hidden = !p; msg.textContent = p; if (p) UI.tighten(); else f(); }, next = () => to(() => (last ? UI.go('brevetBlancPb') : UI.go('brevetBlancQ', e, i + 1)));
   UI.show(h('div', { class: 'lp' + (fig ? ' evfig' : '') }, UI._bbTop(`${x.icon} Exercice ${e + 1}`, 'Retour aux exercices', () => to(() => UI.go('brevetBlancPb'))),
     h('div', { class: 'pbbar' }, h('p', { class: 'count', text: `Question ${i + 1} / ${n}` }), h('button', { class: 'link', text: '📄 Énoncé', onclick: () => UI.go('brevetBlancRead', e, i) })), UI._bbBar(i, n),
-    h('div', { class: 'prompt', html: d.q }), d.extra ? h('div', { class: 'pbextra', html: d.extra }) : null, fig ? UI.figure(fig) : null,
+    h('div', { class: 'prompt', html: d.q }), d.extra ? h('div', { class: 'pbextra', html: d.extra }) : null, d.show === 'tab' ? h('div', { html: x.tab }) : null, fig ? UI.figure(fig) : null,
     UI._bvField(q, BrevetBlanc.ans(e, i), a => { msg.hidden = true; BrevetBlanc.set(e, i, a); }, next), msg, !d.c || d.calc ? UI.calcBtn() : null,
     h('div', { class: 'pagefoot' }, h('div', { class: 'row' }, i ? h('button', { class: 'btn alt', text: '← Précédente', onclick: () => to(() => UI.go('brevetBlancQ', e, i - 1)) }) : null, h('button', { class: 'btn big', text: last ? 'Fin de l’exercice' : 'Suivante ➜', onclick: next })))));
   UI.tighten();

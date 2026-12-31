@@ -6,8 +6,11 @@ const BrevetBlanc = {
   get cur() { return state.brevet.blanc.cur; },
   B(id) { return BREVET_BLANC.find(b => b.id === id); },
   exos() { return this.B(this.cur.id).exos; },
-  start(now = Date.now()) {
-    const b = BREVET_BLANC[0]; state.brevet.blanc.cur = { id: b.id, step: 1, auto: null, ans: b.exos.map(e => e.qs.map(() => null)), ord: b.exos.map(e => e.qs.map(() => BrevetKit._mix([0, 1, 2, 3]))), ms: 0, last: now };
+  num(id) { return BREVET_BLANC.findIndex(b => b.id === id) + 1; },
+  // Sujet proposé : le premier jamais fait, sinon celui fait il y a le plus longtemps
+  next() { const last = b => state.brevet.blanc.evals.map(e => e.id).lastIndexOf(b.id); return BREVET_BLANC.reduce((m, b) => (last(b) < last(m) ? b : m)); },
+  start(now = Date.now(), id = this.next().id) {
+    const b = this.B(id); state.brevet.blanc.cur = { id: b.id, step: 1, auto: null, ans: b.exos.map(e => e.qs.map(() => null)), ord: b.exos.map(e => e.qs.map(() => BrevetKit._mix([0, 1, 2, 3]))), ms: 0, last: now };
     Brevet.exam = true; if (!Brevet.start(now)) { state.brevet.blanc.cur = null; Brevet.exam = false; Storage.save(); return null; } return this.cur;
   },
   endAuto(now = Date.now()) { Brevet.tick(now); this.cur.step = 2; this.cur.last = now; Storage.save(); },
@@ -36,7 +39,7 @@ const BrevetBlanc = {
   max(att) { return CONFIG.BREVET.BLANC_ON - (att.self ? 0 : CONFIG.BREVET.BLANC_SELF.length * CONFIG.BREVET.BLANC_PT); },
   n(v) { return String(v).replace('.', ','); },
   // Correction d'une question de la partie 2, au format de Brevet.itemOf
-  item(att, e, i) { const x = this.B(att.id).exos[e], d = x.qs[i], r = att.ex[e][i]; return { les: d.les, p: d.q, x: d.extra || '', g: r.g, c: BrevetPb.goodOf(d), e: d.sol, ok: r.ok, fig: d.show === 'fig' ? x.fig : null }; },
+  item(att, e, i) { const x = this.B(att.id).exos[e], d = x.qs[i], r = att.ex[e][i]; return { les: d.les, p: d.q, x: (d.extra || '') + (d.show === 'tab' ? x.tab : ''), g: r.g, c: BrevetPb.goodOf(d), e: d.sol, ok: r.ok, fig: d.show === 'fig' ? x.fig : null }; },
   // Leçons des questions ratées, sans répétition
   todo(att) { const l = [...att.auto.items.filter(x => !x.ok).map(x => x.les), ...att.ex.flatMap((r, e) => r.map((x, i) => (x.ok ? '' : this.B(att.id).exos[e].qs[i].les)))]; return [...new Set(l)].filter(k => Brevet.lesson(k)); }
 };

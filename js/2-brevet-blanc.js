@@ -1,8 +1,18 @@
 /* ===== 2 · DATA « BREVET BLANC » : la partie 2 (12 points d'exercices) de chaque sujet, sans aide. Aucun DOM. Notes : docs/contenu/brevet_blanc.md =====
    { id, exos: [exercice au format de BREVET_PB, sans hint] }. pts : points de la question (0,5 si absent) ; les totaux sont ceux des vrais sujets.
    Une question ne donne jamais la réponse d'une autre : l'élève circule librement. */
+const BlancKit = {
+  S: '<strong>Je sais que</strong> : ', U: '<strong>J’utilise</strong> ', C: '<strong>Je conclus</strong> : ',
+  T: (t, x, y, a = 'middle') => ({ t, x, y, a }), k: d => ({ c: 'gk thin', d }),   // texte et trait fin d'une figure
+  // Met un sujet en forme : points par défaut, espaces insécables
+  make(b) {
+    const nb = s => s.replace(/(\d) (?=(?:°C|c?m[²³]?|g|h|min)(?!\p{L}))/gu, '$1\u00a0').replace(/(\d\u00a0h) (?=\d)/g, '$1\u00a0'), T2 = (s, q) => nb(BrevetKit.tidy(s, q)), tidy = s => (s && !/<table|<span/.test(s) ? T2(s, true) : s);
+    return { ...b, exos: b.exos.map(e => ({ ...e, text: T2(e.text), qs: e.qs.map(q => ({ ...q, pts: q.pts || CONFIG.BREVET.BLANC_PT, q: T2(q.q, true), extra: tidy(q.extra), sol: T2(q.sol) })) })) };
+  }
+};
+// Les sujets, dans l'ordre où ils sont proposés (le 2e est dans 2-brevet-blanc2.js)
 const BREVET_BLANC = (() => {
-  const S = '<strong>Je sais que</strong> : ', U = '<strong>J’utilise</strong> ', C = '<strong>Je conclus</strong> : ', T = (t, x, y, a = 'middle') => ({ t, x, y, a }), k = d => ({ c: 'gk thin', d });
+  const { S, U, C, T, k } = BlancKit;
   const wings = { m: 'draw', geo: { W: 300, H: 146, alt: 'Segments [PM] et [BS] qui se coupent en T. MT = 84, TS = 35, PS = 37, MS = 91. On trace aussi [BP].', els: [
     { c: 'gs', d: 'M44 118L170 58L198 118z' }, { c: 'gs gn', d: 'M170 58L157 31H227z' }, { c: 'gk', d: 'M227 31L198 118' },
     T('84', 98, 82), T('35', 178, 104, 'end'), T('37', 220, 82, 'start'), T('91', 121, 138), T('M', 32, 122), T('S', 208, 132), T('T', 181, 47), T('B', 146, 32), T('P', 239, 32)] } };
@@ -11,7 +21,7 @@ const BREVET_BLANC = (() => {
     T('3x + 1', 99, 32), T('x − 2', 46, 73, 'end'), T('2x', 202, 62, 'end'), T('2x + 9', 236, 127), T('A', 44, 38), T('B', 155, 38), T('C', 155, 108), T('D', 44, 108), T('I', 182, 112), T('J', 291, 112), T('K', 236, 19)] } };
   const balls = StatKit.bars({ items: [[1, 8], [2, 10], [3, 12], [4, 20], [5, 22], [6, 18], [7, 10]].map(([n, v]) => [String(n), v]), ys: 10, my: 2, ymax: 24, xl: 'Numéro de la boule', yl: 'Fréquence (%)' });
   const nour = ProbaKit.scr([['var', 'demander x et attendre'], ['var', 'mettre ABCD à [8 × x − 2]'], ['var', 'mettre IJK à [6 × x + 9]'], ['ctl', 'si [ABCD = IJK] alors'], ['var', 'dire « Les périmètres sont égaux »', 1], ['ctl', 'sinon'], ['var', 'dire « Ils ne sont pas égaux »', 1]]);
-  const sheet = (rows, hit) => FoncKit.sheet([['x', 'ABCD', 'IJK'], ...rows], hit), n = '<br>', tidy = (s, q) => (s && !/<table|<span/.test(s) ? BrevetKit.tidy(s, q) : s);
+  const sheet = (rows, hit) => FoncKit.sheet([['x', 'ABCD', 'IJK'], ...rows], hit), n = '<br>';
   return [{ id: 'b1', exos: [
     { id: 'triangles', icon: '📐', title: 'Les deux triangles', src: 'Amérique du Sud, novembre 2026', fig: wings,
       text: 'La figure est faite à main levée. Les longueurs sont en centimètres.<br>Les points P, T, M sont alignés. Les points B, T, S sont alignés.<br>MT = 84, TS = 35, PS = 37 et MS = 91.',
@@ -51,5 +61,5 @@ const BREVET_BLANC = (() => {
         { q: 'Naomi répartit 390 maquettes rouges et 585 bleues dans des lots identiques. Combien de lots peut-elle faire au maximum ?', v: 195, unit: 'lots', les: 'div:dv17', sol: `390 = 2 × 3 × 5 × 13${n}585 = 3 × 3 × 5 × 13${n}Facteurs communs : 3 × 5 × 13 = 195${n}${C}elle peut faire 195 lots au maximum.` },
         { q: 'Avec 390 rouges et 585 bleues, elle fait le plus grand nombre de lots possible. Que contient chaque lot ?', calc: true, c: ['2 rouges et 3 bleues', '3 rouges et 2 bleues', '6 rouges et 9 bleues', '10 rouges et 15 bleues'], les: 'div:dv17', sol: `Il y a 195 lots.${n}390 ÷ 195 = 2${n}585 ÷ 195 = 3${n}${C}chaque lot contient 2 maquettes rouges et 3 bleues.` }
       ] }
-  ] }].map(b => ({ ...b, exos: b.exos.map(e => ({ ...e, text: BrevetKit.tidy(e.text), qs: e.qs.map(q => ({ ...q, pts: q.pts || CONFIG.BREVET.BLANC_PT, q: BrevetKit.tidy(q.q, true), extra: tidy(q.extra, true), sol: BrevetKit.tidy(q.sol) })) })) }));
+  ] }].map(b => BlancKit.make(b));
 })();
