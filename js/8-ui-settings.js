@@ -115,5 +115,5 @@ UI.screens.gradePick = function () {
   UI.show(h('div', { class: 'lp' }, h('header', { class: 'top' }, h('h1', { text: 'Ta classe' })), UI.tiki('happy', 'big'),
     h('p', { class: 'center', text: 'Dans quelle classe es-tu ?' }),
     h('div', { class: 'list' }, CONFIG.GRADE_LABELS.map((label, i) => h('button', { class: 'btn big', text: label, onclick: () => { state.settings.grade = i + 1; state.settings.asked = true; Storage.save(); if (UI._link && UI.openLink(UI._link)) return; if (!state.hero.asked) UI.go('hero'); else UI.go('home'); } }))),
-    h('p', { class: 'muted small center', text: 'Tu pourras changer plus tard dans ⚙️ Réglages. Le cours est le même pour tous : la classe sert à ranger les leçons.' })));
+    h('p', { class: 'muted small center', text: 'Tu pourras changer plus tard dans les réglages. Le cours est le même pour tous : la classe sert à ranger les leçons.' })));
 };

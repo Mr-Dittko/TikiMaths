@@ -82,11 +82,12 @@ UI.screens.cahierPage = function (id, lid, end) {
 // ---------- Fiches mémo : tous les résumés au même endroit (Réviser). Seules les leçons terminées y figurent ----------
 UI.screens.memos = function (theme) {
   const h = UI.h, T = CHAPTER_THEMES.find(t => t.id === theme) || CHAPTER_THEMES.find(t => t.ids.includes(state.lastChapter)) || CHAPTER_THEMES[0];
+  UI.tint(T.id);
   UI.show(h('div', { class: 'lp' },
-    h('header', { class: 'top' }, h('h1', { text: '📋 Fiches mémo' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour à Réviser', text: '✕', onclick: () => UI.go('train') })),
-    h('div', { class: 'seg-row themes', role: 'group', 'aria-label': 'Thèmes' }, CHAPTER_THEMES.map(t => h('button', { class: 'choice' + (t === T ? ' selected' : ''), 'aria-pressed': String(t === T), text: t.label, onclick: () => UI.screens.memos(t.id) }))),
+    h('div', { class: 'thhead' }, h('header', { class: 'top' }, h('h1', { text: 'Fiches mémo' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour à Réviser', text: '✕', onclick: () => UI.go('train') })),
+    h('div', { class: 'seg-row themes', role: 'group', 'aria-label': 'Thèmes' }, CHAPTER_THEMES.map(t => h('button', { class: 'choice' + (t === T ? ' selected' : ''), 'aria-pressed': String(t === T), text: t.label, onclick: () => UI.screens.memos(t.id) })))),
     h('div', { class: 'chtiles' }, T.ids.map(id => { const m = Chapters.memo(id), c = CHAPTERS[id];
-      return h('button', { class: 'card chtile', 'aria-label': `${c.title}, ${m.done} résumés sur ${m.total}`, onclick: () => UI.go('memo', id) }, h('span', { class: 'card-icon', 'aria-hidden': 'true', text: c.icon }), h('strong', { text: c.title }), h('small', { text: m.done ? `${m.done} sur ${m.total} résumés` : 'À débloquer' })); }))));
+      return h('button', { class: 'card chtile', 'aria-label': `${c.title}, ${m.done} résumés sur ${m.total}`, onclick: () => UI.go('memo', id) }, UI.icon(id), h('strong', { text: c.title }), h('small', { text: m.done ? `${m.done} sur ${m.total} résumés` : 'À débloquer' })); }))));
   if (!UI.fits()) document.querySelectorAll('#app .chtiles').forEach(e => { e.className += ' tight'; });
 };
 

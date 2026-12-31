@@ -5,10 +5,16 @@ UI.weekDots = function () {
 };
 UI.weekText = () => { const W = Daily.week(); return W.n >= W.goal ? 'Objectif atteint 🎉' : `${W.n} / ${W.goal} jours cette semaine`; };
 
+// Gros bouton de l'accueil : un « ▶ » au début du titre devient un rond de lecture
+UI.dailyBtn = function (title, sub, ok) {
+  const h = UI.h, play = title.startsWith('▶ ');
+  return h('button', { class: 'daily' + (ok ? ' ok' : ''), onclick: () => UI.startDaily() }, play ? h('span', { class: 'play', 'aria-hidden': 'true', text: '▶ ' }) : null, h('span', { class: 'daily-txt' }, h('strong', { text: play ? title.slice(2) : title }), h('small', { text: sub })));
+};
+
 UI.dailyCard = function () {
-  const h = UI.h, D = Daily.today(), E = Exam.cur(); if (E) return UI.examCard(E, D);
+  const D = Daily.today(), E = Exam.cur(); if (E) return UI.examCard(E, D);
   const [title, sub] = D.step === 2 ? ['✅ Fait pour aujourd’hui', 'À demain !'] : D.step === 1 ? ['▶ Finir mes 5 minutes', ''] : ['▶ Mes 5 minutes', ''];
-  return h('button', { class: 'daily' + (D.step === 2 ? ' ok' : ''), onclick: UI.startDaily }, h('strong', { text: title }), h('small', { text: sub ? `${sub} · ${UI.weekText()}` : UI.weekText() }), UI.weekDots());
+  return UI.dailyBtn(title, sub ? `${sub} · ${UI.weekText()}` : UI.weekText(), D.step === 2);
 };
 
 // Reprend la séance là où elle en est

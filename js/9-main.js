@@ -5,6 +5,7 @@
   UI.applySettings();
   UI.init();
   UI.go('home');
+  if (document.fonts && document.fonts.load) document.fonts.load('600 20px Fredoka').then(() => { if (UI.cur === 'home') UI.fitHome(document.querySelector('.scene')); }).catch(() => {});   // la police des titres arrive juste après : on remesure
   if (UI.openLink(link)) { /* lien d'un travail de la classe */ }
   else if (!state.settings.asked) UI.go('gradePick');   // 1er lancement : choix de la classe, puis du personnage
   else if (!state.hero.asked) UI.go('hero');   // 1er lancement : choix du personnage (on peut passer)

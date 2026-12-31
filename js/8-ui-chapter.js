@@ -11,16 +11,18 @@ UI.chip = id => { const st = Chapters.status(id); return UI.h('span', { class: '
 
 // ---------- Liste des chapitres ----------
 // Un onglet par thème, grandes tuiles sur deux colonnes. S'ouvre sur le thème du dernier chapitre utilisé
+UI.pips = (n, total) => UI.h('span', { class: 'pips', 'aria-hidden': 'true' }, Array.from({ length: total }, (_, i) => UI.h('span', { class: i < n ? 'on' : '' })));   // étapes faites
 UI.screens.chapters = function (theme) {
   const h = UI.h, T = CHAPTER_THEMES.find(t => t.id === theme) || CHAPTER_THEMES.find(t => t.ids.includes(state.lastChapter)) || CHAPTER_THEMES[0];
+  UI.tint(T.id);
   const tiles = T.ids.map(id => {
     const c = CHAPTERS[id], steps = Chapters.steps(id), done = steps.filter(s => s.done).length;
     return h('button', { class: 'card chtile', onclick: () => UI.go('chapter', id), 'aria-label': `${c.title}, ${done} étapes sur ${steps.length}` },
-      UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`), h('strong', { text: c.title }), h('small', { text: c.tagline }), UI.chip(id));
+      UI.icon(id), h('strong', { text: c.title }), h('small', { text: c.tagline }), ['validated', 'refresh'].includes(Chapters.status(id)) ? UI.chip(id) : UI.pips(done, steps.length));
   });
   UI.show(h('div', { class: 'lp' },
-    h('header', { class: 'top' }, h('h1', { text: 'Chapitres' }), h('button', { class: 'btn alt findbtn', text: '🔎 Chercher', 'aria-label': 'Chercher une leçon', onclick: () => UI.go('lessonSearch') }), UI.gear()),
-    h('div', { class: 'seg-row themes', role: 'group', 'aria-label': 'Thèmes' }, CHAPTER_THEMES.map(t => h('button', { class: 'choice' + (t === T ? ' selected' : ''), 'aria-pressed': String(t === T), text: t.label, onclick: () => UI.screens.chapters(t.id) }))),
+    h('div', { class: 'thhead' }, h('header', { class: 'top' }, h('h1', { text: 'Chapitres' }), h('button', { class: 'btn alt findbtn', text: '🔎 Chercher', 'aria-label': 'Chercher une leçon', onclick: () => UI.go('lessonSearch') }), UI.gear()),
+    h('div', { class: 'seg-row themes', role: 'group', 'aria-label': 'Thèmes' }, CHAPTER_THEMES.map(t => h('button', { class: 'choice' + (t === T ? ' selected' : ''), 'aria-pressed': String(t === T), text: t.label, onclick: () => UI.screens.chapters(t.id) })))),
     h('div', { class: 'chtiles' }, tiles),
     CHAPTERS_SOON.length ? h('p', { class: 'muted small', text: 'Bientôt : ' + CHAPTERS_SOON.join(', ') + '.' }) : null));
   if (!UI.fits()) document.querySelectorAll('#app .chtile small').forEach(e => { e.style.display = 'none'; });   // petit écran ou grand texte : titres seuls

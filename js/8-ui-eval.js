@@ -1,5 +1,5 @@
 /* ===== 8 · UI ÉVALUATIONS : passage, résultat, historique, barre d'onglets ===== */
-const NAV_TABS = [['home', '🏠', 'Accueil'], ['chapters', '📚', 'Chapitres'], ['cahier', '📓', 'Cahier'], ['evals', '📝', 'Évaluations']];
+const NAV_TABS = [['home', 'Accueil'], ['chapters', 'Chapitres'], ['cahier', 'Cahier'], ['evals', 'Évaluations']];
 const NAV_OF = { home: 'home', chapters: 'chapters', lessonSearch: 'chapters', chapter: 'chapters', cours: 'chapters', coursStep: 'chapters', manip: 'chapters', serie: 'chapters', evalIntro: 'chapters', evals: 'evals', evalDetail: 'evals', progress: 'home', settings: 'home', reviewNotes: 'home', teacher: 'home', settingsLook: 'home', settingsSave: 'home', method: 'home', methods: 'home', train: 'home', manipColor: 'chapters', cahier: 'cahier', cahierBook: 'cahier', cahierPage: 'cahier', collection: 'home', collectionItem: 'home', brevet: 'home', brevetSkip: 'home', brevetThemes: 'home', brevetPb: 'home', brevetBlanc: 'home' };
 
 // Barre d'onglets en bas : seulement sur les écrans « de navigation » (pas pendant une série, une leçon, une évaluation…)
@@ -13,8 +13,8 @@ UI.updateNav = function (name) {
   const tab = NAV_OF[name];
   this._nav.hidden = !tab;
   if (document.body.classList && document.body.classList.toggle) document.body.classList.toggle('with-nav', !!tab);
-  this._nav.replaceChildren(...NAV_TABS.map(([id, ic, label]) => UI.h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'aria-current': tab === id ? 'page' : 'false', onclick: () => { if (tab !== id) UI.go(id); } },
-    UI.h('span', { 'aria-hidden': 'true', text: ic }), UI.h('small', { text: label }))));
+  this._nav.replaceChildren(...NAV_TABS.map(([id, label]) => UI.h('button', { class: 'tab' + (tab === id ? ' on' : ''), 'aria-current': tab === id ? 'page' : 'false', onclick: () => { if (tab !== id) UI.go(id); } },
+    UI.icon(id), UI.h('small', { text: label }))));
 };
 
 const fmtDate = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });

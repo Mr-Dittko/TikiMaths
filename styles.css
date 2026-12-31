@@ -1,4 +1,4 @@
-:root { --bg:#fbf5e9; --fg:#1b2b2e; --muted:#4a5b5e; --accent:#0b7a85; --card:#fffdf8; --line:#d9ccb4; --bn1:#0b7a85; --bn2:#0a5f73; --bnfg:#ffffff; --ok:#15803d; --okbg:#dcfce7; --ko:#b91c1c; --kobg:#fee2e2; --onaccent:#fff; }
+:root { --bg:#fbf5e9; --fg:#1b2b2e; --muted:#4a5b5e; --accent:#0b7a85; --card:#fffdf8; --line:#d9ccb4; --ok:#15803d; --okbg:#dcfce7; --ko:#b91c1c; --kobg:#fee2e2; --onaccent:#fff; }
 :root[data-theme="dark"] { --bg:#0c2024; --fg:#eef6f5; --muted:#a9c0c2; --accent:#4fd1c5; --card:#143036; --line:#2f5359; --ok:#86efac; --okbg:#14532d; --ko:#fca5a5; --kobg:#7f1d1d; --onaccent:#052024; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0c2024; --fg:#eef6f5; --muted:#a9c0c2; --accent:#4fd1c5; --card:#143036; --line:#2f5359; --ok:#86efac; --okbg:#14532d; --ko:#fca5a5; --kobg:#7f1d1d; --onaccent:#052024; } }
 * { box-sizing: border-box; }
@@ -69,20 +69,12 @@ textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.
 .daily { display:flex; flex-direction:column; gap:6px; width:100%; margin:12px 0; padding:12px 16px; border:2px solid var(--accent); border-radius:16px; background:var(--accent); color:var(--onaccent); text-align:left; } .daily strong { font-size:1.222rem; } .daily small { font-size:.889rem; } .daily.ok { background:var(--card); color:var(--fg); }
 .week { display:flex; gap:6px; justify-content:space-between; max-width:300px; width:100%; margin:2px auto 0; } .wd { display:flex; align-items:center; justify-content:center; width:32px; height:32px; border:2px solid currentColor; border-radius:50%; font-size:.889rem; font-weight:700; } .wd.on { background:var(--ok); border-color:var(--ok); color:var(--card); } .daily .wd.on { box-shadow:0 0 0 2px var(--card); } .wd.now:not(.on) { border-style:dashed; }
 .dres { list-style:none; margin:12px 0; padding:0; } .dres li { display:flex; flex-direction:column; margin:8px 0; padding:8px 12px; background:var(--card); border-left:4px solid var(--accent); border-radius:8px; } .dres li.ok { border-color:var(--ok); } .dres small { color:var(--muted); font-size:.889rem; }
-.minis { align-items:stretch; } .mini { flex:1 1 0; min-width:0; min-height:56px; margin:0; padding:6px 2px; text-align:center; align-items:center; justify-content:center; } .mini strong { font-size:.889rem; } .mini small { color:var(--muted); font-size:.889rem; }
-.herobanner.tight { padding-top:8px; padding-bottom:8px; } .herobanner.tight .banner-txt { gap:0; } .herobanner.tight .banner-btn { margin-top:2px; }
-.mcard .chip-status[hidden] { display:none; } .minis { margin-top:8px; }
+.mcard .chip-status[hidden] { display:none; }
 /* « Travail de la classe » : carte de l'accueil, saisie du code */
 .hwcard { border-color:var(--accent); } .hwcard .mc-name small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hwin { width:100%; min-height:52px; padding:8px 12px; margin:8px 0; border:2px solid var(--accent); border-radius:14px; background:var(--card); color:var(--fg); font-size:1.222rem; text-align:center; }
 .bigcode.hwbig { word-break:normal; white-space:nowrap; font-size:min(1.5rem, 7.4vw); }
 .list.setlist { gap:4px; } .list.setlist .mcard { margin:2px 0; }
-/* Accueil avec un travail de la classe, petit écran : personnage sur une ligne, puis moins de détails, puis sans les jours */
-.home .hwcard { margin:6px 0; min-height:52px; padding-top:4px; padding-bottom:4px; }
-.home.hw1 .herobanner { padding:4px 12px; } .home.hw1 .herobanner .avatar, .home.hw1 .herobanner .tiki { width:44px; height:44px; object-fit:contain; } .home.hw1 .banner-txt > span { display:none; } .home.hw1 .banner-txt { flex:1; flex-direction:row; align-items:center; justify-content:space-between; }
-.home.hw1 .daily { margin:8px 0; padding:8px 14px; gap:4px; }
-.home.hw2 .mc-name small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .home.hw2 .mcard:not(.hwcard) .mc-name small { display:none; } .home.hw2 .mcard:not(.hwcard) { min-height:60px; padding:4px 12px; }
-.home.hw3 .week { display:none; }
 /* QR code à projeter : le plus grand possible ; lien ouvert hors de l'app installée : code à recopier */
 .hwqr svg { display:block; width:min(100%, 52vh); margin:8px auto; border-radius:12px; }
 .hwapp { margin-top:12px; padding:8px 12px; border:2px dashed var(--line); border-radius:12px; text-align:center; } .hwapp p { margin:0 0 4px; } .hwapp strong { font:700 1.333rem/1.3 ui-monospace,Menlo,Consolas,monospace; user-select:all; -webkit-user-select:all; }

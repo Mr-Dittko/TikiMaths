@@ -10,39 +10,43 @@ UI.launch = function (opts) {   // lance une série puis affiche la première qu
 // Anneau de progression (pct 0-100) avec un libellé au centre
 UI.ring = (pct, label) => UI.h('span', { class: 'ring', 'aria-hidden': 'true', style: { background: `conic-gradient(var(--accent) ${pct * 3.6}deg, var(--line) 0)` } }, UI.h('span', { class: 'ring-in', text: label }));
 
+// Décor : le personnage en grand et l'ombre de sa prochaine évolution. Le fond est une image (assets/decor/, choisie en CSS selon le thème)
+UI.homeScene = function () {
+  const h = UI.h, id = state.hero.id, st = Hero.stage(), next = Hero.chosen() && Hero.toNext() > 0;
+  const shade = next ? UI.avatar('shade', id, st + 1) : null; if (shade) shade.setAttribute('alt', '');
+  return h('section', { class: 'scene' },
+    h('header', { class: 'top' }, h('h1', { text: CONFIG.APP_NAME }), h('button', { class: 'icon-btn', 'aria-label': 'Réglages', onclick: () => UI.go('settings') }, UI.icon('settings'))),
+    h('button', { class: 'cast' + (next ? '' : ' solo'), 'aria-label': Hero.chosen() ? 'Mon personnage : voir ou changer' : 'Choisir ton personnage', onclick: () => UI.go('hero') },
+      Hero.chosen() ? UI.avatar('', id, st) : UI.tiki('happy', 'big'), next ? h('span', { class: 'shadebox' }, shade, h('span', { class: 'lock' }, UI.icon('lock'))) : null));
+};
+// Jauge vers la prochaine évolution : une case par chapitre à valider
+UI.homeEvo = function () {
+  const h = UI.h, n = Hero.validated(), left = Hero.toNext(), goal = left ? n + left : 1, many = left > 1 ? 's' : '';
+  if (!Hero.chosen()) return h('button', { class: 'evo', onclick: () => UI.go('hero') }, h('span', { class: 'evo-top' }, h('strong', { text: 'Bienvenue !' }), h('small', { text: `Classe de ${UI.gradeLabel()}` })), h('small', { text: 'Choisis ton personnage ➜' }));
+  return h('button', { class: 'evo', onclick: () => UI.go('heroStages', state.hero.id) }, h('span', { class: 'evo-top' }, h('strong', { text: Hero.stageName() }), h('small', { text: `Classe de ${UI.gradeLabel()}` })),
+    h('span', { class: 'evo-bar', 'aria-hidden': 'true' }, Array.from({ length: goal }, (_, i) => h('span', { class: !left || i < n ? 'on' : '' }))),
+    h('small', { text: left ? `Encore ${left} chapitre${many} pour devenir ${Hero.stageName(Hero.stage() + 1)}` : 'Toute son évolution est débloquée 🎉' }));
+};
+
 UI.screens.home = function () {
-  const h = UI.h;
+  const h = UI.h; UI.tint(null);
   Homework.refresh();   // avant « Mes 5 minutes » : une date passée ajoute des leçons vues en classe
-  const chId = state.lastChapter, ch = CHAPTERS[chId], steps = Chapters.steps(chId), done = steps.filter(s => s.done).length;
-  const banner = h('section', { class: 'herobanner', 'aria-label': 'Mon personnage' },
-    Hero.chosen() ? UI.avatar('', state.hero.id, Hero.stage()) : UI.tiki('happy', 'big'),
-    h('div', { class: 'banner-txt' },
-      h('strong', { class: 'banner-title', text: Hero.chosen() ? `${Hero.stageName()}` : 'Bienvenue !' }),
-      h('span', { text: Hero.chosen() ? `${Hero.validated()} chapitre${Hero.validated() > 1 ? 's' : ''} validé${Hero.validated() > 1 ? 's' : ''}` : 'Choisis ton personnage' }),
-      h('span', { text: `Niveau : ${UI.gradeLabel()}` }),
-      h('button', { class: 'banner-btn', text: Hero.chosen() ? 'Changer' : 'Choisir', onclick: () => UI.go('hero') })));
-  const sk = Progress.overall().filter(x => x.mastery !== null), avg = sk.length ? Math.round(sk.reduce((a, x) => a + x.mastery, 0) / sk.length) : null;
-  const nCol = CONFIG.COLLECTION ? Games.PICTURES.filter(x => state.collection.got[x.id]).length : 0;
-  const mini = (label, text, sub, to) => h('button', { class: 'card mini', 'aria-label': label, onclick: () => UI.go(to) }, h('strong', { text }), h('small', { text: sub }));
-  UI.show(h('div', { class: 'home' },
-    h('header', { class: 'top' }, h('h1', { text: CONFIG.APP_NAME }),
-      h('button', { class: 'icon-btn', 'aria-label': 'Réglages', text: '⚙️', onclick: () => UI.go('settings') })),
-    banner,
-    UI.hwCards(),
-    UI.dailyCard(),
-    h('button', { class: 'card mcard', 'aria-label': `${ch.title}, ${done} étapes sur ${steps.length}`, onclick: () => UI.go('chapter', chId) },
-      UI.ring(Math.round(100 * done / steps.length), `${done}/${steps.length}`),
-      h('span', { class: 'mc-name' }, h('strong', { text: `Mon chapitre : ${ch.title}` }), h('small', { text: done === steps.length ? 'Toutes les étapes sont faites' : `Prochaine étape : ${(steps.find(s => !s.done) || {}).label}` }), UI.chip(chId))),
-    h('div', { class: 'row homerow' }, h('button', { class: 'btn', text: '🎯 Réviser', onclick: () => UI.go('train') }), h('button', { class: 'btn alt', text: '🔎 Demande à Tiki', onclick: () => UI.go('lexique') })),
-    h('div', { class: 'row minis' }, mini(`Ma progression : maîtrise ${avg === null ? 'pas encore de données' : avg + ' %'}`, '📈 Ma progression', avg === null ? 'À découvrir' : `${avg} % de réussite`, 'progress'),
-      state.settings.grade >= CONFIG.BREVET.GRADE ? UI.brevetMini() : null,
-      !CONFIG.COLLECTION ? null : mini(`Ma collection : ${nCol} images sur ${Games.PICTURES.length}`, '🖼️ Ma collection', `${nCol} sur ${Games.PICTURES.length} images`, 'collection'))));
-  const chip = document.querySelector('#app .mcard .chip-status'), hb = document.querySelector('#app .herobanner');   // petit écran : on serre
-  if (!UI.fits() && chip) chip.hidden = true;
-  if (!UI.fits() && hb) hb.className += ' tight';
-  const nm = document.querySelector('#app .mcard:not(.hwcard) .mc-name strong'); if (!UI.fits() && nm) nm.textContent = nm.textContent.replace(/^Mon chapitre : /, '');   // titre de chapitre long
-  const root = document.getElementById('app');   // travail de la classe affiché : on serre encore, un cran à la fois
-  if (state.homework.list.length) for (const c of ['hw1', 'hw2', 'hw3']) if (!UI.fits()) root.firstChild.className += ' ' + c;
+  const chId = state.lastChapter, ch = CHAPTERS[chId], steps = Chapters.steps(chId), done = steps.filter(s => s.done).length, next = steps.find(s => !s.done);
+  const tile = (icon, text, label, to) => h('button', { class: 'htile ht-' + icon, 'aria-label': label, onclick: () => UI.go(to) }, UI.icon(icon), h('span', { text }));
+  const nCol = CONFIG.COLLECTION ? Games.PICTURES.filter(x => state.collection.got[x.id]).length : 0, scene = UI.homeScene();
+  UI.show(h('div', { class: 'home' }, scene, UI.homeEvo(), UI.hwCards(), UI.dailyCard(),
+    h('button', { class: 'hchap th-' + UI.themeOf(chId), 'aria-label': `Mon chapitre : ${ch.title}, ${done} étapes sur ${steps.length}`, onclick: () => UI.go('chapter', chId) }, UI.icon(chId),
+      h('span', { class: 'mc-name' }, h('strong', { text: ch.title }), h('small', { text: next ? `Ensuite : ${next.label}` : 'Toutes les étapes sont faites' })), h('b', { text: `${done} sur ${steps.length}` })),
+    h('div', { class: 'htiles' }, tile('train', 'Réviser', 'Réviser', 'train'), tile('lexique', 'Tiki', 'Demande à Tiki', 'lexique'), tile('progress', 'Progrès', 'Ma progression', 'progress'),
+      state.settings.grade >= CONFIG.BREVET.GRADE ? UI.brevetTile(tile) : null),
+    !CONFIG.COLLECTION ? null : h('button', { class: 'btn alt', text: `🖼️ Ma collection : ${nCol} sur ${Games.PICTURES.length}`, onclick: () => UI.go('collection') })));
+  UI.fitHome(scene);
+};
+// Le décor prend la place libre : on part de sa plus grande hauteur, on retire ce qui dépasse. S'il ne reste pas assez, on allège les cartes, un cran à la fois
+UI.fitHome = function (scene) {
+  const [min, max, low] = CONFIG.HOME_SCENE, root = scene.parentNode; if (!root) return;
+  const set = () => { scene.style.height = max + 'px'; const e = document.documentElement, over = Math.max(0, (e.scrollHeight || 0) - window.innerHeight) || 0; const H = Math.max(/slim3/.test(root.className) ? 100 : min, max - over); scene.style.height = H + 'px'; scene.className = 'scene' + (H < low ? ' low' : ''); };
+  set(); for (const c of ['slim1', 'slim2', 'slim3']) { if (UI.fits()) return; root.className += ' ' + c; set(); }
 };
 
 // Réviser : série mélangée, une compétence au choix, mes erreurs, fiches mémo (remplace « Réviser » et « Compétences »)

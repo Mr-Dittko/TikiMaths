@@ -62,6 +62,7 @@ const UI = {
     if (this.updateNav) this.updateNav(name);   // avant l'écran : la barre d'onglets réserve sa place dans la mesure « ça tient »
     if (this.closeCalc) this.closeCalc();   // la calculatrice se ferme quand on change d'écran
     if (this.rvReset) this.rvReset(name, args);   // relecture : cible par défaut = l'écran
+    this.tint(this.TINTED.includes(name) ? args[0] : null);   // avant l'écran : couleur du thème, ou retour à celle de l'app
     this.screens[name](...args);
     if (this.rvPaint) this.rvPaint();
     if (typeof history !== 'undefined') {
@@ -159,7 +160,7 @@ UI.fracInput = (spec, submit) => {
 };
 
 // Bouton Réglages commun aux écrans « hub » (même place partout : en haut à droite)
-UI.gear = () => UI.h('button', { class: 'icon-btn', 'aria-label': 'Réglages', text: '⚙️', onclick: () => UI.go('settings') });
+UI.gear = () => UI.h('button', { class: 'icon-btn', 'aria-label': 'Réglages', onclick: () => UI.go('settings') }, UI.icon('settings'));
 
 // Un exemple à faire seul, découpé en questions (une par étape de la méthode de la barre) ; null si le modèle n'a pas de découpage
 UI.stepSubs = q => {

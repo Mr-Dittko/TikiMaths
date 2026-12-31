@@ -53,7 +53,7 @@
     check('brevet : ancienne sauvegarde complétée, sauvegarde abîmée réparée', JSON.stringify(m) === '{"skip":[],"clock":true,"cur":null,"miss":{},"themes":{},"pb":{},"blanc":{"cur":null,"evals":[]},"evals":[]}' && x.skip.join() === 'stat:st8' && x.clock === false && x.evals.length === 1 && x.evals[0].ok === 1 && x.evals[0].total === 1, JSON.stringify(x)); }
   // Écrans
   const sane = n => check(`brevet : écran ${n}`, fakeRoot.text.length > 20 && !/undefined|NaN|null/.test(fakeRoot.text), fakeRoot.text.slice(0, 200)), click = t => fakeRoot.find(n => n.tagName === 'button' && n.text.includes(t))[0].onclick();
-  st.settings.grade = 3; T.UI.go('home'); const no = !fakeRoot.text.includes('🎓 Brevet'); st.settings.grade = 4; T.UI.go('home'); check('brevet : carte sur l’accueil, en 3e seulement', no && fakeRoot.text.includes('🎓 Brevet'));
+  st.settings.grade = 3; T.UI.go('home'); const no = !fakeRoot.text.includes('Brevet'); st.settings.grade = 4; T.UI.go('home'); check('brevet : carte sur l’accueil, en 3e seulement', no && fakeRoot.text.includes('Brevet'));
   zero(); T.UI.go('brevet'); sane('présentation'); click('Commencer un nouveau sujet'); check('brevet : question 1 sur 9, chronomètre', fakeRoot.text.includes('Question 1 / 9') && /⏱ (20:00|19:59)/.test(fakeRoot.text), fakeRoot.text.slice(0, 120));
   for (let i = 0; i < 9; i++) { B.cur.i = i; B.answer(good(B.question())); T.UI.screens.brevetQ(); sane('question ' + (i + 1)); } click('Terminer'); check('brevet : résultat sans faute', fakeRoot.text.includes('6 / 6') && fakeRoot.text.includes('Sans faute')); click('Voir la correction'); sane('correction');
   B.start(); B.notSeen(); T.UI.go('brevetSkip'); sane('notions pas vues');

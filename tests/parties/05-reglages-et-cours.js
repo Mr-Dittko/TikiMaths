@@ -38,7 +38,10 @@ const bk = (async () => {
   const light = vars(css.match(/:root \{([^}]*)\}/g).join(' ')), dark = { ...light, ...vars(css.match(/:root\[data-theme="dark"\] \{([^}]*)\}/g).join(' ')) };
   const lum = hex => { let h = hex.slice(1); if (h.length === 3) h = [...h].map(c => c + c).join(''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const pairs = [['fg', 'bg'], ['fg', 'card'], ['muted', 'bg'], ['muted', 'card'], ['accent', 'bg'], ['accent', 'card'], ['onaccent', 'accent'], ['ok', 'okbg'], ['ko', 'kobg'], ['ok', 'bg'], ['ko', 'bg'], ['cellfg', 'cellbg'], ['litfg', 'litbg'], ['selfg', 'selbg'], ['star', 'bg'], ['star', 'card'], ['fg', 'bubble'], ['bnfg', 'bn1'], ['bnfg', 'bn2']];
+  const pairs = [['fg', 'bg'], ['fg', 'card'], ['muted', 'bg'], ['muted', 'card'], ['accent', 'bg'], ['accent', 'card'], ['onaccent', 'accent'], ['ok', 'okbg'], ['ko', 'kobg'], ['ok', 'bg'], ['ko', 'bg'], ['cellfg', 'cellbg'], ['litfg', 'litbg'], ['selfg', 'selbg'], ['star', 'bg'], ['star', 'card'], ['fg', 'bubble'], ['sunink', 'sun'], ['sceneink', 'haze']];
+  Object.assign(light, { haze: '#d2f3f6' }); Object.assign(dark, { haze: '#101e42' });   // voile sous le titre de l'accueil
+  for (const t of T.CHAPTER_THEMES) { const X = Object.assign({}, ...[...css.matchAll(new RegExp(`\\.th-${t.id} \\{([^}]*)\\}`, 'g'))].map(m => vars(m[1])));
+    check(`contraste thème ${t.id} ≥ 4,5`, [['#ffffff', X.th], [X.thd, '#ffffff'], [X.th, light.bg], [X.th, light.card], [X.thx, dark.bg], [X.thx, dark.card], ['#0c2024', X.thx]].every(([a, b]) => ratio(a, b) >= 4.5)); }
   for (const [name, V] of [['clair', light], ['sombre', dark]]) for (const [f, b] of pairs) check(`contraste ${name} ${f}/${b} ≥ 4,5`, V[f] && V[b] && ratio(V[f], V[b]) >= 4.5, V[f] && V[b] ? ratio(V[f], V[b]).toFixed(2) : 'var manquante');
   // Écrans progression et réglages
   const root = fakeRoot, UI = T.UI; UI.go('progress'); check('écran progression sans NaN', !/NaN|undefined/.test(root.text) && root.text.includes('Ma progression'), root.text.slice(0, 100));
@@ -105,6 +108,13 @@ const bk = (async () => {
     st.reviewOn = false; st.teacher = false; }
   Rv.clearFlags(); check('relecture : traiter les drapeaux garde les ✅', Rv.stats().flag === 0 && Rv.stats().ok >= 1);
   // Personnage + accueil
+  // Icônes, couleurs des thèmes, décor
+  check('icônes : une par chapitre et par onglet, tracés valides', T.CHAPTER_ORDER.concat('home', 'chapters', 'cahier', 'evals', 'settings', 'train', 'lexique', 'progress', 'brevet', 'lock').every(id => /^M[\d MLHVACZQ.-]+$/.test(UI.ICONS[id] || '')));
+  { const css = fs.readFileSync(path.join(ROOT, 'methods.css'), 'utf8'), app = () => fakeRoot.className;
+    check('thèmes : une couleur chacun', T.CHAPTER_THEMES.every(t => new RegExp(`\\.th-${t.id} \\{ --th:#`).test(css) && new RegExp(`\\.th-${t.id} \\{ --thx:#`).test(css)));
+    UI.go('chapter', 'stat'); const a = app(); UI.go('courseLesson', 'stat', 'st1', 0); const b = app(); UI.go('chapters', 'algebre'); const c = app(); UI.go('home');
+    check('thèmes : écran du chapitre coloré, jamais la leçon ni l’accueil', a === 'th th-donnees' && b === '' && c === 'th th-algebre' && app() === '', [a, b, c, app()].join('|'));
+    check('feuilles de style : images et polices citées présentes et en cache', [...css.matchAll(/url\(([^)]+)\)/g)].every(m => fs.existsSync(path.join(ROOT, m[1])) && files.includes(m[1]))); }
   const Hr = T.Hero; T.getState().hero = { id: '', asked: false, floor: 0 }; T.getState().chapters.pct.passDays = [];
   check('personnage : aucun au départ, stade 1', !Hr.chosen() && Hr.stage() === 1 && Hr.stageName() === 'Apprenti');
   UI.go('hero'); check('écran personnage : 4 choix, sans NaN', root.text.includes('Choisis ton personnage') && root.text.includes('Plus tard') && root.text.includes('Voir son évolution') && !/NaN|undefined/.test(root.text));
@@ -125,7 +135,7 @@ const bk = (async () => {
   T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; check('stade 2 après un chapitre validé', Hr.stage() === 2 && Hr.src().endsWith('perso-c-2.svg')); T.getState().chapters.pct.passDays = [];
   check('migration personnage invalide', T.Storage.migrate({ hero: { id: 'zz', asked: 1 } }).hero.id === '' && T.Storage.migrate({ hero: { id: 'b' } }).hero.id === 'b');
   for (const id of ['a', 'b', 'c', 'd']) for (const n of [1, 2, 3, 4]) check(`SVG perso ${id}${n} existe et est dans le cache`, fs.existsSync(path.join(ROOT, `assets/personnages/perso-${id}-${n}.svg`)) && files.includes(`assets/personnages/perso-${id}-${n}.svg`));
-  UI.go('home'); check('accueil : bannière, astuce de Tiki, chapitre', root.text.includes('Apprenti') && root.text.includes('Mon chapitre') && !/NaN|undefined/.test(root.text));
+  UI.go('home'); check('accueil : bannière, astuce de Tiki, chapitre', root.text.includes('Apprenti') && root.text.includes('Encore 1 chapitre pour devenir Navigateur') && root.text.includes('Ensuite : ') && !/NaN|undefined/.test(root.text));
   UI.go('chapters'); check('liste des chapitres sans NaN', !/NaN|undefined/.test(root.text));
   // Cours en leçons / pages
   const CR = CHAPTERS.pct.course; let nPages = 0;
@@ -205,7 +215,7 @@ const bk = (async () => {
       fakeRoot.find(n => n.tagName === 'button' && n.text.trim() === 'Terminer')[0].onclick();
       check('puzzle : image ajoutée à la collection', Object.keys(T.getState().collection.got).length === 1 && fakeRoot.text.includes('Bien joué')); }
     UI.go('collection'); check('collection : galerie 1/3', fakeRoot.text.includes('1 / 3') && !/NaN|undefined/.test(fakeRoot.text));
-    UI.go('home'); check('accueil : collection mise de côté', !fakeRoot.text.includes('collection') && fakeRoot.text.includes('Ma progression'));
+    UI.go('home'); check('accueil : collection mise de côté', !fakeRoot.text.includes('collection') && !!fakeRoot.find(n => n.attrs['aria-label'] === 'Ma progression').length);
     check('collection : sauvegarde conservée', T.Storage.migrate(JSON.parse(JSON.stringify(T.getState()))).collection.got[Object.keys(T.getState().collection.got)[0]] > 0 && Object.keys(T.Storage.migrate({ collection: { got: { zzz: 5, lagon: 'x' } } }).collection.got).length === 0 && !!T.Storage.migrate({}).collection.got && !!T.Storage.migrate({ collection: 7 }).collection.got);
     { const ib = UI.unitEl('%', { value: '12' }); ib.onclick(); check('bouton % présent', ib.className.includes('unitbtn') && UI.unitEl('', {}) === null && UI.unitEl('€', {}).tagName === 'span'); }
     for (const v of [12, 24, 60]) { const cs = T.Games.calcsFor(v); check('astuces pour ' + v, cs.length > 3 && cs.every(c => c.tip && c.tier >= 0)); }
@@ -328,7 +338,7 @@ const bk = (async () => {
       check('chapitres : chaque onglet montre ses chapitres, et eux seuls', TH.every(t => { const x = see(t.id); return T.CHAPTER_ORDER.every(id => x.includes(C[id].tagline) === t.ids.includes(id)) && !/NaN|undefined/.test(x); }));
       check('chapitres : ouverture sur le thème du dernier chapitre utilisé', T.CHAPTER_ORDER.every(id => { st.lastChapter = id; return see().includes(C[id].tagline); })); st.lastChapter = last; }
     UI.go('chapter', 'frac'); check('parcours fractions : évaluation proposée', fakeRoot.text.includes('Évaluation') && !fakeRoot.text.includes('arrivent') && st.lastChapter === 'frac');
-    UI.go('home'); check('accueil : dernier chapitre ouvert', fakeRoot.text.includes('Mon chapitre : Les fractions'));
+    UI.go('home'); check('accueil : dernier chapitre ouvert', !!fakeRoot.find(n => /^Mon chapitre : Les fractions/.test(n.attrs['aria-label'] || '')).length);
     { const g = T.getState().settings.grade; T.getState().settings.grade = 1; UI._coursePg = null; UI.go('cours', 'frac'); T.getState().settings.grade = g; UI._coursePg = null; } check('cours fractions : étapes de 6e sans NaN', fakeRoot.text.includes('Découvrir les fractions') && !/NaN|undefined/.test(fakeRoot.text));
     UI.go('manip', 'frac'); check('entraînement fractions : série, pas de jeux', fakeRoot.text.includes('Série d’exercices') && !fakeRoot.text.includes('Coloriage'));
     UI.go('serie', 'frac'); const rows = () => fakeRoot.find(n => n.tagName === 'button' && n.className.includes('serow')).length, tab = x => fakeRoot.find(n => n.tagName === 'button' && n.className.startsWith('choice') && n.text.startsWith(x) && !n.className.includes('serow'))[0];

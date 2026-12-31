@@ -345,3 +345,40 @@ Cadrage : format portrait 2:3, un seul personnage, en entier de la tête aux pie
 Fond : une seule couleur unie magenta pur (#FF00FF), sans décor, sans sol, sans ombre portée, sans halo. Aucun magenta ni rose vif sur le personnage.
 Respecter : personnage original, qui ne ressemble à aucun personnage de film ou de jeu existant ; tenue couvrante, adaptée à des collégiens ; peau sans tatouage ; aucun symbole religieux, aucune divinité réelle ; aucune arme ; aucun texte.
 ```
+
+---
+
+## Décor de l'accueil (jour et nuit)
+
+Deux images, avec la **même composition** : `ile-jour.png` puis `ile-nuit.png`. Elles remplacent le dessin actuel, sans rien changer d'autre dans l'application. À faire de préférence après A1, en joignant A1 comme référence de style.
+
+Ce qui compte pour l'application :
+- le personnage et son ombre sont posés **par l'application** : le décor doit être vide ;
+- le bas de l'image est caché par une carte, le haut porte le titre à gauche et le bouton des réglages à droite ;
+- sur un petit téléphone, seul le bas de l'image reste visible.
+
+### Jour → `ile-jour.png`
+
+```text
+Crée une image de décor de jeu mobile, format portrait 4:5, sans aucun personnage ni animal.
+Scène : une plage de sable clair sur une petite île imaginaire du Pacifique, en plein jour. Mer turquoise calme, une montagne volcanique verte et bleutée au loin, quelques petits nuages ronds, un cocotier penché tout à gauche.
+
+Composition, à respecter exactement :
+- quart du bas : sable lisse et vide, vu légèrement de dessus, sur toute la largeur. Un personnage y sera posé ensuite, un peu à gauche du centre, et un autre à droite ;
+- milieu : la mer et la montagne, peu détaillées et un peu floues, pour qu'un personnage coloré se détache bien devant ;
+- quart du haut : ciel bleu clair, simple et uni, sans nuage dans le coin en haut à gauche ;
+- le cocotier reste dans le quart gauche et ne dépasse pas les deux tiers de la hauteur.
+
+Style : illustration de jeu mobile moderne et haut de gamme, rendu 3D stylisé et doux, formes arrondies, couleurs vives, lumière chaude venant d'en haut à gauche. Même style que l'image jointe.
+Respecter : aucun texte, aucun cadre, aucun bâtiment, aucune statue, aucun symbole religieux, aucune ressemblance avec un film ou un jeu existant.
+```
+
+### Nuit → `ile-nuit.png`
+
+Joindre : `ile-jour.png`.
+
+```text
+Reprends exactement l'image jointe : même plage, même cadrage, même cocotier, même montagne, aux mêmes endroits. Change seulement le moment : c'est la nuit.
+Ciel bleu nuit avec des étoiles nettes et une lune claire en haut à droite, mer sombre avec un léger reflet de lune, sable encore bien visible, un peu éclairé par la lune. Le quart du haut reste sombre et simple : un titre blanc sera posé dessus.
+Aucun personnage, aucun animal, aucun texte, aucun cadre.
+```

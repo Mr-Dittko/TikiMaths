@@ -1,7 +1,7 @@
 /* ===== 8 · UI BREVET : accueil du brevet, sujet d'automatismes, résultat, correction, notions pas encore vues ===== */
-UI.brevetMini = function () {   // accueil, élèves de 3e
-  const E = state.brevet.evals, last = E[E.length - 1], sub = state.brevet.blanc.cur ? 'Brevet blanc à finir' : state.brevet.cur ? 'Sujet à finir' : last ? `Dernier : ${Brevet.note(last)} / ${CONFIG.BREVET.POINTS}` : 'Sujets';
-  return UI.h('button', { class: 'card mini', 'aria-label': `Brevet : ${sub}`, onclick: () => UI.go('brevet') }, UI.h('strong', { text: '🎓 Brevet' }), UI.h('small', { text: sub }));
+UI.brevetTile = function (tile) {   // accueil, élèves de 3e ; un point signale un sujet commencé
+  const E = state.brevet.evals, last = E[E.length - 1], open = state.brevet.blanc.cur || state.brevet.cur, sub = state.brevet.blanc.cur ? 'brevet blanc à finir' : state.brevet.cur ? 'sujet à finir' : last ? `dernier : ${Brevet.note(last)} sur ${CONFIG.BREVET.POINTS}` : 'sujets';
+  const t = tile('brevet', 'Brevet', `Brevet : ${sub}`, 'brevet'); if (open) t.append(UI.h('i', { class: 'dot', 'aria-hidden': 'true' })); return t;
 };
 UI._bvTop = (title, label, back, extra) => UI.h('header', { class: 'top' }, UI.h('h1', { text: title }), extra || null, UI.h('button', { class: 'icon-btn', 'aria-label': label, text: '✕', onclick: back }));
 

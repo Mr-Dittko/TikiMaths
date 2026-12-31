@@ -59,7 +59,7 @@
   const sane = name => check('écran sans NaN/undefined : ' + name, !/NaN|undefined|\[object/.test(fakeRoot.text), fakeRoot.text.slice(0, 120));
   T.Storage.reset();
   UI.go('home'); sane('accueil');
-  check('accueil : bouton Réviser + carte progression', !!btn('Réviser') && !!btn('Ma progression'));
+  check('accueil : bouton Réviser + carte progression', !!btn('Réviser') && buttons().some(b => b.attrs['aria-label'] === 'Ma progression'));
   UI.go('train'); check('écran Réviser : série mélangée + 18 compétences', buttons().filter(b => b.className.includes('skrow')).length === 18);
   check('Réviser : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled); UI.go('home');
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));

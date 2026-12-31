@@ -4,9 +4,9 @@ UI.examSeen = () => { const C = Exam.count(); return `${C.n} leçon${C.n > 1 ? '
 
 // Carte de l'accueil, à la place de « Mes 5 minutes »
 UI.examCard = function (E, D) {
-  const h = UI.h, go = E.left > 0, done = go && D.step === 2, name = UI.examTitle(E);
+  const go = E.left > 0, done = go && D.step === 2, name = UI.examTitle(E);
   const title = !go ? `📝 ${name}` : done ? '✅ Fait pour aujourd’hui' : `▶ ${name}`, sub = !go ? 'Relire une leçon' : done ? `${name} · ${UI.examSeen()}` : UI.examSeen();
-  return h('button', { class: 'daily' + (done ? ' ok' : ''), onclick: UI.startDaily }, h('strong', { text: title }), h('small', { text: sub }), UI.weekDots());
+  return UI.dailyBtn(title, sub, done);
 };
 
 // Choisir ou modifier : écrans « leçons » puis « date »
