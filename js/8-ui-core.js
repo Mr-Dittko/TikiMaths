@@ -6,9 +6,9 @@ const UI = {
 
   // Fractions : « a/b » s'écrit avec la barre horizontale (numérateur au-dessus du dénominateur). ⟦num|den⟧ pour les fractions composées.
   _frac(n, d) { return `<span class="frac" role="math" aria-label="${n.replace(/<[^>]+>/g, '')} sur ${d.replace(/<[^>]+>/g, '')}"><span class="fn" aria-hidden="true">${n}</span><span class="fd" aria-hidden="true">${d}</span></span>`; },
-  // « est-il », « reste-t-il » : jamais coupés en fin de ligne (balises et dessins laissés tels quels)
-  INV: /[A-Za-zÀ-ÿœ]-(?:t-)?(?:ils?|elles?|on|je|tu|ce|nous|vous)(?![A-Za-zÀ-ÿœ])/,
-  nb(html) { return UI.INV.test(html) ? html.replace(/<svg[\s\S]*?<\/svg>|<span class="nb">.*?<\/span>|<\/?[A-Za-z][^<>]*>|([A-Za-zÀ-ÿœ]+-(?:t-)?(?:ils?|elles?|on|je|tu|ce|nous|vous)(?![A-Za-zÀ-ÿœ]))/g, (m, w) => w ? `<span class="nb">${w}</span>` : m) : html; },
+  // « est-il », « reste-t-il », « 25 % », « 1 200 » : jamais coupés en fin de ligne (balises et dessins laissés tels quels)
+  INV: /[A-Za-zÀ-ÿœ]-(?:t-)?(?:ils?|elles?|on|je|tu|ce|nous|vous)(?![A-Za-zÀ-ÿœ])|\d [%€]|\d \d{3}(?!\d)/,
+  nb(html) { return UI.INV.test(html) ? html.replace(/<svg[\s\S]*?<\/svg>|<span class="nb">.*?<\/span>|<\/?[A-Za-z][^<>]*>|([A-Za-zÀ-ÿœ]+-(?:t-)?(?:ils?|elles?|on|je|tu|ce|nous|vous)(?![A-Za-zÀ-ÿœ])|[+−]?(?:\d{1,3}(?: \d{3})+|\d+)(?:,\d+)? [%€](?: [?!])?|(?<![\d,])\d{1,3}(?: \d{3})+(?![\d]))/g, (m, w) => w ? `<span class="nb">${w}</span>` : m) : html; },
   fracs(html) {
     const s = UI.nb(String(html == null ? '' : html));
     if (s.indexOf('/') < 0 && s.indexOf('⟦') < 0) return s;

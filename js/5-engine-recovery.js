@@ -16,8 +16,8 @@ const Recovery = {
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
   CH: { pct: {
-    course: ['l1', 'l2', 'l3', 'l9', 'l7', 'l4', 'l5', 'l10', 'l11', 'l12', 'l8', 'l6', '', '', '', ''],   // 16 cases : leçons terminées
-    cahier: ['l1', 'l2', 'l3', 'l9', 'l7', 'l4', 'l5', 'l10', 'l11', 'l12', 'l8', 'l6', '', '', '', ''],   // 16 cases : bilans écrits
+    course: ['l1', 'l2', 'l3', 'l9', 'l7', 'l4', 'l5', 'l10', 'l11', 'l12', 'l8', 'l6', 'l13', '', '', ''],   // 16 cases : leçons terminées
+    cahier: ['l1', 'l2', 'l3', 'l9', 'l7', 'l4', 'l5', 'l10', 'l11', 'l12', 'l8', 'l6', 'l13', '', '', ''],   // 16 cases : bilans écrits
     lessons: ['part', 'whole', 'chain', 'rep'],                                   // 4 cases : leçons du Carnet
     manip: ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'] },                  // 8 cases : manipulations
     frac: { since: 2,   // bloc ajouté par la version 2 (20 cases, toutes prises : une leçon de plus demanderait un nouveau bloc)

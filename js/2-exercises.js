@@ -50,6 +50,13 @@ const ExerciseGenerators = {
     }
     return w;
   },
+  // 3 mauvaises réponses dont le rang varie : la bonne réponse n'est pas toujours la 2e plus grande. errs = vraies erreurs (prioritaires), fill = valeurs voisines
+  _spread(right, errs, fill = [], max = Infinity) {
+    const r = x => Math.round(x * 1000) / 1000, ok = v => Number.isFinite(v) && v > 0 && v <= max && Math.abs(v - right) > 1e-9, mix = a => a.sort(() => Math.random() - 0.5);
+    const E = mix([...new Set(errs.map(r))].filter(ok)), F = [...new Set(fill.map(r))].filter(v => ok(v) && !E.includes(v)), side = f => [...E.filter(f), ...F.filter(f)], lo = side(v => v < right), hi = side(v => v > right), n = f => E.filter(f).length, eLo = n(v => v < right), eHi = n(v => v > right);
+    const can = [0, 1, 2, 3].filter(k => k <= lo.length && 3 - k <= hi.length), good = can.filter(k => Math.min(k, eLo) + Math.min(3 - k, eHi) >= Math.min(2, E.length)), some = can.filter(k => Math.min(k, eLo) + Math.min(3 - k, eHi) >= Math.min(1, E.length)), k = this._pick(good.length && Math.random() < 0.6 ? good : some.length ? some : can);
+    return [...lo.slice(0, k), ...hi.slice(0, 3 - k)];
+  },
   // 4 choix numériques distincts (bonne réponse + 3 pièges de même forme, voir _balancedWrongs), mélangés
   _numChoices(right, wrongs, fmt = v => String(v), step = 10, max = Infinity) {
     const w = this._balancedWrongs(right, wrongs, step, max);
@@ -86,7 +93,7 @@ const ExerciseGenerators = {
       guard++;
     }
     const arr = Array.from(set).sort(() => Math.random() - 0.5);
-    const suffix = unit || '';
+    const suffix = unit === '%' ? ' %' : unit || '';
     return {
       choices: arr.map(v => `${v}${suffix}`),
       answerIndex: arr.indexOf(correctVal)
@@ -125,7 +132,7 @@ const ExerciseGenerators = {
       { grade: 2, cat: 'pourcentage', make(g) {
         const pct = g._pick([10, 20, 25, 50, 75]), base = g._pick([40, 60, 80, 120, 160, 200, 240]);
         const val = (pct * base) / 100;
-        return { prompt: `Calcule ${pct}% de ${base} € :`, val, explain: `${pct}% de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.${Utils.mentalPct(pct, base)}`, deltas: [-15, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, base, 'of') };
+        return { prompt: `Calcule ${pct} % de ${base} € :`, val, explain: `${pct} % de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.${Utils.mentalPct(pct, base)}`, deltas: [-15, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, base, 'of') };
       } },
       { grade: 1, cat: 'calcul', make(g) {
         const a = g._randInt(11, 19), b = g._randInt(4, 8);
@@ -139,7 +146,7 @@ const ExerciseGenerators = {
       { grade: 3, cat: 'pourcentage', make(g) {
         const base = g._pick([50, 80, 100, 120, 200]), pct = g._pick([10, 25, 50]);
         const add = (base * pct) / 100;
-        return { prompt: `Une bonne récolte ajoute +${pct}% à une production de ${base} kg. Nouvelle production ?`, val: base + add, explain: `${pct}% de ${base} = ${add}, donc ${base} + ${add} = ${base + add}.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, base, 'plus') };
+        return { prompt: `Une bonne récolte ajoute +${pct} % à une production de ${base} kg. Nouvelle production ?`, val: base + add, explain: `${pct} % de ${base} = ${add}, donc ${base} + ${add} = ${base + add}.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, base, 'plus') };
       } },
       { grade: 2, cat: 'pourcentage', make(g) {
         const [num, den, val] = g._pick([[1, 2, 50], [1, 4, 25], [3, 4, 75], [1, 5, 20], [2, 5, 40], [1, 10, 10], [3, 10, 30], [4, 5, 80]]);
@@ -148,12 +155,12 @@ const ExerciseGenerators = {
       { grade: 3, cat: 'pourcentage', make(g) {
         const price = g._pick([40, 50, 80, 100, 200]), pct = g._pick([10, 20, 25, 50]);
         const val = price - (price * pct) / 100;
-        return { prompt: `Un jeu coûte ${price} €, mais il est en promotion à −${pct}%. Nouveau prix ?`, val, explain: `${pct}% de ${price} = ${(price * pct) / 100}, donc ${price} − ${(price * pct) / 100} = ${val}.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, price, 'minus') };
+        return { prompt: `Un jeu coûte ${price} €, mais il est en promotion à −${pct} %. Nouveau prix ?`, val, explain: `${pct} % de ${price} = ${(price * pct) / 100}, donc ${price} − ${(price * pct) / 100} = ${val}.`, deltas: [-20, -10, -5, 5, 10, 20], schema: MethodKit.part(pct, price, 'minus') };
       } },
       { grade: 4, cat: 'pourcentage', make(g) {
         const pct = g._pick([20, 25, 40, 50]), total = g._pick([60, 80, 100, 120, 150, 200]);
         const part = (pct * total) / 100;
-        return { prompt: `${pct}% d'une somme d'argent vaut ${part} €. Combien vaut la somme entière (100%) ?`, val: total, explain: `Si ${pct}% = ${part}, alors 100% = (${part} × 100) ÷ ${pct} = ${total}.${Utils.mentalWhole(pct, part)}`, deltas: [-40, -20, -10, 10, 20, 40], schema: MethodKit.whole(pct, part) };
+        return { prompt: `${pct} % d'une somme d'argent vaut ${part} €. Combien vaut la somme entière (100 %) ?`, val: total, explain: `${pct} % valent ${part} €, donc 1 % vaut ${String(part / pct).replace('.', ',')} € et 100 % valent ${total} €.${Utils.mentalWhole(pct, part)}`, deltas: [-40, -20, -10, 10, 20, 40], schema: MethodKit.whole(pct, part) };
       } },
       { grade: 3, cat: 'proba', make(g) {
         const epic = g._randInt(8, 24), leg = g._randInt(3, 14);
@@ -165,7 +172,7 @@ const ExerciseGenerators = {
       } },
       { grade: 3, cat: 'pourcentage', make(g) {
         const [pct, base, val] = g._pick([[15, 200, 30], [35, 120, 42], [12, 250, 30], [30, 140, 42], [45, 80, 36], [15, 160, 24]]);
-        return { prompt: `Calcul avancé : combien font ${pct}% de ${base} ?`, val, explain: `${pct}% de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.${Utils.mentalPct(pct, base)}`, deltas: [-12, -6, -3, 3, 6, 12] };
+        return { prompt: `Combien font ${pct} % de ${base} ?`, val, explain: `${pct} % de ${base} = (${pct} × ${base}) ÷ 100 = ${val}.${Utils.mentalPct(pct, base)}`, deltas: [-12, -6, -3, 3, 6, 12] };
       } },
       { grade: 2, cat: 'proba', make(g) {
         const [r, b, v] = g._pick([[3, 5, 2], [2, 6, 2], [4, 4, 2], [1, 7, 2], [5, 3, 2]]);
@@ -177,7 +184,7 @@ const ExerciseGenerators = {
       { grade: 4, cat: 'pourcentage', make(g) {
         const base = g._pick([100, 200, 300, 400]), pct = g._pick([10, 20, 50]);
         const up = base + (base * pct) / 100, val = up - (up * pct) / 100;
-        return { prompt: `Une production de ${base} augmente de ${pct}%, puis diminue de ${pct}%. Quelle est la production finale ?`, val, explain: `${base} + ${pct}% = ${up}. Puis ${up} − ${pct}% = ${val}. On n'est pas revenu à ${base} : les ${pct}% ne portent pas sur le même nombre !`, deltas: [-10, -5, 5, 10, 20, 30], schema: MethodKit.chain(base, pct) };
+        return { prompt: `Une production de ${base} augmente de ${pct} %, puis diminue de ${pct} %. Quelle est la production finale ?`, val, explain: `Après la hausse : ${base} + ${up - base} = ${up}. Après la baisse : ${up} − ${up - val} = ${val}. On n'est pas revenu à ${base} : les ${pct} % ne portent pas sur le même nombre !`, deltas: [-10, -5, 5, 10, 20, 30], schema: MethodKit.chain(base, pct) };
       } },
     ]
   },

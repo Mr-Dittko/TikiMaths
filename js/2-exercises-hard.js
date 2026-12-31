@@ -22,23 +22,23 @@
     let price, a, b, mid, val;
     do { price = g._pick([80, 100, 200, 400, 500]); a = g._pick([20, 25, 50]); b = g._pick([10, 20]); mid = price * (100 - a) / 100; val = mid * (100 - b) / 100; } while (!Number.isInteger(mid) || !Number.isInteger(val));
     const naive = price * (100 - a - b) / 100;
-    return { prompt: `Un objet coûte ${price} €. Il baisse de ${a}%, puis le nouveau prix baisse encore de ${b}%. Prix final ?`, val, explain: `Étape 1 : −${a}% de ${price} → ${price} − ${price * a / 100} = ${mid}. Étape 2 : −${b}% de ${mid} → ${mid} − ${mid * b / 100} = ${val}. (Attention : ce n'est pas −${a + b}% en une fois, soit ${naive}.)`, deltas: D(val, [naive, price - a - b, mid], undefined, [5, 10, 20]) };
+    return { prompt: `Un objet coûte ${price} €. Il baisse de ${a} %, puis le nouveau prix baisse encore de ${b} %. Prix final ?`, val, explain: `Étape 1 : −${a} % de ${price} → ${price} − ${price * a / 100} = ${mid}. Étape 2 : −${b} % de ${mid} → ${mid} − ${mid * b / 100} = ${val}. (Attention : ce n'est pas −${a + b} % en une fois, soit ${naive}.)`, deltas: D(val, [naive, price - a - b, mid], undefined, [5, 10, 20]) };
   } });
   add({ grade: 4, cat: 'pourcentage', make(g) {   // retrouver le prix avant remise
     let base, r, paid;
     do { base = g._pick([60, 80, 100, 120, 150, 200, 250]); r = g._pick([20, 25, 40, 50]); paid = base * (100 - r) / 100; } while (!Number.isInteger(paid));
     const wrong = Math.round(paid * (100 + r) / 100);
-    return { prompt: `Après une remise de ${r}%, un article coûte ${paid} €. Quel était son prix avant la remise ?`, val: base, explain: `Étape 1 : après −${r}%, on paie ${100 - r}% du prix de départ. Étape 2 : ${100 - r}% ↔ ${paid} €, donc 1% ↔ ${f(paid / (100 - r))} et 100% ↔ ${base} €. (Piège : ajouter ${r}% à ${paid} donne ${wrong}, faux, car ${r}% ne porte pas sur ${paid}.)`, deltas: D(base, [wrong, paid + r, paid * 2], undefined, [10, 20]) };
+    return { prompt: `Après une remise de ${r} %, un article coûte ${paid} €. Quel était son prix avant la remise ?`, val: base, explain: `Étape 1 : après −${r} %, on paie ${100 - r} % du prix de départ. Étape 2 : ${100 - r} % ↔ ${paid} €, donc 1 % ↔ ${f(paid / (100 - r))} et 100 % ↔ ${base} €. (Piège : ajouter ${r} % à ${paid} donne ${wrong}, faux, car ${r} % ne porte pas sur ${paid}.)`, deltas: D(base, [wrong, paid + r, paid * 2], undefined, [10, 20]) };
   } });
   add({ grade: 3, cat: 'pourcentage', make(g) {   // évolution en pourcentage
     const [A, B, val] = g._pick([[80, 100, 25], [120, 150, 25], [50, 60, 20], [200, 250, 25], [40, 50, 25], [60, 90, 50], [150, 180, 20], [250, 300, 20]]);
-    return { prompt: `Une production passe de ${A} à ${B} pièces par minute. De quel pourcentage a-t-elle augmenté ?`, val, unit: '%', explain: `Étape 1 : hausse = ${B} − ${A} = ${B - A}. Étape 2 : on compare à la valeur de DÉPART : ${B - A} ÷ ${A} = ${val / 100}, soit ${val}%.${Utils.mentalToPct(B - A, A)}`, deltas: D(val, [B - A, Math.round(((B - A) / B) * 100), 100 - val], '%', [5, 10]) };
+    return { prompt: `Une production passe de ${A} à ${B} pièces par minute. De quel pourcentage a-t-elle augmenté ?`, val, unit: '%', explain: `Étape 1 : hausse = ${B} − ${A} = ${B - A}. Étape 2 : on compare à la valeur de DÉPART : ${B - A} ÷ ${A} = ${f(val / 100)}, soit ${val} %.${Utils.mentalToPct(B - A, A)}`, deltas: D(val, [B - A, Math.round(((B - A) / B) * 100), 100 - val], '%', [5, 10]) };
   } });
   add({ grade: 4, cat: 'pourcentage', make(g) {   // deux façons de rabaisser : laquelle coûte le moins, de combien ?
     let price, a, b, val;
     do { price = g._pick([100, 200, 300, 400, 500]); a = g._pick([20, 30, 40]); b = g._pick([10, 20]); val = price * a * b / 10000; } while (!Number.isInteger(val) || val <= 0);
     const A = price * (100 - a - b) / 100, B = price * (100 - a) * (100 - b) / 10000;
-    return { prompt: `Un objet coûte ${price} €. Offre 1 : −${a + b}% en une fois. Offre 2 : −${a}%, puis −${b}% sur le prix déjà réduit. Quelle est la différence de prix entre les deux offres ?`, val, explain: `Étape 1 : offre 1 → ${price} × ${100 - a - b}% = ${A}. Offre 2 → ${price} × ${100 - a}% = ${price * (100 - a) / 100}, puis × ${100 - b}% = ${B}. Étape 2 : ${B} − ${A} = ${val}. La 2e offre est un peu moins avantageuse.`, deltas: D(val, [price * b / 100, price * a / 100, Math.round(val * 2)], undefined, [2, 4, 6]) };
+    return { prompt: `Un objet coûte ${price} €. Offre 1 : −${a + b} % en une fois. Offre 2 : −${a} %, puis −${b} % sur le prix déjà réduit. Quelle est la différence de prix entre les deux offres ?`, val, explain: `Étape 1 : offre 1 → ${price} × ${f((100 - a - b) / 100)} = ${A}. Offre 2 → ${price} × ${f((100 - a) / 100)} = ${price * (100 - a) / 100}, puis ${price * (100 - a) / 100} × ${f((100 - b) / 100)} = ${B}. Étape 2 : ${B} − ${A} = ${val}. La 2e offre est un peu moins avantageuse.`, deltas: D(val, [price * b / 100, price * a / 100, Math.round(val * 2)], undefined, [2, 4, 6]) };
   } });
 
   // ---------------- PROBABILITÉS ----------------

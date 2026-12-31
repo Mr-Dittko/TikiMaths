@@ -103,7 +103,7 @@ const Chapters = {
     else if (spec.sym) { const k = Array.isArray(spec.sym) ? G._pick(spec.sym) : spec.sym; q = SymKit.question(k, spec.o); q.ref = { sym: k }; }
     else if (spec.div) { const k = Array.isArray(spec.div) ? G._pick(spec.div) : spec.div; q = DivKit.question(k, spec.o); q.ref = { div: k }; }
     else if (spec.frac) { q = FracKit.question(spec.frac, spec.o); q.ref = spec.o ? { frac: spec.frac, o: spec.o } : { frac: spec.frac }; }
-    else if (spec.coef) { q = CoefKit.question(spec.coef); q.ref = { coef: spec.coef }; }
+    else if (spec.coef) { const k = Array.isArray(spec.coef) ? G._pick(spec.coef) : spec.coef; q = CoefKit.question(k, spec.o); q.ref = spec.o ? { coef: k, o: spec.o } : { coef: k }; }
     else if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }
     else { const m = spec.g || G.pickModel(spec.gen, spec.d); q = G.fromModel(m[0], m[1]); q.ref = { g: m }; }
     return q;

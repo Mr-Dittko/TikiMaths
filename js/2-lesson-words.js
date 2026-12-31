@@ -2,7 +2,7 @@
    'mot, autre façon de le dire': 'leçons, la plus utile d'abord'. Un nouveau chapitre peut en ajouter. Un test vérifie que chaque leçon existe. */
 const LESSON_WORDS = {
   'virgule, décaler la virgule, nombre à virgule, décimal, décimaux': 'pu3 av1 pu2 pu4 f1',
-  'soldes, solder, promotion, promo, remise, rabais, réduction de prix, TVA': 'l4 l10 l11 l8',
+  'soldes, solder, promotion, promo, remise, rabais, réduction de prix, TVA': 'l4 l10 l11 l8 l13',
   'intérêts, placement, banque, inflation': 'l10 l12',
   'hausse, baisse, pourcent, %': 'l4 l10 l8',
   'recette, recette de cuisine, ingrédients': 'p4 p1 p5',

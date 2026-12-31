@@ -207,21 +207,21 @@ const MethodKit = {
       const p = pick([10, 20, 25, 30, 40, 50, 60, 75]), u = this.gcd(p, 100), n = 100 / u, k = p / u, pv = E._randInt(3, 24), b = pv * n;
       const o = op || pick(['of', 'of', 'plus', 'minus']);
       const val = k * pv, fin = o === 'plus' ? b + val : o === 'minus' ? b - val : val;
-      const prompt = o === 'plus' ? pick([`Un salaire de ${b} € augmente de ${p} %. Nouveau salaire ?`, `Un prix de ${b} € augmente de ${p} %. Nouveau prix ?`])
+      const prompt = o === 'plus' ? pick([`Un club de ${b} adhérents gagne ${p} % d’adhérents. Combien en a-t-il maintenant ?`, `Un prix de ${b} € augmente de ${p} %. Nouveau prix ?`])
         : o === 'minus' ? pick([`Un article à ${b} € est en promo à −${p} %. Nouveau prix ?`, `Un stock de ${b} baies diminue de ${p} %. Combien en reste-t-il ?`])
         : pick([`Une boîte contient ${b} billes. Tu en prends ${p} %. Combien de billes ?`, `Dans un sac de ${b} bonbons, ${p} % sont à la fraise. Combien à la fraise ?`, `Calcule ${p} % de ${b} :`]);
       const first = k === 1 ? `${b} ÷ ${n} = ${pv}.` : `1 part = ${u} % = ${b} ÷ ${n} = ${pv}. ${p} % = ${k} part${this._s(k)} → ${k} × ${pv} = ${val}.`;
       const tail = o === 'plus' ? ` Puis ${b} + ${val} = ${fin}.` : o === 'minus' ? ` Puis ${b} − ${val} = ${fin}.` : '';
-      return { prompt, val: fin, explain: `${this.meaning(p)} ${first}${tail}`, schema: { k: 'part', p, b, op: o }, wrongs: o === 'of' ? [b - val, val + pv, val - pv, p] : [val, b - val, b + val + pv, b - val - pv], diff: 'medium' };
+      return { prompt, val: fin, explain: `${this.meaning(p)} ${first}${tail}`, schema: { k: 'part', p, b, op: o }, wrongs: E._spread(fin, o === 'of' ? [b - val, k > 1 ? pv : 0, p, b - p] : o === 'plus' ? [val, b - val, b + p, b + pv] : [val, b + val, b - p, b - pv], [1, 2, 3].flatMap(i => [fin - i * pv, fin + i * pv])), diff: 'medium' };
     }
     if (kind === 'whole') {
       const p = pick(CONFIG.WHOLE_PCTS), u = this.gcd(p, 100), n = 100 / u, k = p / u, each = E._randInt(3, 24), part = k * each, total = n * each;
       const prompt = pick([`${p} % d’une somme valent ${part} €. Combien vaut la somme entière ?`, `Léo a mangé ${p} % de ses baies : ${part} baies. Combien en avait-il au départ ?`, `${part} timbres représentent ${p} % de la collection. Combien y en a-t-il en tout ?`]);
-      return { prompt, val: total, explain: `${this.meaning(p)} ${k} part${this._s(k)} = ${part}, donc 1 part = ${part} ÷ ${k} = ${each}. Le tout : ${n} parts × ${each} = ${total}.`, schema: { k: 'whole', p, part }, wrongs: [total - each, total + each, part + u, part * 2], diff: 'hard' };
+      return { prompt, val: total, explain: `${this.meaning(p)} ${k} part${this._s(k)} = ${part}, donc 1 part = ${part} ÷ ${k} = ${each}. Le tout : ${n} parts × ${each} = ${total}.`, schema: { k: 'whole', p, part }, wrongs: E._spread(total, [n * part, total - part, part * (100 - p) / 100, part + p].filter(Number.isInteger), [1, 2, 3].flatMap(i => [total - i * each, total + i * each])), diff: 'hard' };
     }
     const p = pick([10, 20, 50]), b = pick([100, 200, 300, 400]), n = 100 / p, up = b + (b * p) / 100, each = up / n, val = up - each;
     const prompt = pick([`Une production de ${b} augmente de ${p} %, puis diminue de ${p} %. Quelle est la production finale ?`, `Un prix de ${b} € monte de ${p} %, puis baisse de ${p} %. Prix final ?`]);
-    return { prompt, val, explain: `Augmentation de ${p} % : ${b} devient ${up}. Puis réduction de ${p} % de ${up} = ${each}, donc ${up} − ${each} = ${val}. Pas ${b} : la 2e base est plus grande.`, schema: { k: 'chain', b, p }, wrongs: [b, up, val - 10, val + 10], diff: 'hard' };
+    return { prompt, val, explain: `Augmentation de ${p} % : ${b} devient ${up}. Puis réduction de ${p} % de ${up} = ${each}, donc ${up} − ${each} = ${val}. Pas ${b} : la 2e base est plus grande.`, schema: { k: 'chain', b, p }, wrongs: E._spread(val, [b, up, b * (100 - p) / 100, b + p], [val - 10, val + 10, val - 20, val + 20, val - 30, val + 30]), diff: 'hard' };
   },
 
   // Repères : équivalences pourcentage ↔ fraction (« 20 % = 1/…», « …/5 = 60 % »)
@@ -231,7 +231,7 @@ const MethodKit = {
     const why = `${p} % = ${k}/${n} : la barre est coupée en ${n} parts de ${u} % et on en prend ${k}.`;
     if (ask === 'n') return { prompt: `${p} % s’écrit ⟦1|…⟧ (une fraction de la barre). Quel est le nombre manquant ?`, val: n, explain: why, schema, wrongs: [n + 1, n - 1, n * 2, p, n + 5], diff: 'medium' };
     if (ask === 'k') return { prompt: `${p} % s’écrit ⟦…|${n}⟧. Quel est le numérateur manquant ?`, val: k, explain: why, schema, wrongs: [k + 1, k - 1, n - k, n, p], diff: 'medium' };
-    return { prompt: `${k}/${n} d’une barre, c’est ? %`, val: p, unit: '%', explain: why, schema, wrongs: [n, 100 - p, p + 10, p - 10, p * 2], diff: 'medium' };
+    return { prompt: `⟦${k}|${n}⟧ de la barre, c’est quel pourcentage ?`, val: p, unit: '%', explain: why, schema, wrongs: [n, 100 - p, p + 10, p > 10 ? p - 10 : p + 20, p * 2], diff: 'medium' };
   },
 
   // Question prête à poser (id = méthode). Évite les questions récentes (anti-répétition commune)
@@ -242,7 +242,7 @@ const MethodKit = {
       q = this.build(kind, op);
       if (!E._isRecent(`MT:${q.prompt}`)) break;
     }
-    const { choices, answerIndex } = E._numChoices(q.val, q.wrongs, v => `${v}${q.unit || ''}`, 10, q.unit === '%' ? 100 : Infinity);
+    const { choices, answerIndex } = E._numChoices(q.val, q.wrongs, v => `${v}${q.unit === '%' ? ' %' : q.unit || ''}`, 10, q.unit === '%' ? 100 : Infinity);
     return E._remember({ key: `MT:${q.prompt}`, cat: q.cat || 'pourcentage', difficulty: q.diff, prompt: q.prompt, choices, answerIndex, explain: q.explain, val: q.val, unit: q.unit, method: q.schema.m || id, schema: q.schema, isReview: false });
   },
 
