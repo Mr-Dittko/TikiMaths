@@ -53,6 +53,8 @@ const Review = {
     [...CHAPTERS.div.eval, ...CHAPTERS.div.evalByGrade[2], ...CHAPTERS.div.evalByGrade[3], ...CHAPTERS.div.evalByGrade[4]].forEach((sp, i) => add('div', `chap.eval.div.${i}`, `Multiples et diviseurs · Évaluation : modèle E${6 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     [CHAPTERS.ang.eval, ...[2, 3, 4].map(g => CHAPTERS.ang.evalByGrade[g] || [])].flatMap((l, k) => l.map((sp, j) => [sp, 10 * k + j])).forEach(([sp, i]) => add('ang', `chap.eval.ang.${i}`, `Angles · Évaluation : modèle E${6 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.ang.manip.forEach((m, i) => add('ang', `chap.manip.ang.${i + 1}`, `Angles · Manipulation : ${m.title}`, { text: m.text }));
+    [CHAPTERS.sym.eval, ...[2, 3, 4].map(g => CHAPTERS.sym.evalByGrade[g] || [])].flatMap((l, k) => l.map((sp, j) => [sp, 10 * k + j])).forEach(([sp, i]) => add('sym', `chap.eval.sym.${i}`, `Symétries · Évaluation : modèle E${6 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
+    CHAPTERS.sym.manip.forEach((m, i) => add('sym', `chap.manip.sym.${i + 1}`, `Symétries · Manipulation : ${m.title}`, { text: m.text }));
     CHAPTERS.div.manip.forEach((m, i) => add('div', `chap.manip.div.${i + 1}`, `Multiples et diviseurs · Manipulation : ${m.title}`, { text: m.text }));
     CHAPTERS.aire.eval.forEach((sp, i) => add('aire', `chap.eval.aire.${i}`, `Aires et volumes · Évaluation : modèle E6-${i + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.aire.manip.forEach((m, i) => add('aire', `chap.manip.aire.${i + 1}`, `Aires et volumes · Manipulation : ${m.title}`, { text: m.text }));

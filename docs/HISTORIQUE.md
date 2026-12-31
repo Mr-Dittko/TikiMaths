@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Symétries et transformations, lot 1 (build 176)** : nouveau chapitre `sym`, sy1 à sy5 (6e, symétrie axiale), 25 modèles (`SymKit`), jeu « Le miroir » (18 figures, axe vertical puis en diagonale), évaluation de 6e, 3 fiches de lexique et leur thème. Détail : `docs/contenu/symetries_transformations_lot1.md`.
+
 **Jeux vérifiés (build 175)** : les jeux des 15 anciens chapitres ont maintenant un parcours commun, `outils/verif/jeux/_commun.js` (au hasard, puis en jouant juste jusqu'à la victoire). `node outils/verif/chapitre.js <chapitre> j` = tous les jeux, `j1` = le premier. Un nouveau jeu : ajouter sa bonne réponse dans `SOLVE`, ou écrire `verif/jeux/<chapitre>.js`. Corrigés : pastilles de « Touche la hauteur », lettre M de « Place le point », écran trop haut du « Coloriage magique », étiquettes de « Trio Thalès », messages en bas d'écran.
 
 **Anciens chapitres vérifiés (build 174)** : `outils/verif/chapitre.js` passé sur les 16 chapitres (environ 70 000 écrans), 0 défaut restant. `UI.nb` : « est-il », « reste-t-il » jamais coupés en fin de ligne, partout. `UI._letters` (méthode dans `8-ui-methods-bars.js`) : place des lettres des points d'un graphique. Pythagore et Thalès : clavier sans « − » (trois rangées). `FoncKit.tight` : une réponse trop longue se coupe entre deux mots ou après le signe égal. Seul écran qui défile : « Ma progression ».

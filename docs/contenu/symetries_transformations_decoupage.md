@@ -1,6 +1,6 @@
 # Chapitre Symétries et transformations : découpage (6e à 3e)
 
-> **Statut** : **proposé le 31/12/2026, en attente de l'accord du propriétaire. Aucun code écrit.** Écrit par Claude, sans Gemini. Point de départ : build 175.
+> **Statut** : **validé le 31/12/2026, aucune leçon vue en classe. Lot 1 (sy1 à sy5) en ligne, build 176. Lot 2 : attendre l'accord du propriétaire.** Écrit par Claude, sans Gemini. Point de départ : build 175.
 > **Fil conducteur** : chaque transformation est un geste. On plie, on fait un demi-tour, on glisse, on tourne, on agrandit. Pour chacune : la reconnaître, construire l'image, puis dire ce qui ne change pas.
 > **Prérequis** : médiatrice (an8), parallélogramme (an17, an18). En 3e : rapport d'agrandissement (p16), aires × k² (av19), Thalès.
 
@@ -65,7 +65,7 @@ La définition « point par point » de la translation, de la rotation et de l'h
 | 4 | sy15 à sy19 (3e) | jeu « Place l'image » ; lexique : rotation, rosace, homothétie, rapport d'homothétie |
 | 5 | sy20 à sy22 (3e) | évaluation de 3e, fiche mémo, mode relecture, dernière relecture du chapitre |
 
-- **Le miroir** (6e) : compléter un dessin en cases ; l'axe est vertical, puis horizontal, puis en diagonale.
+- **Le miroir** (6e, en ligne) : compléter une figure sommet par sommet ; formes simples, puis dessins, avec un axe vertical, puis en diagonale (idée du propriétaire).
 - **Trouve le centre** (5e) : deux figures sur un quadrillage ; toucher le point autour duquel on fait le demi-tour.
 - **Glisse le motif** (4e) : on donne « la translation qui transforme A en B » ; l'élève déplace le motif avec des flèches, puis valide.
 - **Place l'image** (3e) : toucher l'image d'un point par un quart de tour, puis par une homothétie de rapport 2, 0,5 ou −1.

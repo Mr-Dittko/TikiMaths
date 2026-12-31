@@ -60,7 +60,7 @@
   T.Storage.reset();
   UI.go('home'); sane('accueil');
   check('accueil : bouton Réviser + carte progression', !!btn('Réviser') && !!btn('Ma progression'));
-  UI.go('train'); check('écran Réviser : série mélangée + 17 compétences', buttons().filter(b => b.className.includes('skrow')).length === 17);
+  UI.go('train'); check('écran Réviser : série mélangée + 18 compétences', buttons().filter(b => b.className.includes('skrow')).length === 18);
   check('Réviser : Mes erreurs grisé sans erreur', btn('Mes erreurs').disabled); UI.go('home');
   check('boutons tactiles : aucun bouton vide', buttons().every(b => b.text.trim().length > 0 || b.attrs['aria-label']));
   UI.go('train'); btn('Série mélangée').onclick(); sane('question');

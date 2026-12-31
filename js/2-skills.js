@@ -15,5 +15,6 @@ const SKILLS = {
   fonction: { icon: '📈', skill: 'Fonctions' },
   aire: { icon: '📦', skill: 'Aires et volumes' },
   div: { icon: '🧩', skill: 'Divisibilité' },
-  ang: { icon: '🔷', skill: 'Angles' }
+  ang: { icon: '🔷', skill: 'Angles' },
+  sym: { icon: '🦋', skill: 'Symétries' }
 };

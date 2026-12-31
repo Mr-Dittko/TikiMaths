@@ -18,7 +18,7 @@ UI.screens.lexique = function (o = {}) {
   else if (res.kind === 'soon') body = [say('point', h('p', { text: `La fiche « ${res.word} » arrive bientôt. En attendant, cherche ce mot dans tes leçons.` })), h('h2', { text: 'Les mots que je connais' }), themes()];
   else if (res.kind === 'none') body = [say('sad', h('p', { text: res.cards.length ? 'Je ne connais pas ce mot. Tu voulais peut-être dire :' : 'Je ne connais pas ce mot. Essaie avec un seul mot, ou choisis un thème.' })), res.cards.length ? chips(res.cards, 'Mots les plus proches') : null, h('h2', { text: 'Les mots que je connais' }), themes()];
   else if (res.kind === 'theme') { const t = LEXICON_THEMES[o.theme]; body = [h('h2', { text: `${t.icon} ${t.t}` }), chips(t.cards, t.t), h('button', { class: 'btn alt', text: '← Tous les thèmes', onclick: () => go({}) })]; }
-  else body = [say('happy', h('p', { text: 'Tape un mot de maths. Je te montre sa fiche.' }), h('p', { class: 'muted small', text: `Je ne suis pas une intelligence artificielle : je connais ${LEXICON.length} mots, et je ne résous pas les exercices.` })), h('h2', { text: 'Ou choisis un thème' }), themes()];
+  else body = [say('happy', h('p', { text: 'Tape un mot de maths. Je te montre sa fiche.' }), h('p', { class: 'muted small', text: `Je connais ${LEXICON.length} mots. Je ne suis pas une IA et je ne résous pas les exercices.` })), h('h2', { text: 'Ou choisis un thème' }), themes()];
   const rest = h('div', { class: 'lexrest' }, body);
   UI.show(h('div', { class: 'lp lex' },
     h('header', { class: 'top' }, h('h1', { text: 'Demande à Tiki' }), o.back ? h('button', { class: 'btn alt backbtn', text: '↩ Retour', onclick: back }) : h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: back })),
