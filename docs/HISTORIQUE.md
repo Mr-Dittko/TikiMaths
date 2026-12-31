@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Mode Brevet, lot 1 (build 184)** : carte « 🎓 Brevet » sur l'accueil en 3e, sujet d'automatismes (9 questions sans calculatrice, note sur 6, chronomètre masquable, « Pas encore vu », correction à la fin avec la leçon à revoir). `BrevetKit`, `Brevet`, `8-ui-brevet.js`, `state.brevet` (v17). Détail : `docs/contenu/brevet_automatismes.md`. Tests : `tests/parties/85-brevet.js`.
+
 **Audit des Pourcentages (build 183)** : évaluation propre à chaque classe (`evalByGrade`), plus aucune leçon facultative, l13 « Problèmes de brevet » (3e), `CoefKit` réécrit (15 modèles, contextes variés, `_spread` : place de la bonne réponse variée), nouvelles pages (pour 100 g, passer par 1 %, 60 % valent 24 €, baisse en l11, deux baisses en l12), un seul prénom dans le voyageur, « 25 % » et « 1 200 » jamais coupés en fin de ligne (`UI.nb`, toute l'app). Détail : `docs/contenu/pourcentages_brevet.md`. Tests : `tests/parties/84-pourcentages.js`.
 
 **Chercher une leçon (build 182)** : bouton « 🔎 Chercher » dans Chapitres, résultats pendant la frappe avec chapitre et classe, fautes de frappe, mots d'élève (« virgule », « soldes », « PGCD »…), 6 résultats puis « Voir plus ». Rien n'est enregistré. Une leçon ouverte ainsi compte comme une leçon normale (position gardée). Tests : `tests/parties/83-chercher-une-lecon.js`.

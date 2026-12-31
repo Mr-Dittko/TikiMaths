@@ -124,3 +124,8 @@ textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.
 @keyframes cbopen { 0%, 25% { opacity:1; transform:perspective(900px) rotateY(0); } 90% { opacity:1; } 100% { opacity:0; transform:perspective(900px) rotateY(-95deg); } }
 .cpage .frac, .cfig { background:var(--paper); position:relative; } .cpage .thtab { margin:0; background:var(--paper); position:relative; line-height:1.3; } .cpage .thtab, .cpage .thtab :is(th, td) { font-size:min(.833rem, 4vw); } .cpage .thtab :is(th, td) { padding:4px 3px; } .cfig * { max-width:100%; }
 .nb { white-space:nowrap; }   /* « est-il » en un seul morceau */
+
+/* Brevet : chronomètre à toucher */
+.bvclock { min-height:44px; min-width:44px; padding:0 10px; border:2px solid var(--line); border-radius:12px; background:var(--card); color:var(--fg); font-size:1rem; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.bvclock.late { border-color:var(--ko); color:var(--ko); }
+.lp .prompt .thtab.bvtab { margin:8px 0; } .lp .prompt .thtab.bvtab td { padding:6px 16px; font-size:1.1rem; }

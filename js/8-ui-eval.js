@@ -1,6 +1,6 @@
 /* ===== 8 · UI ÉVALUATIONS : passage, résultat, historique, barre d'onglets ===== */
 const NAV_TABS = [['home', '🏠', 'Accueil'], ['chapters', '📚', 'Chapitres'], ['cahier', '📓', 'Cahier'], ['evals', '📝', 'Évaluations']];
-const NAV_OF = { home: 'home', chapters: 'chapters', lessonSearch: 'chapters', chapter: 'chapters', cours: 'chapters', coursStep: 'chapters', manip: 'chapters', serie: 'chapters', evalIntro: 'chapters', evals: 'evals', evalDetail: 'evals', progress: 'home', settings: 'home', reviewNotes: 'home', teacher: 'home', settingsLook: 'home', settingsSave: 'home', method: 'home', methods: 'home', train: 'home', manipColor: 'chapters', cahier: 'cahier', cahierBook: 'cahier', cahierPage: 'cahier', collection: 'home', collectionItem: 'home' };
+const NAV_OF = { home: 'home', chapters: 'chapters', lessonSearch: 'chapters', chapter: 'chapters', cours: 'chapters', coursStep: 'chapters', manip: 'chapters', serie: 'chapters', evalIntro: 'chapters', evals: 'evals', evalDetail: 'evals', progress: 'home', settings: 'home', reviewNotes: 'home', teacher: 'home', settingsLook: 'home', settingsSave: 'home', method: 'home', methods: 'home', train: 'home', manipColor: 'chapters', cahier: 'cahier', cahierBook: 'cahier', cahierPage: 'cahier', collection: 'home', collectionItem: 'home', brevet: 'home', brevetSkip: 'home' };
 
 // Barre d'onglets en bas : seulement sur les écrans « de navigation » (pas pendant une série, une leçon, une évaluation…)
 UI.updateNav = function (name) {

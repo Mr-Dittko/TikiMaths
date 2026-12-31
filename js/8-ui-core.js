@@ -151,7 +151,7 @@ UI.fracInput = (spec, submit) => {
   const kind = 'frin' + (w ? ' mixed' : ''), el = UI.h('div', { class: kind, role: 'group', 'aria-label': 'Ta réponse' }, sign, w, w ? UI.h('span', { class: 'frin-plus', text: '+' }) : null,
     UI.h('span', { class: 'frin-stack' }, n, UI.h('span', { class: 'frin-bar', 'aria-hidden': 'true' }), d));
   const all = [sign, w, n, d].filter(Boolean);
-  return { el,
+  return { el, boxes: [n, d],
     values: () => ({ s: neg ? '−' : '', w: w ? w.value : '', n: n.value, d: d.value }),
     text: () => `${neg ? '−' : ''}${w ? String(w.value).trim() + ' + ' : ''}${String(n.value).trim()}/${String(d.value).trim()}`,
     lock: ok => { all.forEach(x => { x.disabled = true; }); el.className = kind + (ok ? ' ok' : ' ko'); },

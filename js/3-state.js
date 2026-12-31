@@ -14,6 +14,7 @@ function createDefaultState() {
     daily: { day: '', step: 0, ks: [], next: null, from: 0, open: '', res: {} },   // « Mes 5 minutes » : séance du jour (v14, voir 5-engine-daily.js)
     reviews: {},           // révision espacée : { 'chapitre:leçon': { b: palier, d: prochain jour } } (v14)
     homework: { list: [], seen: [] },   // « Travail de la classe » (v15, voir 5-engine-homework.js)
+    brevet: { skip: [], clock: true, evals: [] },   // mode Brevet (v17, voir 5-engine-brevet.js)
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
     lastChapter: CHAPTER_ORDER[0],   // dernier chapitre ouvert : affiché sur l’accueil
     hero: { id: '', asked: false },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé
@@ -103,6 +104,13 @@ const Storage = {
     return { list, seen: keys(o.seen) };
   },
 
+  // v17 : mode Brevet
+  _migrateBrevet(raw) {
+    const o = raw && typeof raw === 'object' ? raw : {}, num = v => (Number.isFinite(v) && v > 0 ? v : 0), str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : ''), keys = BrevetKit.SLOTS.flatMap(s => s.items.map(it => it.les || it.k));
+    return { skip: [...new Set((Array.isArray(o.skip) ? o.skip : []).filter(k => keys.includes(k)))], clock: o.clock !== false,
+      evals: (Array.isArray(o.evals) ? o.evals : []).filter(e => e && Number.isFinite(e.t) && Array.isArray(e.items) && e.items.length).slice(-CONFIG.BREVET.KEEP).map(e => { const items = e.items.slice(0, 20).filter(it => it && typeof it === 'object').map(it => ({ k: str(it.k, 20), les: str(it.les, 20), p: str(it.p, 700), g: str(it.g, 120), c: str(it.c, 120), e: str(it.e, 600), ok: !!it.ok, fig: it.fig && typeof it.fig === 'object' ? it.fig : null })); return { t: e.t, ok: items.filter(x => x.ok).length, total: Math.max(items.length, 1), sec: num(e.sec), items }; }) };
+  },
+
   // Fusionne une sauvegarde (éventuellement ancienne ou abîmée) avec l'état par défaut : ne casse jamais
   migrate(saved) {
     const def = createDefaultState();
@@ -143,7 +151,7 @@ const Storage = {
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
     const dayOf = t => { const x = new Date(t), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };   // v14 : jours travaillés (anciennes sauvegardes : retrouvés dans les séries)
     merged.days.done = [...new Set((Array.isArray(d.done) ? d.done : [...merged.sessions.map(x => dayOf(x.t)), merged.days.last]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(-CONFIG.DAILY.KEEP_DAYS);
-    merged.reviews = Storage._migrateReviews(merged.reviews); merged.daily = Storage._migrateDaily(merged.daily); merged.homework = Storage._migrateHomework(merged.homework);
+    merged.reviews = Storage._migrateReviews(merged.reviews); merged.daily = Storage._migrateDaily(merged.daily); merged.homework = Storage._migrateHomework(merged.homework); merged.brevet = Storage._migrateBrevet(merged.brevet);
     return merged;
   },
 

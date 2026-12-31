@@ -1,10 +1,10 @@
 # Message pour reprendre dans une nouvelle discussion
 
-À jour le 31/12/2026 (build 183). Copier le texte sous la ligne. Pour un autre chapitre, changer le nom, les classes et la partie « Pour ce chapitre ».
+À jour le 31/12/2026 (build 184). Copier le texte sous la ligne. Pour un autre chapitre, changer le nom, les classes et la partie « Pour ce chapitre ».
 
 ---
 
-On continue TikiMaths. Point de départ : build 183, sur main. Les 17 chapitres en ligne sont complets ; le dernier est « Symétries et transformations » (sym, 6e à 3e).
+On continue TikiMaths. Point de départ : build 184, sur main. Les 17 chapitres en ligne sont complets ; le dernier est « Symétries et transformations » (sym, 6e à 3e).
 
 Lis d'abord docs/DEMARRAGE.md, puis seulement ce qu'il indique pour cette tâche.
 
