@@ -93,3 +93,36 @@ const SlideGames = {
     return { ok, why: d[0] !== t.v[0] ? `De ${P} à ${Q}, compte d’abord les carreaux vers la droite ou vers la gauche.` : `De ${P} à ${Q}, compte les carreaux vers le haut ou vers le bas.` };
   }
 };
+
+/* « Place l'image » (3e) : placer l'image de chaque sommet par un quart de tour, puis par une homothétie. Réglages : CONFIG.SYM_PLACE.
+   Une manche = { turn } (1 = sens des aiguilles d'une montre, -1 = sens inverse) ou { k } (rapport). */
+const PlaceGames = {
+  FIGS: [[[0, 0], [1, 0], [0, 1]], [[0, 0], [1, 0], [0, 2]], [[0, 0], [1, 0], [1, 2]], [[0, 0], [1, 2], [2, 1]], [[0, 0], [2, 0], [1, 1]], [[0, 0], [2, 1], [0, 1]], [[0, 0], [1, 0], [1, 1], [0, 2]], [[0, 0], [2, 0], [1, 1], [0, 1]], [[0, 0], [1, 1], [2, 0], [1, 2]]],
+  image(t, p) { return t.turn ? SymKit.quarter(t.O, t.turn, p) : SymKit.homo(t.O, t.k, p); },
+  // Toutes les places possibles d'une figure et du centre ; pour une réduction, la figure de départ est deux fois plus grande
+  _places(F, r) {
+    const K = SymKit, N = CONFIG.SYM_PLACE.SIZE - 1, G = r.k === 0.5 ? F.map(p => [2 * p[0], 2 * p[1]]) : F, b = K.box(G), L = [];
+    for (let x = 0; x <= N - b[2]; x++) for (let y = 0; y <= N - b[3]; y++) for (const O of this.spots()) {
+      const A = K.move(G, x, y), t = { ...r, O }, B = A.map(p => this.image(t, p)); if (B.every(p => p.every(v => Number.isInteger(v) && v >= 0 && v <= N)) && K.apart(A, B) && [...A, ...B].every(p => p[0] !== O[0] || p[1] !== O[1])) L.push({ ...t, A, B });
+    }
+    return L;
+  },
+  rounds() {
+    const used = []; return CONFIG.SYM_PLACE.ROUNDS.map(r => {
+      for (;;) { const i = LitKit._int(0, this.FIGS.length - 1); if (used.includes(i)) continue; let F = this.FIGS[i]; if (Math.random() < 0.5) F = F.map(([x, y]) => [-x, y]); if (Math.random() < 0.5) F = F.map(([x, y]) => [x, -y]); if (Math.random() < 0.5) F = F.map(([x, y]) => [y, x]); const b = SymKit.box(F), L = this._places(SymKit.move(F, -b[0], -b[1]), r); if (L.length) { used.push(i); return LitKit._p(L); } }
+    });
+  },
+  spots() { const n = CONFIG.SYM_PLACE.SIZE; return Array.from({ length: n * n }, (_, i) => [i % n, Math.floor(i / n)]); },
+  name(t) { return t.turn ? `la rotation de centre O et d’angle 90° ${SymKit.SENS[t.turn]}` : `l’homothétie de centre O et de rapport ${SymKit._v(t.k)}`; },
+  way(t, p) { return SymKit._way([p[0] - t.O[0], p[1] - t.O[1]]); },
+  // p = sommet de départ, on = point touché
+  check(t, p, on) {
+    const good = this.image(t, p), same = (a, b) => a[0] === b[0] && a[1] === b[1]; if (same(good, on)) return { ok: true, why: '' };
+    const O = t.O, u = [p[0] - O[0], p[1] - O[1]], v = [on[0] - O[0], on[1] - O[1]], no = why => ({ ok: false, why }); if (same(on, O)) return no('Ce point est le centre O.');
+    if (t.turn) return same(on, SymKit.quarter(O, -t.turn, p)) ? no('Tu as tourné dans l’autre sens.') : u[0] ** 2 + u[1] ** 2 !== v[0] ** 2 + v[1] ** 2 ? no('L’image doit être à la même distance de O que le point orange.') : no('L’angle n’est pas de 90°.');
+    if (u[0] * v[1] !== u[1] * v[0]) return no('Le point orange, O et l’image doivent être alignés.');
+    const side = u[0] * v[0] + u[1] * v[1] > 0; if (side !== t.k > 0) return no(t.k > 0 ? 'Le rapport est positif : reste du même côté de O.' : 'Le rapport est négatif : passe de l’autre côté de O.');
+    return no('La distance à O n’est pas la bonne. Compte à partir de O.');
+  },
+  help(t, p) { return `De O au point orange : ${this.way(t, p)}. De O à l’image : ${this.way(t, this.image(t, p))}.`; }
+};

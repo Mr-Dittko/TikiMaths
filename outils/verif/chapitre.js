@@ -4,7 +4,7 @@
    Quatre parties avancent en même temps. Défauts cherchés : écran ou dessin qui dépasse, bouton trop petit, énoncé caché, nombre ou mot coupé en deux lignes, « est-il » coupé, texte hors de sa figure ou sur un autre texte. */
 const fs = require('fs'), path = require('path'), { load, browser } = require('../app.js'), [, , ID, PARTS = 'tout', OUT = '', W = 360, H = 740] = process.argv, AT_ONCE = 4;
 const { CHAPTERS } = load(['CHAPTERS']), CH = CHAPTERS[ID]; if (!CH) { console.log('Chapitres : ' + Object.keys(CHAPTERS).join(' ')); process.exit(1); }
-const COMMON = require('./jeux/_commun.js'), GAMES = path.join(__dirname, 'jeux', ID + '.js'), LESSONS = CH.course.map(l => l.id), LEVELS = ['6e', '5e', '4e', '3e'], used = LEVELS.filter(v => CH.course.some(l => l.level === v)), PLAY = fs.existsSync(GAMES) ? ['j'] : (CH.manip || []).map((m, i) => 'j' + (i + 1)), ALL = [...LESSONS, 'x', ...PLAY, 'e', 'y'], TODO = PARTS === 'tout' || !PARTS ? ALL : PARTS.split(',').flatMap(t => (t === 'j' ? PLAY : [t]));
+const COMMON = require('./jeux/_commun.js'), GAMES = path.join(__dirname, 'jeux', ID + '.js'), LESSONS = CH.course.map(l => l.id), LEVELS = ['6e', '5e', '4e', '3e'], used = LEVELS.filter(v => CH.course.some(l => l.level === v)), PLAY = (fs.existsSync(GAMES) ? require(GAMES) : CH.manip || []).map((m, i) => 'j' + (i + 1)), ALL = [...LESSONS, 'x', ...PLAY, 'e', 'y'], TODO = PARTS === 'tout' || !PARTS ? ALL : PARTS.split(',').flatMap(t => (t === 'j' ? PLAY : [t]));
 if (TODO.some(t => !ALL.includes(t))) { console.log('Parties : ' + ALL.join(' ')); process.exit(1); }
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 

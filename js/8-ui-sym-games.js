@@ -74,3 +74,30 @@ UI.screens.manipSymSlide = function (id, idx) {
   };
   draw();
 };
+
+/* « Place l'image » (3e) : toucher l'image de chaque sommet par une rotation ou une homothétie de centre O. Règles et figures : PlaceGames, 2-sym-games.js */
+UI.screens.manipSymPlace = function (id, idx) {
+  const h = UI.h, G = PlaceGames, C = CONFIG.SYM_PLACE, N = C.SIZE, game = UI.fracGame(id, idx), T = s => SymKit.tie(s), R = G.rounds(), all = G.spots(), eq = (p, q) => !!p && !!q && p[0] === q[0] && p[1] === q[1];
+  let won = 0, n = 0, on = null, msg = '', bad = 0, help = false;
+  const next = () => { if (won + 1 >= R.length) return game.win('Tu sais placer l’image d’une figure\u00a0!'); won++; n = bad = 0; on = null; msg = ''; help = false; draw(); };
+  const tap = p => { const t = R[won]; if (n >= t.A.length) return; const r = G.check(t, t.A[n], p); if (r.ok) { n++; on = null; msg = ''; bad = 0; help = false; } else { on = p; msg = r.why; bad++; } draw(); };
+  const draw = () => {
+    const t = R[won], done = n >= t.A.length, now = done ? null : t.A[n], put = t.B.slice(0, n), at = ([x, y]) => [x * 10 + 5, (N - 1 - y) * 10 + 5], line = (l, z) => 'M' + l.map(p => at(p).join(' ')).join('L') + (z ? 'z' : ''), [cx, cy] = at(t.O);
+    const back = Array.from({ length: N }, (_, i) => `M${i * 10 + 5} 5V${N * 10 - 5}M5 ${i * 10 + 5}H${N * 10 - 5}`).join('');
+    const svg = h('div', { class: 'gridsvg mirror', 'aria-hidden': 'true', html: `<svg viewBox="0 0 ${N * 10} ${N * 10}"><path class="g0" d="${back}"/><path class="gfa" d="${line(t.A, true)}"/>${done ? `<path class="gfb" d="${line(t.B, true)}"/>` : put.length > 1 ? `<path class="g3" d="${line(put)}"/>` : ''}${help && now ? `<path class="g2" d="${line([now, t.O, G.image(t, now)])}"/>` : ''}<circle class="gptr" cx="${cx}" cy="${cy}" r="1.7"/><text class="gpn" x="${cx + (t.O[0] < N - 1 ? 3.6 : -3.6)}" y="${t.O[1] < N - 1 ? cy - 2 : cy + 6.5}">O</text></svg>` });
+    const cells = Array.from({ length: N }, (_, r) => N - 1 - r).flatMap(y => all.filter(p => p[1] === y)).map(p => {
+      const cur = eq(p, now), old = !done && t.A.some(q => eq(p, q)), ok = !done && put.some(q => eq(p, q)), O = eq(p, t.O), wrong = eq(p, on);
+      return h('button', { class: 'dot' + (cur ? ' now' : O ? ' off' : ok ? ' good' : wrong ? ' bad' : old ? ' old' : done ? ' off' : ''), disabled: done, 'aria-label': `Point colonne ${p[0] + 1}, ligne ${p[1] + 1}${O ? ', centre O' : cur ? ', point orange' : ok ? ', déjà placé' : old ? ', figure de départ' : ''}`, onclick: () => tap(p) });
+    });
+    UI.refresh(h('div', { class: 'lp' }, game.head(),
+      h('p', { class: 'count', text: `Manche ${won + 1} / ${R.length}` }),
+      h('p', { class: 'prompt', html: T(done ? `C’est l’image par <strong>${G.name(t)}</strong>.` : `Touche l’image du <strong>point orange</strong> par ${G.name(t)}.`) }),
+      h('div', { class: 'gridgame', style: { gridTemplateColumns: `repeat(${N}, 1fr)` } }, svg, ...cells),
+      msg ? h('p', { class: 'msg ko', role: 'status', text: T('❌ ' + msg) }) : null,
+      help && now && !msg ? h('p', { class: 'msg', role: 'status', text: T(G.help(t, now)) }) : null,
+      done ? h('p', { class: 'msg ok', role: 'status', text: t.turn ? '✅ La figure a tourné sans se déformer.' : Math.abs(t.k) === 1 ? '✅ Le rapport −1 donne un demi-tour.' : `✅ Les longueurs sont multipliées par\u00a0${SymKit._v(Math.abs(t.k))}.` }) : null,
+      done ? h('button', { class: 'btn big', text: won + 1 >= R.length ? 'Terminer' : 'Manche suivante', onclick: next }) : null,
+      !done && bad >= C.TRIES && !help ? h('button', { class: 'btn alt', text: 'Aide', onclick: () => { help = true; on = null; msg = ''; draw(); } }) : null));
+  };
+  draw();
+};

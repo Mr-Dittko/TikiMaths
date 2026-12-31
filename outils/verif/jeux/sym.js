@@ -38,4 +38,17 @@ module.exports = [async ({ p, look, click, bad }) => {
     }
     await look('glisse-fin'); if (!await p.evaluate(() => state.chapters.sym.manip.m2)) bad.push('glisse non gagné');
   }
+}, async ({ p, look, click, bad }) => {
+  // « Place l'image » (3e) : à chaque manche, trois mauvais points, l'aide, puis chaque sommet
+  for (let r = 0; r < 8; r++) {
+    await p.evaluate(() => { state.chapters.sym.manip = {}; if (!window.__p) { window.__p = PlaceGames.rounds; PlaceGames.rounds = () => window.__r = window.__p.call(PlaceGames); } UI.go('manipSymPlace', 'sym', 3); });
+    const N = await p.evaluate(() => __r.length), tap = async (s, k, ok) => { const n = await p.evaluate(([s, k, ok]) => { const t = __r[s], n = CONFIG.SYM_PLACE.SIZE, l = PlaceGames.spots().filter(d => PlaceGames.check(t, t.A[k], d).ok === ok), d = l[Math.floor(Math.random() * l.length)]; return (n - 1 - d[1]) * n + d[0]; }, [s, k, ok]); await p.locator('#app .dot').nth(n).click(); };
+    for (let s = 0; s < N; s++) {
+      const name = `place-${r}-${s}`, m = await p.evaluate(s => __r[s].A.length, s); await look(name); for (let k = 0; k < 3; k++) { await tap(s, 0, false); await look(`${name}-faux${k}`); }
+      if (!await click('Aide')) bad.push('place : pas d’aide'); await look(`${name}-aide`); await tap(s, 0, false); await look(`${name}-aide-faux`);
+      for (let k = 0; k < m; k++) { await tap(s, k, true); await look(`${name}-${k === m - 1 ? 'fini' : 'p' + k}`); }
+      if (!(await click('Manche suivante') || await click('Terminer'))) { bad.push('place bloqué'); break; }
+    }
+    await look('place-fin'); if (!await p.evaluate(() => state.chapters.sym.manip.m3)) bad.push('place non gagné');
+  }
 }];

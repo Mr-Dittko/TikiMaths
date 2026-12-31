@@ -37,7 +37,8 @@ const AngKit = {
       for (let i = 0; i < (q.k || 0); i++) { const d = (i - (q.k - 1) / 2) * 5, c = [m[0] + u[0] * d, m[1] + u[1] * d]; add('gk', [[c[0] - 6 * u[1] - 2 * u[0], c[1] + 6 * u[0] - 2 * u[1]], [c[0] + 6 * u[1] + 2 * u[0], c[1] - 6 * u[0] + 2 * u[1]]]); }
     });
     curves.forEach(c => add(c.c, c.l.map(X)));
-    (o.arcs || []).forEach(a => { const v = X(at(a.v)), g = r => sweep([0, 0], a.from, a.to, r).map(p => [v[0] + p[0], v[1] - p[1]]); add(a.c || 'gaa', g(a.r || 24)); for (let i = 0; i < (a.k || 0); i++) { const m = ang((a.from + a.to) / 2) + (i - (a.k - 1) / 2) * 220 / (a.r || 24), z = d => { const p = this._at([0, 0], m, (a.r || 24) + d); return [v[0] + p[0], v[1] - p[1]]; }; add('gk', [z(-6), z(6)]); } });
+    (o.arcs || []).forEach(a => { const v = X(at(a.v)), g = r => sweep([0, 0], a.from, a.to, r).map(p => [v[0] + p[0], v[1] - p[1]]); add(a.c || 'gaa', g(a.r || 24)); if (a.arrow) { const r = a.r || 24, z = 11 / r * 180 / Math.PI * Math.sign(a.to - a.from), q = (t, d) => { const p = this._at([0, 0], ang(t), r + d); return [v[0] + p[0], v[1] - p[1]]; }; add('garh', [q(a.to + z * 0.3, 0), q(a.to - z * 0.7, 5), q(a.to - z * 0.7, -5)], true); }   // flèche : sens de `from` vers `to`
+      for (let i = 0; i < (a.k || 0); i++) { const m = ang((a.from + a.to) / 2) + (i - (a.k - 1) / 2) * 220 / (a.r || 24), z = d => { const p = this._at([0, 0], m, (a.r || 24) + d); return [v[0] + p[0], v[1] - p[1]]; }; add('gk', [z(-6), z(6)]); } });
     (o.right || []).forEach(a => { const v = X(at(a.v)), g = (d, r) => { const p = this._at([0, 0], ang(d), r); return [v[0] + p[0], v[1] - p[1]]; }; add('gq', [g(a.from, 13), g(a.from + 45, 13 * Math.SQRT2), g(a.from + 90, 13)]); });
     (o.dots || []).forEach(k => { const [x, y] = X(P[k]); add('gk', [[x - 4, y - 4], [x + 4, y + 4]]); add('gk', [[x - 4, y + 4], [x + 4, y - 4]]); });
     // Place libre autour d'un texte centré en (x, y) : distance au trait ou au texte le plus proche
