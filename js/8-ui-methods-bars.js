@@ -273,8 +273,8 @@ Object.assign(UI, {
     const nums = vals.filter(v => v).map(v => `<text x="${x(v)}" y="${y(0) + 13}" text-anchor="middle">${sg(v)}</text><text x="${x(0) - 4}" y="${y(v) + 4}" text-anchor="end">${sg(v)}</text>`).join('');
     const axes = `<path class="ax" d="M${x(-r)} ${y(0)}H${x(r) + 8}m-6 -4l6 4l-6 4M${x(0)} ${y(-r)}V${y(r) - 8}m-4 6l4 -6l4 6"/><text x="${x(0) - 4}" y="${y(0) + 13}" text-anchor="end">O</text>`;
     const guides = P.guide ? P.pts.map(p => `<path class="gd" d="M${x(p.x)} ${y(0)}V${y(p.y)}H${x(0)}"/>`).join('') : '';
-    const left = p => p.x < 0 || p.x >= r;   // étiquette du côté qui ne gêne pas les nombres des axes
-    const pts = P.pts.map(p => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="5"/><text class="nm" x="${x(p.x) + (left(p) ? -7 : 7)}" y="${y(p.y) + (p.y === -1 ? 17 : -6)}" text-anchor="${left(p) ? 'end' : 'start'}">${p.l}</text>`).join('');
+    const left = p => (p.x < 0 && p.x > -r) || p.x >= r;   // étiquette du côté qui ne gêne pas les nombres des axes
+    const pts = P.pts.map(p => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="5"/><text class="nm" x="${x(p.x) + (left(p) ? -7 : 7)}" y="${y(p.y) + (p.y === -1 || p.y >= r ? 17 : -6)}" text-anchor="${left(p) ? 'end' : 'start'}">${p.l}</text>`).join('');
     return `<div class="mbar mplane" aria-hidden="true"><svg viewBox="0 0 ${W} ${W}">${grid}${axes}${guides}${nums}${pts}</svg></div>`;
   },
 

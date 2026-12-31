@@ -50,7 +50,7 @@ html[data-text="large"] .grid, html[data-text="xlarge"] .grid { grid-template-co
 .banner { position:fixed; left:12px; right:12px; bottom:12px; z-index:10; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:12px; background:var(--card); border:2px solid var(--accent); border-radius:14px; box-shadow:0 4px 16px rgba(0,0,0,.25); }
 .banner p { margin:0; flex:1 1 100%; } .banner .btn { flex:1; margin:0; min-height:48px; }
 .banner[hidden] { display:none; }
-.toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); max-width:90%; padding:10px 16px; background:var(--fg); color:var(--bg); border-radius:12px; z-index:10; text-align:center; }
+.toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); width:max-content; max-width:90%; padding:10px 16px; background:var(--fg); color:var(--bg); border-radius:12px; z-index:10; text-align:center; }
 .seg-row { display:flex; flex-wrap:wrap; gap:8px; } .seg-row .choice { flex:1 1 30%; text-align:center; min-width:0; }
 textarea.code { width:100%; min-height:96px; margin:8px 0; padding:10px; font:0.889rem/1.4 ui-monospace, monospace; color:var(--fg); background:var(--card); border:2px solid var(--line); border-radius:12px; resize:vertical; word-break:break-all; }
 .msg { min-height:1.5em; margin:4px 0; font-weight:600; } .msg.ok { color:var(--ok); } .msg.ko { color:var(--ko); }

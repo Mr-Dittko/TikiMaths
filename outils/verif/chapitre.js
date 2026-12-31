@@ -1,10 +1,10 @@
 /* Vérification des écrans, pour n'importe quel chapitre : parcourt tout en se trompant exprès et signale chaque défaut.
    Usage : export NODE_PATH=$(npm root -g) ; node outils/verif/chapitre.js ang [parties] [dossier de captures] [largeur] [hauteur]
-   Parties, séparées par des virgules (rien ou « tout » = toutes) : an6 = une leçon, x = écrans et lexique, j = jeux (verif/jeux/<chapitre>.js), e = évaluations, y = séries et tests.
+   Parties, séparées par des virgules (rien ou « tout » = toutes) : an6 = une leçon, x = écrans et lexique, j = tous les jeux, j1 = le premier (verif/jeux/<chapitre>.js, sinon le parcours commun _commun.js), e = évaluations, y = séries et tests.
    Quatre parties avancent en même temps. Défauts cherchés : écran ou dessin qui dépasse, bouton trop petit, énoncé caché, nombre ou mot coupé en deux lignes, « est-il » coupé, texte hors de sa figure ou sur un autre texte. */
 const fs = require('fs'), path = require('path'), { load, browser } = require('../app.js'), [, , ID, PARTS = 'tout', OUT = '', W = 360, H = 740] = process.argv, AT_ONCE = 4;
 const { CHAPTERS } = load(['CHAPTERS']), CH = CHAPTERS[ID]; if (!CH) { console.log('Chapitres : ' + Object.keys(CHAPTERS).join(' ')); process.exit(1); }
-const GAMES = path.join(__dirname, 'jeux', ID + '.js'), LESSONS = CH.course.map(l => l.id), LEVELS = ['6e', '5e', '4e', '3e'], used = LEVELS.filter(v => CH.course.some(l => l.level === v)), ALL = [...LESSONS, 'x', 'j', 'e', 'y'], TODO = PARTS === 'tout' || !PARTS ? ALL : PARTS.split(',');
+const COMMON = require('./jeux/_commun.js'), GAMES = path.join(__dirname, 'jeux', ID + '.js'), LESSONS = CH.course.map(l => l.id), LEVELS = ['6e', '5e', '4e', '3e'], used = LEVELS.filter(v => CH.course.some(l => l.level === v)), PLAY = fs.existsSync(GAMES) ? ['j'] : (CH.manip || []).map((m, i) => 'j' + (i + 1)), ALL = [...LESSONS, 'x', ...PLAY, 'e', 'y'], TODO = PARTS === 'tout' || !PARTS ? ALL : PARTS.split(',').flatMap(t => (t === 'j' ? PLAY : [t]));
 if (TODO.some(t => !ALL.includes(t))) { console.log('Parties : ' + ALL.join(' ')); process.exit(1); }
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 
@@ -53,7 +53,7 @@ async function part(B, lot, res) {
   if (lot === 'y') { for (const v of used) for (let r = 0; r < 8; r++) { await ev(([id, v]) => UI.launch({ serie: { id, lids: CHAPTERS[id].course.filter(x => x.level === v).map(x => x.id) }, back: () => UI.go('home') }), [ID, v]); for (let s = 0; s < 10; s++) { await look(`serie${v}-q${s + 1}`); if (!await choose(r)) break; await look(`serie${v}-r${s + 1}`); if (!await any('Continuer', 'Suivant', 'Question suivante', 'Voir')) break; } }
     for (const l of LESSONS.filter(l => CH.course.find(x => x.id === l).level)) for (let r = 0; r < 6; r++) { await ev(([id, l]) => UI.go('placement', id, l), [ID, l]); await look('test-' + l); await choose(r); await look(`test-${l}-r`); } }
 
-  if (lot === 'j') { const want = (CH.manip || []).length, G = fs.existsSync(GAMES) ? require(GAMES) : []; if (G.length < want) bad.push(`${want - G.length} jeu(x) sans parcours dans verif/jeux/${ID}.js`); for (const f of G) await f({ p, look, click, bad }); }
+  if (/^j/.test(lot)) { const all = fs.existsSync(GAMES) ? require(GAMES) : COMMON(ID, CH.manip || []), G = lot === 'j' ? all : [all[+lot.slice(1) - 1]]; if (all.length < (CH.manip || []).length) bad.push(`${CH.manip.length - all.length} jeu(x) sans parcours dans verif/jeux/${ID}.js`); for (const f of G) await f({ p, look, click, bad }); }
   await p.context().close();
 }
 

@@ -27,7 +27,7 @@ Object.assign(AireKit, {
     S.forEach((s, i) => { if (s.t) { const [r, w] = along(lines[P.length + i], s.t, s.side ? [s.side] : [1, -1]); drop(s.t, '', r, w, lines[P.length + i]); } });
     for (const [i, t] of Object.entries(o.edge || {})) { const [r, w] = along(lines[i], t, o.both ? [out, -out] : [out]); drop(t, '', r, w, lines[i]); }
     // Cadre : tout le dessin descend pour que rien ne dépasse en haut
-    const top = Math.min(0, ...boxes.map(b => b[1])) - 4, low = Math.max(hh * k, ...boxes.map(b => b[1] + b[3])) + 4, dn = f(-top), move = d => d.replace(/([ML])(-?[\d.]+) (-?[\d.]+)/g, (_, c, x, y) => `${c}${x} ${f(+y + dn)}`);
+    const top = Math.min(0, ...boxes.map(b => b[1])) - 4 - (o.air || 0), low = Math.max(hh * k, ...boxes.map(b => b[1] + b[3])) + 4 + (o.air || 0), dn = f(-top), move = d => d.replace(/([ML])(-?[\d.]+) (-?[\d.]+)/g, (_, c, x, y) => `${c}${x} ${f(+y + dn)}`);
     return { m: 'draw', geo: { W, H: Math.ceil(low - top), els: els.map(e => (e.d ? { ...e, d: move(e.d) } : { ...e, y: f(e.y + dn) })), alt: o.alt, ...(tight ? { tight } : {}), px: { k, dn, lines: S.map((_, i) => lines[P.length + i].map(p => [p[0], p[1] + dn])) } } };
   },
   // Triangles rectangles à côtés connus : pied de la hauteur, hauteur, côté penché

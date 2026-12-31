@@ -29,7 +29,7 @@ UI.screens.manipPuzzle = function (id, idx) {
         : [h('p', { class: 'prompt ccalc', text: `Calcule : ${pc.prompt}` }),
           h('div', { class: 'pans', role: 'group', 'aria-label': 'Choisis le résultat' }, pc.choices.map((c, i) => h('button', { class: 'cans pa', text: c, onclick: () => pick(i) }))),
           h('p', { class: 'msg ko', role: 'status', text: tip ? '💡 ' + pc.tip : msg }),
-          tip ? null : h('button', { class: 'btn small alt', text: '💡 Astuce', onclick: () => { tip = true; draw(); } })]));
+          tip || tries >= 2 ? null : h('button', { class: 'btn small alt', text: '💡 Astuce', onclick: () => { tip = true; draw(); } })]));
   };
   function pick(i) {
     const pc = P.pieces[k];

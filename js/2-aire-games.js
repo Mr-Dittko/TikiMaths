@@ -56,7 +56,7 @@ const HeightGames = {
   // Avant la réponse : base en couleur et trois segments ; `pick` : segment touché
   figure(g, pick = -1) {
     const top = [g.x, -g.h], poly = g.kind === 'par' ? [[0, 0], top, [g.b + g.x, -g.h], [g.b, 0]] : [[0, 0], top, [g.b, 0]], good = g.cands.findIndex(c => c.k === 'h'), over = pick >= 0;
-    const f = AireKit.lay({ poly, rot: g.rot, flip: g.flip, ...this._size, segs: [...(g.kind === 'out' ? [{ a: [0, 0], b: [g.x, 0], c: 'gd' }] : []), { a: [0, 0], b: [g.b, 0], c: 'gb' }, ...g.cands.map((c, i) => ({ a: top, b: [c.to, 0], c: 'gq' + (over && i === good ? ' ok' : over && i === pick ? ' ko' : '') }))], sq: over ? [[[g.x, 0], [g.x > 0 && g.kind !== 'right' ? 0 : g.b, 0], top]] : [], alt: `${g.kind === 'par' ? 'Parallélogramme' : 'Triangle'}, base en orange, trois segments numérotés.` });
+    const f = AireKit.lay({ poly, air: 11, rot: g.rot, flip: g.flip, ...this._size, segs: [...(g.kind === 'out' ? [{ a: [0, 0], b: [g.x, 0], c: 'gd' }] : []), { a: [0, 0], b: [g.b, 0], c: 'gb' }, ...g.cands.map((c, i) => ({ a: top, b: [c.to, 0], c: 'gq' + (over && i === good ? ' ok' : over && i === pick ? ' ko' : '') }))], sq: over ? [[[g.x, 0], [g.x > 0 && g.kind !== 'right' ? 0 : g.b, 0], top]] : [], alt: `${g.kind === 'par' ? 'Parallélogramme' : 'Triangle'}, base en orange, trois segments numérotés.` });
     this.tags(f).forEach(([x, y], i) => { const r = v => Math.round(v * 10) / 10; f.geo.els.push({ c: 'gn2', d: `M${r(x - 12)} ${r(y)}a12 12 0 1 1 24 0a12 12 0 1 1 -24 0z` }, { t: String(i + 1), x: r(x), y: r(y + 6), a: 'middle' }); }); return f;
   },
   // Avec les mesures, pour choisir le calcul
