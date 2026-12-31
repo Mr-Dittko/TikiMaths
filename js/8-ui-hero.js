@@ -1,5 +1,5 @@
 /* ===== 8 · UI PERSONNAGE : choix du personnage (1er lancement ou Réglages) ===== */
-UI.avatar = (size, id = state.hero.id, stage = Hero.stage()) => UI.h('img', { class: 'avatar ' + (size || ''), src: Hero.src(id, stage), alt: `${Hero.name(id)}, stade ${stage} : ${Hero.stageName(stage)}`, width: '120', height: '180' });
+UI.avatar = (size, id = state.hero.id, stage = Hero.stage()) => UI.h('img', { class: 'avatar ' + (size || '') + (stage === 4 && CONFIG.HERO_WEBP.includes(id) ? ' aura' : ''), src: Hero.src(id, stage), alt: `${Hero.name(id)}, stade ${stage} : ${Hero.stageName(stage)}`, width: '120', height: '180' });
 
 UI.screens.hero = function (sel) {
   const h = UI.h, first = !Hero.chosen();

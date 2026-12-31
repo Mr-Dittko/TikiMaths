@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 194,
+  BUILD: 195,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -133,8 +133,9 @@ const CONFIG = {
   HOME_SCENE: [160, 400, 290],   // accueil : hauteur du décor (px), la plus petite, la plus grande, et en dessous de laquelle le personnage remonte à côté du titre ; il prend la place libre
   HERO_AT: [0, 1, 4, 9],   // chapitres validés pour atteindre chaque stade (choix du propriétaire, 31/12/2026)
   HERO_DIR: 'assets/personnages/',
+  HERO_WEBP: ['a'],   // personnages dont les illustrations sont arrivées (les autres : brouillons SVG)
   HERO_IDS: ['a', 'b', 'c', 'd'],
-  HERO_NAMES: { a: 'La voyageuse aux cheveux longs', b: 'Le voyageur au chignon', c: 'La voyageuse aux boucles', d: 'Le voyageur à la barbe' },
+  HERO_NAMES: { a: 'La voyageuse à la tresse', b: 'Le voyageur au chignon', c: 'La voyageuse aux boucles', d: 'Le voyageur à la barbe' },
   HERO_STAGES: ['Apprenti', 'Navigateur', 'Héros', 'Demi-dieu'],
   // Mots de Tiki sur l'accueil (un par jour, en tournant)
   EVAL_PASS_PCT: 80,                           // seuil de réussite d'une évaluation (en %)

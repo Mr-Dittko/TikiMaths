@@ -6,7 +6,7 @@ const Hero = {
   toNext() { const at = CONFIG.HERO_AT[this.stage()]; return at === undefined ? 0 : at - this.validated(); },   // chapitres à valider avant le stade suivant (0 : dernier stade)
   stageName(stage = this.stage()) { return CONFIG.HERO_STAGES[stage - 1]; },
   name(id = state.hero.id) { return CONFIG.HERO_NAMES[id] || ''; },
-  src(id = state.hero.id, stage = this.stage()) { return `${CONFIG.HERO_DIR}perso-${id}-${stage}.svg`; },
+  src(id = state.hero.id, stage = this.stage()) { return `${CONFIG.HERO_DIR}perso-${id}-${stage}.${CONFIG.HERO_WEBP.includes(id) ? 'webp' : 'svg'}`; },
   choose(id) { if (!CONFIG.HERO_IDS.includes(id)) return false; state.hero.id = id; state.hero.asked = true; Storage.save(); return true; },
   skip() { state.hero.asked = true; Storage.save(); }
 };

@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Illustrations du personnage A (build 195)** : 4 images Gemini détourées (`outils/detourer.py <lettre> <4 fichiers>`), WebP dans `assets/personnages/`, listées dans `CONFIG.HERO_WEBP` (halo doré au stade 4). B, C, D restent en brouillons SVG.
+
 **Nouvel accueil et couleurs des thèmes (build 194)** : décor (`assets/decor/ile-jour.svg`, `ile-nuit.svg`, choisi en CSS par `--decor`), personnage en grand et ombre de sa prochaine évolution, jauge, gros bouton jaune, chapitre à la couleur de son thème, 4 tuiles. Le décor prend la place libre (`UI.fitHome`, `CONFIG.HOME_SCENE`), puis `slim1` à `slim3` allègent les cartes. Les ronds des jours de la semaine ne sont plus sur l'accueil (toujours en fin de séance). Icônes au trait : `js/8-ui-icons.js` (`UI.icon` ; **une icône par nouveau chapitre**). Couleurs : `.th-<thème>` dans `methods.css`, posées par `UI.tint` sur les écrans d'un chapitre, **jamais dans une leçon** (les figures gardent leurs couleurs). Titres de l'accueil et des chapitres en Fredoka (`assets/polices/`, licence libre OFL). Prompts du décor : fin de `docs/PROMPT_PERSONNAGES.md`.
 
 **Rythme d'évolution et fiches mémo (build 193)** : stades à 1, 4 et 9 chapitres validés (`CONFIG.HERO_AT`) ; un stade déjà acquis est gardé (`state.hero.floor`, v22, aussi dans le code de reprise : 3 bits à la fin, absents des anciens codes). Dans « Réviser », « 📋 Fiches mémo » (`memos`, `memo`, `Chapters.memo`) remplace le carnet de méthodes ; écrans du carnet, de l'atelier et étoiles retirés, le moteur reste (cours, « Pas à pas », « Voir la méthode »). Les étoiles gagnées restent dans la sauvegarde.

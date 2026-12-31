@@ -134,7 +134,7 @@ const bk = (async () => {
     T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; UI.go('heroStages', 'c'); check('évolution : un stade débloqué se dévoile', ombres() === 2); T.getState().chapters.pct.passDays = []; }
   T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; check('stade 2 après un chapitre validé', Hr.stage() === 2 && Hr.src().endsWith('perso-c-2.svg')); T.getState().chapters.pct.passDays = [];
   check('migration personnage invalide', T.Storage.migrate({ hero: { id: 'zz', asked: 1 } }).hero.id === '' && T.Storage.migrate({ hero: { id: 'b' } }).hero.id === 'b');
-  for (const id of ['a', 'b', 'c', 'd']) for (const n of [1, 2, 3, 4]) check(`SVG perso ${id}${n} existe et est dans le cache`, fs.existsSync(path.join(ROOT, `assets/personnages/perso-${id}-${n}.svg`)) && files.includes(`assets/personnages/perso-${id}-${n}.svg`));
+  for (const id of ['a', 'b', 'c', 'd']) for (const n of [1, 2, 3, 4]) check(`image perso ${id}${n} existe et est dans le cache`, fs.existsSync(path.join(ROOT, Hr.src(id, n))) && files.includes(Hr.src(id, n)));
   UI.go('home'); check('accueil : bannière, astuce de Tiki, chapitre', root.text.includes('Apprenti') && root.text.includes('Encore 1 chapitre pour devenir Navigateur') && root.text.includes('Ensuite : ') && !/NaN|undefined/.test(root.text));
   UI.go('chapters'); check('liste des chapitres sans NaN', !/NaN|undefined/.test(root.text));
   // Cours en leçons / pages
