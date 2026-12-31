@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Symétries et transformations, lot 5 (build 180)** : chapitre terminé. sy20 (choisir la transformation), sy21 et sy22 (brevets : losanges de l'Alhambra, pentagones emboîtés), 15 modèles, évaluation de 3e, étapes de 3e, fiche mémo `sym0`. Détail : `docs/contenu/symetries_transformations_lot5.md`.
+
 **Symétries et transformations, lot 4 (build 179)** : sy15 à sy19 (3e, rotation et homothétie), 25 modèles, jeu « Place l'image », 4 fiches de lexique. `chapitre.js` : jeux vérifiés en parallèle. Détail : `docs/contenu/symetries_transformations_lot4.md`.
 
 **Symétries et transformations, lot 3 (build 178)** : sy11 à sy14 (4e, translation), 20 modèles, jeu « Glisse le motif », évaluation de 4e, 2 fiches de lexique. Détail : `docs/contenu/symetries_transformations_lot3.md`.

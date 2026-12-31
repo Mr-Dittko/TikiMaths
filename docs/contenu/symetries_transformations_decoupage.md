@@ -1,6 +1,6 @@
 # Chapitre Symétries et transformations : découpage (6e à 3e)
 
-> **Statut** : **validé le 31/12/2026, aucune leçon vue en classe. Lots 1 à 4 (sy1 à sy19) en ligne, builds 176 à 179. Lot 5 : attendre l'accord du propriétaire.** Écrit par Claude, sans Gemini. Point de départ : build 175.
+> **Statut** : **validé le 31/12/2026, aucune leçon vue en classe. Les 5 lots (sy1 à sy22) sont en ligne, builds 176 à 180 : chapitre terminé.** Écrit par Claude, sans Gemini. Point de départ : build 175.
 > **Fil conducteur** : chaque transformation est un geste. On plie, on fait un demi-tour, on glisse, on tourne, on agrandit. Pour chacune : la reconnaître, construire l'image, puis dire ce qui ne change pas.
 > **Prérequis** : médiatrice (an8), parallélogramme (an17, an18). En 3e : rapport d'agrandissement (p16), aires × k² (av19), Thalès.
 
