@@ -210,6 +210,9 @@ body { background:linear-gradient(180deg, var(--bg) 0, var(--bg) 100%); }
 .hero-card { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:44px; padding:10px 8px; background:var(--card); border:2px solid var(--line); border-radius:16px; text-align:center; } .hero-card .avatar { width:84px; } .hero-card small { font-size:0.889rem; color:var(--muted); }
 .hero-card.selected { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent); }
 .hero-stages { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0 12px; } .hero-stage { margin:0; text-align:center; font-size:0.778rem; } .hero-stage .avatar { width:100%; max-width:64px; margin:0 auto; } .hero-stage.now { outline:3px solid var(--accent); border-radius:10px; }
+.hero-stage.locked .avatar { filter:brightness(0); opacity:.55; } .hero-stage.locked figcaption { color:var(--muted); }
+:root[data-theme="dark"] .hero-stage.locked .avatar { filter:brightness(0) invert(.6); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-stage.locked .avatar { filter:brightness(0) invert(.6); } }
 .evolve { display:flex; align-items:center; gap:12px; justify-content:center; font-weight:700; }
 .confetti { position:relative; height:0; overflow:visible; pointer-events:none; } .confetti i { position:absolute; top:-10px; width:8px; height:14px; border-radius:2px; opacity:0; animation:confetti 1.8s ease-out both; }
 @keyframes confetti { 0% { opacity:1; transform:translateY(0) rotate(0); } 100% { opacity:0; transform:translateY(260px) rotate(540deg); } }

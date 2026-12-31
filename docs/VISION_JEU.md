@@ -7,7 +7,7 @@ Principe : **la trame récompense la maîtrise, jamais l'activité.** Ce documen
 - **Tiki** reste le **guide** (coups de pouce, corrections, méthodes). Images reprises de ManaLab, autorisées : `img/tiki/tiki_{happy,think,point,celebrate,sad}.webp`.
 - **Arbre de compétences** = carte du programme (prérequis réels), **verrou doux** (« recommandé », jamais « interdit »).
 - **Monnaie virtuelle : à rediscuter.** Par défaut : pas de monnaie, déblocages directs par la maîtrise.
-- **Illustrations** : les SVG de `assets/personnages/` (générés par `outils/gen-persos.js`, galerie dans `galerie.html`) sont des **brouillons** ; les images finales seront produites ailleurs (autre outil / illustrateur).
+- **Illustrations** : les SVG de `assets/personnages/` (générés par `outils/gen-persos.js`, galerie dans `galerie.html`) sont des **brouillons** ; les images finales seront produites ailleurs (autre outil / illustrateur) : prompts prêts à copier dans `PROMPT_PERSONNAGES.md`. Les stades pas encore atteints s'affichent en ombre (31/12/2026).
 - **Pas de test élèves avant la reprise du propriétaire** (congé paternité) : avancer par petites briques réversibles.
 
 ## Évaluations (ossature)

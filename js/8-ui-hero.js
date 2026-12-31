@@ -17,13 +17,17 @@ UI.screens.hero = function (sel) {
     first ? h('button', { class: 'link', text: 'Plus tard', onclick: () => { Hero.skip(); UI.go('home'); } }) : null);
 };
 
-// Deuxième écran : les quatre stades d'évolution du personnage choisi
+// Deuxième écran : les quatre stades d'évolution. Un stade pas encore atteint reste une ombre (surprise à débloquer)
 UI.screens.heroStages = function (sel) {
   const h = UI.h, first = !Hero.chosen();
-  const stages = CONFIG.HERO_STAGES.map((n, i) => h('figure', { class: 'hero-stage' + (i + 1 === Hero.stage() && sel === state.hero.id ? ' now' : '') }, UI.avatar('small', sel, i + 1), h('figcaption', { text: n })));
+  const now = Hero.stage(), stages = CONFIG.HERO_STAGES.map((n, i) => {
+    const locked = i + 1 > now, img = UI.avatar('small', sel, i + 1);
+    if (locked) img.setAttribute('alt', `Stade ${i + 1}, ${n} : à débloquer`);
+    return h('figure', { class: 'hero-stage' + (locked ? ' locked' : '') + (i + 1 === now && sel === state.hero.id ? ' now' : '') }, img, h('figcaption', { text: n }));
+  });
   UI.show(
     h('header', { class: 'top' }, h('h1', { text: Hero.name(sel) }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au choix', text: '✕', onclick: () => UI.go('hero', sel) })),
-    h('p', { class: 'muted', text: 'Son évolution : Apprenti, Navigateur, Héros, puis Demi-dieu.' }),
+    h('p', { class: 'muted', text: now < CONFIG.HERO_STAGES.length ? 'Valide des chapitres pour découvrir ce qui se cache dans l’ombre.' : 'Tu as débloqué toute son évolution !' }),
     h('div', { class: 'hero-stages' }, stages),
     h('button', { class: 'btn big', text: 'Choisir ce personnage', onclick: () => { Hero.choose(sel); UI.toast('Ton personnage est prêt ! ✨'); UI.go(first ? 'home' : 'settings'); } }),
     h('button', { class: 'btn alt', text: '← Changer de personnage', onclick: () => UI.go('hero', sel) }));

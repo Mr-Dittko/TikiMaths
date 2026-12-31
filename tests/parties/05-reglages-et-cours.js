@@ -110,6 +110,9 @@ const bk = (async () => {
   UI.go('hero'); check('écran personnage : 4 choix, sans NaN', root.text.includes('Choisis ton personnage') && root.text.includes('Plus tard') && root.text.includes('Voir son évolution') && !/NaN|undefined/.test(root.text));
   check('choisir un personnage inconnu refusé', !Hr.choose('z') && !Hr.chosen());
   check('choisir un personnage', Hr.choose('c') && T.getState().hero.id === 'c' && Hr.src().endsWith('perso-c-1.svg'));
+  { const ombres = () => root.find(n => n.className.split(' ').includes('locked')).length;
+    UI.go('heroStages', 'c'); check('évolution : les stades à venir sont des ombres', ombres() === 3 && root.text.includes('dans l’ombre'));
+    T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; UI.go('heroStages', 'c'); check('évolution : un stade débloqué se dévoile', ombres() === 2); T.getState().chapters.pct.passDays = []; }
   T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; check('stade 2 après un chapitre validé', Hr.stage() === 2 && Hr.src().endsWith('perso-c-2.svg')); T.getState().chapters.pct.passDays = [];
   check('migration personnage invalide', T.Storage.migrate({ hero: { id: 'zz', asked: 1 } }).hero.id === '' && T.Storage.migrate({ hero: { id: 'b' } }).hero.id === 'b');
   for (const id of ['a', 'b', 'c', 'd']) for (const n of [1, 2, 3, 4]) check(`SVG perso ${id}${n} existe et est dans le cache`, fs.existsSync(path.join(ROOT, `assets/personnages/perso-${id}-${n}.svg`)) && files.includes(`assets/personnages/perso-${id}-${n}.svg`));
