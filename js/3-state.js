@@ -14,7 +14,7 @@ function createDefaultState() {
     daily: { day: '', step: 0, ks: [], next: null, from: 0, open: '', res: {} },   // « Mes 5 minutes » : séance du jour (v14, voir 5-engine-daily.js)
     reviews: {},           // révision espacée : { 'chapitre:leçon': { b: palier, d: prochain jour } } (v14)
     homework: { list: [], seen: [] },   // « Travail de la classe » (v15, voir 5-engine-homework.js)
-    brevet: { skip: [], clock: true, evals: [], cur: null, miss: {}, themes: {} },   // mode Brevet (v17, v18, voir 5-engine-brevet.js)
+    brevet: { skip: [], clock: true, evals: [], cur: null, miss: {}, themes: {}, pb: {} },   // mode Brevet (v17 à v19, voir 5-engine-brevet.js)
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
     lastChapter: CHAPTER_ORDER[0],   // dernier chapitre ouvert : affiché sur l’accueil
     hero: { id: '', asked: false },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé
@@ -113,12 +113,24 @@ const Storage = {
     const ans = c.qs.map((q, i) => { const a = A[i]; if (!a || typeof a !== 'object') return null; if (q.answer) return txt(a.n) && txt(a.d) ? { n: a.n, d: a.d } : null; if (q.typed) return txt(a.text) ? { text: a.text } : null; return Number.isInteger(a.i) && a.i >= 0 && a.i < 4 ? { i: a.i } : null; });
     return { qs: c.qs, ans, i: Number.isInteger(c.i) ? Math.max(0, Math.min(n - 1, c.i)) : 0, ms: num(c.ms) && c.ms > 0 ? c.ms : 0, last: num(c.last) ? c.last : 0 };
   },
+  // Exercices de la partie 2 (v19) : progression de chacun
+  _migrateBrevetPb(o) {
+    const out = {}, int = (v, m) => Number.isInteger(v) && v >= 0 && v <= m;
+    for (const p of BREVET_PB) {
+      const r = o && typeof o === 'object' ? o[p.id] : null, n = p.qs.length; if (!r || typeof r !== 'object' || !Array.isArray(r.res)) continue;
+      const res = r.res.slice(0, n); if (!res.every(v => int(v, 2))) continue;
+      const shown = r.shown === true && res.length > 0, q = p.qs[Math.min(n - 1, res.length - (shown ? 1 : 0))], ordOk = Array.isArray(r.ord) && [...r.ord].sort().join() === '0,1,2,3', a = r.a && typeof r.a === 'object' ? r.a : {};
+      const best = Array.isArray(r.best) && r.best[1] === n && int(r.best[0], n) ? [r.best[0], n] : null;
+      out[p.id] = { res, shown, ord: ordOk ? r.ord : [0, 1, 2, 3], a: q.c ? (ordOk && int(a.i, 3) ? { i: a.i } : null) : typeof a.text === 'string' ? { text: a.text } : null, try: r.try === 1 ? 1 : 0, hint: r.hint === true, best };
+    }
+    return out;
+  },
   // v17 : mode Brevet ; v18 : sujet en cours, types ratés (miss), dernier résultat par thème (themes)
   _migrateBrevet(raw) {
     const o = raw && typeof raw === 'object' ? raw : {}, num = v => (Number.isFinite(v) && v > 0 ? v : 0), str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : ''), items = BrevetKit.SLOTS.flatMap(s => s.items), keys = items.map(it => it.les || it.k), obj = v => (v && typeof v === 'object' ? v : {}), int = v => Number.isInteger(v) && v >= 0;
     return { skip: [...new Set((Array.isArray(o.skip) ? o.skip : []).filter(k => keys.includes(k)))], clock: o.clock !== false, cur: Storage._migrateBrevetCur(o.cur, items.map(it => it.k)),
       miss: Object.fromEntries(Object.entries(obj(o.miss)).filter(([k, v]) => items.some(it => it.k === k) && int(v) && v > 0).map(([k, v]) => [k, Math.min(v, CONFIG.BREVET.MISS_MAX)])),
-      themes: Object.fromEntries(Object.entries(obj(o.themes)).filter(([k, v]) => BrevetKit.SLOTS.some(s => s.id === k) && Array.isArray(v) && int(v[0]) && int(v[1]) && v[1] > 0 && v[0] <= v[1]).map(([k, v]) => [k, [v[0], v[1]]])),
+      themes: Object.fromEntries(Object.entries(obj(o.themes)).filter(([k, v]) => BrevetKit.SLOTS.some(s => s.id === k) && Array.isArray(v) && int(v[0]) && int(v[1]) && v[1] > 0 && v[0] <= v[1]).map(([k, v]) => [k, [v[0], v[1]]])), pb: Storage._migrateBrevetPb(o.pb),
       evals: (Array.isArray(o.evals) ? o.evals : []).filter(e => e && Number.isFinite(e.t) && Array.isArray(e.items) && e.items.length).slice(-CONFIG.BREVET.KEEP).map(e => { const items = e.items.slice(0, 20).filter(it => it && typeof it === 'object').map(it => ({ k: str(it.k, 20), les: str(it.les, 20), p: str(it.p, 700), g: str(it.g, 120), c: str(it.c, 120), e: str(it.e, 600), ok: !!it.ok, fig: it.fig && typeof it.fig === 'object' ? it.fig : null })); return { t: e.t, ok: items.filter(x => x.ok).length, total: Math.max(items.length, 1), sec: num(e.sec), items }; }) };
   },
 

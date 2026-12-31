@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Mode Brevet, lot 3 (build 186)** : « 📝 Partie 2 : problèmes guidés », 5 exercices de vrais sujets de 2026 (terrain, rampe, centre de loisirs, médailles, deux programmes), 33 questions, indice, deuxième essai, correction rédigée, reprise. `BREVET_PB`, `BrevetPb`, `8-ui-brevet-pb.js`, `state.brevet.pb` (v19). Détail : `docs/contenu/brevet_problemes.md`. Tests : `tests/parties/86-brevet-pb.js`.
+
 **Mode Brevet, lot 2 (build 185)** : « 🎯 S'entraîner par thème » (10 thèmes, 5 questions corrigées une par une), types ratés tirés plus souvent, sujet en cours enregistré avec son temps (`state.brevet` v18). Même fiche et mêmes tests que le lot 1.
 
 **Mode Brevet, lot 1 (build 184)** : carte « 🎓 Brevet » sur l'accueil en 3e, sujet d'automatismes (9 questions sans calculatrice, note sur 6, chronomètre masquable, « Pas encore vu », correction à la fin avec la leçon à revoir). `BrevetKit`, `Brevet`, `8-ui-brevet.js`, `state.brevet` (v17). Détail : `docs/contenu/brevet_automatismes.md`. Tests : `tests/parties/85-brevet.js`.

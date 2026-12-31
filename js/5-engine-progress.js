@@ -1,18 +1,20 @@
 /* ===== 5 · ENGINE PROGRESS : historique des questions, maîtrise par compétence, séries de jours. ZÉRO DOM ===== */
 const Progress = {
   // Enregistre le résultat d'une question : répétition espacée, bilan par compétence, Carnet de méthodes
+  // Compte une réponse dans la compétence, sans l'ajouter à « Mes erreurs »
+  recordAnswer(cat, isCorrect) {
+    const c = state.catStats[cat]; if (!c) return;
+    c.total++; if (isCorrect) c.ok++;
+    c.recent.push(isCorrect ? 1 : 0);
+    while (c.recent.length > CONFIG.MASTERY_WINDOW) c.recent.shift();
+  },
   recordQuestionResult(question, isCorrect) {
     let h = state.questionHistory.find(x => x.key === question.key);
     if (!h) { h = { key: question.key, question, correctCount: 0, wrongCount: 0, lastSeen: 0 }; state.questionHistory.push(h); }
     if (isCorrect) h.correctCount++; else h.wrongCount++;
     h.lastSeen = Date.now();
     while (state.questionHistory.length > CONFIG.HISTORY_MAX) state.questionHistory.shift();
-    const c = state.catStats[question.cat];
-    if (c) {
-      c.total++; if (isCorrect) c.ok++;
-      c.recent.push(isCorrect ? 1 : 0);
-      while (c.recent.length > CONFIG.MASTERY_WINDOW) c.recent.shift();
-    }
+    this.recordAnswer(question.cat, isCorrect);
     if (question.method) MethodEngine.recordMethodResult(question, isCorrect);
   },
 

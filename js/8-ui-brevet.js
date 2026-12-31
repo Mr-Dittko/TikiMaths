@@ -16,6 +16,7 @@ UI.screens.brevet = function () {
     Brevet.cur ? h('button', { class: 'btn big', text: '▶ Reprendre mon sujet', onclick: () => UI.go('brevetQ') }) : null,
     h('button', { class: Brevet.cur ? 'btn alt' : 'btn big', text: 'Commencer un nouveau sujet', onclick: () => { if (!Brevet.cur || confirm('Abandonner le sujet commencé ?')) start(); } }),
     h('button', { class: 'btn alt', text: '🎯 S’entraîner par thème', onclick: () => UI.go('brevetThemes') }),
+    h('button', { class: 'btn alt', text: '📝 Partie 2 : problèmes guidés', onclick: () => UI.go('brevetPb') }),
     skip.length ? h('button', { class: 'btn alt', text: `Notions pas encore vues (${skip.length})`, onclick: () => UI.go('brevetSkip') }) : null,
     n ? h('h2', { text: 'Mes derniers sujets' }) : null, list));
   UI.tighten(); while (rows.length > 1 && !UI.fits()) rows.pop().remove();   // les plus anciens cèdent la place
