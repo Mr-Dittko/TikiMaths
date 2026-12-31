@@ -158,10 +158,10 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
         row.children.forEach ? row.children.forEach(mark) : Array.from(row.children).forEach(mark);
       } else if (frin) {
         const r = Answer.frac(frin.values(), cur.answer);
-        if (r.err) { fb.replaceChildren(h('p', { class: 'msg ko', text: r.err })); return; }
+        if (r.err) { fb.replaceChildren(h('p', { class: 'msg ko', text: r.err })); UI.tighten(); UI.squeeze([hint]); return; }
         right = r.ok; note = r.note; frin.lock(right);
       } else {
-        if (Answer.parse(input.value) === null) { fb.replaceChildren(h('p', { class: 'msg ko', text: 'Écris seulement un nombre, par exemple 12,5.' })); return; }
+        if (Answer.parse(input.value) === null) { fb.replaceChildren(h('p', { class: 'msg ko', text: 'Écris seulement un nombre, par exemple 12,5.' })); UI.tighten(); UI.squeeze([hint]); return; }
         right = Answer.matches(input.value, cur ? cur.v : q.val); input.disabled = true;
       }
       done = true; go.hidden = true;
