@@ -27,8 +27,7 @@ Le fond magenta est voulu : un vrai fond transparent n'est pas garanti avec Gemi
 ## Si Gemini refuse (« intérêts des fournisseurs de contenu tiers »)
 Il trouve l'image trop proche d'un personnage protégé. Il faut alors s'en éloigner pour de bon, dans cet ordre :
 1. Ouvre une **nouvelle conversation** et joins seulement l'image du stade 1.
-2. Si c'est encore refusé, c'est sans doute l'image du stade 1 qui ressemble trop à un personnage connu. Refais-la en ajoutant à la fin du prompt : « Coiffure : une seule grosse tresse sur le côté, attachée par un ruban jaune. Une petite cicatrice claire sur un sourcil, de grandes lunettes d'explorateur relevées sur le front. »
-3. Garde cette nouvelle image comme référence pour les stades 2, 3 et 4.
+2. Si c'est encore refusé, l'image du stade 1 ressemble sans doute trop à un personnage connu. Refais-la en changeant nettement la coiffure, le visage et la tenue, puis repars de cette nouvelle image.
 
 ## Vérifier chaque image (10 secondes)
 - Même visage et même coiffure que le stade 1 ?
@@ -51,10 +50,10 @@ Il trouve l'image trop proche d'un personnage protégé. Il faut alors s'en élo
 ## Personnage A : la voyageuse aux cheveux longs
 
 ### A1 · Apprenti → `perso-a-1.png`
-Aucune image à joindre.
+Aucune image à joindre. Prompt refait : la première version ressemblait trop à Vaiana.
 
 ```text
-Crée une image. Personnage : une jeune femme d'environ 18 ans, qui part explorer un monde imaginaire fait d'îles et d'étoiles. Peau brun doré, visage ovale, grands yeux bruns, sourire franc et confiant, longs cheveux noirs et lisses jusqu'au milieu du dos. Personnalité : curieuse et vive.
+Crée une image. Personnage : une jeune femme d'environ 18 ans, qui part explorer un monde imaginaire fait d'îles et d'étoiles. Peau brun doré, visage fin, yeux noisette en amande, petite fossette, sourire malin, longs cheveux châtain foncé réunis en une seule grosse tresse sur l'épaule, attachée par un ruban jaune. Grandes lunettes d'explorateur en laiton relevées sur le front. Personnalité : curieuse et vive.
 
 Stade : APPRENTI (stade 1 sur 4). Le tout début de l'aventure : attachant, simple, plein d'envie. Il doit donner envie de le voir grandir.
 Posture : debout, détendue, une main tenant la bretelle de son sac, regard vers le spectateur. Silhouette simple et étroite.
