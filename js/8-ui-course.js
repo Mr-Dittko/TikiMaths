@@ -244,7 +244,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
         if (k + 1 >= qs.length) { unlock(); UI.squeeze([calcEl]); } };
       countEl = h('p', { class: 'count', text: `Question ${k + 1} / ${qs.length}` });
       const figEl = q.figure ? UI.figure(q.figure) : null, calcEl = q.calc ? UI.calcBtn(q.calc) : null;   // dessin de l’énoncé (balance)
-      const short = pg.grid && UI.twoCols(q.choices) || (q.answers || q.prompt.length > 80) && q.choices.every(t => t.length <= (q.answers ? 12 : 6));   // longue question, réponses courtes : 2 colonnes
+      const short = pg.grid && UI.twoCols(q.choices) && !(q.answers && q.choices.some(t => /( \d{3}){2}/.test(t))) || (q.answers || q.prompt.length > 80) && q.choices.every(t => t.length <= (q.answers ? 12 : 6));   // longue question, réponses courtes : 2 colonnes
       box.replaceChildren(countEl, h('p', { class: 'prompt', html: q.prompt }), ...[figEl, many ? h('p', { class: 'muted small multi-hint', text: 'Coche toutes les bonnes réponses.' }) : null, calcEl, h('div', { class: 'choices' + (short ? ' short' : ''), role: 'group' }, btns), valider, fb].filter(Boolean));
       if (k) { if (figEl && !UI.fits()) figEl.className += ' wfig'; UI.tighten(); UI.tightBlock(box); UI.squeeze([countEl]); }   // question suivante : la page est déjà affichée, on peut mesurer
     };
