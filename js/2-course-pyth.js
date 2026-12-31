@@ -1,4 +1,4 @@
-/* ===== 2 · DATA COURS « PYTHAGORE » : 4e, py1 à py9 ; 3e, py10 et py11. Textes de Gemini corrigés : docs/contenu/pythagore_lot_4e.md et pythagore_lot2_3e.md ===== */
+/* ===== 2 · DATA COURS « PYTHAGORE » : 4e, py1 à py9 ; 3e, py10 et py11. Textes de Gemini corrigés : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md ===== */
 // Format : objectif, rappel, découverte, pas à pas, (deuxième idée), deux exercices, (propriété), piège, texte à trous, bilan, quiz.
 // `more` : modèles ajoutés à la série d'exercices de la leçon
 const PythLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig]) => ({ p, c, a: a || 0, e, ...(fig ? { fig } : {}) }), F = fig => (fig ? { fig } : {}); return { id, level, title, goal, pages: [

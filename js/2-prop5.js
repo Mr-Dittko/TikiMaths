@@ -1,6 +1,6 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « PROPORTIONNALITÉ » 5e (leçons p7 à p11). Aucun DOM. =====
    Kinds : coef (p7) · quotient (p8) · numscale (p9) · speed (p10) · graph (p11).
-   Valeurs et corrections : docs/contenu/proportionnalite_lot2.md. */
+   Valeurs et corrections : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. */
 Object.assign(PropKit, {
   COUPLES_COEF: [[4, 6], [4, 10], [6, 4], [6, 8], [6, 10], [8, 6], [8, 10]],
   // Graphique d'une grandeur en fonction d'une autre : lignes = tracés, pts = points marqués

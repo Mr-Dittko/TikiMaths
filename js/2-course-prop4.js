@@ -1,5 +1,5 @@
 /* ===== 2 · DATA COURS « La proportionnalité » : 4e (p12 à p16). Aucune logique, aucun DOM.
-   Contenu rédigé par Gemini (docs/contenu/proportionnalite_lot3.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
+   Contenu rédigé par Gemini (docs/contenu/CORRECTIONS_ANCIENS_LOTS.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
    Dessins : { m: 'draw', table | barre (n, labels, lit, lit2) | sim }. ===== */
 CHAPTERS.prop.programme += ' Niveau 4e : quatrième proportionnelle, ratio et partage, formules et grandeurs quotients, agrandissement et réduction. Source : BO cycle 4 (2020).';
 CHAPTERS.prop.course.push(

@@ -1,6 +1,6 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « PYTHAGORE » (4e : py1 à py9 ; 3e : py10 et py11). Aucun DOM.
    Modèles : a… = exercice direct, b… = exercice en étapes, c… et d… = questions ajoutées aux séries.
-   Contenu : docs/contenu/pythagore_lot_4e.md et pythagore_lot2_3e.md.
+   Contenu : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md.
    Méthode du propriétaire (28/12/2026) : hypoténuse = addition ; côté de l'angle droit = soustraction écrite directement (RS² = ST² − RT²), jamais d'équation à résoudre. Outils communs : LitKit (tirages, choix), EqKit (réponse numérique, espaces insécables).
    Dessins : { m: 'draw', tri: { n: [sommet de l'angle droit, P, Q], a, b longueurs des côtés [RP] et [RQ], r rotation en degrés, s sens (1 ou −1), len: { PQ, RP, RQ } textes, code angle droit codé,
    ang angle en R s'il n'est pas droit, wall mur et sol, rect rectangle complété en pointillés (texte : nom du 4e sommet), h hauteur du cadre,

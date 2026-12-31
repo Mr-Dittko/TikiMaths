@@ -1,4 +1,4 @@
-/* ===== 2 · DATA LEXIQUE « Demande à Tiki » : une fiche par mot. Texte de Gemini corrigé : docs/contenu/lexique_partie1.md, lexique_partie2.md et pythagore_lot2_3e.md et thales_lot3.md, puis puissances_lot3.md. Aucun DOM. =====
+/* ===== 2 · DATA LEXIQUE « Demande à Tiki » : une fiche par mot. Texte de Gemini corrigé : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md, puis puissances_lot3.md. Aucun DOM. =====
    { w mot, l leçon, g classe (1 = 6e … 4 = 3e), def, ex [lignes de calcul], ph phrase, att confusion fréquente, plus: [classe, précision à partir de cette classe],
      al autres façons de le dire, er fautes fréquentes, see mots voisins, fig dessin, cap légende du dessin }
    À compléter à chaque nouveau chapitre. LEXICON_SOON : mots prévus, sans fiche pour l'instant (à retirer quand la fiche est écrite). */

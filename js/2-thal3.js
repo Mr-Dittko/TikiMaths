@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « THALÈS », fin (3e : th9 à th12, papillon et brevet). Aucun DOM. Complète ThalKit (2-thal.js, 2-thal2.js).
-   Contenu : docs/contenu/thales_lot3.md. Papillon : { thal: { fly: true, … } }, noms [S, P1, P2, G1, G2] avec P1, S, G1 alignés et P2, S, G2 alignés. `code: true` = angles droits en P1 et G1. */
+   Contenu : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. Papillon : { thal: { fly: true, … } }, noms [S, P1, P2, G1, G2] avec P1, S, G1 alignés et P2, S, G2 alignés. `code: true` = angles droits en P1 et G1. */
 Object.assign(ThalKit, {
   alignF([S, A, B, C, D]) { return `Les points ${A}, ${S}, ${C} et ${B}, ${S}, ${D} sont alignés.`; },
   givenF(n) { return `${this.alignF(n)} ${this.para(n)}`; },

@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « THALÈS » (4e : th1 à th4). Aucun DOM.
-   Contenu : docs/contenu/thales_lot1.md. Modèles : a… et b… = pages « À toi », c… = questions ajoutées aux séries.
+   Contenu : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. Modèles : a… et b… = pages « À toi », c… = questions ajoutées aux séries.
    Rédaction du propriétaire (28/12/2026) : « Les points A, M, B sont alignés. Les points A, N, C sont alignés. Les droites (MN) et (BC) sont parallèles. D'après le théorème de Thalès… » ; jamais « sécantes ».
    Le produit en croix s'écrit en un seul calcul (BC = 9 × 6,5 ÷ 5), jamais d'équation.
    Dessins : { m: 'draw', thal: { n: [sommet commun S, P1, P2 (petit triangle), G1, G2 (grand triangle)], g: [SG1, SG2, G1G2] longueurs du grand triangle, k réduction (SP1 ÷ SG1), k2 (SP2 ÷ SG2, si les droites ne sont pas parallèles), test: true (on ne dit pas si elles le sont),

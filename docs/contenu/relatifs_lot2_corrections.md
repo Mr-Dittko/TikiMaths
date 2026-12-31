@@ -1,6 +1,6 @@
 # Nombres relatifs, lot 2 (4e) : corrections appliquées (vérification du 23/12/2026)
 
-Statut : **appliquées** (accord du propriétaire, build 85). Texte livré : `relatifs_lot2_4e.md`.
+Statut : **appliquées** (accord du propriétaire, build 85). Texte livré : supprimé le 31/12/2026 (historique Git, commit `3e9e9be`).
 Contrôle : tous les tirages énumérés, aucun doublon dans les 4 choix ; calculs des quiz justes.
 
 ## Bloquant

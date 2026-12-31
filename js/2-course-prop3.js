@@ -1,5 +1,5 @@
 /* ===== 2 · DATA COURS « La proportionnalité » : 4e (p19, déplacée de la 3e le 30/12/2026), 3e (p17, p18, p20) et fiche mémo. Aucune logique, aucun DOM.
-   Contenu rédigé par Gemini (docs/contenu/proportionnalite_lot4.md), corrigé à l'intégration ; à relire avec Réglages > Relecture. ===== */
+   Contenu rédigé par Gemini (docs/contenu/CORRECTIONS_ANCIENS_LOTS.md), corrigé à l'intégration ; à relire avec Réglages > Relecture. ===== */
 CHAPTERS.prop.programme += ' Aussi en 4e : conversions de vitesses et de débits (attendus Éduscol, 2019). Niveau 3e : fonction linéaire, coefficient et graphique, problèmes de brevet. Source : BO cycle 4 (2020).';
 CHAPTERS.prop.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';
 CHAPTERS.prop.course.push(

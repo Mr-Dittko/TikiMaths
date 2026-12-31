@@ -1,5 +1,5 @@
 /* ===== 2 · DATA COURS « La proportionnalité » : 5e (p7 à p11). Aucune logique, aucun DOM.
-   Contenu rédigé par Gemini (docs/contenu/proportionnalite_lot2.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
+   Contenu rédigé par Gemini (docs/contenu/CORRECTIONS_ANCIENS_LOTS.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
    Dessins : { m: 'draw', arrows | table | graph | graphs }. ===== */
 CHAPTERS.prop.programme += ' Niveau 5e : coefficient de proportionnalité, reconnaître dans un tableau ou sur un graphique, échelle numérique, vitesse moyenne. Source : BO cycle 4 (2026).';
 CHAPTERS.prop.course.push(

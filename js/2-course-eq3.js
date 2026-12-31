@@ -1,4 +1,4 @@
-/* ===== 2 · DATA COURS « ÉQUATIONS », 3e (e13 à e18, e17 facultative). Texte de Gemini corrigé : docs/contenu/equations_lot4_3e.md. Format : EqLesson (2-course-eq.js) ===== */
+/* ===== 2 · DATA COURS « ÉQUATIONS », 3e (e13 à e18, e17 facultative). Texte de Gemini corrigé : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. Format : EqLesson (2-course-eq.js) ===== */
 { const R = (v, right) => EqKit.rayFig(v, right), Q = 'Quelles sont les solutions de cette équation ?<br>', L = [
 EqLesson('e13', '3e', 'Équation produit nul', 'un produit égal à 0', {
   aim: 'Tu sauras reconnaître une équation produit nul, puis la résoudre avec deux équations plus simples.',

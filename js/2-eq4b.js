@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « ÉQUATIONS » (4e : e10 à e12). Suite de EqKit (2-eq.js, 2-eq4.js) : x dans les deux membres, parenthèses, problèmes. Aucun DOM. =====
-   Contenu : docs/contenu/equations_lot3_4e.md. */
+   Contenu : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. */
 Object.assign(EqKit, {
   // ---------- outils communs : ax + b = cx + d ----------
   // On retire le plus petit terme en x : il reste kx + s = t, avec k > 0 (écrit à l'envers si x est à droite)

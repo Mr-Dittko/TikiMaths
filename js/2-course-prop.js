@@ -1,5 +1,5 @@
 /* ===== 2 · DATA COURS « La proportionnalité » : 6e (p1 à p6). Aucune logique, aucun DOM.
-   Contenu rédigé par Gemini (docs/contenu/proportionnalite_lot1.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
+   Contenu rédigé par Gemini (docs/contenu/CORRECTIONS_ANCIENS_LOTS.md), corrigé à l'intégration ; à relire avec Réglages > Relecture.
    Dessins (`bar`) : { m: 'draw', arrows: [[gauche, droite], '× 3', …] } · { m: 'draw', table } · { m: 'draw', scale: { cm, label, measure } }. ===== */
 CHAPTERS.prop.programme = 'Niveau 6e : définition de la proportionnalité, reconnaître une situation, linéarité multiplicative et additive, retour à l’unité, tableau et flèches, échelles graphiques. Source : BO cycle 3 (2025), « La proportionnalité » ; voir docs/references.';
 CHAPTERS.prop.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon. La suite du chapitre arrive bientôt.';

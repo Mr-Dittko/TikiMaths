@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « THALÈS », suite (4e : th5 à th8). Aucun DOM. Complète ThalKit (2-thal.js).
-   Contenu : docs/contenu/thales_lot2.md. Pour CHERCHER si deux droites sont parallèles, on n'écrit jamais d'égalité avant de l'avoir vérifiée : on calcule séparément les deux produits en croix.
+   Contenu : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. Pour CHERCHER si deux droites sont parallèles, on n'écrit jamais d'égalité avant de l'avoir vérifiée : on calcule séparément les deux produits en croix.
    Dessin en plus : { m: 'draw', ombre: { a, m, c, b, who, h } } = bâton [MN] et objet [BC] verticaux, ombres terminées en A (textes des longueurs ; `r` = AM ÷ AB). */
 Object.assign(ThalKit, {
   // [a, b, c, d] = [SA, SC, SB, SD]. PAR : droites parallèles (a × d = b × c) ; NON : pas parallèles ; NEAR : pas parallèles, mais quotients égaux au centième

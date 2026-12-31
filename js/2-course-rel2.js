@@ -1,5 +1,5 @@
 /* ===== 2 · DATA COURS « Les nombres relatifs » : 4e (r11 à r15). Aucune logique, aucun DOM. Complète 2-course-rel.js.
-   Contenu rédigé par Gemini (docs/contenu/relatifs_lot2_4e.md), corrigé à l'intégration (relatifs_lot2_corrections.md) ; à relire avec Réglages > Relecture. ===== */
+   Contenu rédigé par Gemini, corrigé à l'intégration (relatifs_lot2_corrections.md) ; à relire avec Réglages > Relecture. ===== */
 CHAPTERS.rel.course.push(
   { id: 'r11', level: '4e', title: 'Multiplier deux nombres relatifs', goal: '(−3) × (−4) = 12', pages: [
     { t: 'text', k: 'goal', html: 'Tu sais additionner et soustraire des nombres relatifs. Tu sauras maintenant calculer leur <strong>produit</strong> grâce à la règle des signes.' },

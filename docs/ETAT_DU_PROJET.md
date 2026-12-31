@@ -41,7 +41,7 @@ Déjà là : saisie d'une réponse négative (`answer.signed`, touche « − »)
 
 ## 2. Organisation du travail (depuis le 29/12/2026)
 - **Vérifier le contenu ou la demande avant de coder** ; en cas de problème, demander l'avis du propriétaire avant de modifier.
-- **Claude Code fait tout** : découpage, contenu pédagogique, code, tests et 2e relecture (§ 0 bis). **Gemini n'est plus utilisé** (décision du 29/12/2026). Les fichiers `PROMPT_GEMINI_*` de `docs/contenu/` sont gardés comme historique.
+- **Claude Code fait tout** : découpage, contenu pédagogique, code, tests et 2e relecture (§ 0 bis). **Gemini n'est plus utilisé** (décision du 29/12/2026). Ses anciens textes ont été supprimés le 31/12/2026 ; les corrections sont dans `docs/contenu/CORRECTIONS_ANCIENS_LOTS.md`.
 - Le propriétaire relit dans l'app avec le **mode relecture** (Réglages) et colle l'export « RELECTURE TikiMaths — n à changer » dans la discussion ; Claude applique.
 - Chantier multi-fichiers : **mini-plan puis « OK »** ; micro-correction : directement. Commits atomiques en français, push sur la branche de la session **et** `main` en fast-forward (`git push -q -u origin <branche> && git push -q origin HEAD:main`).
 - À chaque changement : `CONFIG.BUILD` (`js/1-config.js`) et `CACHE_NAME` (`sw.js`) augmentent ensemble ; `FILES` de `sw.js` et `<script>` d'`index.html` à jour (un test le vérifie).

@@ -1,5 +1,5 @@
 /* ===== 2 · DATA COURS « Les nombres relatifs » : 5e (r1 à r10). Aucune logique, aucun DOM.
-   Contenu rédigé par Gemini (docs/contenu/relatifs_lot1_5e.md), corrigé à l'intégration (relatifs_lot1_corrections.md) ; à relire avec Réglages > Relecture.
+   Contenu rédigé par Gemini, corrigé à l'intégration (relatifs_lot1_corrections.md) ; à relire avec Réglages > Relecture.
    Dessins (`bar`) : { m: 'draw', axis: { min, max, step, pts, jumps, vertical } } · { m: 'draw', plane: { r, pts, guide } }. ===== */
 CHAPTERS.rel.programme = 'Niveaux 5e à 3e : repérage, opposé, comparaison, les quatre opérations, priorités, programmes de calcul, carrés et substitution. Sources : BO cycle 4 (2026 et 2020) ; voir docs/references.';
 CHAPTERS.rel.courseIntro = 'Des <strong>leçons courtes</strong>, à faire dans l’ordre. Les leçons sont rangées selon ta classe. Tu connais déjà un sujet ? Touche « Je connais déjà » dans la leçon.';

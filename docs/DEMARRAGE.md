@@ -1,6 +1,6 @@
 # Fiche de démarrage (la seule page à lire au début d'une discussion)
 
-TikiMaths : app web hors ligne de révision de maths (6e à 3e), sans build ni dépendance. Le propriétaire enseigne les maths, travaille **sur smartphone**, en français. **Le code et les tests font foi** ; `CLAUDE.md` donne les règles.
+TikiMaths : app web hors ligne de révision de maths (6e à 3e), sans build ni dépendance. Le propriétaire enseigne les maths, travaille **sur smartphone**, en français. Principes : comprendre, pas deviner (chaque erreur mène à une explication) ; ton encourageant, jamais brutal (« Pas tout à fait ») ; aucun compte, aucun serveur, aucune statistique : les données restent sur le téléphone. **Le code et les tests font foi** ; `CLAUDE.md` donne les règles.
 
 ## 1. Lire ensuite, selon la tâche seulement
 | Tâche | Lire |
@@ -14,7 +14,7 @@ TikiMaths : app web hors ligne de révision de maths (6e à 3e), sans build ni d
 | Choisir la suite, idées notées | `ETAT_DU_PROJET.md` § 7 |
 | Récompenses, personnage | `VISION_JEU.md` |
 
-À ne pas lire sans raison : `HISTORIQUE.md` en entier, les fichiers `PROMPT_GEMINI_*`, `BRIEF_CLAUDE_CODE.md` et `docs_pack/` (archives du début du projet).
+À ne pas lire en entier (chercher avec `grep`) : `HISTORIQUE.md`, `contenu/CORRECTIONS_ANCIENS_LOTS.md`. Les documents du début, les textes de Gemini et la copie de ManaLab ont été supprimés le 31/12/2026 : ils restent dans l'historique Git (commit `3e9e9be`).
 
 ## 2. Déroulement d'un travail
 1. Vérifier la demande. Un doute de maths ou de programme : poser la question avant de coder.

@@ -1,6 +1,6 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « ÉQUATIONS » (6e : e1, e2 · 5e : e3 à e5). Aucun DOM.
    Modèles : a… = exercice direct, b… = exercice en étapes, w… = balance (w1 à w4), d1 et q3 = traduire la balance, f2 = première étape sur la balance.
-   Contenu : docs/contenu/equations_lot1_6e_5e.md. Outils communs (tirages, choix, espaces insécables) : LitKit.
+   Contenu : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. Outils communs (tirages, choix, espaces insécables) : LitKit.
    Dessins : { m: 'draw', scale1: { n boîtes, name: '?' ou 'x', w poids ou 0, total } } et { m: 'draw', strips: { rows: [{ n: nom, c: [[texte, largeur, connu]] }], total } }. */
 const EqKit = {
   _p(a) { return LitKit._p(a); }, _i(a, b) { return LitKit._int(a, b); }, _v(v) { return LitKit._v(v); },

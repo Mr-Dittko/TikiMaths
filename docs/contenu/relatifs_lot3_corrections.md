@@ -1,6 +1,6 @@
 # Nombres relatifs, lot 3 (3e) : corrections appliquées (vérification du 24/12/2026)
 
-Statut : **appliquées** (accord du propriétaire, build 86). Texte livré : `relatifs_lot3_3e.md`.
+Statut : **appliquées** (accord du propriétaire, build 86). Texte livré : supprimé le 31/12/2026 (historique Git, commit `3e9e9be`).
 Contrôle : calculs des quiz, pas à pas et exemples justes ; aucun doublon après les filtres annoncés.
 
 ## Bloquant

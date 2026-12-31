@@ -24,6 +24,6 @@ Pré-requis : `export NODE_PATH=$(npm root -g)` (Playwright est préinstallé da
 | `daily.js` | « Mes 5 minutes » sur 12 jours, en 5e, 4e et 3e | `0 défaut(s) [] []` |
 | `sv2.js` | aller-retour du code de reprise dans un vrai navigateur | classe et leçons restaurées |
 
-Ces scripts modifient parfois `crs.png` : `git checkout crs.png` avant de commiter. Leurs chemins sont écrits pour `/home/user/TikiMaths`.
+Les chemins de ces scripts sont écrits pour `/home/user/TikiMaths`.
 
 Planches de relecture, tirages, fautes de frappe du lexique, tailles de texte : `node outils/relecture.js` (sans argument : mode d'emploi). Ajouts répétitifs d'un lot et numéro de build : `node outils/preparer.js build`. Les anciens parcours par chapitre ne servent plus que pour gagner certains jeux : `aires.js`, `divisibilite.js`, `probabilites.js` ; le dossier de captures est leur **premier** argument (`aires.js dossier 360 740 j`).

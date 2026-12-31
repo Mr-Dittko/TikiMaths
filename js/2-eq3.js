@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « ÉQUATIONS » (3e : e13 à e18). Suite de EqKit (2-eq.js, 2-eq4.js) : produit nul, factorisation, x² = a, inéquations, problèmes. Aucun DOM. =====
-   Contenu : docs/contenu/equations_lot4_3e.md. Réponses « 3 et −2 » : quatre ensembles de solutions différents, au choix.
+   Contenu : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. Réponses « 3 et −2 » : quatre ensembles de solutions différents, au choix.
    Dessin : { m: 'draw', ray: { v: borne, right: solutions à droite } } (solutions d'une inéquation sur une droite graduée). */
 Object.assign(EqKit, {
   // ---------- outils communs ----------

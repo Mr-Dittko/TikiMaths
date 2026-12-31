@@ -1,5 +1,5 @@
 /* ===== 2 · DATA COURS « Les nombres relatifs » : 3e (r16 à r18) et fiche mémo (rm). Aucune logique, aucun DOM. Complète 2-course-rel2.js.
-   Contenu rédigé par Gemini (docs/contenu/relatifs_lot3_3e.md), corrigé à l'intégration (relatifs_lot3_corrections.md) ; à relire avec Réglages > Relecture. ===== */
+   Contenu rédigé par Gemini, corrigé à l'intégration (relatifs_lot3_corrections.md) ; à relire avec Réglages > Relecture. ===== */
 CHAPTERS.rel.course.push(
   { id: 'r16', level: '3e', title: 'Carrés, signes et substitution', goal: '(−3)² et −3²', pages: [
     { t: 'text', k: 'goal', html: 'En 3e, on remplace souvent la lettre x par un nombre négatif. Tu sauras placer les <strong>parenthèses</strong> et distinguer (−3)² de −3².' },

@@ -1,6 +1,6 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « PROPORTIONNALITÉ » 4e (leçons p12 à p16). Aucun DOM.
    Kinds : cross (p12) · ratio (p13) · share (p14) · formula (p15) · enlarge (p16).
-   Valeurs et corrections : docs/contenu/proportionnalite_lot3.md. */
+   Valeurs et corrections : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. */
 Object.assign(PropKit, {
   RATIOS: [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5]],
   CROSS: [[4, [6, 10, 14, 18], [6, 10, 14]], [6, [9, 15, 21], [4, 8, 10]], [8, [12, 20, 28], [6, 10, 14]], [5, [12, 16, 18], [4, 8]]],

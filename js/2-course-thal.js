@@ -1,4 +1,4 @@
-/* ===== 2 · DATA COURS « THALÈS » : 4e, th1 à th4. Textes de Gemini corrigés : docs/contenu/thales_lot1.md ===== */
+/* ===== 2 · DATA COURS « THALÈS » : 4e, th1 à th4. Textes de Gemini corrigés : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md ===== */
 // Rédaction du propriétaire : « Je sais que… J'utilise… Je conclus… », points alignés et droites parallèles ; jamais « droites sécantes ».
 // `see`, `walk` et `proof` = listes d'écrans ; `more` : modèles ajoutés à la série d'exercices de la leçon ; `write` : pages « À toi » avec réponse à écrire ; `wide` : choix longs, sur une seule colonne
 const ThalLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a, fig]) => ({ p, c, a: a || 0, e, ...(fig ? { fig } : {}) }), F = fig => (fig ? { fig } : {}), W = d.write || [false, false]; return { id, level, title, goal, pages: [

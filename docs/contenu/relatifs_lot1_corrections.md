@@ -1,6 +1,6 @@
 # Nombres relatifs, lot 1 (5e) : corrections appliquées (vérification du 23/12/2026)
 
-Statut : **appliquées** (accord du propriétaire, build 84). Texte livré : `relatifs_lot1_5e.md`.
+Statut : **appliquées** (accord du propriétaire, build 84). Texte livré : supprimé le 31/12/2026 (historique Git, commit `3e9e9be`).
 
 ## Réponses en double (calculées sur tous les tirages)
 - `r5`, `E5-5` : point sur un axe → deux choix identiques (8 tirages sur 44). Autre mauvaise réponse : `(−Y ; 0)` ou `(0 ; −X)`.

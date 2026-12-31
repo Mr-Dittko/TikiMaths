@@ -42,7 +42,6 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 - `docs/HISTORIQUE.md` (détail des anciens lots) : à chercher avec `grep`, pas à lire en entier. Chaque lot publié y ajoute une entrée courte.
 - Vérifications dans `tests/parties/` (un fichier par chapitre). `node tests/parallele.js` = les mêmes, plus vite.
 - `node tests/run.js` (Node seul, sans dépendance) : contexte `vm` qui charge les scripts dans l'ordre d'`index.html`. Chaque nouveau générateur de questions a un test (4 choix distincts, bonne réponse présente, aucune valeur `NaN`).
-- Modèle de test : `source_manalab/tests/run_manalab_COMPLET_reference.js` (très gros, spécifique à ManaLab : ne t'en sers que comme exemple de style).
 
 ## Git
 - Branche de travail indiquée par la session. Pousse après chaque commit. **Le propriétaire autorise (18/12/2026) de pousser aussi sur `main` en fast-forward après chaque commit.** Pas de pull request sauf demande explicite.

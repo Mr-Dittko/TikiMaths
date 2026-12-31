@@ -1,4 +1,4 @@
-/* ===== 2 · DATA COURS « PUISSANCES » : 4e, pu1 à pu4. Textes de Gemini corrigés : docs/contenu/puissances_lot1.md ===== */
+/* ===== 2 · DATA COURS « PUISSANCES » : 4e, pu1 à pu4. Textes de Gemini corrigés : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md ===== */
 // Toujours revenir au produit ; jamais « on ajoute des zéros » ni « on déplace la virgule » ; c'est la VALEUR de chaque chiffre qui change. « strictement négatif » : ici, 0 est à la fois positif et négatif (r1).
 // `see`, `walk`, `proof`, `trap` = listes d'écrans ; `more` : modèles ajoutés à la série ; `write` : pages « À toi » avec réponse à écrire ; `wide` : choix longs, une colonne
 const PuisLesson = (id, level, title, goal, d) => { const Q = ([p, c, e, a]) => ({ p, c, a: a || 0, e }), W = d.write || [true, true]; return { id, level, title, goal, pages: [

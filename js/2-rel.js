@@ -2,7 +2,7 @@
    Kinds : translate, sign (r1) · read, place (r2) · opposite (r3) · compare, rank, extreme (r4 ; extreme : évaluation) · coords, point (r5) · add (r6) · sub (r7)
    · paren, simplify (r8) · chain (r9) · problem (r10).
    Toujours 4 choix différents. `figure` = dessin de l'énoncé ({ m: 'draw', axis | plane }). `subs` = étapes à choix (pages « À toi »).
-   Valeurs et corrections : docs/contenu/relatifs_lot1_5e.md et relatifs_lot1_corrections.md. */
+   Valeurs et corrections : docs/contenu/relatifs_lot1_corrections.md. */
 const RelKit = {
   _p(a) { return ExerciseGenerators._pick(a); },
   _r(v) { return Math.round(v * 100) / 100 || 0; },

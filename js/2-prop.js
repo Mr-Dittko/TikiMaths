@@ -1,7 +1,7 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « PROPORTIONNALITÉ » 6e (leçons p1 à p6). Aucun DOM. =====
    Kinds : identify (p1) · mult (p2) · add (p3) · unit (p4) · table (p5) · scale (p6).
    Chaque question a 4 choix différents. Un dessin `figure` ({ m: 'draw', table | scale }) fait partie de l'énoncé.
-   Valeurs et corrections : docs/contenu/proportionnalite_lot1.md. */
+   Valeurs et corrections : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. */
 const PropKit = {
   COUPLES_ADD: [[2, 3], [2, 5], [2, 7], [3, 4], [3, 5], [3, 7], [4, 5], [4, 7], [5, 7]],
   COUPLES_TABLE: [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [4, 7], [5, 7]],

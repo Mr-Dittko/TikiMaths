@@ -1,6 +1,6 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « PROPORTIONNALITÉ » 3e (leçons p17 à p20). Aucun DOM.
    Kinds : linear (p17) · coefa (p18) · convert et trip (p19) · mix, harvest et fill (p20).
-   Valeurs et corrections : docs/contenu/proportionnalite_lot4.md. */
+   Valeurs et corrections : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. */
 Object.assign(PropKit, {
   // Droite par l'origine et le point (x ; a x) : seules les deux valeurs du point sont écrites sur les axes (à lire)
   _lineGraph(x, a) {

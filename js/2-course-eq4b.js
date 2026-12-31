@@ -1,4 +1,4 @@
-/* ===== 2 · DATA COURS « ÉQUATIONS », fin de la 4e (e10 à e12). Texte de Gemini corrigé : docs/contenu/equations_lot3_4e.md. Format : EqLesson (2-course-eq.js) ===== */
+/* ===== 2 · DATA COURS « ÉQUATIONS », fin de la 4e (e10 à e12). Texte de Gemini corrigé : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md. Format : EqLesson (2-course-eq.js) ===== */
 { const F = EqKit.pans({ n: 5, w: 4 }, { n: 2, w: 19 }), L = [
 EqLesson('e10', '4e', 'Équations ax + b = cx + d', 'x dans les deux membres', {
   aim: 'Tu sauras résoudre une équation quand x est dans les deux membres : les termes en x d’un côté du signe égal, les nombres de l’autre.',

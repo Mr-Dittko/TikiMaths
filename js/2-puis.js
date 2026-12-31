@@ -1,5 +1,5 @@
 /* ===== 2 · DATA/GÉNÉRATEUR « PUISSANCES » (4e : pu1 à pu4, puissances de 10). Aucun DOM.
-   Modèles : a… = exercice direct, b… = exercice en étapes, c… = choix (séries). Contenu et corrections : docs/contenu/puissances_lot1.md.
+   Modèles : a… = exercice direct, b… = exercice en étapes, c… = choix (séries). Contenu et corrections : docs/contenu/CORRECTIONS_ANCIENS_LOTS.md.
    Un nombre décimal est gardé en ENTIERS [m, e] = m × 10^e : jamais d'erreur d'arrondi (0,000 1 = [1, −4]).
    Les 4 choix sont différents en VALEUR, sauf en pu4 : 48 × 10⁴ est égal à 480 000 sans être une notation scientifique (accord du propriétaire, 29/12/2026 ; comme f16). */
 const PuisKit = {
