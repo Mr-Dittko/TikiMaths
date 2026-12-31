@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Mises à jour plus légères (build 189)** : `sw.js` garde une empreinte par fichier et ne télécharge que les fichiers modifiés (les autres sont copiés de l'ancien cache, tout est vérifié) ; il ne supprime plus que les caches `tikimaths-`. Essai : `outils/verif/maj.js`.
+
 **Mode Brevet, lot 5 (build 188)** : 2e sujet de brevet blanc (cerf-volant, températures, programme mystère, médaille d'argent), `js/2-brevet-blanc2.js`. « Commencer » propose le sujet jamais fait, puis alterne (`BrevetBlanc.next`). Même fiche et mêmes tests que le lot 4.
 
 **Mode Brevet, lot 4 (build 187)** : « 🏁 Brevet blanc, sur 20 » : automatismes (20 min, 6 points), 4 exercices de vrais sujets sans indice (1 h 40, 12 points), rédaction en auto-évaluation (2 points), pause, reprise, correction à la fin, leçons à revoir. `BREVET_BLANC`, `BrevetBlanc`, `8-ui-brevet-blanc.js`, `state.brevet.blanc` (v20). Détail : `docs/contenu/brevet_blanc.md`. Tests : `tests/parties/87-brevet-blanc.js`.

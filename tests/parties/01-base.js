@@ -19,6 +19,9 @@ for (const f of loaded) {
 }
 for (const f of files) if (f !== './') check('FILES existe : ' + f, fs.existsSync(path.join(ROOT, f)));
 JSON.parse(read('manifest.json'));
+{ const hashes = [...((sw.match(/const HASHES = \[([^\]]*)\]/) || [])[1] || '').matchAll(/'([^']+)'/g)].map(m => m[1]), redo = 'relancer node outils/preparer.js';
+  check('une empreinte par fichier du cache', hashes.length === files.length, redo);
+  files.forEach((f, i) => { const p = path.join(ROOT, f === './' ? 'index.html' : f); if (fs.existsSync(p)) check('empreinte exacte : ' + f, require('crypto').createHash('sha256').update(fs.readFileSync(p)).digest('hex').slice(0, 16) === hashes[i], redo); }); }
 
 // --- Chargement des scripts dans l'ordre d'index.html (contexte vm) ---
 // Faux DOM minimal (assez pour afficher les écrans sous Node)

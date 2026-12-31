@@ -34,6 +34,8 @@ D'abord : `export NODE_PATH=$(npm root -g)`. `sym`, `sy20` et `a20` sont des exe
 | Dès qu'un modèle est écrit : **écrans trop hauts**, sur 150 tirages | `node outils/verif/hauteur.js sym a20,d20` (ou des leçons, ou `tout 40`) | 10 s par leçon |
 | Tests du bloc en cours | `node tests/parallele.js Symétries` | secondes |
 | Nouveaux fichiers et nouvelles leçons à déclarer | `node outils/preparer.js` | immédiat |
+| Après **toute** modification d'un fichier de l'app, juste avant les tests : empreintes de `sw.js` | `node outils/preparer.js` | immédiat |
+| Après un changement de `sw.js` : mise à jour dans un vrai navigateur (après `preparer.js build` ; `<commit>` = version déjà en ligne) | `node outils/verif/maj.js <commit>` | 30 s |
 | Tous les écrans du lot, avec captures | `node outils/verif/chapitre.js sym sy20,sy21,x dossier` (jeux : `j`) | 20 à 60 s |
 | Regarder les questions en image | `node outils/relecture.js planche sym sy20 dossier` | secondes |
 | Regarder les écrans en une image | `node outils/relecture.js captures dossier image.png "motif" 8` | secondes |
@@ -49,6 +51,7 @@ D'abord : `export NODE_PATH=$(npm root -g)`. `sym`, `sy20` et `a20` sont des exe
 - Tests d'un nouveau lot : partir de `VERIF` (fin de `tests/parties/01-base.js`), modèle : dernier bloc de `17-symetries.js`.
 
 ## 5. Pièges déjà rencontrés
+- Fichier de l'app modifié : relancer `node outils/preparer.js` (sinon le test des empreintes échoue). Toujours augmenter le build avant de publier : sans cela les élèves ne reçoivent rien.
 - Tirage « jusqu'à ce que ça convienne » : vérifier qu'une solution existe toujours, sinon l'app se fige.
 - Ne jamais retirer un modèle de `KINDS`, une leçon du code de reprise ou un jeu de `manip` : on ajoute à la fin.
 - Deux choix ne doivent pas tomber sur la même valeur (cylindre de rayon 2 : 2 × π × r × h = π × r² × h).

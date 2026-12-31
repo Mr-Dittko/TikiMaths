@@ -1,6 +1,7 @@
 /* Tâches répétitives d'un lot (outil de travail, jamais chargé par l'app). À lancer après avoir créé les fichiers du lot.
    node outils/preparer.js          = ajoute les nouveaux js/… à index.html et à sw.js, et les nouvelles leçons à la FIN des listes du code de reprise
    node outils/preparer.js build    = en plus : numéro de build + 1 (config, cache, docs)
+   À chaque lancement, en dernier : empreintes des fichiers dans sw.js (HASHES).
    Les listes du code de reprise ne sont jamais réordonnées ni raccourcies : sinon les anciens codes des élèves seraient mal lus. */
 const fs = require('fs'), path = require('path'), { ROOT, load } = require('./app.js'), file = f => path.join(ROOT, f), read = f => fs.readFileSync(file(f), 'utf8'), done = [], todo = [];
 const edit = (f, from, to) => { const s = read(f), n = s.split(from).length - 1; if (!n) { todo.push(`${f} : « ${from} » introuvable`); return; } fs.writeFileSync(file(f), s.split(from).join(to)); };
@@ -22,4 +23,10 @@ scripts.forEach((f, i) => { if (read('sw.js').includes(`'${f}'`)) return; edit('
 // 4. Numéro de build, partout en même temps
 if (process.argv[2] === 'build') { const n = +read('js/1-config.js').match(/BUILD: (\d+)/)[1], v = n + 1;
   edit('js/1-config.js', `BUILD: ${n}`, `BUILD: ${v}`); edit('sw.js', `tikimaths-v${n}`, `tikimaths-v${v}`); edit('docs/ETAT_DU_PROJET.md', `Dernière mise à jour : build ${n}`, `Dernière mise à jour : build ${v}`); edit('docs/PROMPT_REPRISE.md', `build ${n}`, `build ${v}`); done.push(`build ${v}`); }
+// 5. Empreintes des fichiers du cache, après tout le reste ('./' = index.html)
+{ const sw = read('sw.js'), files = [...sw.match(/const FILES = \[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  const hash = f => require('crypto').createHash('sha256').update(fs.readFileSync(file(f === './' ? 'index.html' : f))).digest('hex').slice(0, 16);
+  const next = sw.replace(/const HASHES = \[[^\]]*\];/, () => `const HASHES = [${files.map(f => `'${hash(f)}'`).join(', ')}];`);
+  if (!/const HASHES = \[/.test(sw)) todo.push('sw.js : « const HASHES = [] » introuvable');
+  else if (next !== sw) { fs.writeFileSync(file('sw.js'), next); done.push('sw.js : empreintes'); } }
 console.log(done.length ? 'Fait :\n- ' + done.join('\n- ') : 'Rien à ajouter.'); if (todo.length) { console.log('À FAIRE À LA MAIN :\n- ' + todo.join('\n- ')); process.exitCode = 1; }
