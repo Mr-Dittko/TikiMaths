@@ -107,7 +107,7 @@ Cours en leçons courtes (une idée par page, bouton Suivant, position mémoris�
 Proposées, pas encore décidées : leçons en deux temps (« Comprendre » puis « Retenir ») ; côté professeur, lien ou QR code vers une leçon ; observer 3 à 5 élèves pendant 10 minutes sans les aider.
 
 Autres idées (non planifiées) :
-- **Démarrage plus rapide** : 204 fichiers chargés au lancement (environ 2,5 s sur un téléphone lent simulé) ; charger un chapitre seulement à son ouverture. **Mises à jour plus légères** : ne retélécharger que les fichiers modifiés (tout est repris aujourd'hui, environ 1,2 Mo). Plan à valider avant de coder.
+- **Démarrage plus rapide** : 204 fichiers chargés au lancement (environ 2,5 s sur un téléphone lent simulé) ; charger un chapitre seulement à son ouverture. **Mises à jour plus légères** : plan validé, à coder : `docs/PLAN_MISES_A_JOUR.md`. Pour le démarrage, plan à écrire et à valider avant de coder.
 - **Prochains chapitres proposés** : nombres décimaux et opérations (6e-5e), Scratch et algorithmes, solides et repérage dans l'espace, durées. Le propriétaire n'a pas encore choisi.
 - `outils/verif/travail.js` signale des écrans un peu hauts (choix de leçons très longs, trois titres très longs : +24 px) : à regarder.
 - Chapitres en ligne : relecture sur téléphone par l'enseignant au fil de l'eau.
