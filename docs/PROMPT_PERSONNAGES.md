@@ -202,22 +202,17 @@ Respecter : personnage entièrement original ; tenue couvrante, adaptée à des 
 ## Personnage C : la voyageuse aux boucles
 
 ### C1 · Apprenti → `perso-c-1.png`
-Joindre : `perso-a-1.png` (style).
+Aucune image à joindre, dans une **nouvelle conversation**. Prompt refait : Gemini refusait l'ancien.
 
 ```text
-Crée une image. L'image jointe sert UNIQUEMENT de référence de style, de proportions, de lumière et de cadrage. Crée une personne différente.
+Dessine un personnage original pour une application de mathématiques destinée à des collégiens.
 
-Personnage : une jeune femme d'environ 18 ans, qui part explorer un monde imaginaire fait d'îles et d'étoiles. Peau claire dorée par le soleil, quelques taches de rousseur, yeux noisette, sourire malicieux, cheveux châtain foncé très bouclés et volumineux coupés aux épaules. Personnalité : malicieuse et énergique.
+Une élève inventrice de 16 ans : visage rond, peau claire, yeux verts, grand sourire, cheveux roux foncé coiffés en deux petits chignons ronds, lunettes rondes à monture bleue. Curieuse et joyeuse.
+Tenue : tee-shirt ample orange mangue, salopette courte en toile beige portée sur un legging gris, ceinture avec une petite pochette à outils, un crayon glissé derrière l'oreille, baskets montantes blanches.
+Posture : debout, de face légèrement tournée de trois quarts, un carnet fermé tenu contre elle, regard vers le spectateur.
 
-Stade : APPRENTI (stade 1 sur 4). Le tout début de l'aventure : attachant, simple, plein d'envie. Il doit donner envie de le voir grandir.
-Posture : debout, détendue, une main tenant la bretelle de son sac, regard vers le spectateur. Silhouette simple et étroite.
-Tenue : tunique toute simple orange mangue en tissu uni et léger, pantalon court en toile beige, ceinture de corde, petit sac en toile, pieds nus. Aucun bijou, aucune dorure, aucun effet magique.
-
-Style : illustration de jeu mobile moderne et haut de gamme, rendu 3D stylisé et doux, formes arrondies et lisibles, tête légèrement agrandie (corps d'environ 4 têtes et demie), couleurs vives, lumière chaude venant d'en haut à gauche, matières soignées (tissu, bois, corde).
-
-Cadrage : format portrait 2:3, un seul personnage, en entier de la tête aux pieds, de face légèrement tourné de trois quarts, centré, une petite marge tout autour. Le dessin doit rester lisible réduit à la taille d'un pouce : grandes formes, peu de détails minuscules.
-Fond : une seule couleur unie magenta pur (#FF00FF), sans décor, sans sol, sans ombre portée, sans halo. Aucun magenta ni rose vif sur le personnage.
-Respecter : personnage entièrement original ; tenue couvrante, adaptée à des collégiens ; peau sans tatouage ; aucun symbole religieux, aucune divinité réelle ; aucune arme ; aucun texte.
+Style : illustration de jeu mobile, rendu 3D doux, formes arrondies, tête légèrement agrandie (corps d'environ 4 têtes et demie), couleurs vives, lumière chaude venant d'en haut à gauche.
+Image : format portrait 2:3, un seul personnage en entier de la tête aux pieds, centré avec une petite marge. Fond d'une seule couleur unie magenta pur (#FF00FF), sans décor, sans sol, sans ombre. Aucun texte.
 ```
 
 ### C2 · Navigateur → `perso-c-2.png`
