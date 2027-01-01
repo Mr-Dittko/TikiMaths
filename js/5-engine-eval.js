@@ -27,6 +27,7 @@ const Evaluation = {
     const att = { t: now, kind: e.kind, ok, total, sec: Math.round((now - e.t0) / 1000), items };
     r.evals.push(att); while (r.evals.length > CONFIG.EVAL_KEEP) r.evals.shift();
     const full = total >= CHAPTERS[e.ch].eval.length && e.mode !== 'errors';
+    if (full) r.best = Math.max(r.best || 0, Math.floor(100 * ok / total));   // meilleure note à une évaluation complète (v23)
     att.passed = full && ok * 100 >= CONFIG.EVAL_PASS_PCT * total;
     if (att.passed) { const d = Progress.dayKey(now); if (!r.passDays.includes(d)) r.passDays.push(d); r.passDays = r.passDays.slice(-10); r.lastPassT = now; }
     Progress.touchDay(now); Storage.save();

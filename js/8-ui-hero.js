@@ -35,7 +35,7 @@ UI.screens.heroStages = function (sel) {
   });
   UI.show(h('div', { class: 'lp heropick' },
     h('header', { class: 'top' }, h('h1', { text: Hero.name(sel) }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au choix', text: '✕', onclick: () => UI.go('hero', sel) })),
-    h('p', { class: 'muted', text: Hero.toNext() ? `Valide encore ${Hero.toNext()} chapitre${Hero.toNext() > 1 ? 's' : ''} pour découvrir la prochaine ombre.` : 'Tu as débloqué toute son évolution !' }),
+    h('p', { class: 'muted', text: Hero.toNext() ? `Pour découvrir la prochaine ombre : ${Hero.need()}.` : 'Tu as débloqué toute son évolution !' }),
     h('div', { class: 'hero-stages' }, stages),
     h('button', { class: 'btn big', text: 'Choisir ce personnage', onclick: () => { Hero.choose(sel); UI.toast('Ton personnage est prêt ! ✨'); UI.go(first ? 'home' : 'settings'); } }),
     h('button', { class: 'btn alt', text: '← Changer de personnage', onclick: () => UI.go('hero', sel) })));

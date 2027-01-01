@@ -63,6 +63,7 @@ const Chapters = {
       { key: 'eval', label: 'Évaluation', sub: r.passDays.length ? `réussie ${r.passDays.length} jour${r.passDays.length > 1 ? 's' : ''} sur ${CONFIG.EVAL_PASS_DAYS}` : 'à passer', done: r.passDays.length >= CONFIG.EVAL_PASS_DAYS }
     ].filter(s => s.key !== 'eval' || c.eval.length);   // chapitre en cours d’écriture : pas encore d’évaluation
   },
+  mastered(id) { const r = this.rec(id); return r.passDays.length >= CONFIG.EVAL_PASS_DAYS && r.best >= CONFIG.EVAL_TOP_PCT; },
   // 'new' | 'learning' | 'validated' | 'refresh'
   status(id, now = Date.now()) {
     const r = this.rec(id);

@@ -22,13 +22,14 @@ const pctOf = a => Math.round(100 * a.ok / a.total);
 
 UI.screens.evalIntro = function (id) {
   const h = UI.h, c = CHAPTERS[id], r = Chapters.rec(id), last = r.evals[r.evals.length - 1];
-  UI.show(
+  UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: 'Évaluation' }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au chapitre', text: '✕', onclick: () => UI.go('chapter', id) })),
     h('p', { class: 'prompt', text: `${c.title} : ${Chapters.evalSpecs(id).length} questions.` }),
     state.settings.grade > (c.evalTop || 4) ? h('p', { text: `Niveau des questions : ${CONFIG.GRADE_LABELS[c.evalTop - 1]}.` }) : c.evalByGrade || state.settings.grade < (c.evalGrade || 1) ? h('p', { text: `${state.settings.grade < (c.evalGrade || 1) ? 'Ce chapitre est en avance sur ta classe. Niveau des questions' : 'Les questions suivent ta classe'} : ${CONFIG.GRADE_LABELS[Math.max(state.settings.grade, c.evalGrade || 1) - 1]}.` }) : null,
-    h('p', { text: `Pas de correction pendant le test : tu la verras à la fin. Pour valider le chapitre, il faut ${CONFIG.EVAL_PASS_PCT} % de réussite, sur ${CONFIG.EVAL_PASS_DAYS} jours différents.` }),
+    h('p', { text: `Pas de correction pendant le test : tu la verras à la fin. Pour valider le chapitre, il faut ${CONFIG.EVAL_PASS_PCT} % de réussite, sur ${CONFIG.EVAL_PASS_DAYS} jours différents. Avec ${CONFIG.EVAL_TOP_PCT} % ou plus, il est maîtrisé.` }),
     last ? h('p', { class: 'muted', text: `Dernier essai : ${last.ok} / ${last.total} (${fmtDate(last.t)}).` }) : null,
-    h('button', { class: 'btn big', text: 'Commencer', onclick: () => { Evaluation.start(id); UI.go('eval'); } }));
+    h('button', { class: 'btn big', text: 'Commencer', onclick: () => { Evaluation.start(id); UI.go('eval'); } })));
+  UI.tighten(); UI.squeeze([document.querySelector('.lp > .muted')]);
 };
 
 UI.screens.eval = function () {
@@ -58,15 +59,17 @@ UI.screens.evalDetail = function (id, i, fresh) {
   const errs = a.items.filter(x => !x.ok).length, pc = pctOf(a);
   const ok = pc >= CONFIG.EVAL_PASS_PCT;
   const start = mode => { if (Evaluation.redo(id, a, mode)) UI.go('eval'); };
-  UI.show(
+  const won = fresh && Chapters.status(id) === 'validated';
+  UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: fresh ? 'Résultat' : `${c.title} · ${fmtDate(a.t)}` }), h('button', { class: 'icon-btn', 'aria-label': 'Fermer', text: '✕', onclick: () => UI.go(fresh ? 'chapter' : 'evals', ...(fresh ? [id] : [])) })),
     h('div', { class: 'center' }, ok ? UI.confetti() : null, UI.tiki(ok ? 'celebrate' : errs > a.total / 2 ? 'sad' : 'point', 'big'), h('p', { class: 'score', text: `${a.ok} / ${a.total} (${pc} %)` }),
-      h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? '✅ Seuil atteint !' : `Seuil : ${CONFIG.EVAL_PASS_PCT} %. Relis les corrections, puis repasse le test.` }),
-      fresh && Chapters.status(id) === 'validated' ? h('div', {}, h('p', { class: 'verdict ok', text: '🏆 Chapitre validé !' }), Hero.chosen() && UI.evolved ? h('div', { class: 'evolve' }, UI.avatar('small'), h('p', { text: `Ton personnage devient : ${Hero.stageName()} !` })) : Hero.chosen() && Hero.toNext() ? h('p', { class: 'muted', text: `Encore ${Hero.toNext()} chapitre${Hero.toNext() > 1 ? 's' : ''} à valider avant sa prochaine évolution.` }) : null) : fresh && ok ? h('p', { class: 'muted', text: `Encore une réussite un autre jour pour valider le chapitre.` }) : null),
+      ok && won ? null : h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? '✅ Seuil atteint !' : `Seuil : ${CONFIG.EVAL_PASS_PCT} %. Relis les corrections, puis repasse le test.` }),
+      won ? h('div', {}, h('p', { class: 'verdict ok', text: Chapters.mastered(id) ? '🏅 Chapitre maîtrisé !' : '🏆 Chapitre validé !' }), Hero.chosen() && UI.evolved ? h('div', { class: 'evolve' }, UI.avatar('small'), h('p', { text: `Ton personnage devient : ${Hero.stageName()} !` })) : Hero.chosen() && Hero.toNext() ? h('p', { class: 'muted', text: `Prochaine évolution : ${Hero.need()}.` }) : null) : fresh && ok ? h('p', { class: 'muted', text: `Encore une réussite un autre jour pour valider le chapitre.` }) : null),
     errs ? h('button', { class: 'btn big', text: `Repasser mes erreurs (${errs})`, onclick: () => start('errors') }) : null,
-    h('button', { class: 'btn' + (errs ? ' alt' : ' big'), text: 'Repasser tout (nouveaux nombres)', onclick: () => start('all') }),
+    h('button', { class: 'btn' + (errs ? ' alt' : ' big'), text: 'Repasser tout le test', onclick: () => start('all') }),
     h('button', { class: 'btn alt', text: '📖 Voir la correction', onclick: () => UI.go('evalReview', id, i, 0, fresh) }),
-    h('button', { class: 'btn alt', text: 'Retour', onclick: () => UI.go(fresh ? 'chapter' : 'evals', ...(fresh ? [id] : [])) }));
+    h('button', { class: 'btn alt', text: 'Retour', onclick: () => UI.go(fresh ? 'chapter' : 'evals', ...(fresh ? [id] : [])) })));
+  UI.tighten(); UI.squeeze([document.querySelector('.lp .center > img'), document.querySelector('.lp > .btn:last-child')]);   // Retour : la croix fait la même chose
 };
 
 // Correction : une question par écran

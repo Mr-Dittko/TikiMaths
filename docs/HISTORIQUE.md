@@ -6,6 +6,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 **Illustrations du personnage B (build 197)** : mêmes étapes que pour A (`outils/detourer.py b …`). C et D restent en brouillons SVG.
 
+**Stades liés à la réussite en évaluation (build 200)** : chapitre « maîtrisé » = validé, avec au moins 90 % à une évaluation complète (`CONFIG.EVAL_TOP_PCT`, `Chapters.mastered`, meilleure note dans `chapters[id].best`, sauvegarde v23). Stade 3 : 4 validés dont 1 maîtrisé ; stade 4 : 9 dont 4 (`CONFIG.HERO_TOP`). Un stade déjà atteint est gardé (`hero.floor`, aussi dans les codes de reprise). Écrans « Évaluation » et « Résultat » resserrés.
+
 **Noms des stades par personnage (build 199)** : `CONFIG.HERO_STAGES` a une liste par personnage ; `Hero.stageName(stade, id)`.
 
 **Deux personnages à identité polynésienne (build 198)** : gardienne du lagon (a, biologiste marine, lanterne vivante) et navigateur aux étoiles (b, pagaie). C et D retirés : `CONFIG.HERO_OLD` bascule c → a et d → b (sauvegardes et codes de reprise). Images plus grandes au choix et à l'évolution. Le détourage ne touche plus que le bord du fond : les violets du dessin restent.

@@ -19,13 +19,13 @@ UI.homeScene = function () {
     h('button', { class: 'cast' + (next ? '' : ' solo'), 'aria-label': Hero.chosen() ? 'Mon personnage : voir ou changer' : 'Choisir ton personnage', onclick: () => UI.go('hero') },
       Hero.chosen() ? UI.avatar('', id, st) : UI.tiki('happy', 'big'), next ? h('span', { class: 'shadebox' }, shade, h('span', { class: 'lock' }, UI.icon('lock'))) : null));
 };
-// Jauge vers la prochaine évolution : une case par chapitre à valider
+// Jauge vers la prochaine évolution : une case par chapitre à valider, une par chapitre à maîtriser
 UI.homeEvo = function () {
-  const h = UI.h, n = Hero.validated(), left = Hero.toNext(), goal = left ? n + left : 1, many = left > 1 ? 's' : '';
+  const h = UI.h, k = Hero.stage(), miss = Hero.missing(), left = miss.val + miss.top, goal = left ? CONFIG.HERO_AT[k] + CONFIG.HERO_TOP[k] : 1, n = goal - left, many = left > 1 ? 's' : '', up = Hero.stageName(k + 1);
   if (!Hero.chosen()) return h('button', { class: 'evo', onclick: () => UI.go('hero') }, h('span', { class: 'evo-top' }, h('strong', { text: 'Bienvenue !' }), h('small', { text: `Classe de ${UI.gradeLabel()}` })), h('small', { text: 'Choisis ton personnage ➜' }));
   return h('button', { class: 'evo', onclick: () => UI.go('heroStages', state.hero.id) }, h('span', { class: 'evo-top' }, h('strong', { text: Hero.stageName() }), h('small', { text: `Classe de ${UI.gradeLabel()}` })),
     h('span', { class: 'evo-bar', 'aria-hidden': 'true' }, Array.from({ length: goal }, (_, i) => h('span', { class: !left || i < n ? 'on' : '' }))),
-    h('small', { text: left ? `Encore ${left} chapitre${many} pour devenir ${Hero.stageName(Hero.stage() + 1)}` : 'Toute son évolution est débloquée 🎉' }));
+    h('small', { text: miss.top ? `Pour devenir ${up} : ${Hero.need()}` : left ? `Encore ${left} chapitre${many} pour devenir ${up}` : 'Toute son évolution est débloquée 🎉' }));
 };
 
 UI.screens.home = function () {

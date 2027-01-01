@@ -1,11 +1,11 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 199,
+  BUILD: 200,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 22,
+  SAVE_VERSION: 23,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
@@ -132,6 +132,7 @@ const CONFIG = {
   // Personnage de l'élève : 4 personnages × 4 stades (brouillons SVG). Le stade monte avec les chapitres validés.
   HOME_SCENE: [160, 400, 290],   // accueil : hauteur du décor (px), la plus petite, la plus grande, et en dessous de laquelle le personnage remonte à côté du titre ; il prend la place libre
   HERO_AT: [0, 1, 4, 9],   // chapitres validés pour atteindre chaque stade (choix du propriétaire, 31/12/2026)
+  HERO_TOP: [0, 0, 1, 4],   // et chapitres maîtrisés (EVAL_TOP_PCT) qu'il faut aussi pour chaque stade (choix du propriétaire, 01/01/2027)
   HERO_DIR: 'assets/personnages/',
   HERO_IDS: ['a', 'b'],
   HERO_PICS: [80, 230],   // choix et évolution : hauteur des images (px), la plus petite et la plus grande ; elles prennent la place libre
@@ -141,6 +142,7 @@ const CONFIG = {
   HERO_STAGES: { a: ['Apprentie', 'Chercheuse', 'Gardienne', 'Légende du lagon'], b: ['Apprenti', 'Navigateur', 'Maître des vents', 'Légende des étoiles'] },
   // Mots de Tiki sur l'accueil (un par jour, en tournant)
   EVAL_PASS_PCT: 80,                           // seuil de réussite d'une évaluation (en %)
+  EVAL_TOP_PCT: 90,                            // chapitre « maîtrisé » : validé, avec au moins cette note à une évaluation complète
   EVAL_PASS_DAYS: 2,                           // jours DIFFÉRENTS de réussite pour valider un chapitre
   CHAPTER_REFRESH_DAYS: 28,                    // un chapitre validé passe « à rafraîchir » après ce délai
   EVAL_KEEP: 20,                               // évaluations conservées par chapitre

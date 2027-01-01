@@ -117,14 +117,14 @@ const Recovery = {
 
   // État → valeurs des champs
   extract(st) {
-    const d = { grade: (st.settings.grade || 1) - 1, asked: st.settings.asked ? 1 : 0, hero: CONFIG.HERO_IDS.indexOf(st.hero.id) + 1, heroAsked: st.hero.asked ? 1 : 0, floor: st.hero.floor || 1, streak: st.days.streak, best: st.days.best,
+    const d = { grade: (st.settings.grade || 1) - 1, asked: st.settings.asked ? 1 : 0, hero: CONFIG.HERO_IDS.indexOf(st.hero.id) + 1, heroAsked: st.hero.asked ? 1 : 0, floor: st.hero.floor > 2 ? st.hero.floor + 3 : 5, streak: st.days.streak, best: st.days.best,
       pics: this._flags(this.PICS, k => st.collection.got[k]), methods: 0 };
     for (const [id, L] of Object.entries(this.CH)) {
       const r = st.chapters[id] || blankChapter();
       d[id + '.course'] = this._flags(L.course, k => r.course[k]); d[id + '.cahier'] = this._flags(L.cahier, k => r.cahier[k]);
       d[id + '.lessons'] = this._flags(L.lessons, k => r.lessons[k]); d[id + '.manip'] = this._flags(L.manip, k => r.manip[k]);
       d[id + '.pass'] = Math.min(3, r.passDays.length);
-      d[id + '.eval'] = r.evals.reduce((m, e) => Math.max(m, Math.round(100 * e.ok / Math.max(1, e.total))), 0);
+      d[id + '.eval'] = r.best || r.evals.filter(e => e.total >= CHAPTERS[id].eval.length).reduce((m, e) => Math.max(m, Math.floor(100 * e.ok / Math.max(1, e.total))), 0);
     }
     this.METHOD_IDS.forEach((m, i) => { const o = m && st.methods && st.methods[m]; d.methods |= (o ? (o.lesson ? 1 : 0) | (o.workshop ? 2 : 0) | (o.gold ? 4 : 0) : 0) << (3 * (4 - i)); });
     return d;
@@ -138,7 +138,7 @@ const Recovery = {
     this._putList(body, d.pics); put(d.methods, 15);
     const on = ids.map(id => (this.LISTS.some(k => d[id + '.' + k].includes(1)) || d[id + '.pass'] || d[id + '.eval'] ? 1 : 0)); this._putList(body, on);
     ids.forEach((id, i) => { if (!on[i]) return; for (const k of this.LISTS) this._putList(body, d[id + '.' + k]); put(d[id + '.pass'], 2); put(d[id + '.eval'] ? 1 : 0, 1); if (d[id + '.eval']) put(d[id + '.eval'], 7); });
-    put(d.floor || 1, 3);   // stade déjà acquis (1 : aucun). Les codes d'avant le build 193 n'ont ici que des zéros
+    put(d.floor || 5, 3);   // stade déjà acquis : 5 aucun, 6 le 3e, 7 le 4e. Avant le build 200 : 1 à 4. Avant le build 193 : 0
     while ((19 + body.length) % 5 || 19 + body.length < 5 * this.MIN_CHARS) body.push(0);
     const bits = []; this._put(bits, 0, 4); this._put(bits, this._crc(body) ^ this.KEY, 15); bits.push(...body);
     let s = '';
@@ -183,7 +183,7 @@ const Recovery = {
     s.settings.grade = Math.min(CONFIG.GRADE_MAX, Math.max(CONFIG.GRADE_MIN, d.grade + 1)); s.settings.asked = !!d.asked;
     if (keep) { s.settings.theme = keep.theme; s.settings.textSize = keep.textSize; }
     s.hero.id = [...CONFIG.HERO_IDS, ...Object.keys(CONFIG.HERO_OLD)][d.hero - 1] || ''; s.hero.id = CONFIG.HERO_OLD[s.hero.id] || s.hero.id; s.hero.asked = !!d.heroAsked;
-    if (d.floor) s.hero.floor = d.floor > 1 ? d.floor : 0; else s.version = 21;   // ancien code : la migration calcule le stade à garder
+    if (d.floor > 4) s.hero.floor = d.floor > 5 ? d.floor - 3 : 0; else { s.version = d.floor ? 22 : 21; s.hero.floor = d.floor > 1 ? d.floor : 0; }   // ancien code : la migration calcule le stade à garder
     s.days = { streak: d.streak, best: Math.max(d.best, d.streak), last: d.streak ? Progress.dayKey(now) : '' };
     Object.assign(s.collection.got, Object.fromEntries(Object.keys(this._unflags(this.PICS, d.pics)).map(k => [k, now])));
     for (const [id, L] of Object.entries(this.CH)) {
@@ -191,6 +191,7 @@ const Recovery = {
       r.course = this._unflags(L.course, d[id + '.course']); r.cahier = this._unflags(L.cahier, d[id + '.cahier']);
       r.lessons = this._unflags(L.lessons, d[id + '.lessons']); r.manip = this._unflags(L.manip, d[id + '.manip']);
       r.passDays = Array.from({ length: d[id + '.pass'] || 0 }, (_, i) => Progress.dayKey(now - (d[id + '.pass'] - 1 - i) * 86400000)); r.lastPassT = r.passDays.length ? now : 0;
+      r.best = d[id + '.eval'] || 0;
       if (d[id + '.eval']) r.evals = [{ t: now, kind: 'full', ok: d[id + '.eval'], total: 100, sec: 0, passed: d[id + '.eval'] >= CONFIG.EVAL_PASS_PCT, items: [{ p: 'Note restaurée depuis ton code', g: '—', c: '—', e: '', ok: true, ref: null }] }];
     }
     this.METHOD_IDS.forEach((m, i) => { if (!m) return; const v = (d.methods >> (3 * (4 - i))) & 7; s.methods[m].lesson = !!(v & 1); s.methods[m].workshop = !!(v & 2); s.methods[m].gold = !!(v & 4); });

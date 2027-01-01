@@ -7,7 +7,7 @@ UI.barBox = (schema, level) => {
   if (schema.anim) { box.append(UI.h('button', { class: 'btn alt small replay', text: '↻ Revoir', onclick: () => { paint(); box.append(box._replay); } })); box._replay = box.lastChild; }   // l'animation se joue seule ; « Revoir » la relance
   return box;
 };
-UI.chip = id => { const st = Chapters.status(id); return UI.h('span', { class: 'chip-status st-' + st, text: Chapters.STATUS_LABEL[st] }); };
+UI.chip = id => { const st = Chapters.status(id); return UI.h('span', { class: 'chip-status st-' + st, text: st === 'validated' && Chapters.mastered(id) ? '🏅 Maîtrisé' : Chapters.STATUS_LABEL[st] }); };
 
 // ---------- Liste des chapitres ----------
 // Un onglet par thème, grandes tuiles sur deux colonnes. S'ouvre sur le thème du dernier chapitre utilisé

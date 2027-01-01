@@ -1,6 +1,6 @@
 /* ===== 3 · STATE : état + sauvegarde localStorage + migrations ===== */
 // Progression d'un chapitre (état vierge)
-function blankChapter() { return { course: {}, lessons: {}, pos: {}, cahier: {}, manip: {}, evals: [], passDays: [], lastPassT: 0 }; }
+function blankChapter() { return { course: {}, lessons: {}, pos: {}, cahier: {}, manip: {}, evals: [], best: 0, passDays: [], lastPassT: 0 }; }
 function createDefaultState() {
   return {
     version: CONFIG.SAVE_VERSION,
@@ -62,6 +62,8 @@ const Storage = {
       c.evals = (Array.isArray(o.evals) ? o.evals : []).filter(e => e && Number.isFinite(e.t) && Array.isArray(e.items) && e.items.length).slice(-CONFIG.EVAL_KEEP).map(e => ({
         t: e.t, kind: e.kind === 'redo' ? 'redo' : 'full', ok: num(e.ok), total: Math.max(num(e.total), 1), sec: num(e.sec),
         items: e.items.slice(0, 30).filter(it => it && typeof it === 'object').map(it => ({ p: str(it.p, 600), g: str(it.g, 120), c: str(it.c, 120), e: str(it.e, 600), ok: !!it.ok, ref: it.ref && typeof it.ref === 'object' ? it.ref : null, fig: it.fig && typeof it.fig === 'object' ? it.fig : null })) }));
+      const whole = c.evals.filter(e => ch.eval.length && e.total >= ch.eval.length).map(e => Math.floor(100 * e.ok / e.total));
+      c.best = Math.min(100, Math.max(num(o.best), ...(o.best === undefined ? whole : [])));   // v23 : meilleure note ; avant, retrouvée dans l'historique
       out[id] = c;
     }
     return out;
@@ -187,7 +189,9 @@ const Storage = {
     const hr = merged.hero && typeof merged.hero === 'object' ? merged.hero : {};   // v6 : personnage
     // v22 : nouveau rythme d'évolution. Avant, un stade par chapitre validé : l'élève garde le stade qu'il avait
     const top = CONFIG.HERO_AT.length, had = Object.values(merged.chapters).filter(c => c.passDays.length >= CONFIG.EVAL_PASS_DAYS).length;
-    const floor = saved.version >= 22 ? num(hr.floor) : had ? 1 + had : 0;
+    // v23 : il faut aussi des chapitres maîtrisés. Un stade déjà atteint avec la règle de la v22 est gardé
+    const at22 = CONFIG.HERO_AT.filter(x => had >= x).length;
+    const floor = saved.version >= 23 ? num(hr.floor) : saved.version === 22 ? Math.max(num(hr.floor), at22 > 2 ? at22 : 0) : had ? 1 + had : 0;
     merged.hero = { id: CONFIG.HERO_IDS.includes(CONFIG.HERO_OLD[hr.id] || hr.id) ? CONFIG.HERO_OLD[hr.id] || hr.id : '', asked: !!hr.asked, floor: Math.min(top, floor) };
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
     const dayOf = t => { const x = new Date(t), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };   // v14 : jours travaillés (anciennes sauvegardes : retrouvés dans les séries)
