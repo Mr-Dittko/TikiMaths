@@ -182,7 +182,7 @@ const Recovery = {
     const s = createDefaultState(), now = Date.now();
     s.settings.grade = Math.min(CONFIG.GRADE_MAX, Math.max(CONFIG.GRADE_MIN, d.grade + 1)); s.settings.asked = !!d.asked;
     if (keep) { s.settings.theme = keep.theme; s.settings.textSize = keep.textSize; }
-    s.hero.id = CONFIG.HERO_IDS[d.hero - 1] || ''; s.hero.asked = !!d.heroAsked;
+    s.hero.id = [...CONFIG.HERO_IDS, ...Object.keys(CONFIG.HERO_OLD)][d.hero - 1] || ''; s.hero.id = CONFIG.HERO_OLD[s.hero.id] || s.hero.id; s.hero.asked = !!d.heroAsked;
     if (d.floor) s.hero.floor = d.floor > 1 ? d.floor : 0; else s.version = 21;   // ancien code : la migration calcule le stade à garder
     s.days = { streak: d.streak, best: Math.max(d.best, d.streak), last: d.streak ? Progress.dayKey(now) : '' };
     Object.assign(s.collection.got, Object.fromEntries(Object.keys(this._unflags(this.PICS, d.pics)).map(k => [k, now])));

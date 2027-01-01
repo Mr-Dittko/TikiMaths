@@ -10,6 +10,8 @@ def detoure(chemin):
     c = np.asarray(Image.open(chemin).convert('RGB')).astype(float)
     m = np.minimum(c[..., 0], c[..., 2]) - c[..., 1]               # « à quel point c'est magenta »
     a = np.clip((200 - m) / 140, 0, 1)
+    franc = Image.fromarray(((m > 190) * 255).astype(np.uint8))      # le vrai fond ; on ne touche qu'à lui et à son bord (12 px) : les violets du dessin restent
+    a[np.asarray(franc.filter(ImageFilter.MaxFilter(25))) == 0] = 1
     fond = Image.fromarray(((a < 0.5) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))
     bord = np.asarray(fond) > 0                                     # à 3 px du fond : on retire le reflet magenta
     reflet = np.where(bord, np.clip(m, 0, None), 0)

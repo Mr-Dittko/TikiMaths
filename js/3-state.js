@@ -188,7 +188,7 @@ const Storage = {
     // v22 : nouveau rythme d'évolution. Avant, un stade par chapitre validé : l'élève garde le stade qu'il avait
     const top = CONFIG.HERO_STAGES.length, had = Object.values(merged.chapters).filter(c => c.passDays.length >= CONFIG.EVAL_PASS_DAYS).length;
     const floor = saved.version >= 22 ? num(hr.floor) : had ? 1 + had : 0;
-    merged.hero = { id: CONFIG.HERO_IDS.includes(hr.id) ? hr.id : '', asked: !!hr.asked, floor: Math.min(top, floor) };
+    merged.hero = { id: CONFIG.HERO_IDS.includes(CONFIG.HERO_OLD[hr.id] || hr.id) ? CONFIG.HERO_OLD[hr.id] || hr.id : '', asked: !!hr.asked, floor: Math.min(top, floor) };
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
     const dayOf = t => { const x = new Date(t), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };   // v14 : jours travaillés (anciennes sauvegardes : retrouvés dans les séries)
     merged.days.done = [...new Set((Array.isArray(d.done) ? d.done : [...merged.sessions.map(x => dayOf(x.t)), merged.days.last]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(-CONFIG.DAILY.KEEP_DAYS);

@@ -35,7 +35,7 @@ Avant de conclure une tâche : `node tests/run.js` doit passer. **Commits atomiq
 
 ## Mascotte et jeu
 - **Tiki le gecko est le guide** (décision du 18/12/2026) : images `img/tiki/*.webp` reprises de ManaLab avec l'accord du propriétaire (`UI.tiki(humeur, taille)`), ton direct et encourageant. **Aucune autre image de ManaLab** sans accord.
-- **Personnage de l'élève** : brouillons SVG dans `assets/personnages/` (illustrations finales à venir). Vision, décisions et garde-fous du jeu : `docs/VISION_JEU.md` (à lire avant de toucher à la progression ou aux récompenses).
+- **Personnage de l'élève** : deux personnages illustrés (gardienne du lagon, navigateur aux étoiles), WebP dans `assets/personnages/`. Vision, décisions et garde-fous du jeu : `docs/VISION_JEU.md` (à lire avant de toucher à la progression ou aux récompenses).
 
 ## Tests
 - **Outils** : tableau des commandes dans `docs/DEMARRAGE.md` § 3. Avant de publier : `node outils/controle.js <chapitre> <leçons du lot>` (tout en une fois). Planches plutôt que captures une par une.

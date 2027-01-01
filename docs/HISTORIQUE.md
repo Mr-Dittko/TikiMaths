@@ -6,6 +6,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 **Illustrations du personnage B (build 197)** : mêmes étapes que pour A (`outils/detourer.py b …`). C et D restent en brouillons SVG.
 
+**Deux personnages à identité polynésienne (build 198)** : gardienne du lagon (a, biologiste marine, lanterne vivante) et navigateur aux étoiles (b, pagaie). C et D retirés : `CONFIG.HERO_OLD` bascule c → a et d → b (sauvegardes et codes de reprise). Images plus grandes au choix et à l'évolution. Le détourage ne touche plus que le bord du fond : les violets du dessin restent.
+
 **Jeux de grille réparés (build 196)** : la pastille « Brevet commencé » réutilisait la classe `.dot` des points de grille (symétries, angles), empilés au même endroit depuis le build 194. Elle s'appelle `.started` ; un test refuse une classe positionnée de deux façons. Après un changement de CSS global, lancer aussi les `outils/verif` des jeux.
 
 **Illustrations du personnage A (build 195)** : 4 images Gemini détourées (`outils/detourer.py <lettre> <4 fichiers>`), WebP dans `assets/personnages/`, listées dans `CONFIG.HERO_WEBP` (halo doré au stade 4). B, C, D restent en brouillons SVG.
