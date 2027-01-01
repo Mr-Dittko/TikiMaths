@@ -3,7 +3,7 @@
 Principe : **la trame récompense la maîtrise, jamais l'activité.** Ce document remplace, pour la partie jeu, la section « Gamification minimale » du brief.
 
 ## Décisions du propriétaire
-- **Personnage de l'élève** : humain, un peu fantastique, inspiré de la mythologie polynésienne (demi-dieu au stade final). Choisi au premier lancement, affiché sur l'accueil, il **évolue par paliers** quand des chapitres sont validés : Navigateur à 1, Héros à 4, Demi-dieu à 9 (`CONFIG.HERO_AT`, 31/12/2026).
+- **Personnage de l'élève** : humain, un peu fantastique, inspiré de la mythologie polynésienne. Choisi au premier lancement, affiché sur l'accueil, il **évolue par paliers** quand des chapitres sont validés : stade 2 à 1 chapitre, stade 3 à 4, stade 4 à 9 (`CONFIG.HERO_AT`, 31/12/2026) ; noms par personnage dans `CONFIG.HERO_STAGES`.
 - **Tiki** reste le **guide** (coups de pouce, corrections, méthodes). Images reprises de ManaLab, autorisées : `img/tiki/tiki_{happy,think,point,celebrate,sad}.webp`.
 - **Arbre de compétences** = carte du programme (prérequis réels), **verrou doux** (« recommandé », jamais « interdit »).
 - **Monnaie virtuelle : à rediscuter.** Par défaut : pas de monnaie, déblocages directs par la maîtrise.

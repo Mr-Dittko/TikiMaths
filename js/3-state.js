@@ -186,7 +186,7 @@ const Storage = {
     merged.collection = Storage._migrateCollection(merged.collection);   // v8
     const hr = merged.hero && typeof merged.hero === 'object' ? merged.hero : {};   // v6 : personnage
     // v22 : nouveau rythme d'évolution. Avant, un stade par chapitre validé : l'élève garde le stade qu'il avait
-    const top = CONFIG.HERO_STAGES.length, had = Object.values(merged.chapters).filter(c => c.passDays.length >= CONFIG.EVAL_PASS_DAYS).length;
+    const top = CONFIG.HERO_AT.length, had = Object.values(merged.chapters).filter(c => c.passDays.length >= CONFIG.EVAL_PASS_DAYS).length;
     const floor = saved.version >= 22 ? num(hr.floor) : had ? 1 + had : 0;
     merged.hero = { id: CONFIG.HERO_IDS.includes(CONFIG.HERO_OLD[hr.id] || hr.id) ? CONFIG.HERO_OLD[hr.id] || hr.id : '', asked: !!hr.asked, floor: Math.min(top, floor) };
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };

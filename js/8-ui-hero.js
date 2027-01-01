@@ -1,5 +1,5 @@
 /* ===== 8 · UI PERSONNAGE : choix du personnage (1er lancement ou Réglages) ===== */
-UI.avatar = (size, id = state.hero.id, stage = Hero.stage()) => UI.h('img', { class: 'avatar ' + (size || '') + (stage === 4 ? ' aura' : ''), src: Hero.src(id, stage), alt: `${Hero.name(id)}, stade ${stage} : ${Hero.stageName(stage)}`, width: '120', height: '180' });
+UI.avatar = (size, id = state.hero.id, stage = Hero.stage()) => UI.h('img', { class: 'avatar ' + (size || '') + (stage === 4 ? ' aura' : ''), src: Hero.src(id, stage), alt: `${Hero.name(id)}, stade ${stage} : ${Hero.stageName(stage, id)}`, width: '120', height: '180' });
 
 // Les images prennent la place libre (rows : rangées d'images) ; si ça ne suffit pas, on retire les textes d'aide, puis les titres passent en petit
 UI.fitHero = function (rows) {
@@ -28,7 +28,7 @@ UI.screens.hero = function (sel) {
 // Deuxième écran : les quatre stades d'évolution. Un stade pas encore atteint reste une ombre (surprise à débloquer)
 UI.screens.heroStages = function (sel) {
   const h = UI.h, first = !Hero.chosen();
-  const now = Hero.stage(), stages = CONFIG.HERO_STAGES.map((n, i) => {
+  const now = Hero.stage(), stages = CONFIG.HERO_STAGES[sel].map((n, i) => {
     const locked = i + 1 > now, img = UI.avatar('small', sel, i + 1);
     if (locked) img.setAttribute('alt', `Stade ${i + 1}, ${n} : à débloquer`);
     return h('figure', { class: 'hero-stage' + (locked ? ' locked' : '') + (i + 1 === now && sel === state.hero.id ? ' now' : '') }, img, h('figcaption', { text: n }));

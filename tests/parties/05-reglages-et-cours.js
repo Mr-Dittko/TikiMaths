@@ -137,6 +137,7 @@ const bk = (async () => {
     T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; UI.go('heroStages', 'b'); check('évolution : un stade débloqué se dévoile', ombres() === 2); T.getState().chapters.pct.passDays = []; }
   T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; check('stade 2 après un chapitre validé', Hr.stage() === 2 && Hr.src().endsWith('perso-b-2.webp')); T.getState().chapters.pct.passDays = [];
   check('migration personnage invalide', T.Storage.migrate({ hero: { id: 'zz', asked: 1 } }).hero.id === '' && T.Storage.migrate({ hero: { id: 'b' } }).hero.id === 'b');
+  check('stades : 4 noms par personnage', T.CONFIG.HERO_IDS.every(id => T.CONFIG.HERO_STAGES[id].length === 4) && Hr.stageName(2, 'a') === 'Chercheuse' && Hr.stageName(2, 'b') === 'Navigateur');
   check('anciens personnages remplacés', ['c', 'd'].map(id => T.Storage.migrate({ hero: { id, asked: true, floor: 3 }, version: 22 }).hero).map(x => x.id + x.floor).join() === 'a3,b3');
   for (const id of T.CONFIG.HERO_IDS) for (const n of [1, 2, 3, 4]) check(`image perso ${id}${n} existe et est dans le cache`, fs.existsSync(path.join(ROOT, Hr.src(id, n))) && files.includes(Hr.src(id, n)));
   UI.go('home'); check('accueil : bannière, astuce de Tiki, chapitre', root.text.includes('Apprenti') && root.text.includes('Encore 1 chapitre pour devenir Navigateur') && root.text.includes('Ensuite : ') && !/NaN|undefined/.test(root.text));

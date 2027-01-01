@@ -1,6 +1,6 @@
 # État du projet TikiMaths : référence, à lire par parties
 
-Dernière mise à jour : build 198 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
+Dernière mise à jour : build 199 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
 
 **17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **Aucun chapitre en cours : le propriétaire choisit la suite.**
 

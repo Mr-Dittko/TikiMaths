@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 198,
+  BUILD: 199,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -137,8 +137,8 @@ const CONFIG = {
   HERO_PICS: [80, 230],   // choix et évolution : hauteur des images (px), la plus petite et la plus grande ; elles prennent la place libre
   HERO_OLD: { c: 'a', d: 'b' },   // anciens personnages retirés → celui qui les remplace. Codes de reprise : a, b, c, d = 1 à 4 ; un nouveau personnage s'ajoute APRÈS d
   HERO_NAMES: { a: 'La gardienne du lagon', b: 'Le navigateur aux étoiles' },
-  HERO_JOBS: { a: 'Biologiste marine. Elle plonge la première pour étudier la vie du lagon.', b: 'Il lit les étoiles, le vent et la houle pour tracer sa route.' },
-  HERO_STAGES: ['Apprenti', 'Navigateur', 'Héros', 'Demi-dieu'],
+  HERO_JOBS: { a: 'Biologiste marine. Elle étudie la vie du lagon pour mieux la protéger.', b: 'Il lit les étoiles, le vent et la houle pour tracer sa route.' },
+  HERO_STAGES: { a: ['Apprentie', 'Chercheuse', 'Gardienne', 'Légende du lagon'], b: ['Apprenti', 'Navigateur', 'Maître des vents', 'Légende des étoiles'] },
   // Mots de Tiki sur l'accueil (un par jour, en tournant)
   EVAL_PASS_PCT: 80,                           // seuil de réussite d'une évaluation (en %)
   EVAL_PASS_DAYS: 2,                           // jours DIFFÉRENTS de réussite pour valider un chapitre
