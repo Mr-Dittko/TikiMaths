@@ -1,5 +1,7 @@
 # Prompts Gemini : les 4 personnages et leurs 4 évolutions
 
+> **01/01/2027 : on garde deux personnages (A et B), retouchés avec `PROMPT_RETOUCHES.md`.** C et D sont en pause : ne pas les produire. Le décor (fin de ce fichier) reste à faire.
+
 16 images à produire : 4 personnages × 4 stades. Chaque bloc gris se copie en entier dans Gemini (création d'image).
 
 ## Ce qui rend l'évolution désirable

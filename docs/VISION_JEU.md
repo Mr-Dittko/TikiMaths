@@ -19,6 +19,7 @@ Principe : **la trame récompense la maîtrise, jamais l'activité.** Ce documen
 ## Garde-fous
 - **Pédagogie** : jamais de récompense « par question » ; plafond quotidien ; réponses aléatoires ou trop rapides ne comptent pas ; correction et méthodes restent centrales ; le cosmétique n'achète aucun avantage ; séries de 10 questions + message « assez pour aujourd'hui ».
 - **Éthique** : pas de classement ni de comparaison ; pas de culpabilité (série qui se perd → « gel »/semaines) ; pas de notification, de loot box ni de minuteur d'attente ; **aucune donnée en ligne**.
+- **Pas de cliché fille/garçon** (01/01/2027) : elle est scientifique et audacieuse, lui calme et observateur ; aucun des deux en retrait.
 - **Culture** : personnages et motifs *inspirés* de la Polynésie, sans représenter une divinité précise ni des tatouages à signification sans validation par des personnes compétentes localement.
 - **Projet** : chaque brique est réversible et testée (`node tests/run.js`) ; pas d'images lourdes (hors-ligne, 360 px) ; une brique à la fois.
 
