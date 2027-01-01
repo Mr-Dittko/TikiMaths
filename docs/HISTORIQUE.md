@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Illustrations du personnage B (build 197)** : mêmes étapes que pour A (`outils/detourer.py b …`). C et D restent en brouillons SVG.
+
 **Jeux de grille réparés (build 196)** : la pastille « Brevet commencé » réutilisait la classe `.dot` des points de grille (symétries, angles), empilés au même endroit depuis le build 194. Elle s'appelle `.started` ; un test refuse une classe positionnée de deux façons. Après un changement de CSS global, lancer aussi les `outils/verif` des jeux.
 
 **Illustrations du personnage A (build 195)** : 4 images Gemini détourées (`outils/detourer.py <lettre> <4 fichiers>`), WebP dans `assets/personnages/`, listées dans `CONFIG.HERO_WEBP` (halo doré au stade 4). B, C, D restent en brouillons SVG.
