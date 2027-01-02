@@ -73,6 +73,23 @@ Mêmes règles et même écran qu'en Pythagore (une décision, le nombre qui la 
 | T5. Le mât (Teva) | dv12 | Il faut deux équipages ensemble pour changer le mât. L'un passe tous les 6 jours, l'autre tous les 8 jours. Ils sont là aujourd'hui, mais la pièce arrive demain. Le mât tiendra encore 20 jours. Est-ce suffisant ? | non : ils se retrouvent dans 24 jours | 30 jours : oui | plus petit multiple commun |
 | T6. Le rocher sous l'eau (Teva) | r7, r10 | Les hauteurs se lisent par rapport au zéro de la carte. Le haut d'un rocher est à −1,1 m et la mer à −0,3 m. La pirogue a besoin de 0,9 m d'eau. Peut-elle passer au-dessus ? | non : −0,3 − (−1,1) = 0,8 m | mer à +0,2 m : 1,3 m, oui | la distance entre deux niveaux est une différence |
 
-### Épreuves du personnage (principe accepté le 02/01/2027, réglage à refaire)
-**Le propriétaire veut plus de problèmes** : au moins 2 pour le stade 2, 4 pour le stade 3, un dernier stade difficile, une progression étalée sur l'année (et, en 2027, à partir de mi ou fin janvier, pendant son absence). L'ancienne proposition ci-dessous ne vaut plus telle quelle. Rien n'est codé : l'app note déjà les réussites (`state.stories`).
-En plus des chapitres validés ou maîtrisés : stade 2 = 1 problème de son personnage réussi, stade 3 = 2 différents, stade 4 = les 3 différents. L'élève choisit parmi ceux de sa classe ou des classes d'avant. Essais illimités, autres nombres, aide permise. Un stade atteint n'est jamais perdu ; les leçons ne sont jamais bloquées.
+### Stades du personnage (réglage du propriétaire, 02/01/2027, en ligne au build 209)
+| Stade | Fin janvier → juillet 2027 (en ligne) | Année entière (proposé, à décider avant la rentrée 2027) |
+|---|---|---|
+| 2 | 2 chapitres validés + 2 problèmes | 3 chapitres + 3 problèmes |
+| 3 | 5 chapitres, dont 1 maîtrisé + 5 problèmes | 7 chapitres, dont 2 maîtrisés + 8 problèmes |
+| 4 | 9 chapitres, dont 4 maîtrisés + 10 problèmes, dont 4 ⭐ | 11 chapitres, dont 6 maîtrisés + 14 problèmes, dont 6 ⭐ |
+
+Les problèmes des deux personnages et de toutes les classes comptent. Deux nouveaux au plus comptent par semaine (du lundi au dimanche) ; les autres restent à refaire une autre semaine (🔁). Essais illimités, autres nombres, aide permise. Un stade atteint n'est jamais perdu ; les leçons ne sont jamais bloquées.
+
+## 6e, deuxième série — six mini-problèmes, PROPOSITION du 02/01/2027, à valider avant de coder
+Même écran et mêmes règles. Avec eux, un élève de 6e a 12 problèmes à son niveau (il en faut 10 pour le dernier stade). L'écran « Les aventures » aura alors 12 lignes par personnage : ajouter un choix de classe (6e, 5e, 4e), ouvert sur la classe de l'élève.
+
+| Problème | Leçon | Énoncé (exemple) | Réponse | Autre tirage | Idée cachée |
+|---|---|---|---|---|---|
+| P7. Les lampes (Poerava) | dv5 | Il faut au moins 20 lampes rouges pour surveiller les nids la nuit. Le magasin vend des lots de 4 lampes à 11 € et des lots de 6 lampes à 15 €. Que doit acheter Poerava pour payer le moins possible ? (que des lots de 4, que des lots de 6, un mélange) | un mélange : 2 lots de 4 et 2 lots de 6, 52 € (contre 55 et 60) | 18 lampes, lots de 4 à 12 € : que des lots de 6, 45 € | le lot le moins cher par lampe ne donne pas toujours le total le moins cher |
+| P8. Deux fois plus grand (Poerava) | av5 | Poerava couvre de sable un enclos carré de 3 m de côté : il faut 6 sacs. Elle prépare un enclos carré de 6 m de côté, avec la même épaisseur de sable. Elle a 12 sacs. Est-ce assez ? | non : il faut 24 sacs | côté 2 m et 5 sacs, puis côté 4 m, avec 22 sacs : oui, il en faut 20 | côté deux fois plus grand, surface quatre fois plus grande |
+| P9. La tortue reprend des forces (Poerava) | f4, f6 | Une tortue pesait 64 kg. Malade, elle a perdu un quart de son poids. Soignée, elle a repris un quart de ce qu'elle pesait alors. Poerava la relâche si elle pèse au moins 62 kg. Peut-elle la relâcher ? | non : 48 kg, puis 60 kg | 80 kg, perd un quart, reprend un tiers, au moins 78 kg : oui, 80 kg | un quart de quoi ? La même fraction ne donne pas la même masse |
+| T7. Quel phare ? (Teva) | dv4, dv5 | La nuit, chaque phare a son rythme. Nord : un éclat toutes les 8 s. Est : toutes les 10 s. Sud : toutes les 12 s. Teva lance son chronomètre au premier éclat. Le cinquième arrive à 40 s. Quel phare voit-il ? | le phare Est : 4 intervalles de 10 s | quatrième éclat à 24 s (6 s, 8 s, 12 s) : 8 s | 5 éclats, mais 4 intervalles ; les marins reconnaissent vraiment un phare ainsi |
+| T8. Deux routes (Teva) | p4, p5 | Pour aller au village, Teva peut passer par le lagon : 12 km, mais il évite les coraux et fait 4 km en une heure. Il peut aussi passer par le large : 15 km, et il fait 6 km en une heure. Par où arrive-t-il le plus tôt ? | par le large : 150 min, contre 180 | lagon 10 km à 5 km par heure, large 18 km à 8 km par heure : le lagon, 120 min contre 135 | le chemin le plus court n'est pas toujours le plus rapide |
+| T9. Les voiles (Teva) | av5 | Teva a une toile rectangulaire de 6 m sur 4 m. Il y découpe des voiles en forme de triangle rectangle : les deux côtés de l'angle droit mesurent 3 m et 4 m. Il lui faut 4 voiles. A-t-il assez de toile ? | oui : 4 voiles exactement | toile de 8 m sur 3 m, 5 voiles de 4 m sur 3 m : non, 4 seulement | deux triangles rectangles identiques forment un rectangle |
