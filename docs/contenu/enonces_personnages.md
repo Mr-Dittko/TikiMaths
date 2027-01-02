@@ -49,7 +49,7 @@ Les nombres ci-dessous sont des exemples : l'application les tire au hasard, com
 **Personnages** : les deux vivent les mêmes aventures ; tous les élèves voient donc les six problèmes.
 **Plus tard, à voir** : à quelle distance voit-on apparaître une île à l'horizon ? (3e, calculatrice).
 
-## 6e et 5e — mini-problèmes, PROPOSITION du 02/01/2027, à valider avant de coder
+## 6e et 5e — mini-problèmes, validés par le propriétaire le 02/01/2027, en ligne au build 208
 
 Mêmes règles et même écran qu'en Pythagore (une décision, le nombre qui la justifie, trois coups de pouce). Trois problèmes par personnage et par classe. Chaque exemple est suivi d'un deuxième tirage où la décision change.
 
@@ -58,7 +58,7 @@ Mêmes règles et même écran qu'en Pythagore (une décision, le nombre qui la 
 |---|---|---|---|---|---|
 | P1. L'enclos (Poerava) | av2, av5 | Poerava a 24 m de filet pour entourer des nids de tortues. Trois enclos sont possibles : 10 m sur 2 m, 8 m sur 4 m ou 6 m sur 6 m. Lequel protège la plus grande surface ? | 6 m sur 6 m ; 36 m² (contre 20 et 32) | 26 m de filet, 9 sur 4 ou 7 sur 6 : 42 m² | même périmètre, aires différentes ; le plus « carré » gagne |
 | P2. Quelle plage d'abord ? (Poerava) | p4 | Deux plages ont la même largeur. Sur la première, longue de 200 m, il y a 60 déchets. Sur la deuxième, longue de 100 m, il y en a 45. Poerava nettoie d'abord la plus sale. Laquelle ? | la deuxième : 45 pour 100 m, contre 30 | 90 déchets sur 150 m et 80 sur 200 m : la première, 60 contre 40 | on compare à longueur égale, pas les totaux |
-| P3. Le seau d'eau (Poerava) | sy3, sy5 | Une tortue échouée a besoin d'eau. Poerava part du camp, remplit son seau au bord de l'eau, puis rejoint la tortue. Où doit-elle toucher l'eau pour marcher le moins possible ? (quadrillage : camp à 2 carreaux du bord, tortue à 4 carreaux, 12 carreaux entre les deux le long du bord) | à 4 carreaux du camp, le long du bord | 3 carreaux et 6 carreaux : 4 ; 3 et 3 : 6 | le symétrique du camp transforme le détour en ligne droite |
+| P3. Le seau d'eau (Poerava) | sy3, sy5 | Une tortue échouée a besoin d'eau. Poerava part du camp, remplit son seau au bord de l'eau, puis rejoint la tortue. Où doit-elle toucher l'eau pour marcher le moins possible ? (quadrillage : camp à 2 carreaux du bord, tortue à 4 carreaux, 12 carreaux entre les deux le long du bord) | trois points P, Q, R sont proposés au bord ; le bon est à 4 carreaux de H, le point du bord en face du camp : 40 m | 3 carreaux et 1 carreau : 9 carreaux, 90 m | le symétrique du camp transforme le détour en ligne droite |
 | T1. Les traversées (Teva) | dv5 | Une pirogue a 6 places, dont une pour Teva qui la conduit. 23 personnes attendent. Une traversée dure 10 min, aller comme retour. La marée bloque le passage dans 80 min. Tout le monde peut-il passer ? | non : 5 allers et 4 retours, 90 min | 18 personnes : 4 allers et 3 retours, 70 min, oui | Teva occupe une place ; le dernier retour ne compte pas |
 | T2. L'eau à bord (Teva) | p4 | Quatre personnes partent pour 4 jours. Chacune boit 3 L par jour. Teva prévoit toujours 2 jours de réserve. Il a 60 L d'eau. Est-ce assez ? | non : il faut 72 L | 3 personnes : 54 L, oui | la marge de sécurité |
 | T3. La passe (Teva) | p6 | Sur la carte, la passe est à 7 cm. 1 cm représente 2 km. La pirogue parcourt 1 km en 6 min. La passe devient dangereuse dans 90 min. Teva arrive-t-il à temps ? | oui : 14 km, 84 min | 9 cm : 18 km, 108 min, non | de la carte à la durée |
@@ -73,5 +73,6 @@ Mêmes règles et même écran qu'en Pythagore (une décision, le nombre qui la 
 | T5. Le mât (Teva) | dv12 | Il faut deux équipages ensemble pour changer le mât. L'un passe tous les 6 jours, l'autre tous les 8 jours. Ils sont là aujourd'hui, mais la pièce arrive demain. Le mât tiendra encore 20 jours. Est-ce suffisant ? | non : ils se retrouvent dans 24 jours | 30 jours : oui | plus petit multiple commun |
 | T6. Le rocher sous l'eau (Teva) | r7, r10 | Les hauteurs se lisent par rapport au zéro de la carte. Le haut d'un rocher est à −1,1 m et la mer à −0,3 m. La pirogue a besoin de 0,9 m d'eau. Peut-elle passer au-dessus ? | non : −0,3 − (−1,1) = 0,8 m | mer à +0,2 m : 1,3 m, oui | la distance entre deux niveaux est une différence |
 
-### Épreuves du personnage (principe accepté le 02/01/2027, réglage à valider)
+### Épreuves du personnage (principe accepté le 02/01/2027, réglage à refaire)
+**Le propriétaire veut plus de problèmes** : au moins 2 pour le stade 2, 4 pour le stade 3, un dernier stade difficile, une progression étalée sur l'année (et, en 2027, à partir de mi ou fin janvier, pendant son absence). L'ancienne proposition ci-dessous ne vaut plus telle quelle. Rien n'est codé : l'app note déjà les réussites (`state.stories`).
 En plus des chapitres validés ou maîtrisés : stade 2 = 1 problème de son personnage réussi, stade 3 = 2 différents, stade 4 = les 3 différents. L'élève choisit parmi ceux de sa classe ou des classes d'avant. Essais illimités, autres nombres, aide permise. Un stade atteint n'est jamais perdu ; les leçons ne sont jamais bloquées.

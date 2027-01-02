@@ -41,7 +41,7 @@ const Review = {
     [...CHAPTERS.eq.evalByGrade[1], ...CHAPTERS.eq.eval, ...CHAPTERS.eq.evalByGrade[3], ...CHAPTERS.eq.evalByGrade[4]].forEach((sp, i) => add('eq', `chap.eval.eq.${i}`, `Équations · Évaluation : modèle E${6 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.pyth.manip.forEach((m, i) => add('pyth', `chap.manip.pyth.${i + 1}`, `Pythagore · Manipulation : ${m.title}`, { text: m.text }));
     [...CHAPTERS.pyth.eval, ...CHAPTERS.pyth.evalByGrade[4]].forEach((sp, i) => add('pyth', `chap.eval.pyth.${i}`, `Pythagore · Évaluation : modèle E${4 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
-    Object.keys(Stories.LESSONS).forEach(k => add('pyth', `chap.story.${k}`, `Pythagore · Mini-problème : ${k}`, { q: () => Chapters.make({ story: k }) }));
+    Object.entries(Stories.INFO).forEach(([k, s]) => add(s.ch === 'pct' ? 'chap' : s.ch, `chap.story.${k}`, `${SKILLS[CHAPTERS[s.ch].skill].skill} · Mini-problème : ${k}`, { q: () => Chapters.make({ story: k }) }));
     [...CHAPTERS.thales.eval, ...CHAPTERS.thales.evalByGrade[4]].forEach((sp, i) => add('thales', `chap.eval.thal.${i}`, `Thalès · Évaluation : modèle E${4 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     [...CHAPTERS.puis.eval, ...CHAPTERS.puis.evalByGrade[4]].forEach((sp, i) => add('puis', `chap.eval.puis.${i}`, `Puissances · Évaluation : modèle E${4 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.puis.manip.forEach((m, i) => add('puis', `chap.manip.puis.${i + 1}`, `Puissances · Manipulation : ${m.title}`, { text: m.text }));

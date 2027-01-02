@@ -1,9 +1,11 @@
 /* ===== 8 · UI MINI-PROBLÈMES (Stories) : dessins, recherche, trois coups de pouce, correction. Appelé par l'écran de série. ===== */
 // Dessin dans un cadre 320 × H, sur un fond clair fixe (comme une image) : textes toujours foncés
+UI.storyScenes = {};   // autres dessins : js/8-ui-stories2.js
 UI.storyHtml = function (c) {
   const n = v => Stories._n(v), T = (x, y, s, k = '') => `<text class="${k}" x="${x}" y="${y}" text-anchor="middle">${s}</text>`, E = (x, y, s, z = 24) => `<text x="${x}" y="${y}" font-size="${z}" style="font-size:${z}px" text-anchor="middle">${s}</text>`, L = (k, ...p) => `<polyline class="${k}" points="${p.map(q => q.join()).join(' ')}"/>`, fit = (a, b, W, H) => Math.min(W / a, H / b);
   const corner = (x, y, dx, dy) => L('stang', [x + 10 * dx, y], [x + 10 * dx, y + 10 * dy], [x, y + 10 * dy]), box = k => `<rect class="${k}" x="0" y="0" width="320" height="150"/>`; let o = '';
-  if (c.k === 'lagon') {
+  if (UI.storyScenes[c.k]) o = UI.storyScenes[c.k](c, { n, T, E, L, box, corner });
+  else if (c.k === 'lagon') {
     const s = fit(c.a, c.b, 220, 92), w = c.a * s, h = c.b * s, x = 150 - w / 2, y = 66 - h / 2, X = x + w, Y = y + h, k = Math.max(3, Math.round(h / 24)); o = box('stland') + `<rect class="stsea" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
     for (let i = 0; i <= 10; i++) o += [[x + w * i / 10, y], [x + w * i / 10, Y]].map(p => `<circle class="stbuoy" cx="${p[0]}" cy="${p[1]}" r="3"/>`).join(''); for (let i = 1; i < k; i++) o += [x, X].map(q => `<circle class="stbuoy" cx="${q}" cy="${y + h * i / k}" r="3"/>`).join('');
     if (c.tri) o += L('stleg', [x, Y], [X, Y], [X, y]) + L('sthyp', [x, Y], [X, y]) + corner(X, Y, -1, -1) + T(x + w / 2 - 12, y + h / 2 - 8, '?', 'stq');
@@ -33,15 +35,16 @@ UI.storyHtml = function (c) {
 UI.storyQuestion = function (q, after) {
   const h = UI.h, S = Session, s = q.story, C = CONFIG.STORY, top = () => h('header', { class: 'top' },
     h('button', { class: 'icon-btn', 'aria-label': 'Quitter la série', text: '✕', onclick: () => { if (confirm('Quitter la série ? Tes réponses déjà données restent enregistrées.')) { if (UI.serieBack) UI.serieBack(); else UI.go('home'); } } }),
-    h('p', { class: 'count', text: `${S.index()} / ${S.total}` + (q.les ? ` · ${CHAPTERS[q.les.split(':')[0]].title}` : '') }));
+    h('p', { class: 'count', text: S.mode === 'story' ? 'Les aventures' : `${S.index()} / ${S.total}` + (q.les ? ` · ${CHAPTERS[q.les.split(':')[0]].title}` : '') }));
   let i = 0, given = [], tries = 0, hint = 0, step = 0, wrong = 0, text = '', note = '', fold = null;
-  const fig = tri => UI.figure({ m: 'draw', story: { ...s.scene, ...(tri ? { tri: 1 } : {}) } }), title = () => h('h1', { class: 'sttitle', text: `🧭 ${s.title}` });
+  const fig = (tri, end) => UI.figure({ m: 'draw', story: { ...s.scene, ...(tri ? { tri: 1 } : {}), ...(end ? { end: 1 } : {}) } }), title = () => h('h1', { class: 'sttitle', text: `🧭 ${s.title}` });
   const done = ok => {
-    const r = S.answerTyped(Stories.said(s, given), ok), out = () => { S.next(); UI.go(S.current() ? 'session' : after); }, img = fig(true), story = h('p', { class: 'ststory', html: s.text });
+    if (ok) Adventures.win(s.k, !hint && !tries);
+    const r = S.answerTyped(Stories.said(s, given), ok), out = () => { S.next(); UI.go(S.current() ? 'session' : after); }, img = fig(true, true), story = h('p', { class: 'ststory', html: s.text });
     UI.show(h('div', { class: 'lp story' }, top(), title(), story, img,
       h('div', { class: 'feedback', 'aria-live': 'polite' }, h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? `✅ Bravo !${hint || tries ? ' Réussi avec un coup de pouce.' : ''}` : '❌ Pas tout à fait' }),
         ok ? null : h('p', { text: `Bonne réponse : ${r.correct}` }), h('div', { class: 'explain' }, s.sol.map(t => h('p', { html: t }))), h('p', { class: 'pbhint', text: `🧠 ${s.idea}` }),
-        ok ? null : UI.reviseBtn(q.ref, out), h('button', { class: 'btn big', text: r.last ? (after === 'summary' ? 'Voir le bilan' : 'Continuer') : 'Suivant', onclick: out }))));
+        ok ? null : UI.reviseBtn(q.ref, out), S.mode === 'story' ? h('button', { class: 'btn alt', text: ok ? '🔁 Avec d’autres nombres' : '🔁 Réessayer avec d’autres nombres', onclick: () => { S.next(); UI.playStory(s.k); } }) : null, h('button', { class: 'btn big', text: r.last ? (after === 'summary' ? 'Voir le bilan' : after === 'adventures' ? 'Retour aux aventures' : 'Continuer') : 'Suivant', onclick: out }))));
     UI.tighten(); UI.squeeze([story]); if (!UI.fits()) img.className += ' wfig'; UI.squeeze([img]);
   };
   const next = v => {   // réponse à l'une des deux questions ; on ne corrige qu'à la fin
@@ -55,7 +58,7 @@ UI.storyQuestion = function (q, after) {
     const tell = t => { note = t; msg.textContent = t; msg.hidden = !t; settle(); };
     const found = s.steps.slice(0, step).map(x => `${x[1].replace(/ /g, '\u00a0')}\u00a0: ${x[3] ? Stories.u(x[2], x[3]) : Stories._n(x[2])}`), hintEl = !hint ? null : h('p', { class: 'pbhint', role: 'status', text: hint === 3 && found.length ? `✓ ${found.join(' · ')}` : `💡 ${s.hint}` });
     let zone;
-    if (cur.c) zone = h('div', { class: 'choices short', role: 'group' }, cur.c.map((t, k) => h('button', { class: 'choice', text: t, onclick: () => next(k) })));
+    if (cur.c) zone = h('div', { class: 'choices short' + (cur.c.length === 3 && cur.c[0].length === 1 ? ' trio' : ''), role: 'group' }, cur.c.map((t, k) => h('button', { class: 'choice', text: t, onclick: () => next(k) })));
     else {
       const box = h('p', { class: 'wbox', role: 'status', 'aria-label': 'Ta réponse' }), paint = () => { box.textContent = text || '…'; }, press = k => { text = k === '⌫' ? text.slice(0, -1) : text.length < C.DIGITS ? text + k : text; if (note) tell(''); paint(); };
       const ok = () => {

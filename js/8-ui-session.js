@@ -1,7 +1,7 @@
 /* ===== 8 · UI SESSION : question + correction ===== */
 UI.screens.session = function () {
   const h = UI.h, S = Session, q = S.current();
-  const after = S.mode === 'daily' ? 'daily' : S.mode === 'homework' ? 'homework' : 'summary';
+  const after = S.mode === 'daily' ? 'daily' : S.mode === 'homework' ? 'homework' : S.mode === 'story' ? 'adventures' : 'summary';
   if (!q) { UI.go(after); return; }
   UI.rv && UI.rv('sq.' + Review.hash(q.key || q.prompt), `Question de série (${q.cat || ''})`, `${Review.plain(q.prompt)} → bonne réponse : ${q.choices[q.answerIndex]}. ${Review.plain(q.explain)}`);
   if (q.story) return UI.storyQuestion(q, after);

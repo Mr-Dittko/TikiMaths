@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Les aventures (build 208)** : douze mini-problèmes de 6e et de 5e (`js/2-stories2.js`, `js/2-stories3.js`, dessins dans `js/8-ui-stories2.js`), dix-huit en tout. Écran « 🧭 Les aventures » (`js/8-ui-adventures.js`), ouvert depuis « Réviser » et depuis les stades du personnage : un onglet par personnage, classe et titre sans le nom du chapitre, ✅ réussi, ⭐ sans aide du premier coup. Moteur `js/5-engine-adventures.js`, `state.stories` (sauvegarde v25), gardé par le code de reprise (`Recovery.STORIES` : ajouter seulement à la fin). Une réussite dans une série compte aussi. Les conditions des stades n'ont pas changé.
+
 **Mini-problèmes de Poerava et Teva (build 207)** : six petits problèmes de recherche en Pythagore (raccourci, sauvetage, balise, avant la nuit, mouillage, abri d'équerre), une décision puis le nombre qui la justifie, trois coups de pouce à la demande, un au plus par série. Exemple guidé « Le raccourci » dans py9. Détail : `docs/contenu/enonces_personnages.md`.
 
 **Scratch et algorithmes, lot 5, chapitre complet (build 206)** : sc25 et sc26 (brevet : carrés et triangles ; algorithme à deux chemins), 10 modèles, 6 pages d'atelier, évaluation de 3e complète, fiche mémo de 3e terminée, liens « Pour t'aider » depuis an24, dv10, pb16, sy21 et sy22 (`SEE_ALSO`), dernière relecture des 26 leçons. Détail : `docs/contenu/scratch_algorithmes_lot5.md`.

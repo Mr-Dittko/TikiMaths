@@ -143,7 +143,7 @@ const Chapters = {
   // Leçon à revoir pour une question (d'après sa description `ref`) : { id: chapitre, L: leçon } ou null
   lessonOf(ref) {
     const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', pyth: 'pyth', thal: 'thales', puis: 'puis', trig: 'trig', fonc: 'fonc', stat: 'stat', proba: 'proba', aire: 'aire', div: 'div', ang: 'ang', sym: 'sym', algo: 'algo', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
-    if (ref && ref.story) return { id: Stories.CHAPTER, L: CHAPTERS[Stories.CHAPTER].course.find(x => x.id === Stories.LESSONS[ref.story][0]) };
+    if (ref && ref.story) { const s = Stories.INFO[ref.story]; return s ? { id: s.ch, L: CHAPTERS[s.ch].course.find(x => x.id === s.les[0]) } : null; }
     const key = keys(ref)[0];
     if (!key) return null;
     const id = KIT[key.split(':')[0]], c = CHAPTERS[id], fixed = c.revise && c.revise[key];

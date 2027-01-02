@@ -14,6 +14,8 @@ const Recovery = {
   MIN_CHARS: 16,    // un code de reprise est toujours plus long qu'un code de la classe (12)
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
+  // Mini-problèmes réussis (build 208), écrits tout à la fin du code ; absents des codes plus anciens. Liste qui ne fait que grossir, à la fin
+  STORIES: ['raccourci', 'sauvetage', 'balise', 'nuit', 'mouillage', 'abri', 'enclos', 'plages', 'seau', 'traversees', 'eau', 'passe', 'compter', 'bassin', 'recepteurs', 'courant', 'mat', 'rocher'],
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
   CH: { pct: {
     course: ['l1', 'l2', 'l3', 'l9', 'l7', 'l4', 'l5', 'l10', 'l11', 'l12', 'l8', 'l6', 'l13', '', '', ''],   // 16 cases : leçons terminées
@@ -119,7 +121,7 @@ const Recovery = {
   // État → valeurs des champs
   extract(st) {
     const d = { grade: (st.settings.grade || 1) - 1, asked: st.settings.asked ? 1 : 0, hero: CONFIG.HERO_IDS.indexOf(st.hero.id) + 1, heroAsked: st.hero.asked ? 1 : 0, floor: st.hero.floor > 2 ? st.hero.floor + 3 : 5, streak: st.days.streak, best: st.days.best,
-      pics: this._flags(this.PICS, k => st.collection.got[k]), methods: 0 };
+      pics: this._flags(this.PICS, k => st.collection.got[k]), methods: 0, stories: this._flags(this.STORIES, k => (st.stories || {})[k]) };
     for (const [id, L] of Object.entries(this.CH)) {
       const r = st.chapters[id] || blankChapter();
       d[id + '.course'] = this._flags(L.course, k => r.course[k]); d[id + '.cahier'] = this._flags(L.cahier, k => r.cahier[k]);
@@ -140,6 +142,7 @@ const Recovery = {
     const on = ids.map(id => (this.LISTS.some(k => d[id + '.' + k].includes(1)) || d[id + '.pass'] || d[id + '.eval'] ? 1 : 0)); this._putList(body, on);
     ids.forEach((id, i) => { if (!on[i]) return; for (const k of this.LISTS) this._putList(body, d[id + '.' + k]); put(d[id + '.pass'], 2); put(d[id + '.eval'] ? 1 : 0, 1); if (d[id + '.eval']) put(d[id + '.eval'], 7); });
     put(d.floor || 5, 3);   // stade déjà acquis : 5 aucun, 6 le 3e, 7 le 4e. Avant le build 200 : 1 à 4. Avant le build 193 : 0
+    if (d.stories.includes(1)) this._putList(body, d.stories);
     while ((19 + body.length) % 5 || 19 + body.length < 5 * this.MIN_CHARS) body.push(0);
     const bits = []; this._put(bits, 0, 4); this._put(bits, this._crc(body) ^ this.KEY, 15); bits.push(...body);
     let s = '';
@@ -158,7 +161,8 @@ const Recovery = {
       for (const k of this.LISTS) if (!(d[id + '.' + k] = this._getList(body, p, this.CH[id][k]))) return null;
       d[id + '.pass'] = get(2); d[id + '.eval'] = get(1) ? get(7) : 0; }
     if (p.i > body.length) return null;
-    d.floor = get(3); return d;
+    d.floor = get(3); if (!(d.stories = this._getList(body, p, this.STORIES))) return null;
+    return d;
   },
   // Saisie tolérante : majuscules, tirets et espaces ignorés, O→0, I/L→1, U→V. null si ce n'est pas un code court.
   normalize(text) {
@@ -196,6 +200,7 @@ const Recovery = {
       if (d[id + '.eval']) r.evals = [{ t: now, kind: 'full', ok: d[id + '.eval'], total: 100, sec: 0, passed: d[id + '.eval'] >= CONFIG.EVAL_PASS_PCT, items: [{ p: 'Note restaurée depuis ton code', g: '—', c: '—', e: '', ok: true, ref: null }] }];
     }
     this.METHOD_IDS.forEach((m, i) => { if (!m) return; const v = (d.methods >> (3 * (4 - i))) & 7; s.methods[m].lesson = !!(v & 1); s.methods[m].workshop = !!(v & 2); s.methods[m].gold = !!(v & 4); });
+    s.stories = Object.fromEntries(Object.keys(this._unflags(this.STORIES, d.stories || [])).map(k => [k, 1]));
     for (const [m, x] of Object.entries(CONFIG.METHODS.EXTRA)) if (s.chapters[m] && s.chapters[m].course[x.lid]) s.methods[m].exp = true;   // 4e étoile : retrouvée d'après la leçon terminée
     return Storage.migrate(s);
   },
