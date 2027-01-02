@@ -1,4 +1,6 @@
-# Énoncés selon le personnage — PROPOSITION, à valider avant de coder (01/01/2027)
+# Énoncés selon le personnage — validés le 02/01/2027, intégrés au build 201
+
+Prénoms fixes choisis par le propriétaire : **Poerava** et **Teva** (à faire confirmer, comme les motifs, par une personne qui connaît la culture polynésienne). Les textes exacts, avec les prénoms, sont dans `js/2-hero-decor.js`.
 
 Règles acceptées par le propriétaire (01/01/2027) : seul le décor change, jamais le calcul ni la difficulté ; environ un exercice sur trois ; jamais en évaluation ni au brevet. On commence par Pourcentages et Proportionnalité.
 Les nombres ci-dessous sont des exemples : l'application les tire au hasard, comme aujourd'hui.

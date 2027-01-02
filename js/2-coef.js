@@ -37,8 +37,8 @@ const CoefKit = {
     { u: 'habitants', int: true, now: b => `Un village compte ${b} habitants. Sa population`, end: 'Quelle est la nouvelle population ?', was: 'Quelle était la population de départ ?', then: v => `un village compte ${v} habitants`, from: (d, a) => `La population d’un village passe de ${d} à ${a} habitants` }
   ],
   // Tire un contexte, un pourcentage et une valeur de départ dont la valeur d'arrivée est simple (entière pour des habitants)
-  _change(ts, sg) {
-    const X = this._pick(this.CTX), bs = X.int ? [200, 400, 600, 800, 1200, 1500] : [40, 50, 60, 80, 120, 150, 160, 200, 240, 250];
+  _change(ts, sg, D) {
+    const X = D ? D.change : this._pick(this.CTX), bs = X.int ? [200, 400, 600, 800, 1200, 1500] : [40, 50, 60, 80, 120, 150, 160, 200, 240, 250];
     for (let k = 0; k < 200; k++) { const t = this._pick(ts), b = this._pick(bs), a = Math.round(b * (100 + sg * t)) / 100; if (X.int ? Number.isInteger(a) : Number.isInteger(Math.round(a * 1e6) / 1e5)) return { X, t, b, a, c: Math.round((100 + sg * t) * 10) / 1000 }; }
     const b = X.int ? 400 : 40; return { X, t: 20, b, a: b * (100 + sg * 20) / 100, c: 1 + sg * 0.2 };
   },
@@ -74,7 +74,7 @@ const CoefKit = {
   // errs = résultats de vraies erreurs d'élève ; near = écart des valeurs voisines qui complètent les 4 choix ; o = { exam } pour les énoncés de brevet
   question(kind, o) {
     const f = this.f.bind(this), P = a => this._pick(a), r2 = x => Math.round(x * 100) / 100;
-    let prompt, val, explain, unit = '', errs, near, max, subs, long, calc;
+    let prompt, val, explain, unit = '', errs, near, max, subs, long, calc; const D = o && o.who ? HeroDecor.coef[o.who] : null;   // décor du personnage
     if (kind === 'cent') {   // 6e, sens de « pour cent » : 12 g pour 100 g, donc 24 g pour 200 g (exemple Éduscol)
       const [w, ps] = P([['de chocolat noir contiennent % de cacao', [70, 72, 74, 76, 82]], ['de fromage contiennent % de matière grasse', [22, 24, 26, 28, 32]], ['de compote contiennent % de sucre', [12, 14, 16, 18]], ['de pain contiennent % de glucides', [48, 52, 54, 56]]]), p = P(ps), n = P([50, 200, 300, 400, 500]);
       const [, x, y] = /^(.*) contiennent % (.*)$/.exec(w), k = n / 100; val = p * k; unit = 'g'; near = Math.max(2, val / 10);
@@ -89,30 +89,30 @@ const CoefKit = {
       subs = [{ t: `Étape 1 : combien vaut 1 % de ${n} ?`, v: u, e: `${n} ÷ 100 = ${u}.`, unit: '' }, { t: `Étape 2 : combien valent ${p} % de ${n} ?`, v: val, e: `${p} × ${u} = ${val}.` }];
       explain = `1 % de ${n}, c’est ${n} ÷ 100 = ${u}. Donc ${p} % de ${n}, c’est ${p} × ${u} = ${val}.`; errs = [p, n - val, p * n / 10, u, p + u, n - p];
     } else if (kind === 'of') {
-      let p, n; do { p = P([15, 12, 35, 8, 45, 15.5, 12.5, 2.5, 7.5]); n = P([40, 80, 120, 200, 400, 60, 160, 240, 300]); } while (!this._clean(p * n / 100));
+      let p, n; do { p = P([15, 12, 35, 8, 45, 15.5, 12.5, 2.5, 7.5]); n = P([40, 80, 120, 200, 400, 60, 160, 240, 300]); } while (!this._clean(p * n / 100) || (D && D.int && !Number.isInteger(p * n / 100)));
       val = r2(p * n / 100); const c = p / 100; near = Math.max(0.5, val / 10);
-      prompt = `Calcule ${f(p)} % de ${n}.`;
+      prompt = D ? D.of[0].replace('%', `${f(p)} %`).replace('#', n) : `Calcule ${f(p)} % de ${n}.`; if (D) unit = D.of[1];
       explain = `On multiplie ${n} par ${f(p)}/100 : ${f(c)} × ${n} = ${f(val)}.`; errs = [val * 10, val / 10, n - val, p, n - p];
     } else if (kind === 'up' || kind === 'down') {
-      const up = kind === 'up', sg = up ? 1 : -1, { X, t, b, a, c } = this._change(up ? [15, 12, 8, 30, 15.5, 7, 4.5, 35] : [15, 12, 8, 30, 35, 45, 7, 5], sg); val = a; unit = X.u; near = Math.max(1, Math.round(b * 0.05));
+      const up = kind === 'up', sg = up ? 1 : -1, { X, t, b, a, c } = this._change(up ? [15, 12, 8, 30, 15.5, 7, 4.5, 35] : [15, 12, 8, 30, 35, 45, 7, 5], sg, D); val = a; unit = X.u; near = Math.max(1, Math.round(b * 0.05));
       prompt = `${X.now(b)} ${up ? 'augmente' : 'baisse'} de ${f(t)} %. ${X.end}`;
       subs = [{ t: `Étape 1 : ${up ? 'augmenter' : 'réduire'} de ${f(t)} %, c’est multiplier par combien ?`, v: c, e: `1 ${up ? '+' : '−'} ${f(t)}/100 = ${f(c)}.`, unit: '' },
         { t: `Étape 2 : ${X.end[0].toLowerCase() + X.end.slice(1)}`, v: val, e: `${b} × ${f(c)} = ${f(val)} ${X.u}.` }];
       explain = `Coefficient : 1 ${up ? '+' : '−'} ${f(t)}/100 = ${f(c)}. Nouvelle valeur : ${b} × ${f(c)} = ${f(val)} ${X.u}.`; errs = [r2(b * t / 100), b + sg * t, r2(b * (1 - sg * t / 100)), b + sg * t / 10].filter(x => !X.int || Number.isInteger(x));
     } else if (kind === 'back' || kind === 'backdown') {   // retrouver la valeur de départ après une hausse, ou après une baisse
-      const up = kind === 'back', sg = up ? 1 : -1, { X, t, b, a, c } = this._change(up ? [10, 20, 25, 15, 5, 50, 30] : [10, 20, 25, 15, 5, 40, 30], sg); val = b; unit = X.u; near = Math.max(5, Math.round(b * 0.05 / 5) * 5);
+      const up = kind === 'back', sg = up ? 1 : -1, { X, t, b, a, c } = this._change(up ? [10, 20, 25, 15, 5, 50, 30] : [10, 20, 25, 15, 5, 40, 30], sg, D); val = b; unit = X.u; near = Math.max(5, Math.round(b * 0.05 / 5) * 5);
       prompt = `Après une ${up ? 'augmentation' : 'baisse'} de ${t} %, ${X.then(f(a))}. ${X.was}`;
       subs = [{ t: `Étape 1 : une ${up ? 'hausse' : 'baisse'} de ${t} %, c’est multiplier par combien ?`, v: c, e: `1 ${up ? '+' : '−'} ${t}/100 = ${f(c)}.`, unit: '' },
         { t: `Étape 2 : ${X.was[0].toLowerCase() + X.was.slice(1)}`, v: b, e: `${f(a)} ÷ ${f(c)} = ${b} ${X.u}. On divise par le coefficient.` }];
       explain = `Coefficient : 1 ${up ? '+' : '−'} ${t}/100 = ${f(c)}. La valeur de départ, multipliée par ${f(c)}, donne ${f(a)}. On divise : ${f(a)} ÷ ${f(c)} = ${b} ${X.u}. On vérifie : ${b} × ${f(c)} = ${f(a)}.`; errs = [r2(a * (1 - sg * t / 100)), r2(a * c), a - sg * t].map(x => X.int ? Math.round(x) : x);
     } else if (kind === 'prop') {
-      const [txt, ns] = P([['Dans une classe de # élèves, @ sont demi-pensionnaires. Quel pourcentage de la classe cela représente-t-il ?', [20, 25, 30]], ['Sur # questions, Léa en réussit @. Quel est son pourcentage de réussite ?', [10, 20, 25, 40, 50]], ['Dans un sac de # billes, @ sont rouges. Quel est le pourcentage de billes rouges ?', [20, 25, 40, 50, 60, 80]], ['Sur # arbres d’un verger, @ sont des manguiers. Quel est le pourcentage de manguiers ?', [40, 50, 60, 80, 200, 300]]]);
+      const [txt, ns] = D ? D.prop : P([['Dans une classe de # élèves, @ sont demi-pensionnaires. Quel pourcentage de la classe cela représente-t-il ?', [20, 25, 30]], ['Sur # questions, Léa en réussit @. Quel est son pourcentage de réussite ?', [10, 20, 25, 40, 50]], ['Dans un sac de # billes, @ sont rouges. Quel est le pourcentage de billes rouges ?', [20, 25, 40, 50, 60, 80]], ['Sur # arbres d’un verger, @ sont des manguiers. Quel est le pourcentage de manguiers ?', [40, 50, 60, 80, 200, 300]]]);
       let pct, tout, part; do { pct = P([5, 10, 15, 20, 30, 35, 40, 45, 60, 70, 75, 80, 85]); tout = P(ns); part = pct * tout / 100; } while (!Number.isInteger(part) || part < 2);
       unit = '%'; val = pct; near = 5; max = 100;
       prompt = txt.replace('#', tout).replace('@', part);
       explain = `Proportion : ${part}/${tout}. Fraction égale sur 100 : ${part}/${tout} = ${pct}/100, soit ${pct} %. 💡 Astuce : ${this.tipProp(part, tout, pct)}`; errs = [part, 100 - pct, tout - part, tout].filter(x => x < 100);
     } else if (kind === 'evolup' || kind === 'evoldown') {
-      const up = kind === 'evolup', { X, t, b: d, a } = this._change([10, 20, 25, 50, 5, 15, 30, 40], up ? 1 : -1), dv = r2(Math.abs(a - d)), diff = up ? `${f(a)} − ${d} = ${f(dv)}` : `${d} − ${f(a)} = ${f(dv)}`;
+      const up = kind === 'evolup', { X, t, b: d, a } = this._change([10, 20, 25, 50, 5, 15, 30, 40], up ? 1 : -1, D), dv = r2(Math.abs(a - d)), diff = up ? `${f(a)} − ${d} = ${f(dv)}` : `${d} − ${f(a)} = ${f(dv)}`;
       unit = '%'; val = t; near = 5;
       prompt = `${X.from(d, f(a))}. De quel pourcentage a-t-${/^La|^Une/.test(X.from(1, 1)) ? 'elle' : 'il'} ${up ? 'augmenté' : 'baissé'} ?`;
       subs = [{ t: `Étape 1 : de combien ${X.u === 'habitants' ? 'd’habitants' : `de ${X.u}`.replace('de €', 'd’euros')} est la ${up ? 'hausse' : 'baisse'} ?`, v: dv, e: `${diff}.`, unit: X.u },

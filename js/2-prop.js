@@ -42,10 +42,10 @@ const PropKit = {
     },
 
     // Une fois sur deux, on divise les deux grandeurs au lieu de les multiplier
-    mult() {
-      const A = this._p([3, 4, 5, 6]), P = this._p([7, 8, 9, 11, 12, 14, 15]), K = this._p([2, 3, 4, 5]), up = this._p([true, false]);
+    mult(o) {
+      const D = this._decor(o), boat = o.who === 'b', A = this._p(boat ? [3, 4] : [3, 4, 5, 6]), P = this._p(boat ? [11, 13, 14, 15] : [7, 8, 9, 11, 12, 14, 15]), K = this._p([2, 3, 4, 5]), up = this._p([true, false]);
       const [a, p, b, val] = up ? [A, P, K * A, P * K] : [K * A, P * K, A, P], op = up ? '×' : '÷', verb = up ? 'multiplie' : 'divise';
-      const c = this._p([
+      const c = D ? D.mult(a, p, b) : this._p([
         { unit: '€', prompt: `${a} kg de pommes coûtent ${p} €. Combien coûtent ${b} kg de ces mêmes pommes ?` },
         { unit: 'pièces', prompt: `Une machine fabrique ${p} pièces en ${a} minutes, à rythme constant. Combien de pièces fabrique-t-elle en ${b} minutes ?` },
         { unit: 'L', prompt: `Un robinet verse ${p} L d’eau en ${a} minutes, à débit constant. Combien verse-t-il en ${b} minutes ?` }]);
@@ -59,11 +59,12 @@ const PropKit = {
     },
 
     // Une fois sur deux, on soustrait les deux colonnes au lieu de les additionner
-    add() {
+    add(o) {
+      const D = this._decor(o);
       const [A, B] = this._mix(this._p(this.COUPLES_ADD)), kind = this._p(['tomates', 'crepes', 'robot']), plus = this._p([true, false]);
       const u = this._p(kind === 'crepes' ? [20, 25, 30] : [2, 3, 4, 5]), S = A + B;
       const [a, b, c0] = plus ? [Math.min(A, B), Math.max(A, B), S] : [A, S, B], P1 = u * a, P2 = u * b, val = u * c0, op = plus ? '+' : '−';
-      const c = {
+      const c = D ? D.add(a, P1, b, P2, c0) : {
         tomates: { unit: '€', prompt: `Chez le primeur, ${a} kg de tomates coûtent ${P1} € et ${b} kg coûtent ${P2} €. Combien coûtent ${c0} kg de ces tomates ?` },
         crepes: { unit: 'g', prompt: `Une recette utilise ${P1} g de farine pour ${a} crêpes et ${P2} g pour ${b} crêpes. Quelle masse de farine faut-il pour ${c0} crêpes ?` },
         robot: { unit: 'pièces', prompt: `Un robot assemble ${P1} pièces en ${a} minutes et ${P2} pièces en ${b} minutes, à rythme constant. Combien de pièces assemble-t-il en ${c0} minutes ?` }
@@ -79,9 +80,10 @@ const PropKit = {
       };
     },
 
-    unit() {
+    unit(o) {
+      const D = this._decor(o);
       const [A, B] = this._p(this.COUPLES_UNIT), u = this._p([2, 3, 4, 5, 6]), P = u * A;
-      const c = this._p([
+      const c = D ? D.unit(A, P, B) : this._p([
         { unit: '€', prompt: `${A} carnets identiques coûtent ${P} €. Combien coûtent ${B} carnets ?` },
         { unit: 'km', prompt: `Un cycliste parcourt ${P} km en ${A} tours de circuit. Quelle distance parcourt-il en ${B} tours ?` },
         { unit: 'L', prompt: `${A} bidons identiques contiennent ${P} L de jus. Quelle quantité contiennent ${B} bidons ?` }]);
@@ -94,8 +96,8 @@ const PropKit = {
       };
     },
 
-    table() {
-      const ctx = this._p([
+    table(o) {
+      const D = this._decor(o), ctx = D ? D.table : this._p([
         { labels: ['Cerises (en kg)', 'Prix (en €)'], unit: '€' },
         { labels: ['Durée (en min)', 'Eau versée (en L)'], unit: 'L' },
         { labels: ['Nombre de tours', 'Distance (en km)'], unit: 'km' }]);
@@ -115,14 +117,14 @@ const PropKit = {
         explain = `On passe par 1 unité : ${P} ÷ ${A} = ${u}. Puis on multiplie : ${B} × ${u} = ${val}.`;
       }
       return {
-        prompt: 'Complète la case manquante de ce tableau de proportionnalité.',
+        prompt: ctx.prompt || 'Complète la case manquante de ce tableau de proportionnalité.',
         figure: this._table(ctx.labels, top, bottom),
         ...this._num(val, wrongs, ctx.unit), explain
       };
     },
 
-    scale() {
-      const c = this._p([
+    scale(o) {
+      const D = this._decor(o), c = D ? D.scale : this._p([
         { E: [20, 25, 50], text: L => `Sur ce plan d’un collège, deux bâtiments sont distants de ${L} cm. Quelle est la distance réelle entre eux ?` },
         { E: [100, 200, 250, 500], text: L => `Sur cette carte de randonnée, un sentier mesure ${L} cm. Quelle est sa longueur réelle ?` },
         { E: [2, 5], text: L => `Sur ce plan d’un jardin, une allée mesure ${L} cm. Quelle est sa longueur réelle ?` }]);
@@ -141,6 +143,8 @@ const PropKit = {
   // Espaces insécables : un nombre n'est jamais séparé de son unité, ni un ratio ou un grand nombre coupé en fin de ligne, ni un « ? » seul sur la sienne
   _tie(s) { return s.replace(/(\d) (?=[:\d€]|(?:kg|g|km|cm|m|cL|mL|L|min|h|s)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/ : (?=\d)/g, ' :\u00a0').replace(/\u00a0: (?=\d)/g, '\u00a0:\u00a0').replace(/ \?/g, '\u00a0?'); },
   _nice(v) { return Math.abs(v * 100 - Math.round(v * 100)) < 1e-9; },   // au plus deux décimales
+
+  _decor(o) { return o.who ? HeroDecor.prop[o.who] : null; },   // décor du personnage
 
   // o : options du modèle ({ way } : une seule des questions possibles ; { exam } : énoncé d'un sujet). On retire tant que deux choix sont identiques.
   question(kind, o) {

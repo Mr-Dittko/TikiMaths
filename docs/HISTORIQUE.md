@@ -6,6 +6,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 **Illustrations du personnage B (build 197)** : mêmes étapes que pour A (`outils/detourer.py b …`). C et D restent en brouillons SVG.
 
+**Poerava et Teva, énoncés selon le personnage (build 201)** : prénoms fixes (`CONFIG.HERO_NAMES`). `js/2-hero-decor.js` : décor de 8 modèles de Pourcentages et 5 de Proportionnalité, mêmes calculs ; `Chapters.make(spec, who)`, appelé avec un personnage seulement par `Chapters.series` (`CONFIG.HERO_SHARE` = 1/3). Jamais en évaluation ni au brevet.
+
 **Stades liés à la réussite en évaluation (build 200)** : chapitre « maîtrisé » = validé, avec au moins 90 % à une évaluation complète (`CONFIG.EVAL_TOP_PCT`, `Chapters.mastered`, meilleure note dans `chapters[id].best`, sauvegarde v23). Stade 3 : 4 validés dont 1 maîtrisé ; stade 4 : 9 dont 4 (`CONFIG.HERO_TOP`). Un stade déjà atteint est gardé (`hero.floor`, aussi dans les codes de reprise). Écrans « Évaluation » et « Résultat » resserrés.
 
 **Noms des stades par personnage (build 199)** : `CONFIG.HERO_STAGES` a une liste par personnage ; `Hero.stageName(stade, id)`.

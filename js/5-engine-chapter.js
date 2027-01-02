@@ -92,10 +92,11 @@ const Chapters = {
 
   // Une question à partir d'une description : { mk, op } (Carnet de méthodes), { gen, d } (modèle tiré) ou { g: [diff, index] } (modèle précis)
   // La question garde sa description (`ref`) : elle permet de la « repasser » avec d'autres nombres.
-  make(spec) {
+  // who : personnage dont l'énoncé prend le décor (jamais gardé dans `ref`)
+  make(spec, who) {
     const G = ExerciseGenerators; let q;
     if (spec.rel) { const k = Array.isArray(spec.rel) ? G._pick(spec.rel) : spec.rel; q = RelKit.tied(k, spec.o); q.ref = { rel: k, o: spec.o }; }
-    else if (spec.prop) { const k = Array.isArray(spec.prop) ? G._pick(spec.prop) : spec.prop; q = PropKit.question(k, spec.o); q.ref = spec.o ? { prop: k, o: spec.o } : { prop: k }; }   // une liste : un modèle au hasard
+    else if (spec.prop) { const k = Array.isArray(spec.prop) ? G._pick(spec.prop) : spec.prop; q = PropKit.question(k, HeroDecor.dress('prop', k, spec.o, who)); q.ref = spec.o ? { prop: k, o: spec.o } : { prop: k }; }   // une liste : un modèle au hasard
     else if (spec.lit) { q = LitKit.question(spec.lit, spec.o); q.ref = { lit: spec.lit, o: spec.o }; }
     else if (spec.eq) { const k = Array.isArray(spec.eq) ? G._pick(spec.eq) : spec.eq; q = EqKit.question(k, spec.o); q.ref = spec.o ? { eq: k, o: spec.o } : { eq: k }; }
     else if (spec.pyth) { const k = Array.isArray(spec.pyth) ? G._pick(spec.pyth) : spec.pyth; q = PythKit.question(k, spec.o); q.ref = spec.o ? { pyth: k, o: spec.o } : { pyth: k }; }
@@ -110,7 +111,7 @@ const Chapters = {
     else if (spec.sym) { const k = Array.isArray(spec.sym) ? G._pick(spec.sym) : spec.sym; q = SymKit.question(k, spec.o); q.ref = { sym: k }; }
     else if (spec.div) { const k = Array.isArray(spec.div) ? G._pick(spec.div) : spec.div; q = DivKit.question(k, spec.o); q.ref = { div: k }; }
     else if (spec.frac) { q = FracKit.question(spec.frac, spec.o); q.ref = spec.o ? { frac: spec.frac, o: spec.o } : { frac: spec.frac }; }
-    else if (spec.coef) { const k = Array.isArray(spec.coef) ? G._pick(spec.coef) : spec.coef; q = CoefKit.question(k, spec.o); q.ref = spec.o ? { coef: k, o: spec.o } : { coef: k }; }
+    else if (spec.coef) { const k = Array.isArray(spec.coef) ? G._pick(spec.coef) : spec.coef; q = CoefKit.question(k, HeroDecor.dress('coef', k, spec.o, who)); q.ref = spec.o ? { coef: k, o: spec.o } : { coef: k }; }
     else if (spec.mk) { q = MethodKit.question(spec.mk, spec.op, 'pct'); q.ref = { mk: spec.mk, op: spec.op || null }; }
     else { const m = spec.g || G.pickModel(spec.gen, spec.d); q = G.fromModel(m[0], m[1]); q.ref = { g: m }; }
     return q;
@@ -166,7 +167,7 @@ const Chapters = {
     if (!specs.length) return [];
     const out = [], seen = new Set();
     for (let k = 0, guard = 0; out.length < n && guard < n * 12; k++, guard++) {
-      const q = this.make(specs[k % specs.length]);
+      const q = this.make(specs[k % specs.length], Math.random() < CONFIG.HERO_SHARE ? state.hero.id : '');
       const sig = ExerciseGenerators._sig(q); if (!seen.has(sig)) { seen.add(sig); if (q.answer) q.input = true; out.push(q); }   // série du chapitre : la fraction s’écrit
     }
     return out;

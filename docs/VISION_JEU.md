@@ -3,7 +3,7 @@
 Principe : **la trame récompense la maîtrise, jamais l'activité.** Ce document remplace, pour la partie jeu, la section « Gamification minimale » du brief.
 
 ## Décisions du propriétaire
-- **Personnage de l'élève** : humain, un peu fantastique, inspiré de la mythologie polynésienne. Choisi au premier lancement, affiché sur l'accueil, il **évolue par paliers** quand des chapitres sont validés : stade 2 à 1 chapitre, stade 3 à 4 dont 1 maîtrisé, stade 4 à 9 dont 4 maîtrisés (maîtrisé = au moins 90 % à une évaluation complète ; `CONFIG.HERO_AT` et `HERO_TOP`, 01/01/2027) ; noms par personnage dans `CONFIG.HERO_STAGES`.
+- **Personnage de l'élève** : Poerava ou Teva (prénoms fixes, deux personnages seulement, 02/01/2027 ; énoncés à leur nom dans les séries, jamais en évaluation) ; humain, un peu fantastique, inspiré de la mythologie polynésienne. Choisi au premier lancement, affiché sur l'accueil, il **évolue par paliers** quand des chapitres sont validés : stade 2 à 1 chapitre, stade 3 à 4 dont 1 maîtrisé, stade 4 à 9 dont 4 maîtrisés (maîtrisé = au moins 90 % à une évaluation complète ; `CONFIG.HERO_AT` et `HERO_TOP`, 01/01/2027) ; noms par personnage dans `CONFIG.HERO_STAGES`.
 - **Tiki** reste le **guide** (coups de pouce, corrections, méthodes). Images reprises de ManaLab, autorisées : `img/tiki/tiki_{happy,think,point,celebrate,sad}.webp`.
 - **Arbre de compétences** = carte du programme (prérequis réels), **verrou doux** (« recommandé », jamais « interdit »).
 - **Monnaie virtuelle : à rediscuter.** Par défaut : pas de monnaie, déblocages directs par la maîtrise.
