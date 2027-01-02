@@ -76,12 +76,12 @@ Object.assign(AlgoKit, {
   },
   c26() {
     for (;;) {
-      const f = this._fork(), k = this._int(0, 2), P = VarKit.fork(f), X = s => VarKit.tx(s), flat = e => { const [o, a, b] = e; return o === '×' ? [b[0], ['×', a, 'r'], b[2]] : Array.isArray(a) ? ['×', ['+', 'r', b], a[2]] : ['×', ['−', a, 'r'], b[2]]; }; let ok, W;
+      const f = this._fork(), k = this._int(0, 2), P = VarKit.fork(f), X = s => VarKit.tx(s), flat = e => { const [o, a, b] = e; return o === '×' ? [b[0], ['×', a, 'r'], b[2]] : Array.isArray(a) ? ['×', ['+', 'r', b], a[2]] : ['×', ['−', a, 'r'], b[2]]; }; let ok, W, V = null;
       if (k === 0) { P[1].si = null; ok = X(f.c); W = [X(['<', 'r', f.S]), X(['=', 'r', f.S]), X(['>', 'r', f.S + 1])]; }
-      else { const e = k === 1 ? f.yes : f.no, o = k === 1 ? f.no : f.yes, bad = e[0] === '−' && Array.isArray(e[1]) ? ['×', ['−', 'r', e[2]], e[1][2]] : flat(e); P[1][k === 1 ? 'b' : 'no'] = [{ say: null }]; ok = X(e); W = [X(o), X(bad), X(flat(o))]; }
+      else { const e = k === 1 ? f.yes : f.no, o = k === 1 ? f.no : f.yes, bad = e[0] === '−' && Array.isArray(e[1]) ? ['×', ['−', 'r', e[2]], e[1][2]] : flat(e); P[1][k === 1 ? 'b' : 'no'] = [{ say: null }]; ok = X(e); V = [e, o, bad, flat(o)]; W = V.slice(1).map(X); }
       // une mauvaise réponse doit vraiment changer le programme pour un des nombres 1 à 40
       const E = k === 0 ? [['<', 'r', f.S], ['=', 'r', f.S], ['>', 'r', f.S + 1]] : null, N = Array.from({ length: 40 }, (_, i) => i + 1), want = n => this._fv(n > f.S ? f.yes : f.no, n);
-      if (new Set([ok, ...W]).size < 4 || (E && E.some(c => N.every(n => this._fv(this._fv(c, n) ? f.yes : f.no, n) === want(n))))) continue;
+      if (new Set([ok, ...W]).size < 4 || (V && new Set(V.map(w => N.map(n => this._fv(w, n)).join())).size < 4) || (E && E.some(c => N.every(n => this._fv(this._fv(c, n) ? f.yes : f.no, n) === want(n))))) continue;
       return { ...LitKit._q(`Le programme doit suivre ce schéma. Que faut-il écrire à la place des points ?${VarKit.code(P)}`, ok, W, k === 0 ? `La question du schéma est « N &gt; ${f.S} ? ». Dans le programme, N est le bloc « réponse ».` : `${k === 1 ? 'La condition est vraie : c’est le chemin « oui »' : '« Sinon » : c’est le chemin « non »'}. Dans le programme, N est le bloc « réponse ».`), figure: VarKit.flow(f) };
     }
   },

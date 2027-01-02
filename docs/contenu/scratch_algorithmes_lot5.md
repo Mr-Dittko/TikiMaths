@@ -20,12 +20,14 @@ Chaque atelier a deux versions.
 ## Choix
 - Pas de démonstration : ces leçons réutilisent des résultats déjà vus.
 - Évaluation de 3e : 10 questions (sc19, sc20, sc22 à sc26). sc21, facultative, n'y est pas.
+- Évaluation de 3e : les questions trop hautes pour un écran (d24, e24, c26) restent dans les exercices, pas dans l'évaluation.
 - « 🤖 Pour t'aider : … » en première page de an24 et dv10 (vers sc11), pb16 (vers sc14), sy21 et sy22 (vers sc22) : `SEE_ALSO` (`2-chapters.js`). Jamais vers une classe supérieure, un test le vérifie. « ↩ Retour » ramène à la leçon.
 - Mode relecture : rien à ajouter, les ateliers et la 3e y étaient déjà.
 - Lexique : rien de nouveau.
 
 ## 2e relecture : défauts corrigés
 - Trop de tours de boucle redessinent la même figure : mauvais choix retirés, et « sans repasser sur un trait » ajouté (aussi dans une question du lot 4).
+- Compléter le programme (c26) : deux formules équivalentes pouvaient être proposées, comme 5 × (N + 2) et (N + 2) × 5. Comparées et refusées (20 000 tirages).
 - Mauvaises conditions qui donnaient le même résultat que la bonne : refusées par essai des nombres de 1 à 40.
 - Parenthèses invisibles dans les blocs des ateliers : la bulle du dedans a maintenant un contour.
 - Figures A, B, C trop petites : agrandies. Équations de la question 3 coupées en fin de ligne : une égalité par ligne.
