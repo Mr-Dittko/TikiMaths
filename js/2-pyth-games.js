@@ -3,6 +3,8 @@
 /* Et JEU « ADDITION OU SOUSTRACTION ? » : k = 'A' (on cherche l'hypoténuse) ou 'S' (un côté de l'angle droit) ; les trois carrés, puis le triangle, puis une phrase. */
 const PythGames = {
   SIDES: [[1, 2], [0, 1], [0, 2]],   // côtés, par numéros de points (0 = sommet de l'angle droit) ; le premier est l'hypoténuse
+  // Trois longueurs d'un triangle pas trop fin : sinon les étiquettes de la figure se touchent
+  _wide(make) { let l; do { l = make(); } while (Math.min(...l) < 0.35 * Math.max(...l)); return l; },
   // Nouveau triangle, orienté autrement que le précédent
   tri(prev) { let t; do { t = PythKit._tri().t; } while (prev && (t.r === prev.r || t.n.join() === prev.n.join())); return { ...t, code: true }; },
   name(t, i) { const [a, b] = this.SIDES[i]; return PythKit._seg(t.n[a], t.n[b]); },
@@ -24,8 +26,8 @@ const PythGames = {
       K => { const [a, b] = K._p(K.STORIES[0].l); return { t: `Une échelle de ${K._v(a)} m est appuyée contre un mur vertical, à ${K._v(b)} m du pied du mur. À quelle hauteur arrive-t-elle ?` }; }
     ],
     R: [
-      K => ({ t: 'Ce triangle est-il rectangle ?', fig: K._three(K._exact()).fig }),
-      K => ({ t: 'Y a-t-il un angle droit dans ce triangle ?', fig: K._three(K._near()).fig }),
+      K => ({ t: 'Ce triangle est-il rectangle ?', fig: K._three(PythGames._wide(() => K._exact())).fig }),
+      K => ({ t: 'Y a-t-il un angle droit dans ce triangle ?', fig: K._three(PythGames._wide(() => K._near())).fig }),
       K => { const T = K._right(), [a, b, c] = K._triple(); return { t: `Dans le triangle ${T.name}, on a ${T.l1} = ${a} cm, ${T.l2} = ${b} cm et ${T.hyp} = ${c} cm. Est-il rectangle ?` }; },
       K => { const [a, b, c] = K._near(); return { t: `Une étagère triangulaire a des côtés de ${a} cm, ${b} cm et ${c} cm. A-t-elle un angle droit ?` }; },
       K => { const [a, b, c] = K._p(K.HALVES); return { t: `Un maçon mesure les trois côtés d’un triangle : ${K._v(a)} m, ${K._v(b)} m et ${K._v(c)} m. Le mur est-il perpendiculaire au sol ?` }; }

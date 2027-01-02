@@ -123,24 +123,27 @@ const bk = (async () => {
   UI.go('hero'); check('écran personnage : 2 choix, sans NaN', root.text.includes('gardienne du lagon') && root.text.includes('navigateur aux étoiles') && root.text.includes('Biologiste marine') && root.text.includes('Choisis ton personnage') && root.text.includes('Plus tard') && root.text.includes('Voir son évolution') && !/NaN|undefined/.test(root.text));
   check('choisir un personnage inconnu refusé', !Hr.choose('z') && !Hr.chosen());
   check('choisir un personnage', Hr.choose('b') && T.getState().hero.id === 'b' && Hr.src().endsWith('perso-b-1.webp'));
-  // Rythme 0, 1, 4, 9 chapitres validés, dont 0, 0, 1, 4 maîtrisés ; un stade acquis avant est gardé, y compris par le code de reprise
-  { const val = (n, v, m = 0) => { const s = T.Storage.migrate({ version: 23 }); s.version = v; T.CHAPTER_ORDER.slice(0, n).forEach((id, i) => { s.chapters[id].passDays = ['2026-01-01', '2026-01-02']; s.chapters[id].best = i < m ? 90 : 80; }); return T.Storage.migrate(s); };
+  // Règle depuis la v26 : 0, 2, 5, 9 chapitres validés, dont 0, 0, 1, 4 maîtrisés, et 0, 2, 5, 10 problèmes, dont 0, 0, 0, 4 sans aide. Un stade acquis avec une ancienne règle est gardé, y compris par le code de reprise
+  { const PB = Object.keys(T.Stories.INFO), val = (n, v, m = 0, pb = 0, st = 0) => { const s = T.Storage.migrate({ version: 26 }); s.version = v; T.CHAPTER_ORDER.slice(0, n).forEach((id, i) => { s.chapters[id].passDays = ['2026-01-01', '2026-01-02']; s.chapters[id].best = i < m ? 90 : 80; }); PB.slice(0, pb).forEach((k, i) => { s.stories[k] = i < st ? 2 : 1; s.storyDays[k] = '2026-01-05'; }); return T.Storage.migrate(s); };
     const old = { ...T.getState() }, set = s => Object.assign(T.getState(), s), at = s => { set(s); return Hr.stage(); }, R = T.Recovery, trip = s => R.parse(R.encode(s)).state;
-    check('évolution : sans chapitre maîtrisé, on reste au stade 2', [0, 1, 3, 4, 9, 17].map(n => at(val(n, 23))).join() === '1,2,2,2,2,2');
-    check('évolution : 4 validés dont 1 maîtrisé, 9 dont 4', [[3, 3], [4, 1], [8, 8], [9, 3], [9, 4]].map(([n, m]) => at(val(n, 23, m))).join() === '2,3,3,3,4');
-    check('évolution : ce qui manque', [[0, 0], [1, 0], [4, 0], [4, 1], [9, 2], [9, 4]].map(([n, m]) => { set(val(n, 23, m)); return Hr.need().replace(/\u00a0/g, ' '); }).join('|') === '1 chapitre à valider|3 chapitres à valider et 1 à maîtriser (90 %)|1 chapitre à maîtriser (90 %)|5 chapitres à valider et 3 à maîtriser (90 %)|2 chapitres à maîtriser (90 %)|', Hr.need());
-    { set(val(1, 23)); const r = T.getState().chapters[T.CHAPTER_ORDER[0]]; r.best = 100; r.passDays = ['2026-01-01']; check('maîtrisé : seulement si le chapitre est validé', Hr.mastered() === 0); }
-    check('évolution : stade acquis gardé (règle du build 193, puis plus ancienne)', [0, 1, 3, 4, 8, 9].map(n => at(val(n, 22))).join() === '1,2,2,3,3,4' && [0, 1, 2, 3, 5].map(n => at(val(n, 21))).join() === '1,2,3,4,4' && at(T.Storage.migrate(val(2, 21))) === 3);
-    check('évolution : code de reprise', at(trip(val(4, 23, 1))) === 3 && at(trip(val(4, 23))) === 2 && at(trip(val(4, 22))) === 3 && at(trip(val(3, 21))) === 4 && at(trip(val(0, 23))) === 1);
-    { const b = R._put, code = (st, f) => { R._put = function (bits, v, n) { return b.call(this, bits, n === 3 && bits.length > 60 ? f : v, n); }; const c = R.encode(st); R._put = b; return at(R.parse(c).state); };
-      check('évolution : les anciens codes gardent leur stade', code(val(3, 23), 0) === 4 && code(val(4, 23), 1) === 3 && code(val(1, 23), 3) === 3); }
+    const V = a => val(a[0], 26, a[1], a[2], a[3]);
+    check('évolution : les quatre conditions sont toutes nécessaires', [[0, 0, 0, 0], [2, 0, 1, 0], [1, 0, 2, 0], [2, 0, 2, 0], [5, 0, 5, 0], [5, 1, 4, 4], [4, 1, 5, 0], [5, 1, 5, 0], [9, 4, 10, 3], [9, 3, 10, 4], [9, 4, 9, 4], [8, 4, 10, 4], [9, 4, 10, 4], [18, 18, 18, 18]].map(a => at(V(a))).join() === '1,1,1,2,2,2,2,3,3,3,3,3,4,4');
+    check('évolution : ce qui manque', [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 1, 0], [5, 0, 5, 0], [7, 2, 7, 3], [9, 4, 10, 2], [9, 4, 10, 4]].map(a => { set(V(a)); return Hr.need().replace(/\u00a0/g, ' '); }).join('|') === '2 chapitres à valider et 2 problèmes à réussir|1 chapitre à valider et 1 problème à réussir|1 problème à réussir|1 chapitre à maîtriser|2 chapitres à valider et 3 problèmes à réussir|2 problèmes à réussir sans aide|', Hr.need());
+    { set(val(1, 26)); const r = T.getState().chapters[T.CHAPTER_ORDER[0]]; r.best = 100; r.passDays = ['2026-01-01']; check('maîtrisé : seulement si le chapitre est validé', Hr.mastered() === 0); }
+    check('évolution : stade acquis gardé (règles des builds 200, 193, puis plus ancienne)', [[0, 0], [1, 0], [3, 0], [4, 0], [4, 1], [9, 3], [9, 4]].map(([n, m]) => at(val(n, 25, m))).join() === '1,2,2,2,3,3,4' && [0, 1, 3, 4, 8, 9].map(n => at(val(n, 22))).join() === '1,2,2,3,3,4' && [0, 1, 2, 3, 5].map(n => at(val(n, 21))).join() === '1,2,3,4,4' && at(T.Storage.migrate(val(2, 21))) === 3 && at(val(4, 26, 1)) === 1);
+    check('évolution : code de reprise', at(trip(val(1, 25))) === 2 && at(trip(val(4, 25, 1))) === 3 && at(trip(val(3, 21))) === 4 && at(trip(val(0, 26))) === 1 && at(trip(val(1, 26))) === 1 && [[2, 0, 2, 0], [5, 1, 5, 0], [9, 4, 10, 4]].every((a, i) => at(trip(V(a))) === i + 2));
+    // Anciens codes : on écrit la fin comme avant le build 209 (f : valeur du stade), sans la partie « règle »
+    { const b = R._put, code = (st, f) => { let n3 = 0; R._put = function (bits, v, n) { return b.call(this, bits, n === 3 && bits.length > 50 ? (n3++ ? 0 : f) : v, n); }; const c = R.encode(st); R._put = b; return at(R.parse(c).state); };
+      check('évolution : les anciens codes gardent leur stade', code(val(3, 26), 0) === 4 && code(val(4, 26), 1) === 3 && code(val(1, 26), 3) === 3 && code(val(1, 26), 5) === 2 && code(val(4, 26, 1), 5) === 3 && code(val(4, 26), 5) === 2 && code(val(0, 26), 7) === 4); }
     { const s = T.Storage.migrate({ version: 22 }), id = T.CHAPTER_ORDER[0], n = CHAPTERS[id].eval.length, ev = (ok, total) => ({ t: 1, kind: 'full', ok, total, sec: 1, items: [{ p: 'x', ok: true }] }); delete s.chapters[id].best; s.chapters[id].evals = [ev(n - 1, n), ev(2, 2)]; s.version = 22;
       check('meilleure note : retrouvée dans l’historique, sans compter « repasser mes erreurs »', T.Storage.migrate(s).chapters[id].best === Math.floor(100 * (n - 1) / n)); }
     set(old); }
-  { const ombres = () => root.find(n => n.className.split(' ').includes('locked')).length;
-    UI.go('heroStages', 'b'); check('évolution : les stades à venir sont des ombres', ombres() === 3 && /prochaine ombre : 1.chapitre à valider/.test(root.text));
-    T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; UI.go('heroStages', 'b'); check('évolution : un stade débloqué se dévoile', ombres() === 2); T.getState().chapters.pct.passDays = []; }
-  T.getState().chapters.pct.passDays = ['2026-01-01', '2026-01-02']; check('stade 2 après un chapitre validé', Hr.stage() === 2 && Hr.src().endsWith('perso-b-2.webp')); T.getState().chapters.pct.passDays = [];
+  { const ombres = () => root.find(n => n.className.split(' ').includes('locked')).length, st = T.getState(), two = ['pct', 'stat'], keep = [st.stories, st.storyDays];
+    two.forEach(id => { st.chapters[id].passDays = []; }); st.stories = {}; st.storyDays = {};
+    UI.go('heroStages', 'b'); check('évolution : les stades à venir sont des ombres, conditions affichées', ombres() === 3 && /Chapitres validés : 0.\/.2/.test(root.text) && /Problèmes réussis : 0.\/.2/.test(root.text));
+    two.forEach(id => { st.chapters[id].passDays = ['2026-01-01', '2026-01-02']; }); st.stories = { eau: 1, mat: 1 }; st.storyDays = { eau: '', mat: '' };
+    UI.go('heroStages', 'b'); check('évolution : un stade débloqué se dévoile', ombres() === 2 && Hr.stage() === 2 && Hr.src().endsWith('perso-b-2.webp') && /Validés : 2.\/.5 · à 90.% : \d.\/.1/.test(root.text), [ombres(), Hr.stage(), JSON.stringify(Hr.goals()), root.text.slice(0, 200)].join('|'));
+    two.forEach(id => { st.chapters[id].passDays = []; }); [st.stories, st.storyDays] = keep; }
   check('migration personnage invalide', T.Storage.migrate({ hero: { id: 'zz', asked: 1 } }).hero.id === '' && T.Storage.migrate({ hero: { id: 'b' } }).hero.id === 'b');
   check('stades : 4 noms par personnage', T.CONFIG.HERO_IDS.every(id => T.CONFIG.HERO_STAGES[id].length === 4) && Hr.stageName(2, 'a') === 'Chercheuse' && Hr.stageName(2, 'b') === 'Navigateur');
   // Énoncés au décor du personnage : mêmes calculs, seulement dans les séries
@@ -157,7 +160,7 @@ const bk = (async () => {
     hero.id = ''; check('énoncés du personnage : aucun sans personnage choisi', !all().some(has)); hero.id = was; }
   check('anciens personnages remplacés', ['c', 'd'].map(id => T.Storage.migrate({ hero: { id, asked: true, floor: 3 }, version: 22 }).hero).map(x => x.id + x.floor).join() === 'a3,b3');
   for (const id of T.CONFIG.HERO_IDS) for (const n of [1, 2, 3, 4]) check(`image perso ${id}${n} existe et est dans le cache`, fs.existsSync(path.join(ROOT, Hr.src(id, n))) && files.includes(Hr.src(id, n)));
-  UI.go('home'); check('accueil : bannière, astuce de Tiki, chapitre', root.text.includes('Apprenti') && root.text.includes('Encore 1 chapitre pour devenir Navigateur') && root.text.includes('Ensuite : ') && !/NaN|undefined/.test(root.text));
+  UI.go('home'); check('accueil : bannière, astuce de Tiki, chapitre', root.text.includes('Apprenti') && /Navigateur : encore \d.chapitres? à valider/.test(root.text) && root.text.includes('Ensuite : ') && !/NaN|undefined/.test(root.text));
   UI.go('chapters'); check('liste des chapitres sans NaN', !/NaN|undefined/.test(root.text));
   // Cours en leçons / pages
   const CR = CHAPTERS.pct.course; let nPages = 0;

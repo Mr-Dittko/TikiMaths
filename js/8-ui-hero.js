@@ -17,12 +17,19 @@ UI.screens.hero = function (sel) {
   UI.show(h('div', { class: 'lp heropick' },
     h('header', { class: 'top' }, h('h1', { text: first ? 'Choisis ton personnage' : 'Mon personnage' }),
       h('button', { class: 'icon-btn', 'aria-label': 'Fermer', text: '✕', onclick: () => { if (first) Hero.skip(); UI.go(first ? 'home' : 'settings'); } })),
-    h('p', { class: 'muted', text: 'Il évolue quand tu valides des chapitres.' }),
+    h('p', { class: 'muted', text: 'Il évolue quand tu valides des chapitres et réussis des problèmes.' }),
     h('div', { class: 'hero-grid' }, cards),
     h('button', { class: 'btn big', text: 'Choisir ce personnage', onclick: choose }),
     h('button', { class: 'btn alt', text: 'Voir son évolution ➜', onclick: () => UI.go('heroStages', sel) }),
     first ? h('button', { class: 'link', text: 'Plus tard', onclick: () => { Hero.skip(); UI.go('home'); } }) : null));
   UI.fitHero(1);
+};
+
+// Ce qu'il faut pour la prochaine ombre : une ligne par sorte de condition
+UI.heroGoals = function () {
+  const h = UI.h, G = Object.fromEntries(Hero.goals().map(g => [g.k, g])), part = (g, t) => (g ? `${t} ${g.n}\u00a0/\u00a0${g.of}${g.n >= g.of ? '\u00a0✅' : ''}` : '');
+  const row = (...t) => h('p', { text: t.filter(Boolean).join(' · ') });
+  return h('div', { class: 'hgoals' }, h('strong', { text: 'Pour découvrir la prochaine ombre' }), row(part(G.val, G.top ? '📘 Validés :' : '📘 Chapitres validés :'), part(G.top, `à ${CONFIG.EVAL_TOP_PCT}\u00a0% :`)), row(part(G.pb, G.star ? '🧭 Problèmes :' : '🧭 Problèmes réussis :'), part(G.star, '⭐')));
 };
 
 // Deuxième écran : les quatre stades d'évolution. Un stade pas encore atteint reste une ombre (surprise à débloquer)
@@ -35,7 +42,7 @@ UI.screens.heroStages = function (sel) {
   });
   UI.show(h('div', { class: 'lp heropick' },
     h('header', { class: 'top' }, h('h1', { text: Hero.name(sel) }), h('button', { class: 'icon-btn', 'aria-label': 'Retour au choix', text: '✕', onclick: () => UI.go('hero', sel) })),
-    h('p', { class: 'muted', text: Hero.toNext() ? `Pour découvrir la prochaine ombre : ${Hero.need()}.` : 'Tu as débloqué toute son évolution !' }),
+    Hero.toNext() ? UI.heroGoals() : h('p', { class: 'muted', text: 'Tu as débloqué toute son évolution !' }),
     h('div', { class: 'hero-stages' }, stages),
     h('button', { class: 'btn alt', text: '🧭 Ses aventures', onclick: () => { UI.advBack = () => UI.go('heroStages', sel); UI.go('adventures', sel); } }),
     h('button', { class: 'btn big', text: 'Choisir ce personnage', onclick: () => { Hero.choose(sel); UI.toast('Ton personnage est prêt ! ✨'); UI.go(first ? 'home' : 'settings'); } }),

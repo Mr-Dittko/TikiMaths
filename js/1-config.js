@@ -1,11 +1,11 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 208,
+  BUILD: 209,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
   SAVE_KEY: 'tikimaths_save',
-  SAVE_VERSION: 25,
+  SAVE_VERSION: 26,
 
   // Questions : anti-répétition et répétition espacée
   RECENT_MEMORY: 12,       // jamais la même question parmi les N dernières posées (state.recentQ)
@@ -134,15 +134,19 @@ const CONFIG = {
   REVIEW_COMMENT_MAX: 400, REVIEW_SNAPSHOT_MAX: 500, REVIEW_KEEP: 600,   // relecture enseignant
   // Personnage de l'élève : 4 personnages × 4 stades (brouillons SVG). Le stade monte avec les chapitres validés.
   HOME_SCENE: [160, 400, 290],   // accueil : hauteur du décor (px), la plus petite, la plus grande, et en dessous de laquelle le personnage remonte à côté du titre ; il prend la place libre
-  HERO_AT: [0, 1, 4, 9],   // chapitres validés pour atteindre chaque stade (choix du propriétaire, 31/12/2026)
-  HERO_TOP: [0, 0, 1, 4],   // et chapitres maîtrisés (EVAL_TOP_PCT) qu'il faut aussi pour chaque stade (choix du propriétaire, 01/01/2027)
+  // Stades, rythme de fin janvier à juillet 2027 (choix du propriétaire, 02/01/2027). Changer ces nombres : augmenter SAVE_VERSION et garder le stade atteint dans Storage._heroFloor
+  HERO_AT: [0, 2, 5, 9],   // chapitres validés pour atteindre chaque stade
+  HERO_TOP: [0, 0, 1, 4],   // dont chapitres maîtrisés (EVAL_TOP_PCT)
+  HERO_PB: [0, 2, 5, 10],   // et problèmes des « Aventures » qui comptent (STORY.WEEK au plus par semaine)
+  HERO_STAR: [0, 0, 0, 4],   // dont réussis sans aide, du premier coup (⭐)
+  HERO_BAR: 10,   // accueil : cases de la jauge, au plus
   HERO_DIR: 'assets/personnages/',
   HERO_IDS: ['a', 'b'],
   HERO_PICS: [80, 230],   // choix et évolution : hauteur des images (px), la plus petite et la plus grande ; elles prennent la place libre
   HERO_OLD: { c: 'a', d: 'b' },   // anciens personnages retirés → celui qui les remplace. Codes de reprise : a, b, c, d = 1 à 4 ; un nouveau personnage s'ajoute APRÈS d
   HERO_NAMES: { a: 'Poerava, la gardienne du lagon', b: 'Teva, le navigateur aux étoiles' },
   HERO_SHARE: 1 / 3,   // part des questions d'une série au décor du personnage (js/2-hero-decor.js)
-  STORY: { TRIES: 2, DIGITS: 8 },   // mini-problèmes (js/2-stories.js) : essais avant la correction, longueur d'une réponse
+  STORY: { TRIES: 2, DIGITS: 8, WEEK: 2 },   // mini-problèmes (js/2-stories.js) : essais avant la correction, longueur d'une réponse, nouveaux problèmes qui comptent par semaine pour le personnage
   HERO_JOBS: { a: 'Biologiste marine. Elle étudie la vie du lagon pour mieux la protéger.', b: 'Il lit les étoiles, le vent et la houle pour tracer sa route.' },
   HERO_STAGES: { a: ['Apprentie', 'Chercheuse', 'Gardienne', 'Légende du lagon'], b: ['Apprenti', 'Navigateur', 'Maître des vents', 'Légende des étoiles'] },
   // Mots de Tiki sur l'accueil (un par jour, en tournant)

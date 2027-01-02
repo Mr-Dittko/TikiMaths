@@ -21,6 +21,7 @@ function createDefaultState() {
     hero: { id: '', asked: false, floor: 0 },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé ; floor = stade déjà acquis avec l'ancien rythme (0 : aucun)
     algo: { lv: 0 },       // jeu « L'expédition » : missions réussies à la suite (v24)
     stories: {},           // mini-problèmes réussis : { nom: 1 avec un coup de pouce | 2 sans aide } (v25)
+    storyDays: {},         // ceux qui comptent pour le personnage : { nom: jour 'AAAA-MM-JJ' | '' si jour inconnu } (v26)
     collection: { got: {} },   // images à collectionner : { got: { idImage: horodatage } }
     teacher: false,        // mode enseignant ouvert sur cet appareil (v16)
     reviewOn: false,       // mode relecture enseignant actif (barre ✅ / 🔧 en bas de chaque écran)
@@ -30,6 +31,13 @@ function createDefaultState() {
 let state = createDefaultState();
 
 const Storage = {
+  // Stade déjà acquis avec la règle de la version qui a fait la sauvegarde (0 : aucun). Les anciennes règles sont écrites ici, pas dans CONFIG
+  _heroFloor(v, floor, chapters) {
+    const won = Object.values(chapters).filter(c => c.passDays.length >= CONFIG.EVAL_PASS_DAYS), had = won.length, best = won.filter(c => c.best >= CONFIG.EVAL_TOP_PCT).length;
+    if (v >= 26) return floor;
+    const AT = [0, 1, 4, 9], TOP = v >= 23 ? [0, 0, 1, 4] : [0, 0, 0, 0], now = AT.filter((x, i) => had >= x && best >= TOP[i]).length;   // v22 à v25
+    return v >= 22 ? Math.max(floor, now > 1 ? now : 0) : had ? 1 + had : 0;   // avant la v22 : un stade par chapitre validé
+  },
   _migrateMethods(raw) {
     const m = raw && typeof raw === 'object' ? raw : {};
     const out = MethodKit.blankState(), num = v => (Number.isFinite(v) && v > 0 ? v : 0);
@@ -190,10 +198,8 @@ const Storage = {
     merged.collection = Storage._migrateCollection(merged.collection);   // v8
     const hr = merged.hero && typeof merged.hero === 'object' ? merged.hero : {};   // v6 : personnage
     // v22 : nouveau rythme d'évolution. Avant, un stade par chapitre validé : l'élève garde le stade qu'il avait
-    const top = CONFIG.HERO_AT.length, had = Object.values(merged.chapters).filter(c => c.passDays.length >= CONFIG.EVAL_PASS_DAYS).length;
-    // v23 : il faut aussi des chapitres maîtrisés. Un stade déjà atteint avec la règle de la v22 est gardé
-    const at22 = CONFIG.HERO_AT.filter(x => had >= x).length;
-    const floor = saved.version >= 23 ? num(hr.floor) : saved.version === 22 ? Math.max(num(hr.floor), at22 > 2 ? at22 : 0) : had ? 1 + had : 0;
+    // v23 : il faut aussi des chapitres maîtrisés ; v26 : et des problèmes réussis. Un stade déjà atteint avec une ancienne règle est gardé
+    const top = CONFIG.HERO_AT.length, floor = Storage._heroFloor(saved.version, num(hr.floor), merged.chapters);
     merged.hero = { id: CONFIG.HERO_IDS.includes(CONFIG.HERO_OLD[hr.id] || hr.id) ? CONFIG.HERO_OLD[hr.id] || hr.id : '', asked: !!hr.asked, floor: Math.min(top, floor) };
     merged.days = { streak: num(d.streak), best: Math.max(num(d.best), num(d.streak)), last: /^\d{4}-\d{2}-\d{2}$/.test(d.last) ? d.last : '' };
     const dayOf = t => { const x = new Date(t), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };   // v14 : jours travaillés (anciennes sauvegardes : retrouvés dans les séries)
@@ -201,6 +207,8 @@ const Storage = {
     merged.reviews = Storage._migrateReviews(merged.reviews); merged.daily = Storage._migrateDaily(merged.daily); merged.homework = Storage._migrateHomework(merged.homework); merged.exam = Storage._migrateExam(merged.exam); merged.brevet = Storage._migrateBrevet(merged.brevet);
     { const n = merged.algo && typeof merged.algo === 'object' ? merged.algo.lv : 0; merged.algo = { lv: Number.isInteger(n) ? Math.max(0, Math.min(QuestGames.LEVELS.length, n)) : 0 }; }   // v24
     { const o = merged.stories && typeof merged.stories === 'object' ? merged.stories : {}; merged.stories = Object.fromEntries(Object.keys(Stories.INFO).filter(k => o[k] === 1 || o[k] === 2).map(k => [k, o[k]])); }   // v25
+    { const o = merged.storyDays && typeof merged.storyDays === 'object' ? merged.storyDays : {}, old = !(saved.version >= 26);   // v26 : les problèmes réussis avant la règle comptent tous
+      merged.storyDays = Object.fromEntries(Object.keys(merged.stories).filter(k => old || typeof o[k] === 'string').map(k => [k, !old && /^\d{4}-\d{2}-\d{2}$/.test(o[k]) ? o[k] : ''])); }
     return merged;
   },
 

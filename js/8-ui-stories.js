@@ -39,10 +39,10 @@ UI.storyQuestion = function (q, after) {
   let i = 0, given = [], tries = 0, hint = 0, step = 0, wrong = 0, text = '', note = '', fold = null;
   const fig = (tri, end) => UI.figure({ m: 'draw', story: { ...s.scene, ...(tri ? { tri: 1 } : {}), ...(end ? { end: 1 } : {}) } }), title = () => h('h1', { class: 'sttitle', text: `🧭 ${s.title}` });
   const done = ok => {
-    if (ok) Adventures.win(s.k, !hint && !tries);
+    const was = Hero.stage(), won = ok ? Adventures.win(s.k, !hint && !tries) : '', gain = !ok || !Hero.chosen() ? '' : Hero.stage() > was ? `✨ Ton personnage devient : ${Hero.stageName()} !` : !Hero.toNext() ? '' : won === 'new' ? '🧭 Il compte pour ton personnage.' : won === 'later' ? '🔁 Il comptera si tu le refais une autre semaine.' : '';
     const r = S.answerTyped(Stories.said(s, given), ok), out = () => { S.next(); UI.go(S.current() ? 'session' : after); }, img = fig(true, true), story = h('p', { class: 'ststory', html: s.text });
     UI.show(h('div', { class: 'lp story' }, top(), title(), story, img,
-      h('div', { class: 'feedback', 'aria-live': 'polite' }, h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? `✅ Bravo !${hint || tries ? ' Réussi avec un coup de pouce.' : ''}` : '❌ Pas tout à fait' }),
+      h('div', { class: 'feedback', 'aria-live': 'polite' }, h('p', { class: 'verdict ' + (ok ? 'ok' : 'ko'), text: ok ? `✅ Bravo !${hint || tries ? ' Réussi avec un coup de pouce.' : ''}` : '❌ Pas tout à fait' }), gain ? h('p', { class: 'stgain', text: gain }) : null,
         ok ? null : h('p', { text: `Bonne réponse : ${r.correct}` }), h('div', { class: 'explain' }, s.sol.map(t => h('p', { html: t }))), h('p', { class: 'pbhint', text: `🧠 ${s.idea}` }),
         ok ? null : UI.reviseBtn(q.ref, out), S.mode === 'story' ? h('button', { class: 'btn alt', text: ok ? '🔁 Avec d’autres nombres' : '🔁 Réessayer avec d’autres nombres', onclick: () => { S.next(); UI.playStory(s.k); } }) : null, h('button', { class: 'btn big', text: r.last ? (after === 'summary' ? 'Voir le bilan' : after === 'adventures' ? 'Retour aux aventures' : 'Continuer') : 'Suivant', onclick: out }))));
     UI.tighten(); UI.squeeze([story]); if (!UI.fits()) img.className += ' wfig'; UI.squeeze([img]);
