@@ -11,7 +11,8 @@ TikiMaths : app web hors ligne de révision de maths (6e à 3e), sans build ni d
 | Corriger un chapitre en ligne | `grep` de son nom dans `HISTORIQUE.md`, puis ses notes `docs/contenu/<chapitre>_lotN.md` |
 | Programmes officiels | `REFERENCES_OFFICIELLES.md` (index), puis `pdftotext -layout docs/references/<fichier>.pdf <sortie>.txt` et `grep` |
 | Écrans, accueil, travail de la classe, sauvegarde | `ETAT_DU_PROJET.md` § 3, 6 et 7 |
-| Choisir la suite, idées notées | `ETAT_DU_PROJET.md` § 7 |
+| Choisir la suite, tout ce qui reste à faire | `A_FAIRE.md` |
+| Mini-problèmes de Poerava et Teva | `A_FAIRE.md` § 3 et 4, puis `contenu/enonces_personnages.md` |
 | Récompenses, personnage | `VISION_JEU.md` |
 
 À ne pas lire en entier (chercher avec `grep`) : `HISTORIQUE.md`, `contenu/CORRECTIONS_ANCIENS_LOTS.md`. Les documents du début, les textes de Gemini et la copie de ManaLab ont été supprimés le 31/12/2026 : ils restent dans l'historique Git (commit `3e9e9be`).
