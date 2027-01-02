@@ -22,6 +22,7 @@ const QuestGames = {
   },
   // Défi retourné : gauche ↔ droite, est ↔ ouest (les défis de nombres ne changent pas)
   flip(t) {
+    if (t.blocks && !t.stage) { const P = l => l && AlgoKit._flipT(l); return { ...t, prog: P(t.prog), sol: P(t.sol), cards: P(t.cards) }; }
     if (!t.map) return t; const M = { L: 'R', R: 'L' }, c = x => (x.r ? { ...x, b: x.b.map(c) } : M[x] || (/^[EO]\d/.test(x) ? (x[0] === 'E' ? 'O' : 'E') + x.slice(1) : x)), P = l => l && l.map(c);
     return { ...t, map: t.map.map(r => [...r].reverse().join('')), d: t.d === undefined ? t.d : (4 - t.d) % 4, prog: P(t.prog), sol: P(t.sol), cards: t.map && t.cards.some(x => /^[EO]\d/.test(x)) ? P(t.cards) : t.cards };
   },
@@ -41,5 +42,21 @@ const QuestGames = {
     const W = this.world(t), r = K.run(W, prog), L = K.LOOK[t.look], i = r.steps.length, left = W.items.length - r.got.length, who = L.who.replace(/^Le /, 'le '); if (t.once && n < t.cards.length && r.ok) return { ok: false, steps: r.steps, msg: 'Utilise les trois cartes.' };
     const why = { edge: `Étape ${i} : ${who} sort du plan.`, rock: `Étape ${i} : ${who} rencontre ${L.block}.`, empty: `Étape ${i} : il n’y a rien à ${L.act || 'faire'} sur cette case.`, items: t.look === 'bus' ? 'Le bus n’est pas passé par l’école.' : `Il reste ${left} ${left > 1 ? L.things[1] : L.things[0]} à ${L.act}.`, goal: `${L.who} s’arrête avant ou après ${L.end}.` };
     return r.ok ? { ok: true, steps: r.steps, msg: `Programme réussi avec ${cards(n)}.` } : { ok: false, steps: r.steps, msg: why[r.why] + hollow };
+  }
+};
+
+/* ---------- Jeu « Les blocs mélangés » (5e) : des blocs en désordre, une figure à obtenir. Tout ordre qui donne la figure est accepté ---------- */
+const MixGames = {
+  ROUNDS: 6,
+  // Programme à retrouver pour la figure n (0 = la première)
+  program(n) {
+    const K = AlgoKit, t = K._turn(), v = t === 'g90' ? 'd90' : 'g90', [A, B] = K._dims(20, 1, 4), C = K._len(1, 4);
+    return [() => [`a${A}`, t, `a${B}`], () => [`a${A}`, t, `a${B}`, t, `a${C === A ? 100 : C}`], () => [`a${A}`, t, `a${B}`, v, `a${C === A ? 100 : C}`], () => K.rect(A, B, t), () => [{ r: 4, b: [`a${A + 20}`, t] }], () => [{ r: 3, b: [`a${Math.min(A, 60)}`, t, `a${Math.min(B, 60)}`, v] }]][n]();
+  },
+  level(n) {
+    for (;;) {
+      const sol = this.program(n), list = sol.flatMap(c => (c.r ? ['r' + c.r, ...c.b] : [c])), cards = AlgoKit._mix(list); if (cards.join() === list.join()) continue;
+      return { blocks: true, once: true, say: 'Range les blocs pour obtenir la figure grise.', cards, max: list.length, sol };
+    }
   }
 };

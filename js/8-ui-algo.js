@@ -67,7 +67,7 @@ UI.algoLab = function (task, o = {}) {
 };
 
 // Page « atelier » d'une leçon : la suite s'ouvre quand le programme réussit
-UI.algoBuild = (pg, unlock) => UI.algoLab(QuestGames.pick(pg.tasks), { win: unlock });
+UI.algoBuild = (pg, unlock) => { const t = QuestGames.pick(pg.tasks); return (t.blocks ? UI.scrLab : t.expr ? UI.sayLab : UI.algoLab)(t, { win: unlock }); };
 
 /* ---------- Jeu « L'expédition » (6e) : choix de la mission, puis l'atelier dans le lieu du personnage ---------- */
 UI.algoFace = function () {

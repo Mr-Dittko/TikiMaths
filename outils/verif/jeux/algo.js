@@ -8,4 +8,9 @@ module.exports = [async ({ p, look, click, bad }) => {
     await look(`expedition-${hero}-fin`); if (!await p.evaluate(() => state.chapters.algo.manip.m0 && state.algo.lv === QuestGames.LEVELS.length)) bad.push('expédition non gagnée');
     await p.evaluate(() => UI.go('manipAlgoQuest', 'algo', 0)); await look(`expedition-${hero}-menu-fini`);
   }
+}, async ({ p, look, click, bad }) => {   // Jeu « Les blocs mélangés » (5e), deux parties
+  await p.evaluate(() => { MixGames.__l = MixGames.__l || MixGames.level; MixGames.level = n => (window.__task = MixGames.__l.call(MixGames, n)); });
+  for (const g of [1, 2]) { await p.evaluate(() => { state.chapters.algo.manip = {}; UI.go('manipAlgoMix', 'algo', 1); }); const N = await p.evaluate(() => MixGames.ROUNDS);
+    for (let k = 0; k < N; k++) { await ATELIER({ p, look, bad, name: `blocs${g}-f${k + 1}` }); if (!(await click('Figure suivante') || await click('Terminer'))) { bad.push(`blocs mélangés : bloqué à la figure ${k + 1}`); break; } }
+    await look(`blocs${g}-fin`); if (!await p.evaluate(() => state.chapters.algo.manip.m1)) bad.push('blocs mélangés : jeu non gagné'); }
 }];

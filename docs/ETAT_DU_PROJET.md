@@ -1,8 +1,8 @@
 # État du projet TikiMaths : référence, à lire par parties
 
-Dernière mise à jour : build 202 (02/01/2027). Tout est sur `main`, tests et écrans sans défaut.
+Dernière mise à jour : build 203 (02/01/2027). Tout est sur `main`, tests et écrans sans défaut.
 
-**17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **En cours : Scratch et algorithmes (`algo`), lot 1 en ligne (6e, sc1 à sc5) ; lots 2 à 5 à venir, un accord du propriétaire avant chacun : `contenu/scratch_algorithmes_decoupage.md`.**
+**17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **En cours : Scratch et algorithmes (`algo`), lots 1 et 2 en ligne (6e et 5e, sc1 à sc11) ; lots 3 à 5 à venir, un accord du propriétaire avant chacun : `contenu/scratch_algorithmes_decoupage.md`.**
 
 **Au début d'une discussion : lire seulement `docs/DEMARRAGE.md`** (commandes, pièges, déroulement, et quoi lire selon la tâche). Ce fichier-ci sert de référence, une partie à la fois.
 
