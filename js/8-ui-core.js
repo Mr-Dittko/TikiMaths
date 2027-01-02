@@ -27,7 +27,7 @@ const UI = {
 
   // h('button', { class: 'btn', text: 'OK', onclick: fn }, enfants…) — html : contenu HTML généré par l'app (énoncés, explications)
   // Réponses sur deux colonnes : seulement si aucun mot n'est trop long pour une demi-largeur (« Correspondants »)
-  twoCols: list => !list.some(t => /[A-Za-zÀ-ÿœ]{14,}|rotation de centre.*aiguilles/.test(String(t).replace(/<[^>]+>/g, ''))),
+  twoCols: list => !list.some(t => /[A-Za-zÀ-ÿœ]{14,}|rotation de centre.*aiguilles|réponse.{8,}/.test(String(t).replace(/<[^>]+>/g, ''))),
   h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {

@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 203,
+  BUILD: 204,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -41,7 +41,7 @@ const CONFIG = {
   ANG_GAMES: { OPEN: [[40, 50, 60], [110, 120, 130], [20, 30, 70], [140, 150, 160]], FROM: [15, 85, 95, 172], SMALL: 3, BIG: 14, MIN: 5, MAX: 178, NEAR: 10, TRIES: 2,
     STICKS: ['yes', 'no', 'yes', 'no'], STICK_MIN: 3, STICK_MAX: 15, STICK_OK: 3, CORNERS: ['par', 'rec', 'los', 'car'], GRID_W: 7, GRID_H: 6, TWINS: ['sss', 'sas', 'asa', 'aaa', 'ssa'], ALIKE: 4 },   // « Trois baguettes » : but de chaque manche, longueurs, nombre minimal de bons et de mauvais choix (sur 10) ; « Le quatrième sommet » : but de chaque manche, points du quadrillage ; « Égaux ou pas ? » : un codage par manche ; « Trouve le semblable » : nombre de manches
   // Ateliers de programmation et jeu « L'expédition » : durée d'une carte (ms : la plus longue, la plus courte, et durée totale visée), hauteur minimale du plateau (px), essais avant « Voir une solution », nombre de répétitions (min, max, au départ), visage dans l'image du personnage (cadre, cercle)
-  ALGO: { STEP_MS: 450, STEP_MIN: 160, RUN_MS: 6000, BOARD_MIN: 80, TRIES: 3, REPEAT: [2, 12, 2], LAB_W: 142, LAB_H: 210, STAGE_MIN: 165, NUM: { STEP: 10, MOVE: [10, 200], X: [-200, 200], Y: [-150, 150] }, FACE: { box: '175 45 190 190', c: [270, 140, 95] } },
+  ALGO: { STEP_MS: 450, STEP_MIN: 160, RUN_MS: 6000, BOARD_MIN: 80, TRIES: 3, REPEAT: [2, 12, 2], LAB_W: 142, LAB_H: 210, STAGE_MIN: 165, VAR_MS: 900, KEY_S: 19, NUM: { STEP: 10, MOVE: [10, 200], X: [-200, 200], Y: [-150, 150] }, FACE: { box: '175 45 190 190', c: [270, 140, 95] } },
   // « Le miroir » : points par côté du quadrillage, genre de figure à chaque manche (formes simples, puis dessins ; axe vertical, puis en diagonale), erreurs avant l'aide
   SYM_GAMES: { SIZE: 7, ROUNDS: ['forme1', 'forme2', 'dessin1', 'dessin2', 'oblique1', 'oblique2'], TRIES: 2 },
   // « Trouve le centre » : points par côté, genre de figure à chaque manche (de deux triangles à une figure seule), erreurs avant l'aide

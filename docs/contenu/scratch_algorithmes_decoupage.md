@@ -1,6 +1,6 @@
 # Chapitre Scratch et algorithmes : découpage (6e à 3e)
 
-> **Statut** : **validé le 02/01/2027, aucune leçon vue en classe. Lot 1 (sc1 à sc5) en ligne, build 202. Lot 2 (sc6 à sc11) en ligne, build 203. Lot 3 : attendre l'accord du propriétaire.** Écrit par Claude, sans Gemini. Point de départ : build 201 (le message de départ disait 160).
+> **Statut** : **validé le 02/01/2027, aucune leçon vue en classe. Lot 1 (sc1 à sc5) en ligne, build 202. Lot 2 (sc6 à sc11) en ligne, build 203. Lot 3 (sc12 à sc18) en ligne, build 204. Lot 4 : attendre l'accord du propriétaire.** Écrit par Claude, sans Gemini. Point de départ : build 201 (le message de départ disait 160).
 > **Fil conducteur** : un programme fait exactement ce qui est écrit, dans l'ordre. Pour chaque leçon : je lis, je prévois, puis je modifie ou j'écris.
 > **Prérequis** : priorités opératoires ; repérage dans le plan (r5, 5e). En 3e : tourner de 180° moins l'angle (an24, 4e).
 

@@ -13,4 +13,14 @@ module.exports = [async ({ p, look, click, bad }) => {
   for (const g of [1, 2]) { await p.evaluate(() => { state.chapters.algo.manip = {}; UI.go('manipAlgoMix', 'algo', 1); }); const N = await p.evaluate(() => MixGames.ROUNDS);
     for (let k = 0; k < N; k++) { await ATELIER({ p, look, bad, name: `blocs${g}-f${k + 1}` }); if (!(await click('Figure suivante') || await click('Terminer'))) { bad.push(`blocs mélangés : bloqué à la figure ${k + 1}`); break; } }
     await look(`blocs${g}-fin`); if (!await p.evaluate(() => state.chapters.algo.manip.m1)) bad.push('blocs mélangés : jeu non gagné'); }
+}, async ({ p, look, bad }) => {   // Jeu « Le contrôleur » (4e), trois parties : une mauvaise réponse, puis la bonne
+  await p.evaluate(() => { ControlGames.__l = ControlGames.__l || ControlGames.level; ControlGames.level = n => (window.__g = ControlGames.__l.call(ControlGames, n)); });
+  for (const g of [1, 2, 3]) {
+    await p.evaluate(() => { state.chapters.algo.manip = {}; UI.go('manipAlgoControl', 'algo', 2); });
+    for (let n = 0; n < 5; n++) { const N = await p.evaluate(() => __g.qs.length); for (let k = 0; k < N; k++) {
+      await look(`controleur${g}-p${n + 1}-q${k + 1}`); for (const ok of [false, true]) { await p.evaluate(([k, ok]) => { const q = __g.qs[k], j = ok ? q.right : (q.right + 1) % 4; document.querySelectorAll('.choices .choice')[j].click(); }, [k, ok]); await look(`controleur${g}-p${n + 1}-q${k + 1}-${ok ? 'juste' : 'faux'}`); }
+      if (!await p.evaluate(() => { const b = document.querySelector('.btn.big'); if (b) b.click(); return !!b; })) bad.push(`contrôleur : bloqué au programme ${n + 1}`);
+    } }
+    await look(`controleur${g}-fin`); if (!await p.evaluate(() => state.chapters.algo.manip.m2)) bad.push('contrôleur : jeu non gagné');
+  }
 }];

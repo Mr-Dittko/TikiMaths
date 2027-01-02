@@ -1,6 +1,7 @@
 /* Joue un atelier de programmation (page `build` du cours, ou jeu « L'expédition ») comme un élève : programme vide, programme trop court, trois échecs, « Voir une solution »,
    puis la solution posée carte par carte. Le défi affiché doit être dans window.__task. Animations coupées pendant le contrôle. */
 module.exports = async ({ p, look, bad, name }) => {
+  if (await p.evaluate(() => !!(__task.vari || __task.press))) return require('./_variables.js')({ p, look, bad, name });
   if (await p.evaluate(() => !!(__task.blocks || __task.expr))) return require('./_blocs.js')({ p, look, bad, name });
   const ev = (f, a) => p.evaluate(f, a), act = l => ev(l => { const b = [...document.querySelectorAll('.alab button')].find(b => !b.disabled && ((b.getAttribute('aria-label') || '') === l || b.textContent.trim() === l)); if (b) b.click(); return !!b; }, l), must = async l => { if (!await act(l)) bad.push(`${name} : bouton « ${l} » introuvable`); };
   await ev(() => { UI.__still = UI.__still || UI.algoStill; UI.algoStill = () => true; });
