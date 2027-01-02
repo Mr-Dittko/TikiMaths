@@ -2,7 +2,7 @@
 // Bloc court : sans « et attendre », « avancer de 50 », « tourner ↺ 90° »
 UI.blkFace = c => AlgoKit.tie(ScrKit.short(VarKit.line(c)[1].replace(' et attendre', '').replace('stylo en position d’écriture', 'stylo en position<br>d’écriture').replace(/seconde(s?)$/, 's')));
 // Carte de la palette, sur deux lignes
-UI.blkTile = c => { const t = UI.blkFace(c); return c.pen !== undefined ? t.replace('relever ', 'relever<br>') : c.until !== undefined ? t.replace('jusqu’à ce que ', '…<br>') : c.a !== undefined || c.g !== undefined || c.d !== undefined ? t.replace(/^(\S+) (.*)$/, '$1<br>$2') : c.wait || c.call || c.def ? t : c.say !== undefined || c.ask ? t.replace(/^(\S+) (.*)$/, '$1<br>$2') : c.si !== undefined ? t.replace(/^si (.*) alors$/, 'si … alors<br>$1') : c.r !== undefined ? t : c.set && typeof c.e === 'object' ? t.replace(' à ', ' à<br>') : t.replace(/ à(?=[ \u00a0])/, '<br>à'); };
+UI.blkTile = c => { const t = UI.blkFace(c); return c.pen !== undefined ? t.replace('relever ', 'relever<br>') : c.until !== undefined ? t.replace('jusqu’à ce que ', '…<br>') : c.a !== undefined || c.g !== undefined || c.d !== undefined ? t.replace(/^(\S+) (.*)$/, '$1<br>$2') : c.wait || c.call || c.def ? t : Array.isArray(c.say) && VarKit.words(c).length < 27 ? t : c.say !== undefined || c.ask ? t.replace(/^(\S+) (.*)$/, '$1<br>$2') : c.si !== undefined ? t.replace(/^si (.*) alors$/, 'si … alors<br>$1') : c.r !== undefined ? t : c.set && typeof c.e === 'object' ? t.replace(' à ', ' à<br>') : t.replace(/ à(?=[ \u00a0])/, '<br>à'); };
 // Programme : on = chemin du bloc exécuté, at = place choisie, pick(chemin)
 UI.blkList = (prog, { on, at, won, pick }) => {
   const h = UI.h, K = VarKit, same = (a, b) => !!a && !!b && a.join() === b.join(), two = c => (Array.isArray(c.si) && /^(et|ou)$/.test(c.si[0])) || (c.set && K.words(c).length > 32); let n = 0;
@@ -16,7 +16,7 @@ UI.blkPal = (cards, kind, add) => UI.h('div', { class: 'scpal free' }, cards.fil
 
 /* task : voir VarKit.test. On touche une place du programme, puis le bloc à y mettre. o.win() est appelé une fois, à la réussite. */
 UI.varLab = function (task, o = {}) {
-  const h = UI.h, K = VarKit, C = CONFIG.ALGO, T = s => AlgoKit.tie(s), names = Object.keys(task.v0 || {}), duo = !!task.prog[0].on, goal = task.draw ? K.run(task.sol).segs : null;
+  const h = UI.h, K = VarKit, C = CONFIG.ALGO, T = s => AlgoKit.tie(s), names = Object.keys(task.v0 || {}), duo = !!task.prog[0].on, goal = task.draw ? K.run(task.sol, { defs: task.defs }).segs : null;
   let prog = K.copy(task.prog), at = K.hole(prog), res = null, i = 0, timer = null, tries = 0, won = false, msg = '', good = false, seenSol = false, seen = {}, now = null;
   const root = h('div', { class: 'scl svp' });
   const stop = () => { clearInterval(timer); timer = null; }, reset = () => { stop(); res = null; i = 0; msg = ''; good = false; }, edit = f => { if (won) return; reset(); seen = {}; now = null; f(); draw(); };
@@ -48,10 +48,11 @@ UI.varLab = function (task, o = {}) {
   const board = () => { const st = res && i ? res.steps[Math.min(i, res.steps.length) - 1] : null, g = K.board(goal, res ? res.segs : [], st, C.DRAW_W, C.DRAW_H, `Figure à obtenir : ${task.alt}.`); return h('div', { class: 'scbd', html: UI.geoHtml(g).replace('<svg ', `<svg style="width:${Math.round(g.W)}px" `) }); };
   const draw = () => {
     const on = !!timer, done = res && i >= res.steps.length, kind = at ? K.kind(K.get(prog, at)) : '', step = res && i && !done ? K.note(res.steps[i - 1]) : '', hint = !won && tries >= C.TRIES && !seenSol && !on;
+    const say = h('p', { class: 'msg ' + (good ? 'ok' : done || now !== null ? 'ko' : ''), role: 'status', text: T(step ? step : msg ? (good ? '✅ ' : done || now !== null ? '❌ ' : '') + msg : at ? 'Choisis un bloc à mettre ici.' : task.probe ? 'Touche un nombre à tester.' : 'Lance, ou touche une ligne.') });   // nombres à tester : le message est à côté du bouton ↺
     root.replaceChildren(...[h('p', { class: 'alsay', html: T(task.say) }), ...(task.draw ? [h('div', { class: 'scmain' }, h('div', { class: 'scside' }, board()), list())] : [list(), task.tests ? table() : watch()]),
       won || !at ? null : UI.blkPal(task.cards, kind, add),
-      won ? null : h('div', { class: 'alrun' }, task.probe ? null : h('button', { class: 'btn', text: on ? '⏸ Pause' : '▶ Lancer', onclick: () => go(false) }), task.probe ? null : h('button', { class: 'btn alt', text: 'Pas à pas', onclick: () => go(true) }), hint ? h('button', { class: 'btn alt sq', 'aria-label': 'Voir une solution', text: '💡', onclick: show }) : null, h('button', { class: 'btn alt sq', 'aria-label': 'Recommencer au début', text: '↺', onclick: () => edit(() => { prog = K.copy(task.prog); at = K.hole(prog); }) })),
-      h('p', { class: 'msg ' + (good ? 'ok' : done || now !== null ? 'ko' : ''), role: 'status', text: T(step ? step : msg ? (good ? '✅ ' : done || now !== null ? '❌ ' : '') + msg : at ? 'Choisis un bloc à mettre ici.' : task.probe ? 'Touche un nombre à tester.' : 'Lance, ou touche une ligne.') })].filter(Boolean));
+      won ? null : h('div', { class: 'alrun' }, task.probe ? null : h('button', { class: 'btn', text: on ? '⏸ Pause' : '▶ Lancer', onclick: () => go(false) }), task.probe ? null : h('button', { class: 'btn alt', text: 'Pas à pas', onclick: () => go(true) }), hint ? h('button', { class: 'btn alt sq', 'aria-label': 'Voir une solution', text: '💡', onclick: show }) : null, h('button', { class: 'btn alt sq', 'aria-label': 'Recommencer au début', text: '↺', onclick: () => edit(() => { prog = K.copy(task.prog); at = K.hole(prog); }) }), task.probe ? say : null),
+      task.probe && !won ? null : say].filter(Boolean));
   };
   draw(); return root;
 };

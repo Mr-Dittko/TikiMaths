@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Scratch et algorithmes, lot 5, chapitre complet (build 206)** : sc25 et sc26 (brevet : carrés et triangles ; algorithme à deux chemins), 10 modèles, 6 pages d'atelier, évaluation de 3e complète, fiche mémo de 3e terminée, liens « Pour t'aider » depuis an24, dv10, pb16, sy21 et sy22 (`SEE_ALSO`), dernière relecture des 26 leçons. Détail : `docs/contenu/scratch_algorithmes_lot5.md`.
+
 **Scratch et algorithmes, lot 4 (build 205)** : sc19 à sc24 (3e : plusieurs variables, « jusqu'à ce que », et / ou / non facultative, blocs personnalisés, frises et rosaces, scripts en même temps), 30 modèles, 18 pages d'atelier (`UI.roseLab` : nombres à régler ; `UI.playLab` : petit jeu programmé puis joué avec le personnage de l'élève), jeu « La rosace » (`RoseGames`), page de 3e de la fiche mémo, 2 fiches de lexique. Détail : `docs/contenu/scratch_algorithmes_lot4.md`.
 
 **Scratch et algorithmes, lot 3 (build 204)** : sc12 à sc18 (4e : évènements, variables, conditions, écrire et corriger), moteur `VarKit`, 35 modèles, 21 pages d'atelier (`UI.varLab` : variable suivie en direct, essais de plusieurs nombres ; `UI.keyLab` : touches), jeu « Le contrôleur » (`ControlGames`), évaluation de 4e, page de 4e de la fiche mémo, 3 fiches de lexique. Détail : `docs/contenu/scratch_algorithmes_lot3.md`.

@@ -105,6 +105,8 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     } else {
       body.push(block(pg.k, pg.title, [tp.p, tp.barEl, pg.calc ? UI.calcBtn(pg.calc) : null]));
       if (pg.k === 'goal') body.unshift(h('div', { class: 'tiki-say' }, UI.tiki('point')));
+      const also = pg.k === 'goal' && !back && SEE_ALSO[lid] && Brevet.lesson(`algo:${SEE_ALSO[lid]}`);   // leçon utile d'un autre chapitre : on y va, puis on revient ici
+      if (also) body.push(h('button', { class: 'btn alt also', text: `🤖 Pour t’aider : ${also.L.title} (${also.L.level})`, onclick: () => { UI.lessonBack = () => { UI.lessonBack = null; UI.go('courseLesson', id, lid, i); }; UI.go('courseLesson', also.id, also.L.id, 0); } }));
       unlock();
     }
   } else if (pg.t === 'steps') {

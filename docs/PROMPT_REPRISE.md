@@ -1,16 +1,19 @@
 # Message pour reprendre dans une nouvelle discussion
 
-À jour le 02/01/2027 (build 205). Copier le texte sous la ligne. Pour un autre chapitre, changer le nom, les classes et la partie « Pour ce chapitre ».
+À jour le 02/01/2027 (build 206). Copier le texte sous la ligne, en complétant le choix.
 
 ---
 
-On continue TikiMaths : chapitre « Scratch et algorithmes » (6e à 3e, code algo). Point de départ : build 205, sur main. Les lots 1 à 4 (6e à 3e, sc1 à sc24) sont en ligne.
+On continue TikiMaths. Point de départ : build 206, sur main. Les 18 chapitres en ligne sont complets, le dernier est « Scratch et algorithmes » (code algo).
 
-Lis d'abord docs/DEMARRAGE.md, puis docs/contenu/scratch_algorithmes_decoupage.md (validé) et docs/contenu/scratch_algorithmes_lot4.md.
+Lis d'abord docs/DEMARRAGE.md.
 
-À faire maintenant : le lot 5, le dernier (leçons de brevet sc25 et sc26, évaluation de 3e, fiche mémo de 3e à compléter, mode relecture, dernière relecture du chapitre, et les liens depuis an24, dv10, pb16, sy21 et sy22 ; voir le découpage). Aucune leçon du chapitre n'a été vue en classe.
+Ce que je veux faire maintenant : [à compléter]. Idées déjà notées dans docs/ETAT_DU_PROJET.md, à chercher avec grep :
+- énoncés de Poerava et Teva dans d'autres leçons (« étendre les énoncés ») ;
+- deux petites leçons sur les intérêts simples et composés (« À écrire plus tard ») ;
+- un nouveau chapitre (« Prochains chapitres proposés »).
 
-Tu écris tout toi-même, sans Gemini, un lot à la fois.
+Pour un nouveau chapitre : propose d'abord le découpage, puis attends mon accord. Ensuite, tu écris tout toi-même, sans Gemini, un lot à la fois.
 - Varie les exemples, les nombres et les dessins d'une leçon à l'autre.
 - Vérifie les calculs par programme et chaque écran à 360 × 740, avec les outils de docs/DEMARRAGE.md.
 - Propose la calculatrice là où un calcul est long, sauf si ce calcul est la compétence travaillée.

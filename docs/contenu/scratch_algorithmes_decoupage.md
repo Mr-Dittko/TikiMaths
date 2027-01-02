@@ -1,6 +1,6 @@
 # Chapitre Scratch et algorithmes : découpage (6e à 3e)
 
-> **Statut** : **validé le 02/01/2027, aucune leçon vue en classe. Lot 1 (sc1 à sc5) en ligne, build 202. Lot 2 (sc6 à sc11) en ligne, build 203. Lot 3 (sc12 à sc18) en ligne, build 204. Lot 4 (sc19 à sc24) en ligne, build 205. Lot 5 : attendre l'accord du propriétaire.** Écrit par Claude, sans Gemini. Point de départ : build 201 (le message de départ disait 160).
+> **Statut** : **validé le 02/01/2027, aucune leçon vue en classe. Lot 1 (sc1 à sc5) en ligne, build 202. Lot 2 (sc6 à sc11) en ligne, build 203. Lot 3 (sc12 à sc18) en ligne, build 204. Lot 4 (sc19 à sc24) en ligne, build 205. Lot 5 (sc25, sc26) en ligne, build 206 : chapitre complet.** Écrit par Claude, sans Gemini. Point de départ : build 201 (le message de départ disait 160).
 > **Fil conducteur** : un programme fait exactement ce qui est écrit, dans l'ordre. Pour chaque leçon : je lis, je prévois, puis je modifie ou j'écris.
 > **Prérequis** : priorités opératoires ; repérage dans le plan (r5, 5e). En 3e : tourner de 180° moins l'angle (an24, 4e).
 
@@ -146,7 +146,7 @@ Le lot 3 est le plus long. S'il est trop lourd, il sera coupé après sc14.
 | Fraction irréductible, facteurs premiers (vérifié à ta demande) | f16 (3e), chapitre Multiples | aucun recouvrement : pas de programme sur ce thème ici |
 | Lexique | « programme de calcul », « simulation », « tableur » | fiches nouvelles ; « variable » en informatique distinguée de la lettre d'une formule |
 
-À prévoir : an24, dv10, pb16, sy21 et sy22 recevront un lien vers la leçon utile de ce chapitre.
+Liens en place (build 206) : an24 et dv10 vers sc11, pb16 vers sc14, sy21 et sy22 vers sc22.
 
 ## Laissé de côté
 - **Listes**, clones, bloc personnalisé avec un nombre à donner : pas demandés.

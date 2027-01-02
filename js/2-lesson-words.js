@@ -48,6 +48,8 @@ const LESSON_WORDS = {
   'bloc personnalisé, définir un bloc, créer un bloc': 'sc22',
   'frise, rosace, motif répété, stylo': 'sc23',
   'scripts en même temps, scripts en parallèle, créer un jeu, chrono': 'sc24',
+  'carrés et triangles, blocs au brevet, scratch au brevet': 'sc25',
+  'algorithme, schéma, oui non, deux chemins': 'sc26',
   'programme de calcul, machine à nombres': 'sc3 r15',
   'chance, hasard, loto, dé, dés, pile ou face, carte à jouer': 'pb1 pb2 pb5 pb16',
   'urne, boule, bille, tirage': 'pb2 pb13 pb18',

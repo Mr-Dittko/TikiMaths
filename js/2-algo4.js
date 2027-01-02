@@ -23,7 +23,7 @@ Object.assign(VarKit, {
   draw(prog, o = {}) { const R = this.run(prog), K = ScrKit, { B, X, Y } = this._plan(K.box(R.segs), 20, o.w || 250, o.h || 130, o.cap || 30), pad = Math.max(0, 250 - X(B[2])) / 2, x = v => K._r(pad + X(v)); return { m: 'draw', geo: { W: K._r(X(B[2]) + 1 + 2 * pad), H: K._r(Y(B[1]) + 1), els: [{ c: 'altr', d: K._path(R.segs, x, Y) }, { c: 'scdt', d: K._dot(x(0), Y(0)) }], alt: o.alt, info: { segs: R.segs } } }; },
   // Dessins A, B, C, D à la même échelle
   minis(progs, alts, o = {}) {
-    const K = ScrKit, L = progs.map(p => this.run(p).segs), bs = L.map(l => K.box(l)), N = L.length, cw = K._r(304 / N), top = 20, span = (i, j) => Math.max(...bs.map(b => b[j] - b[i])), s = Math.min((cw - 12) / span(0, 2), (o.h || 76) / span(1, 3), 0.9), H = K._r(top + span(1, 3) * s + 12), els = [];
+    const K = ScrKit, L = progs.map(p => this.run(p).segs), bs = L.map(l => K.box(l)), N = L.length, cw = K._r(304 / N), top = o.top || 20, span = (i, j) => Math.max(...bs.map(b => b[j] - b[i])), s = Math.min((cw - 12) / span(0, 2), (o.h || 76) / span(1, 3), 0.9), H = K._r(top + span(1, 3) * s + 12), els = [];
     L.forEach((l, i) => { const b = bs[i], x0 = 2 + i * cw + (cw - (b[2] - b[0]) * s) / 2, y0 = top + (H - top - (b[3] - b[1]) * s) / 2 - 2, X = x => K._r(x0 + (x - b[0]) * s), Y = y => K._r(y0 + (b[3] - y) * s); els.push({ c: 'scfr', d: `M${3 + i * cw} 1h${K._r(cw - 2)}v${K._r(H - 2)}h${K._r(2 - cw)}z` }, { c: 'altr thin', d: K._path(l, X, Y) }, { c: 'allt', t: 'ABCD'[i], x: 13 + i * cw, y: 17, a: 'middle' }); });
     return { m: 'draw', geo: { W: N * cw + 4, H, els, alt: alts.map((a, i) => `Dessin ${'ABCD'[i]} : ${a}.`).join(' '), info: { minis: L } } };
   },
@@ -38,7 +38,7 @@ Object.assign(VarKit, {
   test(t, prog) {
     const loop = R => R.endless && 'La boucle ne s’arrête jamais : on coupe le programme.';
     if (t.draw) {
-      const R = this.run(prog), g = this.run(t.sol), calls = prog.some(c => JSON.stringify(c).includes('"call"')), msg = !R.segs.length ? (prog.some(c => c.def) && !calls ? 'Le bloc est défini, mais il n’est pas utilisé.' : 'Le lutin n’a rien tracé.') : this.extra(R.segs, g.segs) ? 'Le lutin trace un trait en trop.' : this.extra(g.segs, R.segs) ? 'La figure n’est pas finie.' : '';
+      const o = { defs: t.defs }, R = this.run(prog, o), g = this.run(t.sol, o), calls = prog.some(c => JSON.stringify(c).includes('"call"')), msg = !R.segs.length ? (prog.some(c => c.def) && !calls ? 'Le bloc est défini, mais il n’est pas utilisé.' : 'Le lutin n’a rien tracé.') : this.extra(R.segs, g.segs) ? 'Le lutin trace un trait en trop.' : this.extra(g.segs, R.segs) ? 'La figure n’est pas finie.' : '';
       return { ok: !msg, rows: [], steps: R.steps, segs: R.segs, msg: msg || 'La figure est exacte.' };
     }
     if (t.names) { const at = r => ({ v: Object.fromEntries(t.names.map((k, i) => [k, r[i]])) }), rows = t.tests.map(r => { const want = this._said(this.run(t.sol, at(r)).said), got = this._said(this.run(prog, at(r)).said); return { r, want, got, ok: want === got }; }), bad = rows.find(x => !x.ok); return { ok: !bad, rows, steps: this.run(prog, at((bad || rows[0]).r)).steps, msg: bad ? `${t.names.map((k, i) => `${k} ${bad.r[i]}`).join(', ')} : il ${bad.got === '—' ? 'ne dit rien' : `dit ${bad.got}`}, pas ${bad.want}.` : 'Le programme donne toujours la bonne sortie.' }; }
@@ -170,9 +170,9 @@ Object.assign(AlgoKit, {
   d22() {
     for (;;) {
       const w = 10 * this._int(3, 9), h = 10 * this._int(1, 5), k = this._int(0, 3), R = { r: 2, b: [{ a: w }, { g: 90 }, { a: h }, { g: 90 }] }, tri = Math.random() < 0.4; if (w === h) continue;
-      if (tri) { const D = VarKit.def('triangle', w), m = k % 2, v = m ? 120 : 3; D.b[0] = m ? { r: 3, b: [{ a: w }, { g: null }] } : { ...D.b[0], r: null }; return this._num(`Ce bloc doit tracer un triangle équilatéral de côté ${w} pas. Quel nombre manque ?${VarKit.code([D])}`, v, m ? [60, 180, 90] : [4, 2, 6], m ? 'L’angle du triangle mesure 60°. Le lutin tourne de 180 − 60 = 120 degrés.' : 'Un triangle a trois côtés : trois tours de boucle.'); }
+      if (tri) { const D = VarKit.def('triangle', w), m = k % 2, v = m ? 120 : 3; D.b[0] = m ? { r: 3, b: [{ a: w }, { g: null }] } : { ...D.b[0], r: null }; return this._num(`Ce bloc doit tracer un triangle équilatéral de côté ${w} pas${m ? '' : ', sans repasser sur un trait'}. Quel nombre manque ?${VarKit.code([D])}`, v, m ? [60, 180, 90] : [4, 2, 6], m ? 'L’angle du triangle mesure 60°. Le lutin tourne de 180 − 60 = 120 degrés.' : 'Un triangle a trois côtés : trois tours de boucle.'); }
       if (k === 0) R.r = null; else R.b[k - 1] = k === 2 ? { g: null } : { a: null }; const val = [2, w, 90, h][k];   // nombre de tours, premier côté, angle ou deuxième côté
-      return this._num(`Ce bloc doit tracer un rectangle de ${w} pas sur ${h} pas. Quel nombre manque ?${VarKit.code([{ def: 'rectangle', b: [R] }])}`, val, k === 0 ? [4, 3, 1] : k === 2 ? [180, 60, 45] : [k === 1 ? h : w, w + h, 90].filter(x => x !== val), k === 0 ? `Chaque tour trace deux côtés : ${w} et ${h}. Il faut deux tours.` : k === 2 ? 'Un rectangle a des angles droits : on tourne de 90 degrés.' : `Les deux côtés mesurent ${w} et ${h} pas : il manque ${val}.`);
+      return this._num(`Ce bloc doit tracer un rectangle de ${w} pas sur ${h} pas${k ? '' : ', sans repasser sur un trait'}. Quel nombre manque ?${VarKit.code([{ def: 'rectangle', b: [R] }])}`, val, k === 0 ? [4, 3, 1] : k === 2 ? [180, 60, 45] : [k === 1 ? h : w, w + h, 90].filter(x => x !== val), k === 0 ? `Chaque tour trace deux côtés : ${w} et ${h}. Il faut deux tours.` : k === 2 ? 'Un rectangle a des angles droits : on tourne de 90 degrés.' : `Les deux côtés mesurent ${w} et ${h} pas : il manque ${val}.`);
     }
   },
   e22() {
