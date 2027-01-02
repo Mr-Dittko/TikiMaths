@@ -60,7 +60,7 @@ UI.screens.train = function () {
         h('span', { class: 'gauge', 'aria-hidden': 'true' }, h('span', { class: 'gauge-fill', style: { width: (m || 0) + '%' } }))),
       h('span', { class: 'card-sub', text: m === null ? '—' : m + ' %' }));
   });
-  cards.push(h('button', { class: 'card skrow advcard', onclick: () => { UI.advBack = null; UI.go('adventures'); } }, h('span', { class: 'card-icon', 'aria-hidden': 'true', text: '🧭' }), h('span', { class: 'sk-mid' }, h('span', { class: 'card-name', text: 'Les aventures' }))));
+  cards.push(h('button', { class: 'card skrow advcard', onclick: () => { UI.advBack = null; UI.advG = 0; UI.go('adventures'); } }, h('span', { class: 'card-icon', 'aria-hidden': 'true', text: '🧭' }), h('span', { class: 'sk-mid' }, h('span', { class: 'card-name', text: 'Les aventures' }))));
   const head = h('h2', { text: 'Une compétence' }), list = h('div', { class: 'list sk' }, cards);
   UI.show(h('div', { class: 'lp' },
     h('header', { class: 'top' }, h('h1', { text: 'Réviser' }), UI.gear(), h('button', { class: 'icon-btn', 'aria-label': 'Retour à l’accueil', text: '✕', onclick: () => UI.go('home') })),

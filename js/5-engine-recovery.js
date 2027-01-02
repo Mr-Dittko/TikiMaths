@@ -15,7 +15,7 @@ const Recovery = {
   ALPHA: '0123456789ABCDEFGHJKMNPQRSTVWXYZ',
   PICS: ['lagon', 'tortue', 'pirogue', '', '', '', '', ''],                       // 8 cases (images de la collection)
   // Mini-problèmes réussis (build 208), écrits tout à la fin du code ; absents des codes plus anciens. Liste qui ne fait que grossir, à la fin
-  STORIES: ['raccourci', 'sauvetage', 'balise', 'nuit', 'mouillage', 'abri', 'enclos', 'plages', 'seau', 'traversees', 'eau', 'passe', 'compter', 'bassin', 'recepteurs', 'courant', 'mat', 'rocher'],
+  STORIES: ['raccourci', 'sauvetage', 'balise', 'nuit', 'mouillage', 'abri', 'enclos', 'plages', 'seau', 'traversees', 'eau', 'passe', 'compter', 'bassin', 'recepteurs', 'courant', 'mat', 'rocher', 'lampes', 'sable', 'forces', 'phare', 'routes', 'voiles'],
   METHOD_IDS: ['pct', 'proba', 'propor', 'stats', 'interet'],                                          // 5 cases × 3 bits (leçon, atelier, or)
   CH: { pct: {
     course: ['l1', 'l2', 'l3', 'l9', 'l7', 'l4', 'l5', 'l10', 'l11', 'l12', 'l8', 'l6', 'l13', '', '', ''],   // 16 cases : leçons terminées

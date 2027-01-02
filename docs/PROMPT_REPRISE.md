@@ -1,10 +1,10 @@
 # Message pour reprendre dans une nouvelle discussion
 
-À jour le 02/01/2027 (build 209). Copier le texte sous la ligne, en complétant le choix.
+À jour le 02/01/2027 (build 210). Copier le texte sous la ligne, en complétant le choix.
 
 ---
 
-On continue TikiMaths. Point de départ : build 209, sur main. Les 18 chapitres en ligne sont complets, le dernier est « Scratch et algorithmes » (code algo).
+On continue TikiMaths. Point de départ : build 210, sur main. Les 18 chapitres en ligne sont complets, le dernier est « Scratch et algorithmes » (code algo).
 
 Lis d'abord docs/DEMARRAGE.md.
 

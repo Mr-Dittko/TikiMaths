@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Six autres mini-problèmes de 6e (build 210)** : lampes, grand enclos, tortue, phare, deux routes, voiles (`js/2-stories4.js`, dessins `js/8-ui-stories3.js`), vingt-quatre en tout. « Les aventures » : choix de la classe (`UI.advG`), ouvert sur celle de l'élève.
+
 **Stades du personnage, nouveau rythme (build 209)** : chapitres validés 0, 2, 5, 9 ; dont maîtrisés 0, 0, 1, 4 ; problèmes 0, 2, 5, 10 ; dont sans aide 0, 0, 0, 4. Deux nouveaux problèmes au plus comptent par semaine (`Adventures.left`, `state.storyDays`, sauvegarde v26). `Hero.goals` et `UI.heroGoals` : ce qu'il reste à faire. Stades acquis avec les anciennes règles gardés (`Storage._heroFloor`). Code de reprise : à la fin, toujours, problèmes réussis, stade acquis, ⭐ et problèmes comptés.
 
 **Les aventures (build 208)** : douze mini-problèmes de 6e et de 5e (`js/2-stories2.js`, `js/2-stories3.js`, dessins dans `js/8-ui-stories2.js`), dix-huit en tout. Écran « 🧭 Les aventures » (`js/8-ui-adventures.js`), ouvert depuis « Réviser » et depuis les stades du personnage : un onglet par personnage, classe et titre sans le nom du chapitre, ✅ réussi, ⭐ sans aide du premier coup. Moteur `js/5-engine-adventures.js`, `state.stories` (sauvegarde v25), gardé par le code de reprise (`Recovery.STORIES` : ajouter seulement à la fin). Une réussite dans une série compte aussi. Les conditions des stades n'ont pas changé.

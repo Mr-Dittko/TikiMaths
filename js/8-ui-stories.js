@@ -1,6 +1,6 @@
 /* ===== 8 · UI MINI-PROBLÈMES (Stories) : dessins, recherche, trois coups de pouce, correction. Appelé par l'écran de série. ===== */
 // Dessin dans un cadre 320 × H, sur un fond clair fixe (comme une image) : textes toujours foncés
-UI.storyScenes = {};   // autres dessins : js/8-ui-stories2.js
+UI.storyScenes = {};   // autres dessins : js/8-ui-stories2.js et 3
 UI.storyHtml = function (c) {
   const n = v => Stories._n(v), T = (x, y, s, k = '') => `<text class="${k}" x="${x}" y="${y}" text-anchor="middle">${s}</text>`, E = (x, y, s, z = 24) => `<text x="${x}" y="${y}" font-size="${z}" style="font-size:${z}px" text-anchor="middle">${s}</text>`, L = (k, ...p) => `<polyline class="${k}" points="${p.map(q => q.join()).join(' ')}"/>`, fit = (a, b, W, H) => Math.min(W / a, H / b);
   const corner = (x, y, dx, dy) => L('stang', [x + 10 * dx, y], [x + 10 * dx, y + 10 * dy], [x, y + 10 * dy]), box = k => `<rect class="${k}" x="0" y="0" width="320" height="150"/>`; let o = '';
@@ -58,7 +58,7 @@ UI.storyQuestion = function (q, after) {
     const tell = t => { note = t; msg.textContent = t; msg.hidden = !t; settle(); };
     const found = s.steps.slice(0, step).map(x => `${x[1].replace(/ /g, '\u00a0')}\u00a0: ${x[3] ? Stories.u(x[2], x[3]) : Stories._n(x[2])}`), hintEl = !hint ? null : h('p', { class: 'pbhint', role: 'status', text: hint === 3 && found.length ? `✓ ${found.join(' · ')}` : `💡 ${s.hint}` });
     let zone;
-    if (cur.c) zone = h('div', { class: 'choices short' + (cur.c.length === 3 && cur.c[0].length === 1 ? ' trio' : ''), role: 'group' }, cur.c.map((t, k) => h('button', { class: 'choice', text: t, onclick: () => next(k) })));
+    if (cur.c) zone = h('div', { class: 'choices short' + (cur.c.length === 3 && cur.c.every(t => t.length < 5) ? ' trio' : ''), role: 'group' }, cur.c.map((t, k) => h('button', { class: 'choice', text: t, onclick: () => next(k) })));
     else {
       const box = h('p', { class: 'wbox', role: 'status', 'aria-label': 'Ta réponse' }), paint = () => { box.textContent = text || '…'; }, press = k => { text = k === '⌫' ? text.slice(0, -1) : text.length < C.DIGITS ? text + k : text; if (note) tell(''); paint(); };
       const ok = () => {
