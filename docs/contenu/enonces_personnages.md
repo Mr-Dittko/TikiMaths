@@ -23,7 +23,7 @@ Les nombres ci-dessous sont des exemples : l'application les tire au hasard, com
 | Tableau (`table`) | Durée (en min) / Eau filtrée (en L) | Durée (en h) / Distance (en km) |
 | Échelle (`scale`) | Sur ce plan du récif, deux zones de corail sont distantes de 5 cm. Quelle est la distance réelle entre elles ? | Sur cette carte de la côte, un trajet en pirogue mesure 5 cm. Quelle est sa longueur réelle ? |
 
-## Pythagore — mini-problèmes, PROPOSITION n° 2 du 02/01/2027, à valider avant de coder
+## Pythagore — mini-problèmes, validés par le propriétaire le 02/01/2027, en ligne au build 207
 
 **Demande du propriétaire (02/01/2027)** : pas d'habillage d'un exercice d'application directe. Le contexte est cohérent et utile dans la vraie vie ; mini-problème de recherche ou de modélisation, qui reste simple. Modèle apprécié : le raccourci (plus court chemin, inégalité triangulaire cachée, Pythagore, optimisation). La première proposition (bouées, îlots, coraux nommés A, B, C) est abandonnée.
 
@@ -31,7 +31,7 @@ Les nombres ci-dessous sont des exemples : l'application les tire au hasard, com
 1. Le personnage a une décision à prendre ; la réponse finale est cette décision, pas une longueur.
 2. L'élève trouve lui-même le triangle rectangle : l'énoncé ne dit ni « triangle rectangle » ni « hypoténuse ».
 3. Nombres plausibles, simplifications dites dans l'énoncé.
-4. Énoncé de 4 lignes au plus, un dessin, 3 ou 4 étapes courtes : je modélise, je calcule, je décide.
+4. Énoncé de 4 lignes au plus, un dessin, puis deux réponses : la décision, et le nombre qui la justifie.
 5. Les nombres changent à chaque tirage, et la bonne décision aussi.
 
 | Problème | Leçon | Énoncé (exemple) | Étapes et réponse | Idée cachée |
@@ -43,6 +43,8 @@ Les nombres ci-dessous sont des exemples : l'application les tire au hasard, com
 | 5. Le mouillage | py6 | Teva jette l'ancre par 7 m de fond, avec 25 m de corde. Le vent peut pousser la pirogue dans toutes les directions. Un récif affleure à 20 m du point situé au-dessus de l'ancre. Risque-t-il de le toucher ? (fond plat, corde tendue au pire) | la pirogue peut s'écarter de 24 m ; 24 > 20 : oui, il doit s'ancrer plus loin | pire cas, cercle |
 | 6. L'abri d'équerre | py7, py8 | Teva pose quatre poteaux pour un abri de 4 m sur 3 m. Les côtés opposés ont la même longueur. Il n'a pas d'équerre, mais il mesure une diagonale : 5,2 m. Les coins sont-ils droits ? | 5,2² = 27,04 et 4² + 3² = 25 : non ; la diagonale est trop longue : il rapproche ces deux poteaux jusqu'à 5 m | contrôle des maçons |
 
-**Où** : dans les séries et « Mes 5 minutes » des leçons py5 à py9, environ une question sur trois. Jamais en évaluation ni au brevet.
+**Où** : dans les séries et « Mes 5 minutes » des leçons py5 à py9, **un au plus par série** (trois problèmes longs dans une série de dix seraient trop). Jamais en évaluation, au brevet, dans « Je connais déjà » ni dans le travail de la classe. Le raccourci est aussi un exemple guidé de py9 (`walk2`).
+**Aide** (bouton « Un coup de pouce », jamais d'office) : ① une question pour démarrer ; ② le triangle apparaît sur le dessin ; ③ les étapes une par une. Deux essais ; une réussite avec aide compte comme une réussite.
+**Code** : `js/2-stories.js` (textes, nombres, aides), `js/8-ui-stories.js` (dessins, écran), `Chapters.series(…, { story: true })`, `CONFIG.STORY`. Tests : `tests/parties/07-pythagore-problemes.js` ; écrans : `outils/verif/stories.js`.
 **Personnages** : les deux vivent les mêmes aventures ; tous les élèves voient donc les six problèmes.
 **Plus tard, à voir** : à quelle distance voit-on apparaître une île à l'horizon ? (3e, calculatrice).

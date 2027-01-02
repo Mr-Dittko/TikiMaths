@@ -3,7 +3,7 @@ UI.launch = function (opts) {   // lance une série puis affiche la première qu
   UI.lastCats = opts && opts.cats ? opts.cats : null;
   UI.lastSerie = opts && opts.serie ? opts.serie : null;   // { id, lids } : série choisie leçon par leçon
   UI.serieBack = (opts && opts.back) || null;   // série lancée depuis une leçon : retour à cette leçon
-  const s = opts && opts.errors ? Session.startErrors() : opts && opts.serie ? Session.start({ questions: Chapters.series(opts.serie.id, opts.serie.lids), cats: [CHAPTERS[opts.serie.id].skill] }) : Session.start(opts || {});
+  const s = opts && opts.errors ? Session.startErrors() : opts && opts.serie ? Session.start({ questions: Chapters.series(opts.serie.id, opts.serie.lids, CONFIG.SESSION_LENGTH, { story: true }), cats: [CHAPTERS[opts.serie.id].skill] }) : Session.start(opts || {});
   if (s) UI.go('session');
 };
 

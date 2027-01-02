@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 206,
+  BUILD: 207,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -142,6 +142,7 @@ const CONFIG = {
   HERO_OLD: { c: 'a', d: 'b' },   // anciens personnages retirés → celui qui les remplace. Codes de reprise : a, b, c, d = 1 à 4 ; un nouveau personnage s'ajoute APRÈS d
   HERO_NAMES: { a: 'Poerava, la gardienne du lagon', b: 'Teva, le navigateur aux étoiles' },
   HERO_SHARE: 1 / 3,   // part des questions d'une série au décor du personnage (js/2-hero-decor.js)
+  STORY: { TRIES: 2, DIGITS: 8 },   // mini-problèmes (js/2-stories.js) : essais avant la correction, longueur d'une réponse
   HERO_JOBS: { a: 'Biologiste marine. Elle étudie la vie du lagon pour mieux la protéger.', b: 'Il lit les étoiles, le vent et la houle pour tracer sa route.' },
   HERO_STAGES: { a: ['Apprentie', 'Chercheuse', 'Gardienne', 'Légende du lagon'], b: ['Apprenti', 'Navigateur', 'Maître des vents', 'Légende des étoiles'] },
   // Mots de Tiki sur l'accueil (un par jour, en tournant)

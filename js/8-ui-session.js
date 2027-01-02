@@ -4,6 +4,7 @@ UI.screens.session = function () {
   const after = S.mode === 'daily' ? 'daily' : S.mode === 'homework' ? 'homework' : 'summary';
   if (!q) { UI.go(after); return; }
   UI.rv && UI.rv('sq.' + Review.hash(q.key || q.prompt), `Question de série (${q.cat || ''})`, `${Review.plain(q.prompt)} → bonne réponse : ${q.choices[q.answerIndex]}. ${Review.plain(q.explain)}`);
+  if (q.story) return UI.storyQuestion(q, after);
   const pct = Math.round((S.index() - 1) * 100 / S.total);
   const fb = h('div', { class: 'feedback', 'aria-live': 'polite' }), progEl = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct }, h('div', { class: 'progress-fill', style: { width: pct + '%' } }));
   const figEl = q.figure ? UI.figure(q.figure) : null;

@@ -27,7 +27,8 @@ const Daily = {
     }
     return out;
   },
-  questions(ks, n = CONFIG.DAILY.PER_LESSON) { return ks.flatMap(k => { const x = this.lesson(k); return x ? Chapters.series(x.id, [x.lid], n).map(q => ({ ...q, les: k })) : []; }); },
+  // Un mini-problème au plus dans la séance : il demande plus de temps
+  questions(ks, n = CONFIG.DAILY.PER_LESSON) { let story = true; return ks.flatMap(k => { const x = this.lesson(k), l = x ? Chapters.series(x.id, [x.lid], n, { story }) : []; if (l.some(q => q.story)) story = false; return l.map(q => ({ ...q, les: k })); }); },
 
   // Séance du jour (créée au premier appel de la journée) ; une leçon commencée la veille est gardée
   today(now = Date.now()) {

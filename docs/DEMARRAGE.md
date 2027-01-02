@@ -35,6 +35,7 @@ D'abord : `export NODE_PATH=$(npm root -g)`. `sym`, `sy20` et `a20` sont des exe
 | Tests du bloc en cours | `node tests/parallele.js Symétries` | secondes |
 | Nouveaux fichiers et nouvelles leçons à déclarer | `node outils/preparer.js` | immédiat |
 | Après **toute** modification d'un fichier de l'app, juste avant les tests : empreintes de `sw.js` | `node outils/preparer.js` | immédiat |
+| Mini-problèmes de Poerava et Teva : tous les écrans et les trois aides | `node outils/verif/stories.js [dossier]` | 15 s |
 | Après un changement de `sw.js` : mise à jour dans un vrai navigateur (après `preparer.js build` ; `<commit>` = version déjà en ligne) | `node outils/verif/maj.js <commit>` | 30 s |
 | Tous les écrans du lot, avec captures | `node outils/verif/chapitre.js sym sy20,sy21,x dossier` (jeux : `j`) | 20 à 60 s |
 | Regarder les questions en image | `node outils/relecture.js planche sym sy20 dossier` | secondes |

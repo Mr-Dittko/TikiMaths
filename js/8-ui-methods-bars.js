@@ -9,6 +9,7 @@ Object.assign(UI, {
     if (t) { const c = t.c; if (t.vertical) return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}. Opération de la ligne du haut vers la ligne du bas : ${(t.vops || []).filter(Boolean).join(', ')}.`; return `Tableau de proportionnalité. ${t.labels[0]} : ${L.slice(0, c).join(', ')}. ${t.labels[1]} : ${L.slice(c).join(', ')}.${t.ops && t.ops.length ? ` Opérations : ${t.ops.join(', ')}.` : ''}`; }
     if (bar.arrows) return bar.arrows.map(x => (Array.isArray(x) ? `${x[0]} correspond à ${x[1]}` : x === '=' ? 'donc' : `opération ${x}`)).join(', ') + '.';
     if (bar.scale) { const s = bar.scale; return `Échelle graphique : un segment de ${s.cm} cm représente ${s.label}. Longueur mesurée sur le dessin : ${s.measure} cm.`; }
+    if (bar.story) return Stories.alt(bar.story);
     if (bar.geo) return AireKit.figText(bar);
     if (bar.pscale || bar.bag || bar.wheel || bar.pcards || bar.target || bar.venn || bar.pfreq) return ProbaKit.figText(bar);
     if (bar.stbars || bar.pie || bar.hist || bar.boxp) return StatKit.figText(bar);
@@ -188,6 +189,7 @@ Object.assign(UI, {
     if (bar.arrows) return this.methodArrowsHtml(bar);
     if (bar.scale) return this.methodScaleHtml(bar);
     if (bar.graph || bar.graphs) return this.methodGraphHtml(bar);
+    if (bar.story) return this.storyHtml(bar.story);
     if (bar.geo) return this.geoHtml(bar.geo);
     if (bar.pscale) return this.probaScaleHtml(bar.pscale);
     if (bar.bag) return this.probaBagHtml(bar.bag);

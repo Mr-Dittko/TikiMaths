@@ -95,7 +95,8 @@ const Chapters = {
   // who : personnage dont l'énoncé prend le décor (jamais gardé dans `ref`)
   make(spec, who) {
     const G = ExerciseGenerators; let q;
-    if (spec.rel) { const k = Array.isArray(spec.rel) ? G._pick(spec.rel) : spec.rel; q = RelKit.tied(k, spec.o); q.ref = { rel: k, o: spec.o }; }
+    if (spec.story) q = Stories.question(spec.story);
+    else if (spec.rel) { const k = Array.isArray(spec.rel) ? G._pick(spec.rel) : spec.rel; q = RelKit.tied(k, spec.o); q.ref = { rel: k, o: spec.o }; }
     else if (spec.prop) { const k = Array.isArray(spec.prop) ? G._pick(spec.prop) : spec.prop; q = PropKit.question(k, HeroDecor.dress('prop', k, spec.o, who)); q.ref = spec.o ? { prop: k, o: spec.o } : { prop: k }; }   // une liste : un modèle au hasard
     else if (spec.lit) { q = LitKit.question(spec.lit, spec.o); q.ref = { lit: spec.lit, o: spec.o }; }
     else if (spec.eq) { const k = Array.isArray(spec.eq) ? G._pick(spec.eq) : spec.eq; q = EqKit.question(k, spec.o); q.ref = spec.o ? { eq: k, o: spec.o } : { eq: k }; }
@@ -142,6 +143,7 @@ const Chapters = {
   // Leçon à revoir pour une question (d'après sa description `ref`) : { id: chapitre, L: leçon } ou null
   lessonOf(ref) {
     const KIT = { frac: 'frac', prop: 'prop', rel: 'rel', lit: 'lit', eq: 'eq', pyth: 'pyth', thal: 'thales', puis: 'puis', trig: 'trig', fonc: 'fonc', stat: 'stat', proba: 'proba', aire: 'aire', div: 'div', ang: 'ang', sym: 'sym', algo: 'algo', coef: 'pct', mk: 'pct' }, keys = s => Object.keys(KIT).filter(k => s && s[k]).flatMap(k => [].concat(s[k]).map(v => `${k}:${v}${s.op ? ':' + s.op : ''}`));
+    if (ref && ref.story) return { id: Stories.CHAPTER, L: CHAPTERS[Stories.CHAPTER].course.find(x => x.id === Stories.LESSONS[ref.story][0]) };
     const key = keys(ref)[0];
     if (!key) return null;
     const id = KIT[key.split(':')[0]], c = CHAPTERS[id], fixed = c.revise && c.revise[key];
@@ -163,11 +165,13 @@ const Chapters = {
   // Leçons proposées dans le menu des séries (celles qui ont des exercices)
   seriesLessons(id) { return CHAPTERS[id].course.filter(L => this.lessonSpecs(L).length); },
   // Série de n questions tirées des leçons choisies (tour à tour, sans doublon d'énoncé)
-  series(id, lids, n = CONFIG.SESSION_LENGTH) {
+  // story : un mini-problème de ces leçons peut remplacer une question (un au plus par série, js/2-stories.js)
+  series(id, lids, n = CONFIG.SESSION_LENGTH, { story = false } = {}) {
     const specs = CHAPTERS[id].course.filter(L => lids.includes(L.id)).flatMap(L => this.lessonSpecs(L));
     if (!specs.length) return [];
-    const out = [], seen = new Set();
+    const out = [], seen = new Set(); let tales = story ? Stories.of(id, lids) : [];
     for (let k = 0, guard = 0; out.length < n && guard < n * 12; k++, guard++) {
+      const tale = tales.length && Math.random() < CONFIG.HERO_SHARE; if (tale) { out.push(this.make({ story: ExerciseGenerators._pick(tales) })); tales = []; continue; }
       const q = this.make(specs[k % specs.length], Math.random() < CONFIG.HERO_SHARE ? state.hero.id : '');
       const sig = ExerciseGenerators._sig(q); if (!seen.has(sig)) { seen.add(sig); if (q.answer) q.input = true; out.push(q); }   // série du chapitre : la fraction s’écrit
     }
