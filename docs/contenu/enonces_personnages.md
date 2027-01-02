@@ -23,18 +23,26 @@ Les nombres ci-dessous sont des exemples : l'application les tire au hasard, com
 | Tableau (`table`) | Durée (en min) / Eau filtrée (en L) | Durée (en h) / Distance (en km) |
 | Échelle (`scale`) | Sur ce plan du récif, deux zones de corail sont distantes de 5 cm. Quelle est la distance réelle entre elles ? | Sur cette carte de la côte, un trajet en pirogue mesure 5 cm. Quelle est sa longueur réelle ? |
 
-## Pythagore — PROPOSITION du 02/01/2027, à valider par le propriétaire avant de coder
-Calculs, figures et réponses inchangés. Seuls le texte et l'unité changent (m pour Poerava, km ou cm pour Teva).
+## Pythagore — mini-problèmes, PROPOSITION n° 2 du 02/01/2027, à valider avant de coder
 
-| Modèle | Poerava | Teva |
-|---|---|---|
-| py5, hypoténuse (`a5`, avec figure) | Poerava place trois bouées A, B et C. Le triangle ABC est rectangle en A. Combien de mètres séparent B et C ? | Teva navigue entre trois îlots A, B et C. Le triangle ABC est rectangle en A. Combien de kilomètres séparent B et C ? |
-| py6, côté de l'angle droit (`a6`, avec figure) | Poerava observe trois coraux D, E et F. Le triangle DEF est rectangle en D. Combien de mètres séparent D et F ? | Teva repère trois phares D, E et F. Le triangle DEF est rectangle en D. Combien de kilomètres séparent D et F ? |
-| py7 et py8, rectangle ou non (`a7`, `a8`, avec figure) | La zone protégée de Poerava est un triangle MNP. Voici ses longueurs, en mètres. Est-il rectangle ? | Sur sa carte du ciel, Teva relie trois étoiles M, N et P. Voici les longueurs, en centimètres. Le triangle MNP est-il rectangle ? |
-| py9, côté de l'angle droit (`a9`) | Une corde tendue de 25 m relie le bateau de Poerava à son ancre, posée au fond du lagon. L'ancre est à 7 m du point du fond situé juste sous le bateau. Le fond est horizontal. Quelle est la profondeur ? (24 m) | Sur la pirogue de Teva, un cordage tendu de 6,5 m relie le haut du mât vertical au pont horizontal, à 1,6 m du pied du mât. Quelle est la hauteur du mât ? (6,3 m) |
-| py9, hypoténuse (`a9`) | Un jardin de corail rectangulaire mesure 20 m sur 21 m. Poerava nage en ligne droite d'un coin au coin opposé. Quelle distance parcourt-elle ? (29 m) | Teva navigue 20 km vers le nord, puis 21 km vers l'est. À quelle distance de son point de départ est-il ? (29 km) |
-| py9, angle droit ou non (`b9`) | Poerava fabrique un panneau triangulaire. Ses côtés mesurent 8 cm, 15 cm et 17 cm. L'angle entre les deux petits côtés est-il droit ? (oui) | Teva découpe une pièce triangulaire pour réparer sa voile. Ses côtés mesurent 8 cm, 15 cm et 17 cm. L'angle entre les deux petits côtés est-il droit ? (oui) |
-| py9, raccourci (`c9`) | Une zone protégée rectangulaire mesure 40 m sur 30 m. Poerava la traverse par la diagonale au lieu de longer deux côtés. Combien de mètres gagne-t-elle ? (20 m) | Une île est à 40 km à l'est et 30 km au nord de Teva. Il y va en ligne droite, au lieu d'aller vers l'est, puis vers le nord. Combien de kilomètres gagne-t-il ? (20 km) |
+**Demande du propriétaire (02/01/2027)** : pas d'habillage d'un exercice d'application directe. Le contexte est cohérent et utile dans la vraie vie ; mini-problème de recherche ou de modélisation, qui reste simple. Modèle apprécié : le raccourci (plus court chemin, inégalité triangulaire cachée, Pythagore, optimisation). La première proposition (bouées, îlots, coraux nommés A, B, C) est abandonnée.
 
-- Seule liste de nombres adaptée : la profondeur de l'ancre (de 12 à 24 m, pour rester plausible).
-- Sans décor : py1 à py4 (carrés et racines), exercices en étapes de py5 à py8, py10 (figures sans contexte), py11 (brevet), évaluations.
+**Règles tirées de cette demande**
+1. Le personnage a une décision à prendre ; la réponse finale est cette décision, pas une longueur.
+2. L'élève trouve lui-même le triangle rectangle : l'énoncé ne dit ni « triangle rectangle » ni « hypoténuse ».
+3. Nombres plausibles, simplifications dites dans l'énoncé.
+4. Énoncé de 4 lignes au plus, un dessin, 3 ou 4 étapes courtes : je modélise, je calcule, je décide.
+5. Les nombres changent à chaque tirage, et la bonne décision aussi.
+
+| Problème | Leçon | Énoncé (exemple) | Étapes et réponse | Idée cachée |
+|---|---|---|---|---|
+| 1. Le raccourci | py9 | Poerava surveille un lagon rectangulaire de 1 200 m sur 500 m. Pour aller d'un coin au coin opposé, elle peut suivre les bouées du bord ou couper tout droit. Combien de mètres gagne-t-elle ? | bord : 1 700 m ; tout droit : 1 300 m ; gain : 400 m ; couper est-il toujours plus court ? oui, quelles que soient les dimensions | inégalité triangulaire |
+| 2. Le sauvetage | py9 | Une tortue est prise dans un filet. Poerava peut nager tout droit, ou courir 120 m sur la plage, puis nager 50 m perpendiculairement à la plage. Elle court à 2 m/s et nage à 1 m/s. Quel chemin est le plus rapide ? | tout droit : 130 m, 130 s ; par la plage : 60 + 50 = 110 s ; par la plage. Avec 60 m de plage et 80 m de nage : 110 s contre 100 s, tout droit | le plus court n'est pas toujours le plus rapide |
+| 3. La balise | py5 | Une tortue porte une balise. Le récepteur de Poerava capte jusqu'à 14 km. La tortue est à 9 km à l'est et 12 km au nord du récepteur. Peut-on encore la suivre ? | distance : 15 km ; 15 > 14 : non | portée = disque |
+| 4. Avant la nuit | py5 | Teva a navigué 12 km vers le nord, puis 5 km vers l'est. Il rentre tout droit, à 5 km/h. Il reste 2 h de jour. Arrive-t-il avant la nuit ? | retour : 13 km ; en 2 h : 10 km ; non | distance et vitesse |
+| 5. Le mouillage | py6 | Teva jette l'ancre par 7 m de fond, avec 25 m de corde. Le vent peut pousser la pirogue dans toutes les directions. Un récif affleure à 20 m du point situé au-dessus de l'ancre. Risque-t-il de le toucher ? (fond plat, corde tendue au pire) | la pirogue peut s'écarter de 24 m ; 24 > 20 : oui, il doit s'ancrer plus loin | pire cas, cercle |
+| 6. L'abri d'équerre | py7, py8 | Teva pose quatre poteaux pour un abri de 4 m sur 3 m. Les côtés opposés ont la même longueur. Il n'a pas d'équerre, mais il mesure une diagonale : 5,2 m. Les coins sont-ils droits ? | 5,2² = 27,04 et 4² + 3² = 25 : non ; la diagonale est trop longue : il rapproche ces deux poteaux jusqu'à 5 m | contrôle des maçons |
+
+**Où** : dans les séries et « Mes 5 minutes » des leçons py5 à py9, environ une question sur trois. Jamais en évaluation ni au brevet.
+**Personnages** : les deux vivent les mêmes aventures ; tous les élèves voient donc les six problèmes.
+**Plus tard, à voir** : à quelle distance voit-on apparaître une île à l'horizon ? (3e, calculatrice).
