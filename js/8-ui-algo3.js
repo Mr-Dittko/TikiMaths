@@ -1,9 +1,24 @@
 /* ===== 8 · UI ATELIERS DE VARIABLES, DE CONDITIONS ET DE TOUCHES (4e), jeu « Le contrôleur ». Moteur : VarKit ; mise en page : .scl et .svp dans methods.css ===== */
+// Bloc court : sans « et attendre », « avancer de 50 », « tourner ↺ 90° »
+UI.blkFace = c => AlgoKit.tie(ScrKit.short(VarKit.line(c)[1].replace(' et attendre', '').replace('stylo en position d’écriture', 'stylo en position<br>d’écriture').replace(/seconde(s?)$/, 's')));
+// Carte de la palette, sur deux lignes
+UI.blkTile = c => { const t = UI.blkFace(c); return c.pen !== undefined ? t.replace('relever ', 'relever<br>') : c.until !== undefined ? t.replace('jusqu’à ce que ', '…<br>') : c.a !== undefined || c.g !== undefined || c.d !== undefined ? t.replace(/^(\S+) (.*)$/, '$1<br>$2') : c.wait || c.call || c.def ? t : c.say !== undefined || c.ask ? t.replace(/^(\S+) (.*)$/, '$1<br>$2') : c.si !== undefined ? t.replace(/^si (.*) alors$/, 'si … alors<br>$1') : c.r !== undefined ? t : c.set && typeof c.e === 'object' ? t.replace(' à ', ' à<br>') : t.replace(/ à(?=[ \u00a0])/, '<br>à'); };
+// Programme : on = chemin du bloc exécuté, at = place choisie, pick(chemin)
+UI.blkList = (prog, { on, at, won, pick }) => {
+  const h = UI.h, K = VarKit, same = (a, b) => !!a && !!b && a.join() === b.join(), two = c => (Array.isArray(c.si) && /^(et|ou)$/.test(c.si[0])) || (c.set && K.words(c).length > 32); let n = 0;
+  return h('div', { class: 'sclist', role: 'group', 'aria-label': 'Ton programme' }, K.rows(prog).map(({ c, d, at: p }) => {
+    if (!p) return h('span', { class: `scbl sctl d${d}`, text: 'sinon' }); n++; const lock = won || c.lock || c.def || c.on, cls = `scbl d${d} ` + (c.hole ? 'shole' : 's' + K.line(c)[0]) + (two(c) ? ' two' : '') + (same(on, p) && !won ? ' on' : '') + (!won && same(at, p) ? ' sel' : ''), html = c.hole ? '…' : c.until && K.words(c).length > 30 ? UI.blkFace(c).replace(/ce que /, 'ce que<br>') : two(c) ? UI.blkTile(c) : UI.blkFace(c);   // bloc long : sur deux lignes
+    return lock ? h('span', { class: cls, html }) : h('button', { class: cls, html, 'aria-label': `Ligne ${n} : ${c.hole ? 'place vide' : K.words(c)}. Choisir cette place`, onclick: () => pick(p) });
+  }));
+};
+// Seuls les blocs possibles à la place choisie sont proposés
+UI.blkPal = (cards, kind, add) => UI.h('div', { class: 'scpal free' }, cards.filter(c => VarKit.kind(c) === kind).map(c => UI.h('button', { class: 'scbl s' + VarKit.line(c)[0], 'aria-label': 'Mettre le bloc : ' + VarKit.words(c), html: UI.blkTile(c), onclick: () => add(c) })));
+
 /* task : voir VarKit.test. On touche une place du programme, puis le bloc à y mettre. o.win() est appelé une fois, à la réussite. */
 UI.varLab = function (task, o = {}) {
-  const h = UI.h, K = VarKit, C = CONFIG.ALGO, T = s => AlgoKit.tie(s), names = Object.keys(task.v0 || {});
+  const h = UI.h, K = VarKit, C = CONFIG.ALGO, T = s => AlgoKit.tie(s), names = Object.keys(task.v0 || {}), duo = !!task.prog[0].on, goal = task.draw ? K.run(task.sol).segs : null;
   let prog = K.copy(task.prog), at = K.hole(prog), res = null, i = 0, timer = null, tries = 0, won = false, msg = '', good = false, seenSol = false, seen = {}, now = null;
-  const root = h('div', { class: 'scl svp' }), same = (a, b) => !!a && !!b && a.join() === b.join();
+  const root = h('div', { class: 'scl svp' });
   const stop = () => { clearInterval(timer); timer = null; }, reset = () => { stop(); res = null; i = 0; msg = ''; good = false; }, edit = f => { if (won) return; reset(); seen = {}; now = null; f(); draw(); };
   const set = (p, c) => { const up = K.get(prog, p.slice(0, -1)); up[p[p.length - 1]] = c; };
   const add = c => edit(() => { set(at, K.put(K.get(prog, at), c)); at = K.hole(prog) || at; });
@@ -12,36 +27,29 @@ UI.varLab = function (task, o = {}) {
   const go = step => {
     if (won || (!res && empty())) return; if (!res || i >= res.steps.length) { reset(); res = K.test(task, prog); }
     if (step) { stop(); i++; if (i >= res.steps.length) finish(); return draw(); } if (timer) { stop(); return draw(); } if (UI.algoStill()) { i = res.steps.length; finish(); return draw(); }
-    timer = setInterval(() => { if (!root.isConnected) return stop(); i++; if (i >= res.steps.length) finish(); draw(); }, Math.max(C.STEP_MIN, Math.min(C.VAR_MS, C.RUN_MS / res.steps.length))); draw();
+    const jump = Math.ceil(res.steps.length / C.FRAMES); timer = setInterval(() => { if (!root.isConnected) return stop(); i = Math.min(res.steps.length, i + jump); if (i >= res.steps.length) finish(); draw(); }, Math.max(C.STEP_MIN, Math.min(C.VAR_MS, C.RUN_MS / res.steps.length))); draw();
   };
   // Mode « je choisis un nombre » : chaque nombre touché est testé ; gagné quand tous donnent la bonne sortie
   const probe = r => { if (won || empty()) return; const x = K.test({ ...task, tests: [r] }, prog); seen[r] = x.rows[0]; now = r; good = x.ok; msg = x.ok ? `Juste avec ${r}. Continue.` : x.msg; if (!x.ok) tries++; if (task.tests.every(n => seen[n] && seen[n].ok)) { msg = 'Tous les tests sont bons.'; win(); } draw(); };
   const show = () => { reset(); seen = {}; now = null; prog = K.copy(task.sol); at = null; msg = task.probe ? 'Voici une solution : teste-la.' : 'Voici une solution : lance-la.'; seenSol = true; draw(); };
 
-  // Blocs courts : sans « et attendre ». Seuls les blocs possibles à la place choisie sont proposés
-  const face = c => T(K.line(c)[1].replace(' et attendre', ''));
-  // Carte de la palette, sur deux lignes
-  const tile = c => { const t = face(c); return c.say !== undefined || c.ask ? t.replace(/^(\S+) (.*)$/, '$1<br>$2') : c.si !== undefined ? t.replace(/^si (.*) alors$/, 'si … alors<br>$1') : c.r !== undefined ? t : c.set && typeof c.e === 'object' ? t.replace(' à ', ' à<br>') : t.replace(/ à(?=[ \u00a0])/, '<br>à'); };
-  const list = () => {
-    const on = res && i ? res.steps[Math.min(i, res.steps.length) - 1].at : null; let n = 0;
-    return h('div', { class: 'sclist', role: 'group', 'aria-label': 'Ton programme' }, K.rows(prog).map(({ c, d, at: p }) => {
-      if (!p) return h('span', { class: `scbl sctl d${d}`, text: 'sinon' }); n++; const lock = won || c.lock, cls = `scbl d${d} ` + (c.hole ? 'shole' : 's' + K.line(c)[0]) + (same(on, p) && !won ? ' on' : '') + (!won && same(at, p) ? ' sel' : ''), html = c.hole ? '…' : face(c);
-      return lock ? h('span', { class: cls, html }) : h('button', { class: cls, html, 'aria-label': `Ligne ${n} : ${c.hole ? 'place vide' : K.words(c)}. Choisir cette place`, onclick: () => edit(() => { at = p; }) });
-    }));
-  };
+  const list = () => UI.blkList(prog, { on: res && i ? res.steps[Math.min(i, res.steps.length) - 1].at : null, at, won, pick: p => edit(() => { at = p; }) });
   const table = () => {
-    const rows = task.probe ? task.tests.map(n => seen[n]) : res && i >= res.steps.length ? res.rows : [], want = n => K._said(K.run(task.sol, { r: n }).said);
+    const rows = task.probe ? task.tests.map(n => seen[n]) : res && i >= res.steps.length ? res.rows : [], want = n => K._said(K.run(task.sol, task.names ? { v: Object.fromEntries(task.names.map((k, j) => [k, n[j]])) } : { r: n }).said);
+    if (task.names) return h('table', { class: 'sctab' }, task.names.map((k, j) => h('tr', {}, h('th', { text: k }), task.tests.map(n => h('td', { text: String(n[j]) })))), h('tr', {}, h('th', { text: 'Il faut' }), task.tests.map(n => h('td', { text: want(n) }))), h('tr', { class: 'got' }, h('th', { text: 'Il dit' }), task.tests.map((n, j) => h('td', { class: rows[j] ? (rows[j].ok ? 'ok' : 'ko') : '', text: rows[j] ? rows[j].got : '…' }))));
     return h('table', { class: 'sctab' }, h('tr', {}, h('th', { text: 'On saisit' }), task.tests.map(n => h('td', {}, task.probe && !won ? h('button', { class: 'scbl', 'aria-label': `Tester le nombre ${n}`, text: String(n), onclick: () => probe(n) }) : String(n)))), h('tr', {}, h('th', { text: 'Il faut' }), task.tests.map(n => h('td', { text: want(n) }))), h('tr', { class: 'got' }, h('th', { text: 'Il dit' }), task.tests.map((n, j) => h('td', { class: rows[j] ? (rows[j].ok ? 'ok' : 'ko') : '', text: rows[j] ? rows[j].got : '…' }))));
   };
   // Contenu des variables (ou suivi tour par tour) pendant l'exécution
   const watch = () => {
-    const S = res ? res.steps.slice(0, i) : [], v = S.length ? S[S.length - 1].v : task.v0; if (!task.track) return h('p', { class: 'svars' }, names.map(k => h('span', {}, `${k} `, h('b', { text: K.n(v[k]) }))));
-    const l = K.turns(S, task.track), turns = (K.rows(task.sol).find(x => x.c.r) || { c: {} }).c.r || 0; return h('div', { html: K.track(task.track, [...l, ...Array(Math.max(0, turns + 1 - l.length)).fill('…')]) });
+    const S = res ? res.steps.slice(0, i) : [], v = S.length ? S[S.length - 1].v : task.v0; if (!task.track) return h('p', { class: 'svars' + (duo ? ' duo' : '') }, duo ? h('span', { class: 'rep' }, 'temps ', h('b', { text: `${K.n(S.length ? S[S.length - 1].T : 0)} s` })) : null, duo ? h('span', {}, 'x ', h('b', { text: K.n(S.length ? S[S.length - 1].x : 0) })) : null, names.map(k => h('span', {}, `${k} `, h('b', { text: K.n(v[k] || 0) }))));
+    const l = K.turns(S, task.track), turns = K.turns(K.run(task.sol, { v: task.v0 }).steps, task.track).length - 1; return h('div', { html: K.track(task.track, [...l.slice(0, turns + 1), ...Array(Math.max(0, turns + 1 - l.length)).fill('…')]) });
   };
+  // Figure à obtenir et tracé du lutin
+  const board = () => { const st = res && i ? res.steps[Math.min(i, res.steps.length) - 1] : null, g = K.board(goal, res ? res.segs : [], st, C.DRAW_W, C.DRAW_H, `Figure à obtenir : ${task.alt}.`); return h('div', { class: 'scbd', html: UI.geoHtml(g).replace('<svg ', `<svg style="width:${Math.round(g.W)}px" `) }); };
   const draw = () => {
     const on = !!timer, done = res && i >= res.steps.length, kind = at ? K.kind(K.get(prog, at)) : '', step = res && i && !done ? K.note(res.steps[i - 1]) : '', hint = !won && tries >= C.TRIES && !seenSol && !on;
-    root.replaceChildren(...[h('p', { class: 'alsay', html: T(task.say) }), list(), task.tests ? table() : watch(),
-      won || !at ? null : h('div', { class: 'scpal free' }, task.cards.filter(c => K.kind(c) === kind).map(c => h('button', { class: 'scbl s' + K.line(c)[0], 'aria-label': 'Mettre le bloc : ' + K.words(c), html: tile(c), onclick: () => add(c) }))),
+    root.replaceChildren(...[h('p', { class: 'alsay', html: T(task.say) }), ...(task.draw ? [h('div', { class: 'scmain' }, h('div', { class: 'scside' }, board()), list())] : [list(), task.tests ? table() : watch()]),
+      won || !at ? null : UI.blkPal(task.cards, kind, add),
       won ? null : h('div', { class: 'alrun' }, task.probe ? null : h('button', { class: 'btn', text: on ? '⏸ Pause' : '▶ Lancer', onclick: () => go(false) }), task.probe ? null : h('button', { class: 'btn alt', text: 'Pas à pas', onclick: () => go(true) }), hint ? h('button', { class: 'btn alt sq', 'aria-label': 'Voir une solution', text: '💡', onclick: show }) : null, h('button', { class: 'btn alt sq', 'aria-label': 'Recommencer au début', text: '↺', onclick: () => edit(() => { prog = K.copy(task.prog); at = K.hole(prog); }) })),
       h('p', { class: 'msg ' + (good ? 'ok' : done || now !== null ? 'ko' : ''), role: 'status', text: T(step ? step : msg ? (good ? '✅ ' : done || now !== null ? '❌ ' : '') + msg : at ? 'Choisis un bloc à mettre ici.' : task.probe ? 'Touche un nombre à tester.' : 'Lance, ou touche une ligne.') })].filter(Boolean));
   };

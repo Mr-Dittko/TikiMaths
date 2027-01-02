@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Scratch et algorithmes, lot 4 (build 205)** : sc19 à sc24 (3e : plusieurs variables, « jusqu'à ce que », et / ou / non facultative, blocs personnalisés, frises et rosaces, scripts en même temps), 30 modèles, 18 pages d'atelier (`UI.roseLab` : nombres à régler ; `UI.playLab` : petit jeu programmé puis joué avec le personnage de l'élève), jeu « La rosace » (`RoseGames`), page de 3e de la fiche mémo, 2 fiches de lexique. Détail : `docs/contenu/scratch_algorithmes_lot4.md`.
+
 **Scratch et algorithmes, lot 3 (build 204)** : sc12 à sc18 (4e : évènements, variables, conditions, écrire et corriger), moteur `VarKit`, 35 modèles, 21 pages d'atelier (`UI.varLab` : variable suivie en direct, essais de plusieurs nombres ; `UI.keyLab` : touches), jeu « Le contrôleur » (`ControlGames`), évaluation de 4e, page de 4e de la fiche mémo, 3 fiches de lexique. Détail : `docs/contenu/scratch_algorithmes_lot3.md`.
 
 **Scratch et algorithmes, lot 2 (build 203)** : sc6 à sc11 (5e, premiers blocs Scratch), moteur `ScrKit`, 30 modèles, 18 pages d'atelier (`UI.scrLab` : blocs ; `UI.sayLab` : formules en bulles), jeu « Les blocs mélangés » (`MixGames`), évaluation de 5e, page de 5e de la fiche mémo, 5 fiches de lexique. Détail : `docs/contenu/scratch_algorithmes_lot2.md`.

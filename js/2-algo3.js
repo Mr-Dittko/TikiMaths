@@ -2,6 +2,8 @@
    Programme = liste de blocs : { set: 'prix', e } mettre prix à e ; { add: 'prix', e } ajouter e à prix ; { ask: 'Âge ?' } demander ; { say: e } dire ; { dx: 10 }, { dy: 10 } ajouter 10 à x, à y ; { go: [0, 0] } aller à ;
    { r: 5, b: […] } répéter 5 fois ; { si: condition, b: […], no: […] } si … alors, sinon (sans `no` : pas de sinon).
    Expression : nombre, 'r' (le bloc « réponse »), '$prix' (la variable prix), '"Gratuit' (un texte), ['+', gauche, droite] (aussi '−' et '×'). Condition : ['<', gauche, droite] (aussi '=' et '>') ; null = place vide.
+   En 3e : { until: condition, b: […] } répéter jusqu'à ce que ; { wait: 1 } attendre 1 seconde ; { a: 50 } avancer, { g: 90 } et { d: 90 } tourner ↺ et ↻, { pen: 0 } relever le stylo, { pen: 1 } stylo en position d'écriture ; { def: 'carré', b: […] } définir, { call: 'carré' } utiliser ce bloc ;
+   conditions ['et', c1, c2], ['ou', c1, c2], ['non', c], 'touche' (le lutin touche l'objet) ; calcul ['/', a, b]. Un programme qui commence par { on: … } est une liste de scripts : ils sont exécutés en même temps.
    Dans un atelier : { hole: true } est une place vide, et `lock: true` marque un bloc que l'on ne peut pas changer.
    Script : { on: 'droite', b: […] } (voir KEY). Dans un texte HTML, « < » s'écrit &lt; : hx(e) ; dans une réponse (texte brut) : tx(e). */
 const VarKit = {
@@ -13,22 +15,31 @@ const VarKit = {
   // ---------- Exécution ----------
   // m = { r : « réponse » (0 avant « demander »), v : { prix: 5 } }. Un texte vaut 0 dans un calcul ; une variable jamais remplie vaut 0
   val(e, m) {
-    if (e === 'r') return m.r; if (!Array.isArray(e)) return typeof e !== 'string' ? e : e[0] === '$' ? (m.v[e.slice(1)] || 0) : e.slice(1);
-    const [a, b] = [1, 2].map(i => { const v = this.val(e[i], m); return typeof v === 'string' ? 0 : v; }); return { '+': () => a + b, '−': () => a - b, '×': () => a * b, '<': () => a < b, '=': () => a === b, '>': () => a > b }[e[0]]();
+    if (e === 'r') return m.r; if (!Array.isArray(e)) return typeof e !== 'string' ? e : e[0] === '$' ? (m.v[e.slice(1)] || 0) : e === 'touche' ? !!m.touch : e.slice(1); if (e[0] === 'non') return !this.val(e[1], m);
+    const [a, b] = [1, 2].map(i => { const v = this.val(e[i], m); return typeof v === 'string' ? 0 : v; }), d = v => Math.round(v * 1e6) / 1e6; return { '+': () => d(a + b), '−': () => d(a - b), '×': () => d(a * b), '/': () => d(a / b), '<': () => a < b, '=': () => a === b, '>': () => a > b, et: () => a && b, ou: () => a || b }[e[0]]();
   },
   /* steps : une ligne exécutée par étape { at : chemin du bloc, c : bloc, v : variables après la ligne, r, x, y, out : ce que dit le lutin, yes : condition vraie ou non, k : tour, end : la boucle est finie }.
      Chemin : [2] = 3e bloc ; [2, 'b', 0] = premier bloc dans la boucle ou dans « alors » ; [2, 'no', 0] = premier bloc dans « sinon » */
+  // Aussi : d (direction, non réduite), n (nombre de traits), T (seconde), endless (arrêté de force : une boucle ne finit pas), segs (traits), ends (fin de chaque script, en secondes)
+  LIMIT: 600,
   run(prog, o = {}) {
-    const m = { r: 0, v: { ...(o.v || {}) }, x: (o.at || [0, 0])[0], y: (o.at || [0, 0])[1] }, steps = [], said = [], log = (at, c, more) => steps.push({ at, c, v: { ...m.v }, r: m.r, x: m.x, y: m.y, ...more });
-    const go = (list, base) => list.forEach((c, i) => {
-      const at = [...base, i];
-      if (c.r !== undefined) { for (let k = 1; k <= c.r; k++) { log(at, c, { k }); go(c.b, [...at, 'b']); } log(at, c, { end: true }); }
-      else if (c.si !== undefined) { const yes = this.val(c.si, m); log(at, c, { yes }); if (yes) go(c.b, [...at, 'b']); else if (c.no) go(c.no, [...at, 'no']); }
+    const K = this, m = { r: 0, v: { ...(o.v || {}) }, x: (o.at || [0, 0])[0], y: (o.at || [0, 0])[1], d: 90, pen: 1, touch: o.touch }, steps = [], said = [], segs = [], defs = Object.fromEntries(prog.filter(c => c.def).map(c => [c.def, [c.b, [prog.indexOf(c), 'b']]])), full = () => steps.length >= K.LIMIT; let T = 0, endless = false;
+    const log = (at, c, more) => steps.push({ at, c, v: { ...m.v }, r: m.r, x: m.x, y: m.y, d: m.d, n: segs.length, T, ...more });
+    function* go(list, base) { for (let i = 0; i < list.length; i++) {
+      const c = list[i], at = [...base, i]; if (full()) { endless = true; return; } if (c.def || c.hole) continue;
+      if (c.r !== undefined) { for (let k = 1; k <= c.r; k++) { log(at, c, { k }); yield* go(c.b, [...at, 'b']); } log(at, c, { end: true }); }
+      else if (c.until !== undefined) { for (let k = 1; ; k++) { if (full()) { endless = true; return; } if (K.val(c.until, m)) { log(at, c, { end: true, yes: true }); break; } log(at, c, { k, yes: false }); yield* go(c.b, [...at, 'b']); } }
+      else if (c.si !== undefined) { const yes = K.val(c.si, m); log(at, c, { yes }); if (yes) yield* go(c.b, [...at, 'b']); else if (c.no) yield* go(c.no, [...at, 'no']); }
+      else if (c.call) { log(at, c); if (defs[c.call]) yield* go(...defs[c.call]); }
+      else if (c.wait) { log(at, c); yield c.wait; }
       else if (c.ask) { m.r = o.r || 0; log(at, c, { ask: true }); }
-      else if (c.say !== undefined) { const out = this.val(c.say, m); said.push(out); log(at, c, { out }); }
-      else { if (c.set) m.v[c.set] = this.val(c.e, m); else if (c.add) m.v[c.add] = this.val(['+', '$' + c.add, c.e], m); else if (c.go) [m.x, m.y] = c.go; else { m.x += c.dx || 0; m.y += c.dy || 0; } log(at, c); }
-    });
-    go(prog, []); return { steps, said, v: m.v, x: m.x, y: m.y };
+      else if (c.say !== undefined) { const out = K.val(c.say, m); said.push(out); log(at, c, { out }); }
+      else { if (c.set) m.v[c.set] = K.val(c.e, m); else if (c.add) m.v[c.add] = K.val(['+', '$' + c.add, c.e], m); else if (c.go) [m.x, m.y] = c.go; else if (c.a !== undefined) { const t = m.d * Math.PI / 180, X = m.x + c.a * Math.sin(t), Y = m.y + c.a * Math.cos(t); if (m.pen && c.a) segs.push([m.x, m.y, X, Y]); m.x = X; m.y = Y; } else if (c.g !== undefined) m.d -= c.g; else if (c.d !== undefined) m.d += c.d; else if (c.pen !== undefined) m.pen = c.pen; else { m.x += c.dx || 0; m.y += c.dy || 0; } log(at, c); }
+    } }
+    // Plusieurs scripts : le prochain bloc exécuté est celui du script qui attend depuis le plus longtemps
+    const S = prog[0] && prog[0].on ? prog.map((s, i) => ({ it: go(s.b, [i, 'b']), t: 0 })) : [{ it: go(prog, []), t: 0 }], ends = S.map(() => 0);
+    for (;;) { const s = S.filter(s => !s.over).sort((a, b) => a.t - b.t)[0]; if (!s) break; T = s.t; const x = s.it.next(); if (x.done) { s.over = true; ends[S.indexOf(s)] = s.t; } else s.t = Math.round((s.t + x.value) * 100) / 100; }
+    return { steps, said, v: m.v, x: m.x, y: m.y, d: m.d, segs, ends, endless };
   },
   out(prog, r) { const s = this.run(prog, { r }).said; return s[s.length - 1]; },   // dernière chose dite quand on saisit r
   size(prog) { return prog.reduce((n, c) => n + 1 + this.size(c.b || []) + this.size(c.no || []), 0); },
@@ -36,22 +47,23 @@ const VarKit = {
   // ---------- Écriture ----------
   // Sur une ligne, avec les parenthèses utiles. m : les blocs sont remplacés par leur valeur (un nombre négatif prend des parenthèses, sauf au début)
   tx(e, m, inner, first = true) {
-    if (!Array.isArray(e)) { if (e === null) return '…'; if (typeof e === 'string' && e[0] === '"') return `« ${e.slice(1)} »`; if (typeof e === 'string' && !m) return e === 'r' ? 'réponse' : e.slice(1); const v = m ? this.val(e, m) : e; return v < 0 && !first ? `(${this.n(v)})` : this.n(v); }
+    if (!Array.isArray(e)) { if (e === null) return '…'; if (typeof e === 'string' && e[0] === '"') return `« ${e.slice(1)} »`; if (e === 'touche') return 'touche coquillage ?'; if (typeof e === 'string' && !m) return e === 'r' ? 'réponse' : e.slice(1); const v = m ? this.val(e, m) : e; return v < 0 && !first ? `(${this.n(v)})` : this.n(v); }
+    if (e[0] === 'non') return `non (${this.tx(e[1], m)})`; if (e[0] === 'et' || e[0] === 'ou') return `${this.tx(e[1], m)} ${e[0]} ${this.tx(e[2], m)}`;
     const s = `${this.tx(e[1], m, e[0], first && !(inner === '×' && e[0] !== '×') || inner === '×')} ${e[0]} ${this.tx(e[2], m, e[0] === '−' ? '×' : e[0], false)}`; return inner === '×' && e[0] !== '×' ? `(${s})` : s;
   },
   hx(e, m) { return this.esc(this.tx(e, m)); },
   // Bulles de Scratch : variable orange, réponse bleue, calcul vert, condition pointue
-  ex(e) { return e === null ? '<b>…</b>' : e === 'r' ? '<em>réponse</em>' : Array.isArray(e) ? `<i${'<=>'.includes(e[0]) ? ' class="hx"' : ''}>${this.ex(e[1])} ${this.esc(e[0])} ${this.ex(e[2])}</i>` : typeof e === 'string' && e[0] === '$' ? `<em class="va">${e.slice(1)}</em>` : `<b>${typeof e === 'string' ? e.slice(1) : this.n(e)}</b>`; },
+  ex(e) { return e === null ? '<b>…</b>' : e === 'r' ? '<em>réponse</em>' : e === 'touche' ? '<i class="hx">touche coquillage ?</i>' : Array.isArray(e) && e[0] === 'non' ? `<i class="hx">non ${this.ex(e[1])}</i>` : Array.isArray(e) ? `<i${['<', '=', '>', 'et', 'ou'].includes(e[0]) ? ' class="hx"' : ''}>${this.ex(e[1])} ${this.esc(e[0])} ${this.ex(e[2])}</i>` : typeof e === 'string' && e[0] === '$' ? `<em class="va">${e.slice(1)}</em>` : `<b>${typeof e === 'string' ? e.slice(1) : this.n(e)}</b>`; },
   // Bloc : [couleur, HTML]
   line(c) {
     const x = e => this.ex(e);
     return c.on ? ['ev', c.on === 'drapeau' ? 'quand le drapeau est cliqué' : c.on === 'lutin' ? 'quand ce lutin est cliqué' : `quand la touche <b>${this.KEY[c.on][0]}</b> est pressée`] : c.ask ? ['sen', `demander <b>${c.ask}</b> et attendre`] : c.say !== undefined ? ['loo', `dire ${x(c.say)}`] : c.set ? ['var', `mettre <b>${c.set}</b> à ${x(c.e)}`] : c.add ? ['var', `ajouter ${x(c.e)} à <b>${c.add}</b>`]
-      : c.r !== undefined ? ['ctl', `répéter ${x(c.r)} fois`] : c.si !== undefined ? ['ctl', `si ${x(c.si)} alors`] : c.sinon ? ['ctl', 'sinon'] : c.go ? ['mvt', `aller à x : ${x(c.go[0])} y : ${x(c.go[1])}`] : ['mvt', `ajouter ${x(c.dx === undefined ? c.dy : c.dx)} à ${c.dx === undefined ? 'y' : 'x'}`];
+      : c.until !== undefined ? ['ctl', `répéter jusqu’à ce que ${x(c.until)}`] : c.wait ? ['ctl', `attendre ${x(c.wait)} seconde${c.wait > 1 ? 's' : ''}`] : c.a !== undefined ? ['mvt', `avancer de ${x(c.a)} pas`] : c.g !== undefined ? ['mvt', `tourner ↺ de ${x(c.g)} degrés`] : c.d !== undefined ? ['mvt', `tourner ↻ de ${x(c.d)} degrés`] : c.pen !== undefined ? ['pen', c.pen ? 'stylo en position d’écriture' : 'relever le stylo'] : c.def ? ['mine', `définir ${c.def}`] : c.call ? ['mine', c.call] : c.r !== undefined ? ['ctl', `répéter ${x(c.r)} fois`] : c.si !== undefined ? ['ctl', `si ${x(c.si)} alors`] : c.sinon ? ['ctl', 'sinon'] : c.go ? ['mvt', `aller à x : ${x(c.go[0])} y : ${x(c.go[1])}`] : ['mvt', `ajouter ${x(c.dx === undefined ? c.dy : c.dx)} à ${c.dx === undefined ? 'y' : 'x'}`];
   },
   // Le même bloc en texte brut (réponses, boutons)
   words(c) {
     const x = e => this.tx(e);
-    return c.on ? (c.on === 'drapeau' ? 'quand le drapeau est cliqué' : c.on === 'lutin' ? 'quand ce lutin est cliqué' : `quand la touche ${this.KEY[c.on][0]} est pressée`) : c.ask ? `demander « ${c.ask} »` : c.say !== undefined ? `dire ${x(c.say)}` : c.set ? `mettre ${c.set} à ${x(c.e)}` : c.add ? `ajouter ${x(c.e)} à ${c.add}` : c.r !== undefined ? `répéter ${x(c.r)} fois` : c.si !== undefined ? `si ${x(c.si)} alors` : c.go ? `aller à x : ${x(c.go[0])} y : ${x(c.go[1])}` : `ajouter ${x(c.dx === undefined ? c.dy : c.dx)} à ${c.dx === undefined ? 'y' : 'x'}`;
+    return c.on ? (c.on === 'drapeau' ? 'quand le drapeau est cliqué' : c.on === 'lutin' ? 'quand ce lutin est cliqué' : `quand la touche ${this.KEY[c.on][0]} est pressée`) : c.ask ? `demander « ${c.ask} »` : c.say !== undefined ? `dire ${x(c.say)}` : c.set ? `mettre ${c.set} à ${x(c.e)}` : c.add ? `ajouter ${x(c.e)} à ${c.add}` : c.until !== undefined ? `répéter jusqu’à ce que ${x(c.until)}` : c.wait ? `attendre ${x(c.wait)} seconde${c.wait > 1 ? 's' : ''}` : c.a !== undefined ? `avancer de ${x(c.a)} pas` : c.g !== undefined ? `tourner ↺ de ${x(c.g)} degrés` : c.d !== undefined ? `tourner ↻ de ${x(c.d)} degrés` : c.pen !== undefined ? (c.pen ? 'stylo en position d’écriture' : 'relever le stylo') : c.def ? `définir ${c.def}` : c.call ? c.call : c.r !== undefined ? `répéter ${x(c.r)} fois` : c.si !== undefined ? `si ${x(c.si)} alors` : c.go ? `aller à x : ${x(c.go[0])} y : ${x(c.go[1])}` : `ajouter ${x(c.dx === undefined ? c.dy : c.dx)} à ${c.dx === undefined ? 'y' : 'x'}`;
   },
   // Lignes affichées : { c, d : retrait, at : chemin (absent pour « sinon ») }. « sinon » n'est pas numéroté
   rows(prog, base = [], d = 0) { return prog.flatMap((c, i) => { const at = [...base, i]; return [{ c, d, at }, ...this.rows(c.b || [], [...at, 'b'], d + 1), ...(c.no ? [{ c: { sinon: true }, d }, ...this.rows(c.no, [...at, 'no'], d + 1)] : [])]; }); },
@@ -67,6 +79,7 @@ const VarKit = {
   note(s) {
     const c = s.c, n = v => this.n(v), old = { r: s.r, v: s.v };
     if (c.ask) return `On saisit ${n(s.r)} : « réponse » vaut ${n(s.r)}.`; if (c.say !== undefined) return `Le lutin dit ${typeof s.out === 'string' ? `« ${s.out} »` : n(s.out)}.`; if (c.set) return `${c.set} contient ${n(s.v[c.set])}.`; if (c.add) return `On ajoute ${n(this.val(c.e, old))} : ${c.add} contient ${n(s.v[c.add])}.`;
+    if (c.until) return s.end ? `${this.tx(c.until, old)} est vrai : la boucle s’arrête.` : `${this.tx(c.until, old)} est faux : tour ${s.k}.`; if (c.wait) return `Il attend ${n(c.wait)} s.`; if (c.call) return `On exécute le bloc « ${c.call} ».`; if (c.pen !== undefined) return c.pen ? 'Le stylo écrit.' : 'Le stylo est levé.'; if (c.a !== undefined) return `Il avance de ${c.a} pas.`; if (c.g !== undefined || c.d !== undefined) return `Il tourne de ${c.g === undefined ? c.d : c.g}°.`;
     if (c.si) return `${this.tx(c.si, old)} est ${s.yes ? 'vrai : « alors »' : c.no ? 'faux : « sinon »' : 'faux : on saute ce bloc'}.`; if (c.r !== undefined) return s.end ? 'La boucle est finie.' : `Tour ${s.k} sur ${c.r}.`; return `Le lutin est en (${n(s.x)} ; ${n(s.y)}).`;
   },
 
@@ -81,12 +94,12 @@ const VarKit = {
     return { ok: !bad && !say, rows: [], steps: R.steps, msg: bad ? `${AlgoKit._up(bad)} contient ${this.n(R.v[bad])}, pas ${this.n(g.v[bad])}.` : say ? (R.said.length ? `Le lutin dit ${this._said(R.said)}. Il faut ${this._said(g.said)}.` : 'Le lutin ne dit rien.') : `À la fin, ${names.map(k => `${k} contient ${this.n(R.v[k])}`).join(', ')}.` };
   },
   // Une carte « si » remplace seulement une condition, une carte « répéter » un nombre de tours : le contenu reste en place
-  kind(c) { return c.si !== undefined ? 'si' : c.r !== undefined ? 'r' : 'x'; },
-  put(p, c) { return c.si !== undefined ? { ...p, si: c.si } : c.r !== undefined ? { ...p, r: c.r } : c; },
+  kind(c) { return c.until !== undefined ? 'until' : c.si !== undefined ? 'si' : c.r !== undefined ? 'r' : 'x'; },
+  put(p, c) { return c.until !== undefined ? { ...p, until: c.until } : c.si !== undefined ? { ...p, si: c.si } : c.r !== undefined ? { ...p, r: c.r } : c; },
   copy(prog) { return prog.map(c => ({ ...c, ...(c.b ? { b: this.copy(c.b) } : {}), ...(c.no ? { no: this.copy(c.no) } : {}) })); },
   get(prog, at) { return at.reduce((x, k) => x[k], prog); },
   // Première place vide ({ hole: true }, condition ou nombre de tours manquant), ou null
-  hole(prog) { const r = this.rows(prog).find(x => x.at && (x.c.hole || x.c.si === null || x.c.r === null)); return r ? r.at : null; },
+  hole(prog) { const r = this.rows(prog).find(x => x.at && (x.c.hole || x.c.si === null || x.c.until === null || x.c.r === null)); return r ? r.at : null; },
   // Valeurs d'une variable au départ, puis après chaque tour déjà exécuté
   turns(steps, name) { const l = steps.filter(s => s.k || s.end).map(s => s.v[name] || 0); return l; },
   same(a, b) { return this.words(a) === this.words(b); },

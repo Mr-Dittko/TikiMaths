@@ -43,7 +43,7 @@ const ctx = { console, Math, Date, JSON, setTimeout() {}, setInterval() {}, clea
 ctx.window = ctx; ctx.scrollTo = () => {}; vm.createContext(ctx);
 let code = '';
 for (const s of scripts) if (!/9-main/.test(s)) code += read(s) + '\n;\n';
-code += '\nthis.__t = { AlgoKit, QuestGames, ScrKit, MixGames, VarKit, ControlGames, CONFIG, Brevet, BrevetKit, BrevetPb, BREVET_PB, BrevetBlanc, BREVET_BLANC, LessonFinder, LESSON_WORDS, ProbaKit, ProbaGames, StatKit, StatGames, AireKit, DivKit, AngKit, SymKit, MirrorGames, CenterGames, SlideGames, PlaceGames, OpenGames, StickGames, CornerGames, TwinGames, TwinShape, ChainGames, AireGames, HeightGames, FillGames, BuildGames, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Exam, Homework, Qr, CHAPTER_THEMES, COURSE_STEPS, BREVET, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, HiddenGames, TreeGames, BeaconGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, FoncKit, FoncGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
+code += '\nthis.__t = { AlgoKit, QuestGames, ScrKit, MixGames, VarKit, ControlGames, RoseGames, CONFIG, Brevet, BrevetKit, BrevetPb, BREVET_PB, BrevetBlanc, BREVET_BLANC, LessonFinder, LESSON_WORDS, ProbaKit, ProbaGames, StatKit, StatGames, AireKit, DivKit, AngKit, SymKit, MirrorGames, CenterGames, SlideGames, PlaceGames, OpenGames, StickGames, CornerGames, TwinGames, TwinShape, ChainGames, AireGames, HeightGames, FillGames, BuildGames, ExerciseGenerators, MethodKit, METHODS, SKILLS, Storage, MethodEngine, Progress, Session, CONFIG, UI, Daily, Exam, Homework, Qr, CHAPTER_THEMES, COURSE_STEPS, BREVET, Backup, Recovery, Answer, Cloze, Chapters, CHAPTERS, CHAPTER_ORDER, Evaluation, Review, Hero, CoefKit, PropKit, FracKit, RelKit, LitKit, EqKit, RelGames, LitGames, EqGames, EqBalance, PythKit, PythGames, HiddenGames, TreeGames, BeaconGames, ThalKit, ThalGames, ThalPar, PuisKit, PuisGames, PuisTrue, TrigKit, TrigGames, FoncKit, FoncGames, Calc, LitWrite, FracGames, PropGames, Games, Lexicon, LEXICON, LEXICON_SOON, LEXICON_THEMES, getState: () => state };';
 vm.runInContext(code, ctx);
 const T = ctx.__t;
 
@@ -83,7 +83,7 @@ G.cats = null;
 const VERIF = {
   eq: (a, b) => Math.abs(a - b) < 1e-6,                                   // deux nombres
   near: (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-6,            // deux points
-  plain: t => String(t).replace(/⟦([^|⟧]+)\|([^⟧]+)⟧/g, '$1/$2').replace(/<[^>]+>/g, ' ').replace(/[\u00a0\u202f]/g, ' ').replace(/ +/g, ' ').trim(),
+  plain: t => String(t).replace(/⟦([^|⟧]+)\|([^⟧]+)⟧/g, '$1/$2').replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/[\u00a0\u202f]/g, ' ').replace(/ +/g, ' ').trim(),
   nums: t => (VERIF.plain(t).replace(/(\d) (?=\d{3}(\D|$))/g, '$1').match(/−?\d+(,\d+)?/g) || []).map(x => +x.replace('−', '-').replace(',', '.')),   // nombres d'un texte, dans l'ordre
   P: q => VERIF.plain(q.prompt), info: q => q.figure.geo.info,
   right: q => (q.answerIndex === undefined ? q.right : q.answerIndex),    // question, ou étape d'un exercice

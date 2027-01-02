@@ -1,14 +1,14 @@
 # Message pour reprendre dans une nouvelle discussion
 
-À jour le 02/01/2027 (build 204). Copier le texte sous la ligne. Pour un autre chapitre, changer le nom, les classes et la partie « Pour ce chapitre ».
+À jour le 02/01/2027 (build 205). Copier le texte sous la ligne. Pour un autre chapitre, changer le nom, les classes et la partie « Pour ce chapitre ».
 
 ---
 
-On continue TikiMaths : chapitre « Scratch et algorithmes » (6e à 3e, code algo). Point de départ : build 204, sur main. Les lots 1 à 3 (6e, 5e et 4e, sc1 à sc18) sont en ligne.
+On continue TikiMaths : chapitre « Scratch et algorithmes » (6e à 3e, code algo). Point de départ : build 205, sur main. Les lots 1 à 4 (6e à 3e, sc1 à sc24) sont en ligne.
 
-Lis d'abord docs/DEMARRAGE.md, puis docs/contenu/scratch_algorithmes_decoupage.md (validé) et docs/contenu/scratch_algorithmes_lot3.md.
+Lis d'abord docs/DEMARRAGE.md, puis docs/contenu/scratch_algorithmes_decoupage.md (validé) et docs/contenu/scratch_algorithmes_lot4.md.
 
-À faire maintenant : le lot 4 (3e, sc19 à sc24, jeu « La rosace », voir le découpage), avec des ateliers dans chaque leçon. Aucune leçon du chapitre n'a été vue en classe.
+À faire maintenant : le lot 5, le dernier (leçons de brevet sc25 et sc26, évaluation de 3e, fiche mémo de 3e à compléter, mode relecture, dernière relecture du chapitre, et les liens depuis an24, dv10, pb16, sy21 et sy22 ; voir le découpage). Aucune leçon du chapitre n'a été vue en classe.
 
 Tu écris tout toi-même, sans Gemini, un lot à la fois.
 - Varie les exemples, les nombres et les dessins d'une leçon à l'autre.

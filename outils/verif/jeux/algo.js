@@ -23,4 +23,9 @@ module.exports = [async ({ p, look, click, bad }) => {
     } }
     await look(`controleur${g}-fin`); if (!await p.evaluate(() => state.chapters.algo.manip.m2)) bad.push('contrôleur : jeu non gagné');
   }
+}, async ({ p, look, click, bad }) => {   // Jeu « La rosace » (3e), deux parties
+  await p.evaluate(() => { RoseGames.__l = RoseGames.__l || RoseGames.level; RoseGames.level = n => { const g = RoseGames.__l.call(RoseGames, n); window.__task = { rose: true, ...g }; return g; }; });
+  for (const g of [1, 2]) { await p.evaluate(() => { state.chapters.algo.manip = {}; UI.go('manipAlgoRose', 'algo', 3); }); const N = await p.evaluate(() => RoseGames.ROUNDS);
+    for (let k = 0; k < N; k++) { await ATELIER({ p, look, bad, name: `rosace${g}-f${k + 1}` }); if (!(await click('Rosace suivante') || await click('Terminer'))) { bad.push(`rosace : bloquée à la figure ${k + 1}`); break; } }
+    await look(`rosace${g}-fin`); if (!await p.evaluate(() => state.chapters.algo.manip.m3)) bad.push('rosace : jeu non gagné'); }
 }];

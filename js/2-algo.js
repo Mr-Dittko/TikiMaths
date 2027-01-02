@@ -60,7 +60,7 @@ const AlgoKit = {
     const L = this.LOOK[look], w = W.w * s, h = W.h * s, r = v => this._r(v), c = p => this.at(W, s, m, p), els = [{ c: `albg b-${look}`, d: `M${m} ${m}h${w}v${h}h${-w}z` }, { c: 'algr', d: Array.from({ length: W.w + 1 }, (_, i) => `M${r(m + i * s)} ${m}v${h}`).join('') + Array.from({ length: W.h + 1 }, (_, i) => `M${m} ${r(m + i * s)}h${w}`).join('') }];
     const pic = (t, p, k = '') => { const [X, Y] = c(p); return { c: `alx ${s > 40 ? 'big' : ''} ${k}`, t, x: X, y: r(Y + (s > 40 ? 9 : 6)), a: 'middle' }; };
     for (const p of W.rocks) { const [X, Y] = c(p), u = s / 10; if (L.rock === 'rock') els.push({ c: 'alrk', d: `M${r(X - 3.6 * u)} ${r(Y + 2.8 * u)}l${r(0.5 * u)} ${r(-3.6 * u)}l${r(2.2 * u)} ${r(-2.2 * u)}l${r(2.6 * u)} ${r(0.6 * u)}l${r(1.9 * u)} ${r(2.6 * u)}l0 ${r(2.6 * u)}z` }); else if (L.rock === 'coral') els.push({ c: 'alco', d: `M${X} ${r(Y + 3.4 * u)}v${r(-6.6 * u)}M${X} ${r(Y + 1.4 * u)}c${r(-2.6 * u)} 0 ${r(-2.8 * u)} ${r(-1.6 * u)} ${r(-2.8 * u)} ${r(-3.6 * u)}M${X} ${r(Y + 0.4 * u)}c${r(2.6 * u)} 0 ${r(2.8 * u)} ${r(-1.4 * u)} ${r(2.8 * u)} ${r(-3.2 * u)}`, w: 1 }); else els.push(pic(L.rock, p)); }
-    W.items.forEach((p, i) => els.push(pic(L.item, p, 'i' + i))); if (W.goal) els.push(pic(L.goal, W.goal));
+    W.items.forEach((p, i) => els.push(pic(W.item || L.item, p, 'i' + i))); if (W.goal) els.push(pic(L.goal, W.goal));
     return { W: w + 2 * m, H: h + 2 * m, els };
   },
   // Robot vu de dessus : un disque et une flèche vers l'avant ; bus : une caisse et ses vitres

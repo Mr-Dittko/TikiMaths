@@ -1,6 +1,6 @@
 /* ===== 1 · CONFIG : réglages et équilibrage (aucun nombre magique ailleurs) ===== */
 const CONFIG = {
-  BUILD: 204,
+  BUILD: 205,
   LONG_CODE: 60,   // code de reprise plus long que cela (tirets compris) : affichage serré
   PLACEMENT_QUESTIONS: 3,                     // « Je connais déjà » : questions toutes à réussir pour valider la leçon                // à incrémenter avec CACHE_NAME dans sw.js
   APP_NAME: 'TikiMaths',
@@ -41,7 +41,7 @@ const CONFIG = {
   ANG_GAMES: { OPEN: [[40, 50, 60], [110, 120, 130], [20, 30, 70], [140, 150, 160]], FROM: [15, 85, 95, 172], SMALL: 3, BIG: 14, MIN: 5, MAX: 178, NEAR: 10, TRIES: 2,
     STICKS: ['yes', 'no', 'yes', 'no'], STICK_MIN: 3, STICK_MAX: 15, STICK_OK: 3, CORNERS: ['par', 'rec', 'los', 'car'], GRID_W: 7, GRID_H: 6, TWINS: ['sss', 'sas', 'asa', 'aaa', 'ssa'], ALIKE: 4 },   // « Trois baguettes » : but de chaque manche, longueurs, nombre minimal de bons et de mauvais choix (sur 10) ; « Le quatrième sommet » : but de chaque manche, points du quadrillage ; « Égaux ou pas ? » : un codage par manche ; « Trouve le semblable » : nombre de manches
   // Ateliers de programmation et jeu « L'expédition » : durée d'une carte (ms : la plus longue, la plus courte, et durée totale visée), hauteur minimale du plateau (px), essais avant « Voir une solution », nombre de répétitions (min, max, au départ), visage dans l'image du personnage (cadre, cercle)
-  ALGO: { STEP_MS: 450, STEP_MIN: 160, RUN_MS: 6000, BOARD_MIN: 80, TRIES: 3, REPEAT: [2, 12, 2], LAB_W: 142, LAB_H: 210, STAGE_MIN: 165, VAR_MS: 900, KEY_S: 19, NUM: { STEP: 10, MOVE: [10, 200], X: [-200, 200], Y: [-150, 150] }, FACE: { box: '175 45 190 190', c: [270, 140, 95] } },
+  ALGO: { STEP_MS: 450, STEP_MIN: 160, RUN_MS: 6000, BOARD_MIN: 80, TRIES: 3, REPEAT: [2, 12, 2], LAB_W: 142, LAB_H: 210, STAGE_MIN: 165, VAR_MS: 900, KEY_S: 19, DRAW_W: 120, DRAW_H: 190, FRAMES: 36, PLAY_S: 44, ROSE: { N: [1, 24], SIDE: [10, 100], W: 120, H: 190, WIDE: 286, LOW: 110 }, NUM: { STEP: 10, MOVE: [10, 200], X: [-200, 200], Y: [-150, 150] }, FACE: { box: '175 45 190 190', c: [270, 140, 95] } },
   // « Le miroir » : points par côté du quadrillage, genre de figure à chaque manche (formes simples, puis dessins ; axe vertical, puis en diagonale), erreurs avant l'aide
   SYM_GAMES: { SIZE: 7, ROUNDS: ['forme1', 'forme2', 'dessin1', 'dessin2', 'oblique1', 'oblique2'], TRIES: 2 },
   // « Trouve le centre » : points par côté, genre de figure à chaque manche (de deux triangles à une figure seule), erreurs avant l'aide
@@ -67,6 +67,7 @@ const CONFIG = {
       aire: 'a3 b3 c3 e3 b4 c4 a5 b5 d5 b6 a8 b8 d8 e8 a9 b9 d9 d11 a12 b12 e12 a13 b13 d13 e13 b14 e14 a15 b15 d15 e15 c16 a17 b17 d17 e17 c18 a19 b19 c19 d19 e19 c20 d20 e20 c21 d22 b23 d23 e23 a24 b24 c24 d24 d25',
       pyth: 'b4 a5 b5 a6 b6 b7 b8 a9 b9 c9 b11', thal: 'a3 b3 b4 a5 b5 b6 a7 a8 b8 a10 b10 a11 b11 b12',
       stat: 'a4 b4 c4 e4 a6 b6 c6 d6 a7 b7 d7 e7 d13 e16 a17', proba: 'b2 c2 c6 e6 b7 d7 e7 c10 e10 b18 d19', fonc: 'c13 b14 e14 a18', ang: 'e24 b26 d26 a27 b27 c27 d27 d28 a29 b29 d29',
+      algo: 'a19 b19 c19 d19 e19 a23 d23',   // sc19 ; sc23 : angles décimaux
       prop: 'coef speed cross enlarge convert harvest fill', frac: 'cross', coef: 'of up down back backdown chain chaintaux evolup evoldown'
     } },   // calculatrice : chiffres affichés, longueur d'un calcul, bornes de l'écriture avec une puissance de 10
   THAL_GAMES: { STREAK: 5, PAR_MIN: 8 },   // « Trio Thalès » : figures réussies de suite pour gagner ; « Parallèles ou piège ? » : cartes justes sur 10

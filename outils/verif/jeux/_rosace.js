@@ -1,0 +1,23 @@
+/* Joue un atelier « rosace » (trois nombres à régler) ou un petit jeu de sc24 (compteur à programmer, puis flèches), comme un élève : essai sans rien faire, mauvais essais, aide, « Voir une solution », puis la réussite. Appelé par _atelier.js */
+module.exports = async ({ p, look, bad, name }) => {
+  const ev = (f, a) => p.evaluate(f, a), act = l => ev(l => { const b = [...document.querySelectorAll('.scl button')].find(b => !b.disabled && (b.getAttribute('aria-label') || b.textContent.trim()) === l); if (b) b.click(); return !!b; }, l), must = async l => { if (!await act(l)) bad.push(`${name} : bouton « ${l} » introuvable`); };
+  await ev(() => { UI.__still = UI.__still || UI.algoStill; UI.algoStill = () => true; });
+  const t = await ev(() => JSON.parse(JSON.stringify(__task))), text = () => ev(() => document.querySelector('.scl .msg').textContent), won = async () => /✅/.test(await text()), RESET = 'Recommencer au début', SOL = 'Voir une solution';
+  const done = async () => { await look(name + '-fini'); if (!await won()) bad.push(`${name} : solution refusée (${await text()})`); await ev(() => { UI.algoStill = UI.__still; }); };
+  await look(name);
+  if (t.rose) {
+    const NAME = ['Répéter', 'Côté', t.frise ? 'Avancer' : 'Tourner'], TURN = await ev(() => RoseGames.TURN), rank = (k, v) => (k === 0 ? v : k === 2 && !t.frise ? TURN.indexOf(v) : v / 10);
+    for (let k = 0; k < 3; k++) { await must('▶ Lancer'); await look(`${name}-essai${k}`); if (await won()) bad.push(`${name} : réussi sans rien faire`); } await must(SOL); await look(name + '-solution'); await must(RESET);
+    for (const k of t.free) { const n = rank(k, t.goal[k]) - rank(k, t.start[k]); for (let i = 0; i < Math.abs(n); i++) await must(`${NAME[k]} : ${n > 0 ? 'augmenter' : 'diminuer'}`); } await look(name + '-pret'); await must('▶ Lancer'); return done();
+  }
+  // Chemin le plus court vers un objet restant, sans traverser les obstacles ; les objets touchés en chemin comptent aussi
+  const W = await ev(() => JSON.parse(JSON.stringify(AlgoKit.world(__task.map, 1)))), key = q => q.join(), D = { droite: [1, 0], gauche: [-1, 0], haut: [0, 1], bas: [0, -1] }, LAB = await ev(() => Object.fromEntries(Object.entries(VarKit.KEY).map(([k, v]) => [k, v[0]])));
+  const way = (from, left) => { const seen = { [key(from)]: [] }, Q = [from]; while (Q.length) { const c = Q.shift(); if (left.some(q => key(q) === key(c))) return [c, seen[key(c)]]; for (const [k, v] of Object.entries(D)) { const n = [c[0] + v[0], c[1] + v[1]]; if (n[0] < 0 || n[1] < 0 || n[0] >= W.w || n[1] >= W.h || seen[key(n)] || W.rocks.some(q => key(q) === key(n))) continue; seen[key(n)] = [...seen[key(c)], k]; Q.push(n); } } return null; };
+  const play = async tag => { let at = W.start, left = [...W.items]; while (left.length) { const w = way(at, left); if (!w) return bad.push(`${name} : coquillage inaccessible`); for (const k of w[1]) { if (/✅|❌/.test(await text())) return; await must(`Appuyer sur ${LAB[k]}`); } at = w[0]; left = left.filter(q => key(q) !== key(at)); await look(`${name}-${tag}${left.length}`); if (/❌/.test(await text())) return; } };
+  const kind = c => (c.until !== undefined ? 'u' : 'x'), plain = c => JSON.stringify(c.until !== undefined ? { until: c.until } : c), full = l => l.flatMap((c, i) => [[[i], c], ...(c.b ? full(c.b).map(([q, x]) => [[i, 'b', ...q], x]) : [])]), at = (l, q) => q.reduce((x, k) => x[k], l), rows = full(t.sol), card = c => (c.until !== undefined ? { until: c.until } : c), word = c => ev(c => VarKit.words(c), c);
+  const pick = i => ev(i => { const b = document.querySelectorAll('.scl .sclist > *')[i]; if (b.tagName !== 'BUTTON') return false; if (!b.classList.contains('sel')) b.click(); return true; }, i);
+  const fill = async wrong => { for (const [i, [q, c]] of rows.entries()) { const old = at(t.prog, q); if (old.lock || (!wrong && !old.hole && plain(old) === plain(c))) continue; if (!await pick(i)) { bad.push(`${name} : ligne ${i + 1} impossible à choisir`); continue; } const l = t.cards.filter(x => kind(x) === kind(c) && plain(x) !== plain(c)); await must('Mettre le bloc : ' + await word(wrong ? l[0] : card(c))); await look(`${name}-${wrong ? 'faux' : 'b'}${i}`); } };
+  if (JSON.stringify(t.prog).includes('hole')) await fill(true); await look(name + '-pret-faux');
+  for (let k = 0; k < 3; k++) { await play('essai' + k + '-'); if (await won()) { bad.push(`${name} : un compteur faux réussit`); break; } if (k < 2) await must(RESET); } await look(name + '-aide'); await must(SOL); await look(name + '-solution'); await must(RESET);
+  await fill(false); await look(name + '-pret'); await play('jeu'); return done();
+};
