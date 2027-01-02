@@ -2,7 +2,7 @@
 
 Dernière mise à jour : build 201 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
 
-**17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **Aucun chapitre en cours : le propriétaire choisit la suite.**
+**17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **En cours : Scratch et algorithmes (`algo`), découpage proposé, en attente d’accord : `contenu/scratch_algorithmes_decoupage.md`.**
 
 **Au début d'une discussion : lire seulement `docs/DEMARRAGE.md`** (commandes, pièges, déroulement, et quoi lire selon la tâche). Ce fichier-ci sert de référence, une partie à la fois.
 
