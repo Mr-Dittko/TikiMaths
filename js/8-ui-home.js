@@ -67,10 +67,11 @@ UI.screens.train = function () {
     head,
     list,
     h('div', { class: 'row' },
-      h('button', { class: 'btn alt', disabled: !nErr, text: nErr ? `Mes erreurs (${nErr})` : 'Mes erreurs (aucune)', onclick: () => UI.launch({ errors: true }) }),
+      h('button', { class: 'btn alt', disabled: !nErr, text: nErr ? `Mes erreurs (${nErr})` : 'Mes erreurs (0)', onclick: () => UI.launch({ errors: true }) }),
       h('button', { class: 'btn alt', text: '📋 Fiches mémo', onclick: () => UI.go('memos') }))));
   if (!UI.fits()) head.hidden = true;   // beaucoup de compétences : le sous-titre laisse la place
   if (!UI.fits()) list.className += ' duo';   // puis deux colonnes
   if (!UI.fits()) list.className += ' serre';   // puis des lignes plus basses
   if (!UI.fits()) list.className += ' mini';   // 15 compétences : icônes plus petites
+  if (!UI.fits()) list.className += ' bas';   // 19 compétences : lignes de 44 px
 };

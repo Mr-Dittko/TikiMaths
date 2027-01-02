@@ -1,5 +1,5 @@
 /* ===== 8 · UI COURS : liste des leçons, puis leçon en pages courtes (une idée par page, bouton Suivant) ===== */
-const BLOCKS = { goal: ['🎯', 'Objectif'], discover: ['👀', 'Je découvre'], proof: ['🔬', 'Démonstration'], retain: ['🧠', 'À retenir'], trap: ['⚠️', 'Piège à éviter'] };
+const BLOCKS = { goal: ['🎯', 'Objectif'], discover: ['👀', 'Je découvre'], proof: ['🔬', 'Démonstration'], retain: ['🧠', 'À retenir'], trap: ['⚠️', 'Piège à éviter'], build: ['🧩', 'Atelier'] };
 
 UI.lessonTitle = (id, L) => { const t = (SHORT_TITLES[id] || {})[L.id]; return UI.h('h1', { class: t ? 'onel' : '', 'aria-label': L.title, text: t || L.title }); };
 // Carte d'une leçon ; next = « à faire maintenant »
@@ -128,7 +128,7 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
     // Exemple à faire seul, étape par étape : chaque étape de la méthode devient une question
     const subs = pg.stepQ ? UI.stepSubs(q) : null, calcEl = q.calc ? UI.calcBtn(q.calc) : null; let si = 0;
-    if (pg.write && !pg.spec.lit && !pg.spec.eq && !pg.spec.pyth && !pg.spec.thal && !pg.spec.puis && !pg.spec.trig && !pg.spec.fonc && !pg.spec.stat && !pg.spec.proba && !pg.spec.aire && !pg.spec.div && !pg.spec.ang && !pg.spec.sym) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
+    if (pg.write && !pg.spec.lit && !pg.spec.eq && !pg.spec.pyth && !pg.spec.thal && !pg.spec.puis && !pg.spec.trig && !pg.spec.fonc && !pg.spec.stat && !pg.spec.proba && !pg.spec.aire && !pg.spec.div && !pg.spec.ang && !pg.spec.sym && !pg.spec.algo) LitWrite.numbers(q);   // relatifs : les réponses qui sont des nombres
     if (pg.write && (q.write || (subs && subs.some(x => x.write)))) {   // l'élève écrit sa réponse avec le clavier de l'app
       body.push(block('discover', '✍️ ' + (pg.label || 'À toi'), UI.writeExo(q, subs, unlock), q.figure ? 'hasfig' : ''));
     } else if (!subs && q.val === undefined) {   // pas de nombre à taper (comparaison de fractions) : 4 choix
@@ -192,6 +192,8 @@ UI.screens.courseLesson = function (id, lid, i = 0, sub = 0) {
     paint();
     if (calcEl && typeof requestAnimationFrame === 'function') requestAnimationFrame(() => UI.tightBlock(calcEl));
     }
+  } else if (pg.t === 'build') {   // atelier : construire un programme et le lancer
+    body.push(block('build', pg.title, [UI.algoBuild(pg, unlock)]));
   } else if (pg.t === 'cloze') {
     // Texte à trous du bilan : on touche un mot, puis un trou ; l'exemple reste sous la phrase pour associer méthode et exemple
     let pi = 0, sel = null, placed = {}, status = {}, tries = 0;

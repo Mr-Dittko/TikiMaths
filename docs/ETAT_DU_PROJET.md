@@ -1,8 +1,8 @@
 # État du projet TikiMaths : référence, à lire par parties
 
-Dernière mise à jour : build 201 (31/12/2026). Tout est sur `main`, tests et écrans sans défaut.
+Dernière mise à jour : build 202 (02/01/2027). Tout est sur `main`, tests et écrans sans défaut.
 
-**17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **En cours : Scratch et algorithmes (`algo`), découpage proposé, en attente d’accord : `contenu/scratch_algorithmes_decoupage.md`.**
+**17 chapitres en ligne, complets** : pourcentages, fractions, proportionnalité, relatifs, calcul littéral, équations, Pythagore, Thalès, puissances, trigonométrie, fonctions, statistiques, probabilités, aires et volumes (`aire`), multiples et diviseurs (`div`), angles, triangles et quadrilatères (`ang`), symétries et transformations (`sym`, le dernier). **En cours : Scratch et algorithmes (`algo`), lot 1 en ligne (6e, sc1 à sc5) ; lots 2 à 5 à venir, un accord du propriétaire avant chacun : `contenu/scratch_algorithmes_decoupage.md`.**
 
 **Au début d'une discussion : lire seulement `docs/DEMARRAGE.md`** (commandes, pièges, déroulement, et quoi lire selon la tâche). Ce fichier-ci sert de référence, une partie à la fois.
 
@@ -112,7 +112,7 @@ Proposées, pas encore décidées : leçons en deux temps (« Comprendre » puis
 
 Autres idées (non planifiées) :
 - **Démarrage et mises à jour** : faits (builds 189 et 190). Accueil affiché en 2,1 s sur un téléphone lent simulé ; à vérifier sur de vrais téléphones.
-- **Prochains chapitres proposés** : nombres décimaux et opérations (6e-5e), Scratch et algorithmes, solides et repérage dans l'espace, durées. Le propriétaire n'a pas encore choisi.
+- **Prochains chapitres proposés** : nombres décimaux et opérations (6e-5e), solides et repérage dans l'espace, durées. Le propriétaire n'a pas encore choisi.
 - `outils/verif/travail.js` signale des écrans un peu hauts (choix de leçons très longs, trois titres très longs : +24 px) : à regarder.
 - Chapitres en ligne : relecture sur téléphone par l'enseignant au fil de l'eau.
 - Contenu des **autres chapitres** (équations, géométrie) : écrit et intégré par Claude (§ 0 bis).

@@ -1,8 +1,10 @@
 # Chapitre Scratch et algorithmes : découpage (6e à 3e)
 
-> **Statut** : **proposé le 02/01/2027, en attente de l'accord du propriétaire. Aucun code.** Écrit par Claude, sans Gemini. Point de départ : build 201 (le message de départ disait 160).
+> **Statut** : **validé le 02/01/2027, aucune leçon vue en classe. Lot 1 (sc1 à sc5) en ligne, build 202. Lot 2 : attendre l'accord du propriétaire.** Écrit par Claude, sans Gemini. Point de départ : build 201 (le message de départ disait 160).
 > **Fil conducteur** : un programme fait exactement ce qui est écrit, dans l'ordre. Pour chaque leçon : je lis, je prévois, puis je modifie ou j'écris.
 > **Prérequis** : priorités opératoires ; repérage dans le plan (r5, 5e). En 3e : tourner de 180° moins l'angle (an24, 4e).
+
+> **Présentation (demande du propriétaire, 02/01/2027)** : beaucoup plus de manipulation **dans** les leçons. Chaque leçon a des **ateliers** (pages `build`) : construire un programme avec des cartes ou des blocs, le lancer, le corriger. À garder dans tous les lots.
 
 ## Leçons
 | Leçon | Classe | Titre | Une idée (exemple principal) | Erreur fréquente | Source |
@@ -63,7 +65,7 @@ Et une fiche mémo (`sc0`), une page par classe. Soit **26 leçons** : 5 en 6e, 
 ## Lots
 | Lot | Leçons | En plus |
 |---|---|---|
-| 1 | sc1 à sc5 (6e) | jeu « Le robot du lagon », évaluation de 6e ; lexique : instruction, séquence d'instructions, algorithme |
+| 1 | sc1 à sc5 (6e) | jeu « L'expédition », évaluation de 6e, fiche mémo de 6e ; lexique : instruction, séquence d'instructions, algorithme |
 | 2 | sc6 à sc11 (5e) | jeu « Les blocs mélangés », évaluation de 5e ; lexique : script, lutin, entrée, sortie, boucle |
 | 3 | sc12 à sc18 (4e) | jeu « Le contrôleur », évaluation de 4e ; lexique : événement, variable (informatique), condition |
 | 4 | sc19 à sc24 (3e) | jeu « La rosace » ; lexique : boucle « jusqu'à ce que », bloc personnalisé |
@@ -71,7 +73,7 @@ Et une fiche mémo (`sc0`), une page par classe. Soit **26 leçons** : 5 en 6e, 
 
 Le lot 3 est le plus long. S'il est trop lourd, il sera coupé après sc14.
 
-- **Le robot du lagon** (6e) : composer le chemin avec les cartes « avancer », « tourner à gauche », « tourner à droite », puis lancer. Tout chemin qui arrive sans toucher un rocher est accepté. Dernières manches : nombre de cartes limité, avec une carte « répéter ».
+- **L'expédition** (6e, en ligne ; idée du propriétaire) : huit missions. Le personnage de l'élève traverse un lieu qui lui est propre (récif de Poerava, mer de Teva la nuit, vallée de Tiki), évite les obstacles et fait des actions. Trois dernières missions : 6 cartes au plus, avec « répéter ». Tout programme qui réussit est accepté.
 - **Les blocs mélangés** (5e) : des blocs en désordre, une figure à obtenir ; on les touche dans l'ordre, puis le lutin dessine. Tout ordre qui donne la bonne figure est accepté.
 - **Le contrôleur** (4e) : le programme avance ligne par ligne ; l'élève dit ce que contient la variable, ou quelle ligne est exécutée ensuite.
 - **La rosace** (3e) : une figure à reproduire ; on règle trois nombres (répéter, avancer, tourner), et on voit le tracé obtenu à chaque essai.

@@ -1,0 +1,11 @@
+/* Jeu « L'expédition » (6e) : les huit missions, dans les trois lieux (Poerava, Teva, Tiki), à l'endroit et retournées, jusqu'à la victoire (voir verif/chapitre.js) */
+const ATELIER = require('./_atelier.js');
+module.exports = [async ({ p, look, click, bad }) => {
+  for (const [hero, flip] of [['a', false], ['b', true], ['', false]]) {
+    await p.evaluate(([hero, flip]) => { state.hero.id = hero; state.chapters.algo.manip = {}; state.algo.lv = 0; QuestGames.__l = QuestGames.__l || QuestGames.level; QuestGames.level = (n, l) => (window.__task = QuestGames.__l.call(QuestGames, n, l, flip)); UI.go('manipAlgoQuest', 'algo', 0); }, [hero, flip]);
+    await look(`expedition-${hero}-menu`); const N = await p.evaluate(() => QuestGames.LEVELS.length); if (!await click('▶ Commencer')) bad.push('expédition : pas de départ');
+    for (let k = 0; k < N; k++) { await ATELIER({ p, look, bad, name: `expedition-${hero}-m${k + 1}` }); if (!(await click('Mission suivante') || await click('Terminer'))) { bad.push(`expédition : bloquée à la mission ${k + 1}`); break; } }
+    await look(`expedition-${hero}-fin`); if (!await p.evaluate(() => state.chapters.algo.manip.m0 && state.algo.lv === QuestGames.LEVELS.length)) bad.push('expédition non gagnée');
+    await p.evaluate(() => UI.go('manipAlgoQuest', 'algo', 0)); await look(`expedition-${hero}-menu-fini`);
+  }
+}];

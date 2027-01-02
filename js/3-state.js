@@ -19,6 +19,7 @@ function createDefaultState() {
     chapters: Object.fromEntries(CHAPTER_ORDER.map(id => [id, blankChapter()])),   // parcours des chapitres : étapes, évaluations
     lastChapter: CHAPTER_ORDER[0],   // dernier chapitre ouvert : affiché sur l’accueil
     hero: { id: '', asked: false, floor: 0 },   // personnage choisi (id) ; asked = l'écran de choix a déjà été proposé ; floor = stade déjà acquis avec l'ancien rythme (0 : aucun)
+    algo: { lv: 0 },       // jeu « L'expédition » : missions réussies à la suite (v24)
     collection: { got: {} },   // images à collectionner : { got: { idImage: horodatage } }
     teacher: false,        // mode enseignant ouvert sur cet appareil (v16)
     reviewOn: false,       // mode relecture enseignant actif (barre ✅ / 🔧 en bas de chaque écran)
@@ -197,6 +198,7 @@ const Storage = {
     const dayOf = t => { const x = new Date(t), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; };   // v14 : jours travaillés (anciennes sauvegardes : retrouvés dans les séries)
     merged.days.done = [...new Set((Array.isArray(d.done) ? d.done : [...merged.sessions.map(x => dayOf(x.t)), merged.days.last]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort().slice(-CONFIG.DAILY.KEEP_DAYS);
     merged.reviews = Storage._migrateReviews(merged.reviews); merged.daily = Storage._migrateDaily(merged.daily); merged.homework = Storage._migrateHomework(merged.homework); merged.exam = Storage._migrateExam(merged.exam); merged.brevet = Storage._migrateBrevet(merged.brevet);
+    { const n = merged.algo && typeof merged.algo === 'object' ? merged.algo.lv : 0; merged.algo = { lv: Number.isInteger(n) ? Math.max(0, Math.min(QuestGames.LEVELS.length, n)) : 0 }; }   // v24
     return merged;
   },
 

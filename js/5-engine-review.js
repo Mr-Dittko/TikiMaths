@@ -16,6 +16,7 @@ const Review = {
       if (pg.t === 'text') add(group, id, `${tt} · ${BL[pg.k]}${pg.title ? ' : ' + pg.title : ''}`, { text: pg.html });
       else if (pg.t === 'steps') add(group, id, `${tt} · Exemple : ${pg.title}`, { text: (pg.intro ? pg.intro + '<br>' : '') + pg.steps.map((x, n) => `${n + 1}. ${x}`).join('<br>') });
       else if (pg.t === 'quiz') pg.qs.forEach((q, n) => { if (q.p) add(group, `${id}.q${n + 1}`, `${tt} · ${pg.title} ${n + 1}`, { text: `${q.fig ? `[${(q.fig.thal || q.fig.ombre ? ThalKit : q.fig.graph ? FoncKit : q.fig.stbars || q.fig.pie || q.fig.hist || q.fig.boxp ? StatKit : q.fig.pscale || q.fig.bag || q.fig.wheel || q.fig.pcards || q.fig.target || q.fig.venn || q.fig.pfreq ? ProbaKit : q.fig.geo ? AireKit : PythKit).figText(q.fig)}]<br>` : ''}${q.p}<br>${q.c.map((x, m) => ([].concat(q.a).includes(m) ? '✓ ' : '• ') + x).join('<br>')}<br><em>${q.e}</em>` }); });
+      else if (pg.t === 'build') add(group, id, `${tt} · ${pg.title}`, { text: pg.tasks.map(t => t.say).join('<br>') });
       else if (pg.t === 'lesson') add(group, id, `${tt} · Manipulation`, { text: pg.html });
     }));
   },
@@ -55,6 +56,8 @@ const Review = {
     CHAPTERS.ang.manip.forEach((m, i) => add('ang', `chap.manip.ang.${i + 1}`, `Angles · Manipulation : ${m.title}`, { text: m.text }));
     [CHAPTERS.sym.eval, ...[2, 3, 4].map(g => CHAPTERS.sym.evalByGrade[g] || [])].flatMap((l, k) => l.map((sp, j) => [sp, 10 * k + j])).forEach(([sp, i]) => add('sym', `chap.eval.sym.${i}`, `Symétries · Évaluation : modèle E${6 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.sym.manip.forEach((m, i) => add('sym', `chap.manip.sym.${i + 1}`, `Symétries · Manipulation : ${m.title}`, { text: m.text }));
+    [CHAPTERS.algo.eval, ...[2, 3, 4].map(g => CHAPTERS.algo.evalByGrade[g] || [])].flatMap((l, k) => l.map((sp, j) => [sp, 10 * k + j])).forEach(([sp, i]) => add('algo', `chap.eval.algo.${i}`, `Algorithmes · Évaluation : modèle E${6 - Math.floor(i / 10)}-${i % 10 + 1}`, { q: () => Chapters.make(sp) }));
+    CHAPTERS.algo.manip.forEach((m, i) => add('algo', `chap.manip.algo.${i + 1}`, `Algorithmes · Manipulation : ${m.title}`, { text: m.text }));
     CHAPTERS.div.manip.forEach((m, i) => add('div', `chap.manip.div.${i + 1}`, `Multiples et diviseurs · Manipulation : ${m.title}`, { text: m.text }));
     CHAPTERS.aire.eval.forEach((sp, i) => add('aire', `chap.eval.aire.${i}`, `Aires et volumes · Évaluation : modèle E6-${i + 1}`, { q: () => Chapters.make(sp) }));
     CHAPTERS.aire.manip.forEach((m, i) => add('aire', `chap.manip.aire.${i + 1}`, `Aires et volumes · Manipulation : ${m.title}`, { text: m.text }));

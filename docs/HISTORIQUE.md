@@ -4,6 +4,8 @@ Détail de ce qui a été fait, chapitre par chapitre (fichiers, figures, décis
 
 ## Lots et builds, du plus récent au plus ancien
 
+**Scratch et algorithmes, lot 1 (build 202)** : nouveau chapitre `algo`, sc1 à sc5 (6e, sans ordinateur), 25 modèles (`AlgoKit`), 15 pages d'atelier (type de page `build`, `UI.algoLab` : construire, lancer, corriger un programme), jeu « L'expédition » (huit missions, lieu selon le personnage), évaluation de 6e, fiche mémo `sc0`, 3 fiches de lexique et leur thème, sauvegarde v24 (`state.algo`). Détail : `docs/contenu/scratch_algorithmes_lot1.md`.
+
 **Illustrations du personnage B (build 197)** : mêmes étapes que pour A (`outils/detourer.py b …`). C et D restent en brouillons SVG.
 
 **Poerava et Teva, énoncés selon le personnage (build 201)** : prénoms fixes (`CONFIG.HERO_NAMES`). `js/2-hero-decor.js` : décor de 8 modèles de Pourcentages et 5 de Proportionnalité, mêmes calculs ; `Chapters.make(spec, who)`, appelé avec un personnage seulement par `Chapters.series` (`CONFIG.HERO_SHARE` = 1/3). Jamais en évaluation ni au brevet.
